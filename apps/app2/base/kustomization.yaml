@@ -4,5 +4,13 @@ kind: Kustomization
 resources:
 - deployment.yaml
 - service.yaml
-- configmap.yaml
-- service-monitor.yaml
+
+namespace: app2
+
+images:
+- name: ghcr.io/triplom/app2
+  newTag: latest
+
+commonLabels:
+  app: app2
+  component: web
