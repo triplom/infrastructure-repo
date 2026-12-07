@@ -60,11 +60,22 @@ for dir in "${targets[@]}"; do
   for ns in $(grep -E '^  namespace: ' "${rendered}" | awk '{print $2}' | sort -u); do
     kubectl get namespace "${ns}" >/dev/null 2>&1 || kubectl create namespace "${ns}" >/dev/null
   done
-  if out="$(kubectl apply --server-side --dry-run=server -f "${rendered}" 2>&1)"; then
-    printf '%s\t1\t\n' "${dir}" >> "${RESULTS}"; echo "ok   ${dir}"
-  else
-    printf '%s\t0\t%s\n' "${dir}" "apply rejected: $(echo "${out}" | head -1 | cut -c1-200)" >> "${RESULTS}"
+  rc=0
+  out="$(kubectl apply --server-side --dry-run=server -f "${rendered}" 2>&1)" || rc=$?
+  crd_missing=0
+  grep -qiE 'no matches for kind|resource mapping not found' <<<"${out}" && crd_missing=1
+  # A bare cluster has no CRDs (ServiceMonitor, Certificate, ...): those objects are covered by the kubeconform gate.
+  # Every other rejection is a real failure; objects of core kinds in the same file are still validated.
+  errors="$(awk '{l=tolower($0)} l ~ /error|invalid|forbidden|unknown field/ && l !~ /no matches for kind|resource mapping not found/ {print; exit}' <<<"${out}" | cut -c1-220)"
+  if [ -n "${errors}" ]; then
+    printf '%s\t0\t%s\n' "${dir}" "apply rejected: ${errors}" >> "${RESULTS}"
     echo "FAIL ${dir} (server-side dry run)"
+  elif [ "${rc}" -ne 0 ] && [ "${crd_missing}" -eq 0 ]; then
+    printf '%s\t0\t%s\n' "${dir}" "apply rejected: $(echo "${out}" | tail -1 | cut -c1-200)" >> "${RESULTS}"
+    echo "FAIL ${dir} (server-side dry run)"
+  else
+    printf '%s\t1\t%s\n' "${dir}" "$([ "${crd_missing}" -eq 1 ] && echo 'CRD-backed objects skipped (kubeconform covers them)')" >> "${RESULTS}"
+    echo "ok   ${dir}$([ "${crd_missing}" -eq 1 ] && echo ' (CRD-backed objects skipped)')"
   fi
 done
 

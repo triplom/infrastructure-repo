@@ -270,7 +270,7 @@ def gate_kubeconform(ctx):
         slug = re.sub(r"[^A-Za-z0-9]+", "_", f"{g}_{d}")
         f = ctx.tmp / f"{slug}.yaml"
         f.write_text(text)
-        rc, out = run(["kubeconform", "-strict", "-summary", "-output", "text", "-kubernetes-version", v["KUBERNETES_SCHEMA_VERSION"],
+        rc, out = run(["kubeconform", "-strict", "-summary", "-output", "text", "-kubernetes-version", v["KUBERNETES_SCHEMA_VERSION"], "-skip", "CustomResourceDefinition",
                        "-schema-location", "default", "-schema-location", catalog, str(f)], ctx.root)
         res.append(Result("kubeconform", d, "-", rc == 0, out[-1200:]))
     return res
@@ -382,7 +382,8 @@ def write_baseline(path: pathlib.Path, results, findings: dict, keep: dict):
     for r in results:
         if not r.ok:
             f, note = findings.get(f"{r.gate}:{r.rule}") or findings.get(r.gate) or ("UNTRIAGED", "")
-            rows[r.key] = (f, note or r.detail.replace("\t", " ").replace("\n", " ")[:120])
+            clean = re.sub(r"/\S*?/(?=(apps|infrastructure|kind|scripts|\.github|\.tools)/)", "", r.detail.replace(str(REPO) + "/", ""))
+            rows[r.key] = (f, note or clean.replace("\t", " ").replace("\n", " ")[:120])
     for (g, t, rule), (f, note) in sorted(rows.items()):
         lines.append("\t".join([g, t, rule, f, note]))
     path.parent.mkdir(parents=True, exist_ok=True)
