@@ -39,7 +39,7 @@
 ## Phase 7: Documentation, verification, delivery
 - [x] T021 [P] `docs/ci-gates.md` (install, run, ratchet, exclusions, adding a gate)
 - [x] T022 `/speckit.analyze` consistency check + `checklists/requirements.md`
-- [ ] T023 Open PR (`Closes #3`); verify the workflow is green on GitHub; negative proof on a scratch branch (one deliberate violation per gate fails the check; branch deleted afterwards)
+- [x] T023 Open PR (`Closes #3`); verify the workflow is green on GitHub; negative proof on a scratch branch (one deliberate violation per gate fails the check; branch deleted afterwards)
 - [ ] T024 Replicate to `infrastructure-repo-argocd` (issue #3 there): identical files, repo-specific baseline/charts; record SHA-256 equality of the shared files
 
 ## Dependencies
