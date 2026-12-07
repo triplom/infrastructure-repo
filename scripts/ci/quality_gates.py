@@ -105,14 +105,14 @@ def tool_env() -> dict:
     return env
 
 
-def run(cmd, cwd, timeout=600):
+def run(cmd, cwd, timeout=600, extra_env=None):
     """Run a command; the first element is resolved inside .tools/bin when present."""
     cmd = [str(c) for c in cmd]
     exe = BIN / cmd[0]
     if exe.exists():
         cmd[0] = str(exe)
     try:
-        p = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True, timeout=timeout, env=tool_env())
+        p = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True, timeout=timeout, env={**tool_env(), **(extra_env or {})})
     except FileNotFoundError:
         return 127, f"command not found: {cmd[0]}"
     except subprocess.TimeoutExpired:
@@ -234,10 +234,11 @@ def gate_yamllint(ctx):
 
 def gate_gitleaks(ctx):
     cfg = ctx.root / ".gitleaks.toml"
-    base = ["--no-banner", "--redact", "--exit-code", "1", "--config", str(cfg if cfg.exists() else REPO / ".gitleaks.toml")]
+    base = ["--no-banner", "--redact", "--verbose", "--exit-code", "1", "--config", str(cfg if cfg.exists() else REPO / ".gitleaks.toml")]
     res = []
     if (ctx.root / ".git").exists():
-        rc, out = run(["gitleaks", "git", *base, str(ctx.root)], ctx.root)
+        # Scan the history the PUBLIC remote has: local `git replace` refs (never pushed) must not hide findings.
+        rc, out = run(["gitleaks", "git", *base, str(ctx.root)], ctx.root, extra_env={"GIT_NO_REPLACE_OBJECTS": "1"})
         res.append(Result("gitleaks", "repo", "git-history", rc == 0, out[-1500:]))
     # Worktree = files git would track (respects .gitignore and EXCLUDES); never the ignored .tools/ or runner directories.
     snap = ctx.tmp / "worktree"

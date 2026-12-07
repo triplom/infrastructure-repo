@@ -108,7 +108,7 @@ Run on branch `001-ci-quality-gates` (base `main` @ `3cef064`), 2026-12-07, host
 | shellcheck | 9 | 2 | P-18 | SC2337 in `kind/setup-kind.sh`, `setup-registry.sh` |
 | actionlint | 5 | 2 | P-19 | SC2086 info in `deploy-apps.yaml`, `promote-apps.yaml` |
 | yamllint | 83 | 45 | P-17 | formatting, mostly missing final newline |
-| gitleaks | 1 (history + worktree) | history: 5 findings | P-15 | worktree of tracked files clean; history findings fingerprinted in `.gitleaksignore` |
+| gitleaks | 1 (history + worktree) | history: 9 findings (all refs) | P-15 | worktree of tracked files clean; the 9 history findings are fingerprinted in `.gitleaksignore` |
 | kustomize | 29 | 12 | P-16 | all `apps/*/overlays/*` fail (`behavior: merge` without base ConfigMap) |
 | kubeconform | 17 | 0 | - | CRDs (cert-manager, Prometheus) validate through the pinned catalog |
 | helm | 0 | 0 | - | no charts in this repository |
@@ -118,8 +118,8 @@ Run on branch `001-ci-quality-gates` (base `main` @ `3cef064`), 2026-12-07, host
 Known-failure baseline: 104 entries, every entry with a finding ID. The ratchet was exercised by hand: fixing a listed
 defect -> run fails (FIXED); adding a new defect -> run fails (FAIL); both revert to OK.
 
-**Security note (P-15):** the first gitleaks run found a classic GitHub token and four KIND kubeconfig private keys in the
-public git history. The token is no longer in the tree (removed the same day it was added). It must be revoked if it
+**Security note (P-15):** gitleaks found a classic GitHub token and eight KIND kubeconfig private-key occurrences (4 commits, `main` and the `update-app-image` branch) in the
+public git history. The local clone has `refs/replace/*` entries (local masking of those commits, never pushed), which hid 4 of them locally; the gate now scans with `GIT_NO_REPLACE_OBJECTS=1` so it sees what the public remote has. The token is no longer in the tree (removed the same day it was added). It must be revoked if it
 still exists; history rewriting is an owner decision because it would invalidate commit SHAs cited by tags and the thesis.
 
 ## Risks
