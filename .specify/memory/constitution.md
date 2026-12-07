@@ -65,6 +65,20 @@ names and URLs; cluster names `dev-cluster`, `qa-cluster`, `prod-cluster`; kube 
 `kind-<env>-cluster`; namespaces `<app>-<env>`; application names `app1`, `app2`. Existing
 behaviour is recorded in `specs/000-sdd-bootstrap/baseline.md` before it is changed.
 
+### IX. Local-Only Blast Radius (NON-NEGOTIABLE)
+The developer machine also holds kubeconfig contexts for real AKS clusters (some with production
+namespaces), and kind rewrites `~/.kube/config` on every create and delete. Scripts, workflows and
+documentation of this project MUST therefore:
+- address clusters explicitly (`--context kind-<env>-cluster`, or a dedicated `KUBECONFIG` file under the
+  experiment directory) and never rely on the current context;
+- never run `kubectl config use-context` and never change the user's current context; create kind clusters
+  with `--kubeconfig <file>` (or restore the original context afterwards);
+- refuse to run (non-zero exit) when the target API server is not loopback (`https://127.0.0.1:*` or
+  `https://localhost:*`), unless a documented override variable names a non-local target;
+- never read, print or modify the credentials of contexts that are not part of the experiment.
+*Rationale:* during M0 the current context was found switched from an AKS cluster to a kind cluster while
+exploring tooling, and deleting the kind cluster left kubectl without a current context.
+
 ## Technology and Environment Constraints
 - Host: single workstation (4 CPU, 16 GB RAM). Only one scenario's three KIND clusters run at a
   time; the other scenario is torn down and the host reset between experimental blocks.
@@ -90,4 +104,4 @@ This constitution supersedes other practices in this repository. Amendments requ
 an explanation of the evidence that motivated them, and the owner's approval. Pull requests MUST
 state which principles they touch. Complexity and deviations MUST be justified in `plan.md`.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-07
+**Version**: 1.1.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-07

@@ -14,5 +14,7 @@ Counterpart repository: `triplom/infrastructure-repo-argocd`. Umbrella issues an
 
 ## Hard rules
 - No `|| true`, no simulation mode, no secrets in Git, no `latest` tags (see constitution I, IV, V).
+- Local-only blast radius (constitution IX): always `--context kind-<env>-cluster` or an isolated `KUBECONFIG`;
+  never `kubectl config use-context`; refuse non-loopback API servers. This machine has AKS contexts.
 - Do not touch `actions-runner/` or `.env` (local, ignored, contain credentials).
 - Verify tool versions with `<tool> --version`; do not trust version numbers in documents.
