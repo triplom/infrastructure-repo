@@ -98,6 +98,10 @@ repository can copy the files unchanged.
 - **D6 Smoke scope**: every kustomization directory under `apps/` and `templates/` (bases and overlays; core kinds only);
   CRD-based infrastructure overlays are covered by kubeconform. Namespaces are created in the throwaway cluster before the server-side dry run.
 - **D7 No fork secrets**: gates need no secrets, so pull requests from forks run the same checks.
+- **D8 kubeconform and CRDs**: objects of kind `CustomResourceDefinition` are skipped (no schema is published; the API server
+  validates them). Other CRD-backed kinds are validated through the pinned catalog.
+- **D9 Smoke and CRDs**: a bare KIND cluster has no CRDs, so "no matches for kind" rejections are not failures of the
+  manifest; they are skipped (and covered by kubeconform) while every other rejection in the same file still fails the target.
 
 ## Baseline results
 Run on branch `001-ci-quality-gates` (base `main` @ `3cef064`), 2026-12-07, host WSL2, tools from `versions.env`:

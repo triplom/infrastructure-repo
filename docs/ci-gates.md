@@ -22,7 +22,7 @@ The JSON report is written to `.tools/report/quality-gates.json`.
 | `yamllint` | `.yamllint.yaml` (relaxed, 120 columns) | each YAML file (Helm `templates/` excluded) |
 | `gitleaks` | history (`git`) and tracked worktree (`dir`), `.gitleaks.toml` + `.gitleaksignore` | the repository |
 | `kustomize` | `kustomize build` | each directory with a `kustomization.yaml` |
-| `kubeconform` | strict schema validation of rendered output, Kubernetes 1.32.2 + CRD catalog at a pinned commit | each rendered kustomization/chart |
+| `kubeconform` | strict schema validation of rendered output, Kubernetes 1.32.2 + CRD catalog at a pinned commit; `CustomResourceDefinition` objects are skipped (no schema is published; the API server validates them) | each rendered kustomization/chart |
 | `helm` | `helm lint` and `helm template` | each `Chart.yaml` directory |
 | `constitution-lint` | rules below | each (file, rule) |
 | `kind-smoke` | server-side dry run on a throwaway KIND cluster | each `apps/**` and `templates/**` kustomization |
