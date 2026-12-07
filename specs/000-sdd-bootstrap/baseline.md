@@ -43,7 +43,7 @@ _Findings P-15 to P-20 were added by spec 001 (first run of the quality gates on
 
 | ID | Finding | Principle | Addressed by |
 |---|---|---|---|
-| P-15 | **Secrets in public git history**: a classic GitHub token in `infrastructure/github-registry/github-setup.sh` (commit `fbec5e9`, 2025-06-09; removed in `eb30a34`) and KIND kubeconform client private keys in `dev/qa/prod-cluster-kubeconfig` (commits `69670b1`, `22ed9d2`, 2025-04-23; removed in `018f254`). The current tree is clean (gitleaks) | V | owner action (revoke token), issue, spec 004 |
+| P-15 | **Secrets in public git history**: a classic GitHub token in `infrastructure/github-registry/github-setup.sh` (commit `fbec5e9`, 2025-06-09; removed in `eb30a34`) and KIND kubeconfig client private keys in `dev/qa/prod-cluster-kubeconfig` (8 occurrences in commits `22ed9d2`, `69670b1`, `ae88cd5`, `8bfcdc4`, 2025-04-23, on `main` and the `update-app-image` branch; files removed in `018f254`). The current tree is clean (gitleaks). The owner's local clone masks some of them with `git replace` refs, which are not pushed | V | owner action (revoke token), issue, spec 004 |
 | P-16 | **All 12 application overlays fail `kustomize build`** (kustomize 5.8.3 and the one embedded in kubectl 1.31): `configMapGenerator` with `behavior: merge` for `<app>-config`, which the base does not define. The push CD cannot render them; `simulation mode` / `|| true` hide it | III, VI | 003, 005 |
 | P-17 | 45 YAML files fail yamllint (mostly no newline at end of file) | VI | opportunistic, ratchet (spec 001) |
 | P-18 | shellcheck SC2337 in `kind/setup-kind.sh` and `infrastructure/github-registry/setup-registry.sh` | IV, VI | 002, 003 |
