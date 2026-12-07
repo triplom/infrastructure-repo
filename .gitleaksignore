@@ -1,0 +1,14 @@
+# gitleaks ratchet baseline: findings that exist in the PUBLIC git history and cannot be fixed without rewriting history.
+# Each fingerprint is a known, triaged finding: P-15, tracked in issue #12 (SECURITY: secrets in public git history).
+# NEVER add a fingerprint for a secret that is still valid: revoke/rotate it first.
+
+# github-pat: classic GitHub token committed in github-setup.sh (2025-06-09), removed from the file the same day; REVOKE if not already [infrastructure/github-registry/github-setup.sh:6 @ fbec5e9]
+fbec5e90f2ade48be555c9f9a3487221869f649a:infrastructure/github-registry/github-setup.sh:github-pat:6
+# private-key: KIND cluster kubeconfig client key (2025-04-23, file removed the same day; the clusters no longer exist) [dev-cluster-kubeconfig:19 @ 69670b1]
+69670b151f21fc6e0be37e83cc8e0f9a6964b657:dev-cluster-kubeconfig:private-key:19
+# private-key: KIND cluster kubeconfig client key (2025-04-23, file removed the same day; the clusters no longer exist) [prod-cluster-kubeconfig:19 @ 22ed9d2]
+22ed9d24f050f846a26894cd4f7d9e86a065e211:prod-cluster-kubeconfig:private-key:19
+# private-key: KIND cluster kubeconfig client key (2025-04-23, file removed the same day; the clusters no longer exist) [dev-cluster-kubeconfig:19 @ 22ed9d2]
+22ed9d24f050f846a26894cd4f7d9e86a065e211:dev-cluster-kubeconfig:private-key:19
+# private-key: KIND cluster kubeconfig client key (2025-04-23, file removed the same day; the clusters no longer exist) [qa-cluster-kubeconfig:19 @ 22ed9d2]
+22ed9d24f050f846a26894cd4f7d9e86a065e211:qa-cluster-kubeconfig:private-key:19

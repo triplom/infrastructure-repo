@@ -1,0 +1,58 @@
+name: Quality gates
+
+# Mandatory gates of constitution principle VI (spec 001-ci-quality-gates). Needs no secrets, so it also runs for forks.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-gates-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    name: quality-gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout with full history (gitleaks scans it)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install pinned tools (SHA-256 verified)
+        run: scripts/ci/install-tools.sh gates
+
+      - name: Self-test (every gate must be able to fail)
+        run: python3 scripts/ci/quality_gates.py --self-test
+
+      - name: Run gates
+        run: python3 scripts/ci/quality_gates.py
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-gates-report
+          path: .tools/report/quality-gates.json
+          if-no-files-found: warn
+
+  kind-smoke:
+    name: kind-smoke
+    needs: gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pinned tools (SHA-256 verified)
+        run: scripts/ci/install-tools.sh smoke
+
+      - name: Server-side dry run of rendered manifests on a throwaway KIND cluster
+        run: scripts/ci/kind-smoke.sh

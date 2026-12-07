@@ -1,0 +1,17 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mutable
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mutable
+  template:
+    metadata:
+      labels:
+        app: mutable
+    spec:
+      containers:
+        - name: mutable
+          image: nginx:latest

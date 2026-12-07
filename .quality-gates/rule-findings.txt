@@ -1,0 +1,13 @@
+# rule/gate -> finding ID (specs/000-sdd-bootstrap/baseline.md). Used by quality_gates.py --update-baseline. Tab-separated.
+constitution-lint:IV-simulation	P-04	simulation mode on missing KUBECONFIG
+constitution-lint:IV-masked-failure	P-05	failure masked with || true / continue-on-error
+constitution-lint:IV-validate-false	P-05	schema validation disabled
+constitution-lint:I-mutable-reference	P-08	mutable reference (:latest, releases/latest, stable)
+constitution-lint:I-floating-revision	P-08	floating Git revision
+constitution-lint:IX-use-context	P-20	changes the current kubectl context
+gitleaks:git-history	P-15	secret in public git history (see .gitleaksignore)
+kustomize	P-16	overlay does not build (configMapGenerator behavior: merge without a base ConfigMap)
+yamllint	P-17	YAML formatting (for example no newline at end of file)
+shellcheck	P-18	shellcheck warning (SC2337)
+actionlint	P-19	shellcheck info in workflow run step (SC2086)
+kind-smoke	P-16	overlay does not build (configMapGenerator behavior: merge without a base ConfigMap)

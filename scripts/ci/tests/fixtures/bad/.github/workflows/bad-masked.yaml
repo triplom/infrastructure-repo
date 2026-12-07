@@ -1,0 +1,11 @@
+name: masked
+on: [push]
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - run: kubectl rollout status deployment/app || true
+      - run: make slow-step
+        continue-on-error: true
