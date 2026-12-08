@@ -119,7 +119,7 @@ def main(d):
         add("Environment of the run.", table(["Item", "Value"], rows), "`env-manifest.json`")
 
     (d / "tables.md").write_text("\n".join(parts))
-    print(f"wrote {d / 'tables.md'} ({n} tables)")
+    print(f"wrote tables.md in {d.name}/ ({n} tables)")
 
 
 if __name__ == "__main__":

@@ -58,7 +58,7 @@ def main():
             d.text((margin, y), line, font=font, fill=colour)
             y += lh
         img.save(f"{a.out_prefix}-{n:02d}.png", optimize=True)
-    print(f"wrote {len(pages)} PNG page(s) with prefix {a.out_prefix}")
+    print(f"wrote {len(pages)} PNG page(s): {out.name}-01.png ...")
 
 
 if __name__ == "__main__":
