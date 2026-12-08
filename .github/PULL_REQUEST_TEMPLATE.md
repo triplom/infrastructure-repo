@@ -3,7 +3,7 @@
 - Closes #
 
 ## Constitution check
-Principles touched (I-VIII) and any justified deviation (link to `plan.md` section):
+Principles touched (I-IX) and any justified deviation (link to `plan.md` section):
 
 ## Verification
 - [ ] `/speckit.analyze` reports no CRITICAL findings
