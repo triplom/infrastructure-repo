@@ -43,7 +43,17 @@ E1="${ENVS[0]}"
 # With --evidence the whole run is also written to DIR/lifecycle.log. The child does the work; this wrapper then renders
 # the terminal screenshots from the finished log and records SHA-256 sums of every evidence file.
 if [ -n "${EVID}" ] && [ -z "${LIFECYCLE_CHILD:-}" ]; then
-  rm -rf "${EVID:?}/"{lifecycle.log,checks.tsv,timings.csv,resources.csv,host.csv,containers.tsv,env-manifest.json,tables.md,SHA256SUMS,screenshots}
+  # Rule 2 of docs/evidence.md: evidence comes from a clean committed tree, so the manifest can say tracked_files_modified=false.
+  if [ -n "$(git -C "${REPO}" status --porcelain --untracked-files=no)" ]; then
+    echo "REFUSING to write evidence: tracked files are modified. Commit first (docs/evidence.md, rule 2)." >&2
+    exit 2
+  fi
+  manifest_args=(--out "${EVID}/env-manifest.json")
+  if [ -n "${OTHER}" ]; then manifest_args+=(--other "${OTHER}"); fi
+  python3 "${REPO}/scripts/evidence/env_manifest.py" "${manifest_args[@]}"
+  # Only files this script generates are replaced; hand-written files (figure-map.md, screenshots/README.md, ci/) stay.
+  rm -f "${EVID}/lifecycle.log" "${EVID}/checks.tsv" "${EVID}/timings.csv" "${EVID}/resources.csv" "${EVID}/host.csv" \
+    "${EVID}/containers.tsv" "${EVID}/tables.md" "${EVID}/SHA256SUMS" "${EVID}"/screenshots/lifecycle-*.png
   args=()
   if [ "${#ENVS[@]}" -gt 1 ]; then args+=(--all); fi
   args+=(--evidence "${EVID}" --settle "${SETTLE}")
@@ -93,9 +103,6 @@ if [ -n "${EVID}" ]; then
   echo 'sample,environment,node,cpu_percent,mem_mib,pids' >"${EVID}/resources.csv"
   echo 'phase,mem_available_mib,load1' >"${EVID}/host.csv"
   echo 'phase,environment,container_ids' >"${EVID}/containers.tsv"
-  manifest_args=(--out "${EVID}/env-manifest.json")
-  if [ -n "${OTHER}" ]; then manifest_args+=(--other "${OTHER}"); fi
-  python3 "${REPO}/scripts/evidence/env_manifest.py" "${manifest_args[@]}"
 fi
 
 # Sandbox: from here on HOME is a throw-away directory with a fake "user" kubeconfig (decoy of the real ~/.kube/config).
