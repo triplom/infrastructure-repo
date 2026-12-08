@@ -34,6 +34,12 @@ jobs:
       - name: Run gates
         run: python3 scripts/ci/quality_gates.py
 
+      - name: Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test
+        run: |
+          kind/tests/static-checks.sh
+          kind/tests/static-checks.sh --self-test
+          scripts/parity-check.sh --self-test
+
       - name: Upload report
         if: always()
         uses: actions/upload-artifact@v4
@@ -56,3 +62,18 @@ jobs:
 
       - name: Server-side dry run of rendered manifests on a throwaway KIND cluster
         run: scripts/ci/kind-smoke.sh
+
+  kind-lifecycle:
+    name: kind-lifecycle
+    needs: gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pinned tools (SHA-256 verified)
+        run: scripts/ci/install-tools.sh all
+
+      - name: Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)
+        run: kind/tests/lifecycle.sh

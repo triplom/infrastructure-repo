@@ -1,0 +1,38 @@
+# Files that MUST be byte-identical in infrastructure-repo (push) and infrastructure-repo-argocd (pull), constitution
+# principle II. One path per line; a trailing "/" means every file below that directory (both sides compared).
+# Checked by scripts/parity-check.sh. Each spec that adds shared files appends them here.
+
+# process templates
+.github/PULL_REQUEST_TEMPLATE.md
+.github/ISSUE_TEMPLATE/spec-work-item.md
+
+# spec 001: quality gates
+.github/workflows/quality-gates.yaml
+.gitleaks.toml
+.pre-commit-config.yaml
+.yamllint.yaml
+scripts/ci/install-tools.sh
+scripts/ci/kind-smoke.sh
+scripts/ci/quality_gates.py
+scripts/ci/tests/fixtures/
+docs/ci-gates.md
+docs/CONTRIBUTING.md
+
+# spec 002: pinned versions and KIND clusters
+versions.env
+docs/versions.md
+docs/kind-clusters.md
+kind/setup-kind.sh
+kind/teardown-kind.sh
+kind/lib/common.sh
+kind/clusters/
+kind/tests/static-checks.sh
+kind/tests/lifecycle.sh
+kind/tests/forbidden-patterns.txt
+scripts/gen-versions-doc.sh
+scripts/parity-check.sh
+scripts/parity-files.txt
+
+# evidence convention (all specs)
+docs/evidence.md
+scripts/evidence/

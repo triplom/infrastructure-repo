@@ -53,7 +53,10 @@ infrastructure-repo/
 │   └── github-registry/                 # Container registry helpers
 ├── kind/
 │   ├── clusters/                        # KIND cluster config files (dev/qa/prod)
-│   ├── setup-kind.sh                    # Provision local KIND clusters
+│   ├── setup-kind.sh                    # Provision local KIND clusters (pinned, idempotent)
+│   ├── teardown-kind.sh                 # Delete them again
+│   ├── lib/common.sh                    # Shared helpers
+│   ├── tests/                           # static checks and lifecycle test
 │   └── monitoring-stack.sh              # Install monitoring on a cluster
 ├── templates/
 │   └── simple-app/                      # Reusable Kustomize app template
@@ -116,23 +119,27 @@ resolve tag → update kustomization → commit → kubectl apply to target clus
 ### Prerequisites
 
 ```bash
-# Install required tools
-brew install kind kubectl kustomize helm   # macOS
-# or apt-get / dnf equivalents on Linux
+# Docker must already be installed. The pinned kind, kubectl and kustomize go into .tools/bin (no sudo):
+scripts/ci/install-tools.sh smoke
 ```
 
 ### Provision KIND clusters
 
 ```bash
-# Create dev, qa, prod clusters
+# Create dev, qa, prod clusters (idempotent; versions come from versions.env)
 ./kind/setup-kind.sh
 
 # Or a single environment
 ./kind/setup-kind.sh dev
 
-# Force recreate
+# Check only / force re-create one cluster / delete everything
+./kind/setup-kind.sh --verify
 ./kind/setup-kind.sh --force prod
+./kind/teardown-kind.sh
 ```
+
+Each cluster gets its own kubeconfig in `.kube/` (gitignored); `~/.kube/config` is never touched. Topology, ports and
+safety rules: [docs/kind-clusters.md](docs/kind-clusters.md); pinned versions: [docs/versions.md](docs/versions.md).
 
 ### Deploy infrastructure
 
@@ -141,7 +148,7 @@ brew install kind kubectl kustomize helm   # macOS
 make setup
 
 # Or step by step
-kubectl config use-context kind-dev-cluster
+export KUBECONFIG="$PWD/.kube/dev-cluster.kubeconfig"   # this shell only
 kustomize build infrastructure/cert-manager/base | kubectl apply -f -
 kustomize build infrastructure/ingress-nginx/overlays/dev | kubectl apply -f -
 ```

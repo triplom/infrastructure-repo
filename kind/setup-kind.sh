@@ -1,253 +1,125 @@
 #!/usr/bin/env bash
-
-# setup-kind.sh - Script to set up KIND clusters for development, qa, and production
-
-# Exit on any error, undefined variable, or pipe failure
+# setup-kind.sh - create the dev, qa and prod KIND clusters (spec 002).
+#
+# One control-plane and two workers per cluster, node image and versions from versions.env, one kubeconfig per cluster
+# in KIND_KUBECONFIG_DIR (default .kube/). Idempotent: a healthy cluster is left alone, a broken one is reported (use
+# --force to re-create it). The default kubeconfig (~/.kube/config) and the current kubectl context are never touched.
 set -euo pipefail
 
-# Default configuration
-ENVIRONMENTS=("dev" "qa" "prod")
-FORCE_RECREATE=false
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PARENT_DIR="$(dirname "$SCRIPT_DIR")"
-TARGET_ENV=""
+# shellcheck source=lib/common.sh
+. "${SCRIPT_DIR}/lib/common.sh"
 
-# Display help information
-show_help() {
-  cat << EOF
-Usage: $0 [options] [environment]
+usage() {
+  cat <<EOF
+Usage: $0 [--force] [--verify] [--timeout SECONDS] [dev|qa|prod ...]
 
-Options:
-  -h, --help            Show this help message
-  -f, --force           Force recreation of clusters if they exist
-  
-Environment:
-  dev, qa, prod         Specify a single environment to create
-                        (default: all environments)
+  --force      delete and re-create the named clusters even if they are healthy
+  --verify     only check that the named clusters are healthy; change nothing (waits only if --timeout is given)
+  --timeout N  seconds to wait for the nodes of one cluster to become Ready (default ${TIMEOUT})
+  (no env)     all three environments
 
-Examples:
-  $0                    Create all clusters (dev, qa, prod)
-  $0 dev                Create only dev cluster
-  $0 --force prod       Force recreation of prod cluster
+Environment: KIND_KUBECONFIG_DIR (default .kube), KIND_KEEP_ON_FAILURE=1 (keep a cluster that failed verification)
+Exit codes: 0 ok | 1 a cluster is broken or could not be created | 2 usage or pre-flight failure (nothing was changed)
+Output: one line "RESULT <env>-cluster created|unchanged|recreated|kubeconfig-restored elapsed=<n>s" per cluster.
 EOF
 }
 
-# Parse command line arguments
-while [[ $# -gt 0 ]]; do
-  case $1 in
-    -h|--help)
-      show_help
-      exit 0
-      ;;
-    -f|--force)
-      FORCE_RECREATE=true
-      shift
-      ;;
-    dev|qa|prod)
-      TARGET_ENV="$1"
-      shift
-      ;;
-    *)
-      echo "Error: Unknown option $1"
-      show_help
-      exit 1
-      ;;
+FORCE=false
+VERIFY=false
+VERIFY_WAIT=0
+ENVS=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -h | --help) usage; exit 0 ;;
+    -f | --force) FORCE=true; shift ;;
+    --verify) VERIFY=true; shift ;;
+    --timeout)
+      [[ "${2:-}" =~ ^[0-9]+$ ]] || die 2 "--timeout needs a number of seconds"
+      TIMEOUT="$2"; VERIFY_WAIT="$2"; shift 2 ;;
+    dev | qa | prod) ENVS+=("$1"); shift ;;
+    *) usage >&2; die 2 "unknown argument '$1'" ;;
   esac
 done
+[ "${#ENVS[@]}" -gt 0 ] || ENVS=("${ALL_ENVS[@]}")
+if "${FORCE}" && "${VERIFY}"; then die 2 "--force and --verify exclude each other"; fi
 
-# Set log colors
-BLUE='\033[0;34m'
-GREEN='\033[0;32m'
-YELLOW='\033[0;33m'
-RED='\033[0;31m'
-NC='\033[0m' # No Color
+preflight_host
+for env in "${ENVS[@]}"; do
+  [ -f "$(config_file "${env}")" ] || die 2 "cluster config not found: $(config_file "${env}")"
+done
+if ! "${VERIFY}"; then
+  ensure_kubeconfig_dir
+  to_create=()
+  for env in "${ENVS[@]}"; do
+    if ! cluster_exists "${env}"; then to_create+=("${env}"); fi
+  done
+  if [ "${#to_create[@]}" -gt 0 ]; then preflight_ports "${to_create[@]}"; fi
+fi
 
-log() {
-  echo -e "${BLUE}[INFO]${NC} $1"
-}
-
-success() {
-  echo -e "${GREEN}[SUCCESS]${NC} $1"
-}
-
-warn() {
-  echo -e "${YELLOW}[WARNING]${NC} $1"
-}
-
-error() {
-  echo -e "${RED}[ERROR]${NC} $1"
-  exit 1
-}
-
-# Check if we are root - we shouldn't run as root
-check_not_root() {
-  if [[ $EUID -eq 0 ]]; then
-    error "This script should not be run as root"
-  fi
-}
-
-# Detect OS for platform-specific commands
-detect_os() {
-  case "$(uname -s)" in
-    Linux*)     OS="Linux" ;;
-    Darwin*)    OS="Mac" ;;
-    CYGWIN*)    OS="Cygwin" ;;
-    MINGW*)     OS="MinGw" ;;
-    MSYS*)      OS="Msys" ;;
-    *)          OS="Unknown" ;;
-  esac
-  log "Detected OS: $OS"
-}
-
-# Check if a command exists
-command_exists() {
-  command -v "$1" &> /dev/null
-}
-
-# Install required tools
-install_prerequisites() {
-  log "Checking and installing prerequisites..."
-
-  # Docker
-  if ! command_exists docker; then
-    log "Installing Docker..."
-    if [[ "$OS" == "Linux" ]]; then
-      sudo apt-get update
-      sudo apt-get install -y apt-transport-https ca-certificates curl software-properties-common
-      curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add - || error "Failed to add Docker GPG key"
-      sudo add-apt-repository "deb [arch=amd64] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" || error "Failed to add Docker repository"
-      sudo apt-get update
-      sudo apt-get install -y docker-ce || error "Failed to install Docker"
-      sudo usermod -aG docker "$USER"
-      warn "Docker installed. You may need to log out and back in for group changes to take effect."
-      warn "If you continue without logging out, you might need to use 'sudo' with docker commands."
-    else
-      error "Please install Docker for your platform and try again: https://docs.docker.com/get-docker/"
-    fi
-  fi
-
-  # kubectl
-  if ! command_exists kubectl; then
-    log "Installing kubectl..."
-    KUBECTL_VERSION=$(curl -L -s https://dl.k8s.io/release/stable.txt)
-    log "Using kubectl version $KUBECTL_VERSION"
-    curl -LO "https://dl.k8s.io/release/$KUBECTL_VERSION/bin/linux/amd64/kubectl" || error "Failed to download kubectl"
-    chmod +x kubectl
-    sudo mv kubectl /usr/local/bin/ || error "Failed to install kubectl"
-  fi
-
-  # KIND
-  if ! command_exists kind; then
-    log "Installing KIND..."
-    curl -Lo ./kind "https://kind.sigs.k8s.io/dl/v0.20.0/kind-linux-amd64" || error "Failed to download KIND"
-    chmod +x ./kind
-    sudo mv ./kind /usr/local/bin/ || error "Failed to install KIND"
-  fi
-
-  # Helm
-  if ! command_exists helm; then
-    log "Installing Helm..."
-    curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 || error "Failed to download Helm installation script"
-    chmod 700 get_helm.sh
-    ./get_helm.sh || error "Failed to install Helm"
-    rm get_helm.sh
-  fi
-
-  success "All prerequisites installed successfully."
-}
-
-# Check if a KIND cluster exists
-cluster_exists() {
-  kind get clusters | grep -q "^$1$"
-}
-
-# Create a KIND cluster
 create_cluster() {
-  local env="$1"
-  local cluster_name="${env}-cluster"
-  local config_file="${SCRIPT_DIR}/clusters/${env}-cluster-config.yaml"
-
-  # Check if the cluster already exists
-  if cluster_exists "$cluster_name"; then
-    if [[ "$FORCE_RECREATE" == "true" ]]; then
-      log "Deleting existing $cluster_name cluster..."
-      kind delete cluster --name "$cluster_name" || error "Failed to delete cluster $cluster_name"
+  local env="$1" name config kc
+  name="$(cluster_name "${env}")"
+  config="$(config_file "${env}")"
+  kc="$(kubeconfig_file "${env}")"
+  log "${name}: creating (node image ${KIND_NODE_IMAGE%%@*}, Kubernetes ${KUBERNETES_VERSION})"
+  (umask 077 && kind create cluster --name "${name}" --config "${config}" --image "${KIND_NODE_IMAGE}" \
+    --kubeconfig "${kc}" --wait "${TIMEOUT}s") || {
+    fail "${name}: kind create cluster failed"
+    return 1
+  }
+  chmod 600 "${kc}"
+  if ! verify_cluster "${env}" "${TIMEOUT}"; then
+    if [ "${KIND_KEEP_ON_FAILURE:-0}" = 1 ]; then
+      warn "${name}: kept for inspection (KIND_KEEP_ON_FAILURE=1); remove it with kind/teardown-kind.sh ${env}"
     else
-      warn "Cluster $cluster_name already exists. Skipping creation. Use --force to recreate."
-      return 0
+      warn "${name}: deleting the half-created cluster"
+      delete_cluster "${env}" || warn "${name}: could not delete the half-created cluster; run kind/teardown-kind.sh ${env}"
     fi
+    return 1
   fi
-
-  # Check if configuration file exists
-  if [[ ! -f "$config_file" ]]; then
-    error "Cluster config file not found: $config_file"
-  fi
-
-  # Create the cluster
-  log "Creating $cluster_name cluster..."
-  if ! kind create cluster --config "$config_file" --wait 5m; then
-    error "Failed to create $cluster_name cluster"
-  fi
-  
-  # Generate kubeconfig file
-  log "Generating kubeconfig for $cluster_name..."
-  kind get kubeconfig --name "$cluster_name" > "${PARENT_DIR}/${env}-cluster-kubeconfig" || error "Failed to generate kubeconfig"
-  
-  # Generate base64 encoded kubeconfig
-  log "Generating base64-encoded kubeconfig..."
-  if [[ "$OS" == "Mac" ]]; then
-    base64 -i "${PARENT_DIR}/${env}-cluster-kubeconfig" -o "${PARENT_DIR}/${env}-cluster-kubeconfig-base64.txt" || error "Failed to generate base64 kubeconfig"
-  else
-    base64 -w 0 "${PARENT_DIR}/${env}-cluster-kubeconfig" > "${PARENT_DIR}/${env}-cluster-kubeconfig-base64.txt" || error "Failed to generate base64 kubeconfig"
-  fi
-  
-  # Set permissions for kubeconfig files
-  chmod 600 "${PARENT_DIR}/${env}-cluster-kubeconfig" "${PARENT_DIR}/${env}-cluster-kubeconfig-base64.txt"
-
-  # Verify cluster is working
-  log "Verifying $cluster_name cluster is operational..."
-  kubectl --context="kind-$cluster_name" cluster-info || error "Failed to connect to cluster $cluster_name"
-  
-  success "Cluster $cluster_name created and verified successfully."
 }
 
-# Main execution
-main() {
-  check_not_root
-  detect_os
-  install_prerequisites
+status=0
+for env in "${ENVS[@]}"; do
+  name="$(cluster_name "${env}")"
+  kc="$(kubeconfig_file "${env}")"
+  started="${SECONDS}"
 
-  # Determine which environments to create
-  local envs_to_create=()
-  if [[ -n "$TARGET_ENV" ]]; then
-    envs_to_create=("$TARGET_ENV")
+  if "${VERIFY}"; then
+    if ! cluster_exists "${env}"; then fail "${name}: does not exist"; status=1; continue; fi
+    if [ ! -f "${kc}" ]; then fail "${name}: kubeconfig ${kc} is missing (run setup without --verify to re-export it)"; status=1; continue; fi
+    if verify_cluster "${env}" "${VERIFY_WAIT}"; then
+      log "RESULT ${name} unchanged elapsed=$((SECONDS - started))s"
+    else
+      status=1
+    fi
+    continue
+  fi
+
+  if cluster_exists "${env}"; then
+    if "${FORCE}"; then
+      log "${name}: --force, deleting the existing cluster"
+      delete_cluster "${env}" || exit 1
+      create_cluster "${env}" || exit 1
+      log "RESULT ${name} recreated elapsed=$((SECONDS - started))s"
+    else
+      restored=false
+      if [ ! -f "${kc}" ]; then
+        export_kubeconfig "${env}" || { fail "${name}: could not export the kubeconfig"; exit 1; }
+        restored=true
+      fi
+      verify_cluster "${env}" "${TIMEOUT}" || exit 1
+      if "${restored}"; then
+        log "RESULT ${name} kubeconfig-restored elapsed=$((SECONDS - started))s"
+      else
+        log "RESULT ${name} unchanged elapsed=$((SECONDS - started))s"
+      fi
+    fi
   else
-    envs_to_create=("${ENVIRONMENTS[@]}")
+    create_cluster "${env}" || exit 1
+    log "RESULT ${name} created elapsed=$((SECONDS - started))s"
   fi
-  
-  log "Setting up KIND clusters for: ${envs_to_create[*]}"
+done
 
-  # Create each cluster
-  for env in "${envs_to_create[@]}"; do
-    create_cluster "$env"
-  done
-  
-  # Switch to dev cluster by default
-  if [[ ${#envs_to_create[@]} -gt 0 ]] && (cluster_exists "dev-cluster" || [[ "${envs_to_create[0]}" == "dev" ]]); then
-    log "Switching to dev-cluster context..."
-    kubectl config use-context kind-dev-cluster
-  fi
-  
-  success "KIND cluster setup complete!"
-  log "Kubeconfig files are available at:"
-  for env in "${envs_to_create[@]}"; do
-    echo "  - ${env}-cluster-kubeconfig"
-  done
-  log "Base64 encoded kubeconfig files for GitHub Actions are available at:"
-  for env in "${envs_to_create[@]}"; do
-    echo "  - ${env}-cluster-kubeconfig-base64.txt"
-  done
-}
-
-# Run the script
-main "$@"
+exit "${status}"

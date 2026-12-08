@@ -216,9 +216,9 @@ infrastructure-repo/
 1. **KIND cluster issues**
 
    ```bash
-   # Restart a cluster
-   kind delete cluster --name dev-cluster
-   ./kind/setup-kind.sh dev
+   # Check, then re-create a cluster (kubeconfigs live in .kube/, see docs/kind-clusters.md)
+   ./kind/setup-kind.sh --verify dev
+   ./kind/setup-kind.sh --force dev
    ```
 
 2. **Registry connectivity**
