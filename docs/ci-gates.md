@@ -47,8 +47,8 @@ same or the previous line; waivers are reviewed like code.
 So the baseline can only shrink. Every entry needs a finding ID from `specs/000-sdd-bootstrap/baseline.md`
 (`UNTRIAGED` fails the run). `rule-findings.txt` maps rules to finding IDs; `--update-baseline` rewrites the
 baseline from the current failures (review the diff by hand).
-Secrets: `.gitleaksignore` holds fingerprints of findings that live in public history; never add one for a secret that is
-still valid (rotate it first).
+Secrets: the history is clean since the rewrite of 2026-12-08 (`docs/security/history-rewrite-2026-12-08.md`) and `.gitleaksignore`
+is empty. Never add a fingerprint for a secret that is still valid: rotate it first and rewrite the history.
 
 ## Exclusions (single place: `EXCLUDES` in `scripts/ci/quality_gates.py`)
 `.specify/`, `.opencode/`, `.tools/`, `actions-runner/`, `scripts/ci/tests/fixtures/`, `specs/`, plus everything git ignores.

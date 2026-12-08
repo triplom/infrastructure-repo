@@ -1,6 +1,6 @@
 # Baseline analysis — push-based repository (as-is at `thesis-v14-pre-remediation`)
 
-Commit analysed: `0133991` (main, 2026-03-24), identical to tag `thesis-v13-baseline`.
+Commit analysed: `86db1b4` (main, 2026-03-24), identical to tag `thesis-v13-baseline`.
 Method: manual read of workflows, scripts, manifests (spec-kit brownfield step 2). Every statement
 below was verified against the files at that commit. "Audit" refers to the thesis v13 audit report
 (sections in the umbrella issue "T12 Final audit").
@@ -43,7 +43,7 @@ _Findings P-15 to P-20 were added by spec 001 (first run of the quality gates on
 
 | ID | Finding | Principle | Addressed by |
 |---|---|---|---|
-| P-15 | **Secrets in public git history**: a classic GitHub token in `infrastructure/github-registry/github-setup.sh` (commit `fbec5e9`, 2025-06-09; removed in `eb30a34`) and KIND kubeconfig client private keys in `dev/qa/prod-cluster-kubeconfig` (8 occurrences in commits `22ed9d2`, `69670b1`, `ae88cd5`, `8bfcdc4`, 2025-04-23, on `main` and the `update-app-image` branch; files removed in `018f254`). The current tree is clean (gitleaks). The owner's local clone masks some of them with `git replace` refs, which are not pushed | V | owner action (revoke token), issue, spec 004 |
+| P-15 | **Secrets in public git history** (remediated 2026-12-08, see `docs/security/history-rewrite-2026-12-08.md`): a classic GitHub token in `infrastructure/github-registry/github-setup.sh` (2025-06-09, removed the same day) and KIND kubeconfig client private keys in `dev/qa/prod-cluster-kubeconfig` (8 occurrences, 2025-04-23, on `main` and the `update-app-image` branch). The history was rewritten and the branch deleted; the old commits stay reachable by SHA through `refs/pull/*` until GitHub Support purges them, so the credentials count as compromised and the owner must revoke them | V | history rewrite (done), owner action (revoke), issue #12, spec 004 |
 | P-16 | **All 12 application overlays fail `kustomize build`** (kustomize 5.8.3 and the one embedded in kubectl 1.31): `configMapGenerator` with `behavior: merge` for `<app>-config`, which the base does not define. The push CD cannot render them; `simulation mode` / `|| true` hide it | III, VI | 003, 005 |
 | P-17 | 45 YAML files fail yamllint (mostly no newline at end of file) | VI | opportunistic, ratchet (spec 001) |
 | P-18 | shellcheck SC2337 in `kind/setup-kind.sh` and `infrastructure/github-registry/setup-registry.sh` | IV, VI | 002, 003 |

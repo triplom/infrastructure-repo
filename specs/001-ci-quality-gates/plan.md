@@ -93,8 +93,9 @@ repository can copy the files unchanged.
 - **D3 Helm 3.x**: charts target Helm 3 (`helm-v3.22.2`); Helm 4 changes are out of scope.
 - **D4 kubeconform schemas**: default Kubernetes schemas for the pinned minor plus the datreeio CRDs catalog pinned to
   a commit (so ArgoCD, cert-manager and Prometheus CRDs validate); a missing schema fails the gate.
-- **D5 gitleaks**: history and worktree are both scanned because the repository is public; findings in history that
-  cannot be rewritten are recorded as fingerprints in `.gitleaksignore` with a finding note.
+- **D5 gitleaks**: history and worktree are both scanned because the repository is public; a finding in history
+  is fixed by rewriting the history (done on 2026-12-08, `docs/security/history-rewrite-2026-12-08.md`); `.gitleaksignore` is
+  empty and must stay empty for any secret that is still valid.
 - **D6 Smoke scope**: every kustomization directory under `apps/` and `templates/` (bases and overlays; core kinds only);
   CRD-based infrastructure overlays are covered by kubeconform. Namespaces are created in the throwaway cluster before the server-side dry run.
 - **D7 No fork secrets**: gates need no secrets, so pull requests from forks run the same checks.
@@ -104,7 +105,7 @@ repository can copy the files unchanged.
   manifest; they are skipped (and covered by kubeconform) while every other rejection in the same file still fails the target.
 
 ## Baseline results
-Run on branch `001-ci-quality-gates` (base `main` @ `3cef064`), 2026-12-07, host WSL2, tools from `versions.env`:
+Run on branch `001-ci-quality-gates` (base `main` @ `dd7cef6`), 2026-12-07, host WSL2, tools from `versions.env`:
 `python3 scripts/ci/quality_gates.py --no-ratchet` (raw) and `scripts/ci/kind-smoke.sh --no-ratchet`.
 
 | Gate | Targets | Failing (raw) | Finding(s) | Notes |
@@ -112,7 +113,7 @@ Run on branch `001-ci-quality-gates` (base `main` @ `3cef064`), 2026-12-07, host
 | shellcheck | 9 | 2 | P-18 | SC2337 in `kind/setup-kind.sh`, `setup-registry.sh` |
 | actionlint | 5 | 2 | P-19 | SC2086 info in `deploy-apps.yaml`, `promote-apps.yaml` |
 | yamllint | 83 | 45 | P-17 | formatting, mostly missing final newline |
-| gitleaks | 1 (history + worktree) | history: 9 findings (all refs) | P-15 | worktree of tracked files clean; the 9 history findings are fingerprinted in `.gitleaksignore` |
+| gitleaks | 1 (history + worktree) | 0 (history rewritten on 2026-12-08; 9 findings before) | P-15 | history and worktree clean; `.gitleaksignore` empty |
 | kustomize | 29 | 12 | P-16 | all `apps/*/overlays/*` fail (`behavior: merge` without base ConfigMap) |
 | kubeconform | 17 | 0 | - | CRDs (cert-manager, Prometheus) validate through the pinned catalog |
 | helm | 0 | 0 | - | no charts in this repository |
@@ -122,9 +123,7 @@ Run on branch `001-ci-quality-gates` (base `main` @ `3cef064`), 2026-12-07, host
 Known-failure baseline: 104 entries, every entry with a finding ID. The ratchet was exercised by hand: fixing a listed
 defect -> run fails (FIXED); adding a new defect -> run fails (FAIL); both revert to OK.
 
-**Security note (P-15):** gitleaks found a classic GitHub token and eight KIND kubeconfig private-key occurrences (4 commits, `main` and the `update-app-image` branch) in the
-public git history. The local clone has `refs/replace/*` entries (local masking of those commits, never pushed), which hid 4 of them locally; the gate now scans with `GIT_NO_REPLACE_OBJECTS=1` so it sees what the public remote has. The token is no longer in the tree (removed the same day it was added). It must be revoked if it
-still exists; history rewriting is an owner decision because it would invalidate commit SHAs cited by tags and the thesis.
+**Security note (P-15):** the first gate run found secrets in the public history. They were removed by a history rewrite on 2026-12-08 (`docs/security/history-rewrite-2026-12-08.md`). The gate scans with `GIT_NO_REPLACE_OBJECTS=1` so it sees what the public remote has, and `.gitleaksignore` is empty. Old commits stay reachable by SHA through `refs/pull/*` until GitHub Support purges them, so the owner must revoke the credentials.
 
 ## Risks
 - Tool or schema-catalog outage -> install/gate failure (mitigation: pinned versions, retry in workflow, cache of `.tools`).
