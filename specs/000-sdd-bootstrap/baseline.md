@@ -50,8 +50,9 @@ _Findings P-15 to P-20 were added by spec 001 (first run of the quality gates on
 | P-19 | shellcheck SC2086 (info) in `run:` steps of `deploy-apps.yaml` and `promote-apps.yaml` | VI | 005 |
 | P-20 | 8 files change the current kubectl context (`kubectl config use-context`): 4 workflows, `Makefile`, `kind/monitoring-stack.sh`, `kind/setup-kind.sh`, `kind/simple-monitoring.sh` | IX | 002, 005, 007 |
 | P-21 | **`kind/setup-kind.sh` is unsafe and not reproducible**: installs Docker, kubectl, kind (v0.20.0, while 0.27.0 is in use) and Helm (`get-helm-3` from `main`) with `sudo` from unpinned sources; writes `<env>-cluster-kubeconfig` and base64 copies into the repository root (the root cause of P-15); `kind create cluster` without `--kubeconfig` rewrites `~/.kube/config`; `--wait` returns while workers are still `NotReady` (probe 2026-12-08); an existing cluster of the same name is skipped even if broken | I, V, IV, IX | 002 |
+| P-22 | CI warning on every run (observed 2026-12-08): `actions/checkout@v4` and `actions/upload-artifact@v4` target Node.js 20, which GitHub is deprecating (forced to Node 24); the actions are pinned by major version only | I | 001 follow-up (bump when pinning actions) |
 
-_Finding P-21 was added by spec 002 (2026-12-08)._
+_Finding P-21 was added by spec 002 (2026-12-08); P-22 was observed in the first CI run of spec 002._
 
 ## Verification baseline (to be re-run as the first task of each spec)
 - `kustomize build` for every overlay; `actionlint`; `shellcheck`; `yamllint` with the repo config

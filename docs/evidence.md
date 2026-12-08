@@ -20,6 +20,8 @@ thesis without a row in a `figure-map.md` that points to raw data is not allowed
 | `env-manifest.json` | host, Docker, tool versions, pins, git commit, node image | `scripts/evidence/env_manifest.py` |
 | `tables.md` | thesis-ready Markdown tables with caption and source file | a generator script reading the raw files |
 | `screenshots/*.png` | terminal captures and UI screenshots | `scripts/evidence/term_shot.py`; Playwright for UIs |
+| `screenshots/README.md` | what each image shows, URL or command, capture time, redactions | by hand |
+| `ci/run.json`, `ci/*.log` | a CI run of the same code: jobs, results, durations, job log | `gh run view --json ...` and `gh run view --job ... --log` |
 | `figure-map.md` | each artefact, its thesis location and the claim it supports | written by hand, reviewed with the thesis issue |
 | `SHA256SUMS` | checksum of every file above | `sha256sum`, written last |
 
@@ -34,8 +36,15 @@ thesis without a row in a `figure-map.md` that points to raw data is not allowed
    `host.csv` show the memory and load at each phase.
 5. **Screenshots.** Terminal output: render the log with `scripts/evidence/term_shot.py` (deterministic, no date, needs Pillow).
    Web UIs (ArgoCD, Grafana, GitHub Actions): headless browser at 1600x900, light theme, one subject per image, named
-   `<spec>-<subject>-<NN>.png`. `screenshots/README.md` lists, per image, what it shows, the URL or command, the capture time and any redaction.
+   `<subject>-<NN>.png` (the directory already names the spec). `screenshots/README.md` lists, per image, what it shows, the URL or command, the capture time and any redaction.
 6. **Figure map.** `figure-map.md` has one row per artefact: file, thesis location (chapter and section, figure, table or appendix), claim.
+
+## CI evidence
+
+When a spec adds a CI job, keep the evidence of one passing run on a GitHub-hosted runner in `ci/`: `run.json` (commit, jobs,
+results, start and end times; no actor), the job log (`gh run view --job <id> --log`; secrets are masked by GitHub, scan before
+committing) and a screenshot of the run page (`screenshots/ci-run-01.png`, anonymous view). Say in `figure-map.md` which commit
+the CI run tested.
 
 ## Commands (spec 002)
 

@@ -8,6 +8,7 @@ usage: lifecycle_tables.py EVIDENCE_DIR
 """
 import collections
 import csv
+import datetime
 import json
 import pathlib
 import sys
@@ -117,6 +118,17 @@ def main(d):
             ["Generated (UTC)", m.get("generated_utc")],
         ]
         add("Environment of the run.", table(["Item", "Value"], rows), "`env-manifest.json`")
+
+    ci = d / "ci" / "run.json"
+    if ci.exists():
+        run = json.loads(ci.read_text())
+        rows = []
+        for j in run["jobs"]:
+            s = datetime.datetime.fromisoformat(j["started_utc"].replace("Z", "+00:00"))
+            e = datetime.datetime.fromisoformat(j["completed_utc"].replace("Z", "+00:00"))
+            rows.append([j["name"], j["conclusion"], int((e - s).total_seconds())])
+        add(f"CI run on a GitHub-hosted runner (`ubuntu-latest`) for commit `{run['commit'][:7]}` ({run['event']}); jobs run partly in parallel.",
+            table(["Job", "Result", "Seconds"], rows), "`ci/run.json`")
 
     (d / "tables.md").write_text("\n".join(parts))
     print(f"wrote tables.md in {d.name}/ ({n} tables)")

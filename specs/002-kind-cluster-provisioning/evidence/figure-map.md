@@ -13,6 +13,9 @@ typed here: each claim refers to a table or file that was generated from raw dat
 | `tables.md`, Table 5 (container IDs) | Appendix A.1 | Idempotency: a re-run and a kubeconfig re-export leave every container unchanged; `--force` replaces only the named cluster. |
 | `tables.md`, Table 6 (environment) | Ch. 4 §4.x environment; Appendix A.1 | Exact versions and host of the run (see also `env-manifest.json`); the commit has no modified tracked file. |
 | `screenshots/lifecycle-01.png` to `lifecycle-03.png` | Appendix A.1 (figure: output of the provisioning test) | Terminal rendering of `lifecycle.log`; the log is the evidence, the images are presentation. |
+| `screenshots/ci-run-01.png`, `ci/run.json`, `tables.md` Table 7 | Ch. 5 §5.2.1 (CI); Appendix A.1 | The same lifecycle test passes on a GitHub-hosted runner within the time shown (Table 7). The CI run tested commit `32bed96` (code identical to the evidence commit; later commits add only evidence files and evidence tooling). The hosted runner's node memory is lower than on the local host (see `ci/kind-lifecycle.log`, `MEASURE`): footprints are not comparable across hosts. |
+| `ci/kind-lifecycle.log` | Appendix A.1 (cited, not printed) | Job log of that CI run; secrets are masked by GitHub and the file was scanned before committing. |
+| `screenshots/README.md` | Appendix E | What each image shows, where it came from, when and with which redactions. |
 | `lifecycle.log` | Appendix A.1 (cited, not printed) | Complete transcript including every check. |
 | `checks.tsv`, `timings.csv`, `resources.csv`, `host.csv`, `containers.tsv` | Data availability statement (Ch. 4; Appendix E) | Raw data behind Tables 1 to 5. |
 | `env-manifest.json` | Ch. 4 §4.x environment | Host, Docker, tool versions, pins and commit of the run. |
