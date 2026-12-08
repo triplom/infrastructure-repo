@@ -35,6 +35,9 @@
 - [x] T021 `scripts/evidence/env_manifest.py`, `lifecycle_tables.py`, `term_shot.py`; `lifecycle.sh --evidence/--settle/--other` records transcript, checks, timings, resources, host memory, container IDs
 - [x] T022 Makefile target `kind-evidence`
 
+## Phase 6c: Gaps found by the analysis (see `checklists/requirements.md`)
+- [x] T023 [US1][US2] Lifecycle tests for the scenarios that had none: remote Docker endpoint (US1.4), unwritable kubeconfig directory, kind at another version than the pin, a cluster that fails verification right after creation is deleted or kept (US2.5)
+
 ## Phase 7: Verification and delivery
 - [ ] T015 Evidence run from a clean committed tree, one repository after the other: `make kind-evidence OTHER=<other repo>` (all three clusters, 60 s idle sample); review `evidence/` (transcript, CSV/TSV, manifest, `tables.md`, screenshots, `SHA256SUMS`) and write `figure-map.md`
 - [ ] T016 Ratchet: run the gates, remove the fixed entries with `--update-baseline` (review the diff by hand), record the new counts in `evidence.md`; `make test` passes

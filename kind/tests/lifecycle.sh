@@ -350,7 +350,7 @@ check "teardown with nothing to delete exits 0" same "${RC}" 0
 check "the user kubeconfig (sandbox HOME/.kube/config) is byte-identical" same "${KUBE_BEFORE}" "$(kube_sha)"
 check "the real ~/.kube/config is byte-identical" same "${REAL_SHA_BEFORE}" "$(real_sha)"
 
-step "8. a busy port is refused before anything is created"
+step "8. pre-flight failures are refused before anything is created (exit 2)"
 python3 -c "
 import socket, time
 s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -362,8 +362,33 @@ check "busy API port: setup exits 2" same "${RC}" 2
 check "busy API port: message names the port" out_has "$(api_port "${E1}")"
 check "busy API port: no container was created" no_containers "${E1}"
 stop_listener
+run env DOCKER_HOST=tcp://127.0.0.1:2375 "${SETUP}" "${E1}"
+check "remote Docker endpoint: setup exits 2" same "${RC}" 2
+check "remote Docker endpoint: message says not a local socket" out_has "not a local socket"
+check "remote Docker endpoint: no container was created" no_containers "${E1}"
+run env KIND_KUBECONFIG_DIR=/proc/lifecycle-cannot-create/kube "${SETUP}" "${E1}"
+check "unwritable kubeconfig directory: setup exits 2" same "${RC}" 2
+check "unwritable kubeconfig directory: message says cannot create" out_has "cannot create"
+check "unwritable kubeconfig directory: no container was created" no_containers "${E1}"
+sed -E "s/^KIND_VERSION=.*/KIND_VERSION=0.99.0/" "${REPO}/versions.env" >"${TMP}/versions-other-kind.env"
+KIND_VERSIONS_FILE="${TMP}/versions-other-kind.env" run "${SETUP}" "${E1}"
+check "kind at another version than the pin: setup exits 2" same "${RC}" 2
+check "kind at another version than the pin: message names the pin" out_has "kind is not v0.99.0"
+check "kind at another version than the pin: no container was created" no_containers "${E1}"
 
-step "9. re-create from zero and tear down again"
+step "9. a cluster that fails verification right after creation is removed (or kept on request)"
+KIND_VERSIONS_FILE="${TMP}/versions-other-k8s.env" run "${SETUP}" "${E1}"
+check "failed verification: setup exits 1" same "${RC}" 1
+check "failed verification: message names the kubelet" out_has "kubelet"
+check "failed verification: the half-created cluster was deleted" no_containers "${E1}"
+check "failed verification: no kubeconfig left behind" bash -c "[ ! -e '$(kc "${E1}")' ]"
+KIND_KEEP_ON_FAILURE=1 KIND_VERSIONS_FILE="${TMP}/versions-other-k8s.env" run "${SETUP}" "${E1}"
+check "KIND_KEEP_ON_FAILURE=1: setup exits 1" same "${RC}" 1
+check "KIND_KEEP_ON_FAILURE=1: the cluster was kept for inspection" three_containers "${E1}"
+run "${TEARDOWN}" "${E1}"
+check "kept cluster is removed by teardown" no_containers "${E1}"
+
+step "10. re-create from zero and tear down again"
 run "${SETUP}" "${ENVS[@]}"
 record_elapsed "recreate-from-zero"
 check "re-create exits 0" same "${RC}" 0
@@ -374,7 +399,7 @@ check "final teardown exits 0" same "${RC}" 0
 for e in "${ENVS[@]}"; do check "${e}: no container left" no_containers "${e}"; done
 OWNED=0
 
-step "10. the user's kubeconfig was never touched"
+step "11. the user's kubeconfig was never touched"
 check "the user kubeconfig (sandbox HOME/.kube/config) is byte-identical" same "${KUBE_BEFORE}" "$(kube_sha)"
 check "the real ~/.kube/config is byte-identical" same "${REAL_SHA_BEFORE}" "$(real_sha)"
 check "current kubectl context is unchanged (${CTX_BEFORE})" same "${CTX_BEFORE}" "$(current_ctx)"

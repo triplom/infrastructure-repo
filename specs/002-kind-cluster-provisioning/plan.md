@@ -134,6 +134,13 @@ shellcheck), `kind/clusters/*.yaml` (yamllint, no newline at end of file).
 Makefile entries (IX-use-context, IV-masked-failure) disappear only if no other instance remains in the Makefile: the `deploy` target also
 runs `use-context` and is left to spec 005. The exact numbers are recorded in `evidence.md` after the run.
 
+## Impact on other scripts (follow-ups, outside this spec)
+The clusters are no longer registered in `~/.kube/config`, so a script that expects the context `kind-<env>-cluster` there stops
+working until its own spec moves it to `--kubeconfig` (found with `git grep`):
+`kind/monitoring-stack.sh`, `kind/simple-monitoring.sh`, the `deploy` target of the Makefile and `infrastructure/github-registry/github-setup.sh`
+(specs 004, 005, 007). The workflows read their kubeconfig from the `KUBECONFIG` secret and are not affected by this spec; spec 004
+replaces that secret by one credential per cluster. The pull request description states this behaviour change.
+
 ## Risks
 - Docker or kind behaviour differs on the hosted runner (cgroup, IPv6) -> the CI job is the proof; failures there are findings, not skipped.
 - Nine nodes plus later platform components may exceed 16 GB -> memory is measured here (SC-001); the answer feeds spec 010 and 013.

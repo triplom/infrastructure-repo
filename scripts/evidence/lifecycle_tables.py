@@ -76,7 +76,9 @@ def main(d):
             t[0] += a[0]; t[1] += a[1]; t[2] += a[2]
         if len({e for (_s, e) in agg}) > 1:
             rows += [[f"**{s}**", "**all**", t[0], f"{t[1]:.1f}", f"{t[2]:.0f}"] for s, t in totals.items()]
-        add("Resource use of the KIND node containers (`docker stats --no-stream`; the decoy cluster is excluded).",
+        add("Resource use of the KIND node containers (`docker stats --no-stream`; the decoy cluster is excluded). Clusters only, no platform "
+            "components yet. CPU is one instantaneous snapshot per node and therefore noisy; memory is the stable figure. The experiment "
+            "harness samples continuously.",
             table(["Sample", "Environment", "Nodes", "CPU (% of one core)", "Memory (MiB)"], rows), "`resources.csv`")
 
     host = read_csv(d / "host.csv")
