@@ -57,3 +57,6 @@ actions-runner/
 .env
 .path
 .github/workflows/.env
+# CI quality gates: hermetic tool cache and reports (spec 001)
+.tools/
+!versions.env

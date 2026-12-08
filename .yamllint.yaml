@@ -1,0 +1,13 @@
+# Aligned with .pre-commit-config.yaml: extends relaxed, 120 columns.
+extends: relaxed
+rules:
+  line-length:
+    max: 120
+ignore: |
+  .tools/
+  .specify/
+  .opencode/
+  actions-runner/
+  scripts/ci/tests/fixtures/
+  specs/
+  **/templates/

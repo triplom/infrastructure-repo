@@ -1,0 +1,13 @@
+# Default gitleaks rules plus an allowlist for test fixtures. The secret fixture is generated at run time
+# by `quality_gates.py --self-test` into a temp directory, so no secret-like string is committed.
+title = "infrastructure-repo gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "self-test fixtures and spec documents (no secrets by construction)"
+paths = [
+  '''scripts/ci/tests/fixtures/''',
+  '''^specs/''',
+]

@@ -1,4 +1,4 @@
-.PHONY: setup setup-monitoring deploy clean test help
+.PHONY: setup setup-monitoring deploy clean gates test help
 
 # Setup all environments
 setup:
@@ -26,11 +26,13 @@ clean:
 	kind delete cluster --name qa-cluster || true
 	kind delete cluster --name prod-cluster || true
 
-# Run tests
-test:
-	@echo "🧪 Running tests..."
-	cd apps/app1 && python -m pytest || echo "No tests found"
-	cd apps/app2 && python -m pytest || echo "No tests found"
+# Install the pinned tools and run all quality gates (constitution principle VI)
+gates:
+	./scripts/ci/install-tools.sh gates
+	python3 scripts/ci/quality_gates.py
+
+# Tests = quality gates. Failures are never masked. No application unit tests exist yet (documented gap, spec 001).
+test: gates
 
 # Show help
 help:
@@ -38,6 +40,7 @@ help:
 	@echo "  setup           - Setup all KIND clusters"
 	@echo "  setup-monitoring- Setup simple monitoring"
 	@echo "  deploy          - Deploy apps to dev"
-	@echo "  test            - Run app tests"
+	@echo "  gates           - Install pinned tools and run the quality gates"
+	@echo "  test            - Same as gates (no application unit tests yet)"
 	@echo "  clean           - Clean up clusters"
 	@echo "  help            - Show this help"

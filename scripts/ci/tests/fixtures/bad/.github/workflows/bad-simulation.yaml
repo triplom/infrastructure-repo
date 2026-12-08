@@ -1,0 +1,13 @@
+name: simulation
+on: [push]
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          if [ -z "${KUBECONFIG_SECRET}" ]; then
+            echo "KUBECONFIG secret not set -- simulation mode"
+            exit 0
+          fi
