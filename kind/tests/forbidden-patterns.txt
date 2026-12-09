@@ -1,0 +1,13 @@
+# Extended regular expressions that must not appear (outside comments) in kind/setup-kind.sh, kind/teardown-kind.sh and
+# kind/lib/common.sh. One per line; read by kind/tests/static-checks.sh. Kept in a data file so the patterns themselves
+# are not mistaken for violations by the constitution-lint gate.
+\bsudo\b
+\bapt(-get)?[[:space:]]
+\|\|[[:space:]]*true
+use-context
+set-context
+releases/latest
+stable\.txt
+\bcurl\b
+\bwget\b
+\bbase64\b

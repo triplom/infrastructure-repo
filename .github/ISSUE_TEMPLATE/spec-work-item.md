@@ -15,3 +15,6 @@ labels: sdd
 ## Baseline findings addressed (IDs from `specs/000-sdd-bootstrap/baseline.md`)
 
 ## Thesis impact (chapter / appendix / figure)
+
+## Evidence to produce (docs/evidence.md)
+Which bootstraps, deployments, tests and metrics of this spec go into the thesis, and as what (table, figure, screenshot, appendix)?

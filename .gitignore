@@ -38,6 +38,7 @@ downloads/
 eggs/
 .eggs/
 lib/
+!kind/lib/
 lib64/
 parts/
 sdist/

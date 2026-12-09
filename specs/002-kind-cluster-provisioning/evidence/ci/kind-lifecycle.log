@@ -1,0 +1,237 @@
+kind-lifecycle	Set up job	﻿2026-12-08T12:22:48.0998849Z Current runner version: '2.338.2'
+kind-lifecycle	Set up job	2026-12-08T12:22:48.1020005Z ##[group]Runner Image Provisioner
+kind-lifecycle	Set up job	2026-12-08T12:22:48.1020722Z Hosted Compute Agent
+kind-lifecycle	Set up job	2026-12-08T12:22:48.1021570Z Version: 20261111.635
+kind-lifecycle	Set up job	2026-12-08T12:22:48.1022140Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+kind-lifecycle	Set up job	2026-12-08T12:22:48.1022731Z Build Date: 2026-11-11T01:49:01Z
+kind-lifecycle	Set up job	2026-12-08T12:22:48.1023344Z Worker ID: {e79f93c7-a9be-40ba-8a09-b94d7df3a095}
+kind-lifecycle	Set up job	2026-12-08T12:22:48.1023922Z Region: westus2
+kind-lifecycle	Set up job	2026-12-08T12:22:48.1024362Z Cloud: Azure
+kind-lifecycle	Set up job	2026-12-08T12:22:48.1024886Z ##[endgroup]
+kind-lifecycle	Set up job	2026-12-08T12:22:48.1026290Z ##[group]Operating System
+kind-lifecycle	Set up job	2026-12-08T12:22:48.1026849Z Ubuntu
+kind-lifecycle	Set up job	2026-12-08T12:22:48.1027298Z 26.04.1
+kind-lifecycle	Set up job	2026-12-08T12:22:48.1027739Z LTS
+kind-lifecycle	Set up job	2026-12-08T12:22:48.1028240Z ##[endgroup]
+kind-lifecycle	Set up job	2026-12-08T12:22:48.1028692Z ##[group]Runner Image
+kind-lifecycle	Set up job	2026-12-08T12:22:48.1029212Z Image: ubuntu-26.04
+kind-lifecycle	Set up job	2026-12-08T12:22:48.1029711Z Version: 20261129.15.1
+kind-lifecycle	Set up job	2026-12-08T12:22:48.1030560Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+kind-lifecycle	Set up job	2026-12-08T12:22:48.1032318Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+kind-lifecycle	Set up job	2026-12-08T12:22:48.1033129Z ##[endgroup]
+kind-lifecycle	Set up job	2026-12-08T12:22:48.1034062Z ##[group]GITHUB_TOKEN Permissions
+kind-lifecycle	Set up job	2026-12-08T12:22:48.1035879Z Contents: read
+kind-lifecycle	Set up job	2026-12-08T12:22:48.1036406Z Metadata: read
+kind-lifecycle	Set up job	2026-12-08T12:22:48.1036873Z ##[endgroup]
+kind-lifecycle	Set up job	2026-12-08T12:22:48.1038558Z Secret source: Actions
+kind-lifecycle	Set up job	2026-12-08T12:22:48.1039339Z Cache mode: write
+kind-lifecycle	Set up job	2026-12-08T12:22:48.1040297Z Prepare workflow directory
+kind-lifecycle	Set up job	2026-12-08T12:22:48.1297843Z Prepare all required actions
+kind-lifecycle	Set up job	2026-12-08T12:22:48.1338481Z Getting action download info
+kind-lifecycle	Set up job	2026-12-08T12:22:48.4491969Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+kind-lifecycle	Set up job	2026-12-08T12:22:48.9428004Z Complete job name: kind-lifecycle
+kind-lifecycle	Checkout	﻿2026-12-08T12:22:49.0097001Z ##[group]Run actions/checkout@v4
+kind-lifecycle	Checkout	2026-12-08T12:22:49.0097707Z with:
+kind-lifecycle	Checkout	2026-12-08T12:22:49.0098089Z   repository: triplom/infrastructure-repo
+kind-lifecycle	Checkout	2026-12-08T12:22:49.0101464Z   token: ***
+kind-lifecycle	Checkout	2026-12-08T12:22:49.0101833Z   ssh-strict: true
+kind-lifecycle	Checkout	2026-12-08T12:22:49.0102206Z   ssh-user: git
+kind-lifecycle	Checkout	2026-12-08T12:22:49.0102576Z   persist-credentials: true
+kind-lifecycle	Checkout	2026-12-08T12:22:49.0102979Z   clean: true
+kind-lifecycle	Checkout	2026-12-08T12:22:49.0103349Z   sparse-checkout-cone-mode: true
+kind-lifecycle	Checkout	2026-12-08T12:22:49.0103774Z   fetch-depth: 1
+kind-lifecycle	Checkout	2026-12-08T12:22:49.0104200Z   fetch-tags: false
+kind-lifecycle	Checkout	2026-12-08T12:22:49.0104574Z   show-progress: true
+kind-lifecycle	Checkout	2026-12-08T12:22:49.0104983Z   lfs: false
+kind-lifecycle	Checkout	2026-12-08T12:22:49.0105323Z   submodules: false
+kind-lifecycle	Checkout	2026-12-08T12:22:49.0105684Z   set-safe-directory: true
+kind-lifecycle	Checkout	2026-12-08T12:22:49.0106092Z   allow-unsafe-pr-checkout: false
+kind-lifecycle	Checkout	2026-12-08T12:22:49.0106678Z ##[endgroup]
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8177713Z Syncing repository: triplom/infrastructure-repo
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8179701Z ##[group]Getting Git version info
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8180465Z Working directory is '/home/runner/work/infrastructure-repo/infrastructure-repo'
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8181700Z [command]/usr/bin/git version
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8513498Z git version 2.56.1
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8530410Z ##[endgroup]
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8541959Z Temporarily overriding HOME='/home/runner/work/_temp/8685c7d5-a2fa-44d4-8b8d-7afa2a5a0d60' before making global git config changes
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8543167Z Adding repository directory to the temporary git global config as a safe directory
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8546565Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo/infrastructure-repo
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8617501Z Deleting the contents of '/home/runner/work/infrastructure-repo/infrastructure-repo'
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8621926Z ##[group]Initializing the repository
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8625941Z [command]/usr/bin/git init /home/runner/work/infrastructure-repo/infrastructure-repo
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8714938Z hint: Using 'master' as the name for the initial branch. This default branch name
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8716639Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8718159Z hint: to use in all of your new repositories, which will suppress this warning,
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8719732Z hint: call:
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8720467Z hint:
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8721487Z hint: 	git config --global init.defaultBranch <name>
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8722555Z hint:
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8723616Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8725119Z hint: 'development'. The just-created branch can be renamed via this command:
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8726315Z hint:
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8727023Z hint: 	git branch -m <name>
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8727860Z hint:
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8728927Z hint: Disable this message with "git config set advice.defaultBranchName false"
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8730706Z Initialized empty Git repository in /home/runner/work/infrastructure-repo/infrastructure-repo/.git/
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8736583Z [command]/usr/bin/git remote add origin https://github.com/triplom/infrastructure-repo
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8783652Z ##[endgroup]
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8784810Z ##[group]Disabling automatic garbage collection
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8786720Z [command]/usr/bin/git config --local gc.auto 0
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8817593Z ##[endgroup]
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8818690Z ##[group]Setting up auth
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8823125Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+kind-lifecycle	Checkout	2026-12-08T12:22:49.8858914Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+kind-lifecycle	Checkout	2026-12-08T12:22:50.1876769Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+kind-lifecycle	Checkout	2026-12-08T12:22:50.1907171Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+kind-lifecycle	Checkout	2026-12-08T12:22:50.2137512Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+kind-lifecycle	Checkout	2026-12-08T12:22:50.2167673Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+kind-lifecycle	Checkout	2026-12-08T12:22:50.2393966Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+kind-lifecycle	Checkout	2026-12-08T12:22:50.2427410Z ##[endgroup]
+kind-lifecycle	Checkout	2026-12-08T12:22:50.2428742Z ##[group]Fetching the repository
+kind-lifecycle	Checkout	2026-12-08T12:22:50.2435729Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +eaa3f70f03d6fe28ae566c25ff697c63806066d0:refs/remotes/pull/16/merge
+kind-lifecycle	Checkout	2026-12-08T12:22:50.6198997Z From https://github.com/triplom/infrastructure-repo
+kind-lifecycle	Checkout	2026-12-08T12:22:50.6200283Z  * [new ref]         eaa3f70f03d6fe28ae566c25ff697c63806066d0 -> pull/16/merge
+kind-lifecycle	Checkout	2026-12-08T12:22:50.6202726Z ##[endgroup]
+kind-lifecycle	Checkout	2026-12-08T12:22:50.6203443Z ##[group]Determining the checkout info
+kind-lifecycle	Checkout	2026-12-08T12:22:50.6205146Z ##[endgroup]
+kind-lifecycle	Checkout	2026-12-08T12:22:50.6209896Z [command]/usr/bin/git sparse-checkout disable
+kind-lifecycle	Checkout	2026-12-08T12:22:50.6255694Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+kind-lifecycle	Checkout	2026-12-08T12:22:50.6290779Z ##[group]Checking out the ref
+kind-lifecycle	Checkout	2026-12-08T12:22:50.6293933Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/16/merge
+kind-lifecycle	Checkout	2026-12-08T12:22:50.6440634Z Note: switching to 'refs/remotes/pull/16/merge'.
+kind-lifecycle	Checkout	2026-12-08T12:22:50.6441108Z 
+kind-lifecycle	Checkout	2026-12-08T12:22:50.6441554Z You are in 'detached HEAD' state. You can look around, make experimental
+kind-lifecycle	Checkout	2026-12-08T12:22:50.6442309Z changes and commit them, and you can discard any commits you make in this
+kind-lifecycle	Checkout	2026-12-08T12:22:50.6442885Z state without impacting any branches by switching back to a branch.
+kind-lifecycle	Checkout	2026-12-08T12:22:50.6443182Z 
+kind-lifecycle	Checkout	2026-12-08T12:22:50.6443425Z If you want to create a new branch to retain commits you create, you may
+kind-lifecycle	Checkout	2026-12-08T12:22:50.6443819Z do so (now or later) by using -c with the switch command. Example:
+kind-lifecycle	Checkout	2026-12-08T12:22:50.6444111Z 
+kind-lifecycle	Checkout	2026-12-08T12:22:50.6444228Z   git switch -c <new-branch-name>
+kind-lifecycle	Checkout	2026-12-08T12:22:50.6444609Z 
+kind-lifecycle	Checkout	2026-12-08T12:22:50.6444712Z Or undo this operation with:
+kind-lifecycle	Checkout	2026-12-08T12:22:50.6444869Z 
+kind-lifecycle	Checkout	2026-12-08T12:22:50.6444958Z   git switch -
+kind-lifecycle	Checkout	2026-12-08T12:22:50.6445091Z 
+kind-lifecycle	Checkout	2026-12-08T12:22:50.6445286Z Turn off this advice by setting config variable advice.detachedHead to false
+kind-lifecycle	Checkout	2026-12-08T12:22:50.6445602Z 
+kind-lifecycle	Checkout	2026-12-08T12:22:50.6445904Z HEAD is now at eaa3f70 Merge 32bed9654235e502953ef5bf37760585c921ecba into 7b1b2b1526b733a45324c6b902d4c0741263932a
+kind-lifecycle	Checkout	2026-12-08T12:22:50.6449748Z ##[endgroup]
+kind-lifecycle	Checkout	2026-12-08T12:22:50.6487001Z [command]/usr/bin/git log -1 --format=%H
+kind-lifecycle	Checkout	2026-12-08T12:22:50.6507264Z eaa3f70f03d6fe28ae566c25ff697c63806066d0
+kind-lifecycle	Install pinned tools (SHA-256 verified)	﻿2026-12-08T12:22:50.6709297Z ##[group]Run scripts/ci/install-tools.sh all
+kind-lifecycle	Install pinned tools (SHA-256 verified)	2026-12-08T12:22:50.6709725Z [36;1mscripts/ci/install-tools.sh all[0m
+kind-lifecycle	Install pinned tools (SHA-256 verified)	2026-12-08T12:22:50.6743274Z shell: /usr/bin/bash -e {0}
+kind-lifecycle	Install pinned tools (SHA-256 verified)	2026-12-08T12:22:50.6743578Z ##[endgroup]
+kind-lifecycle	Install pinned tools (SHA-256 verified)	2026-12-08T12:22:50.8690170Z installed shellcheck 0.12.0 (sha256 verified)
+kind-lifecycle	Install pinned tools (SHA-256 verified)	2026-12-08T12:22:50.9728895Z installed actionlint 1.7.12 (sha256 verified)
+kind-lifecycle	Install pinned tools (SHA-256 verified)	2026-12-08T12:22:51.2538971Z installed kustomize 5.8.3 (sha256 verified)
+kind-lifecycle	Install pinned tools (SHA-256 verified)	2026-12-08T12:22:51.3995079Z installed kubeconform 0.8.0 (sha256 verified)
+kind-lifecycle	Install pinned tools (SHA-256 verified)	2026-12-08T12:22:51.5892543Z installed gitleaks 8.30.1 (sha256 verified)
+kind-lifecycle	Install pinned tools (SHA-256 verified)	2026-12-08T12:22:51.8882542Z installed helm 3.22.2 (sha256 verified)
+kind-lifecycle	Install pinned tools (SHA-256 verified)	2026-12-08T12:22:56.0263378Z installed yamllint 1.38.0 (pip, version pinned)
+kind-lifecycle	Install pinned tools (SHA-256 verified)	2026-12-08T12:22:56.3141920Z installed kubectl 1.32.13 (sha256 verified)
+kind-lifecycle	Install pinned tools (SHA-256 verified)	2026-12-08T12:22:56.5443822Z installed kind 0.27.0 (sha256 verified)
+kind-lifecycle	Install pinned tools (SHA-256 verified)	2026-12-08T12:22:56.5444611Z tools directory: /home/runner/work/infrastructure-repo/infrastructure-repo/.tools/bin
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	﻿2026-12-08T12:22:56.5843636Z ##[group]Run kind/tests/lifecycle.sh
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:22:56.5843910Z [36;1mkind/tests/lifecycle.sh[0m
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:22:56.5874532Z shell: /usr/bin/bash -e {0}
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:22:56.5874749Z ##[endgroup]
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:22:58.4897869Z == lifecycle test for: dev (kind v0.27.0, node image kindest/node:v1.32.2)
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:23:46.8750795Z -- 1. decoy cluster (must survive everything below)
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:23:46.8751685Z ok   decoy cluster is running
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:23:46.9132231Z -- 2. create from zero
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:24:33.7734717Z ok   setup exits 0 (took 47s)
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:24:33.7747220Z ok   dev: result line says created
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:24:33.7783307Z ok   dev: kubeconfig exists with mode 600
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:24:33.8116755Z ok   dev: API server is https://127.0.0.1:<port>
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:24:33.8158903Z ok   dev: API port is 6443
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:24:33.8393998Z ok   dev: three node containers
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:24:33.8839992Z ok   dev: three nodes Ready
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:24:33.9305823Z ok   dev: every kubelet is v1.32.2
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:24:33.9912534Z ok   dev: every node container runs the pinned image
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:24:36.0460528Z MEASURE clusters=1 nodes=3 seconds=47 node_memory_mib=660
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:24:36.0461436Z -- 3. idempotent re-run
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:24:36.5489496Z ok   re-run exits 0
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:24:36.5505275Z ok   dev: result line says unchanged
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:24:36.5743735Z ok   dev: container IDs identical
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:24:37.0063713Z ok   --verify exits 0 on healthy clusters
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:24:37.0064328Z -- 4. broken and mismatching clusters are reported, not skipped
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:24:37.8552704Z ok   stopped node: setup exits 1
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:24:37.8570769Z ok   stopped node: message names the node
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:24:37.8810694Z ok   stopped node: nothing was changed
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:24:38.2098092Z ok   node becomes Ready again
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:24:38.5609296Z ok   other node image pinned: setup exits 1
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:24:38.5624943Z ok   other node image pinned: message says node image
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:24:38.5861032Z ok   other node image pinned: nothing was changed
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:24:39.0259278Z ok   other Kubernetes version pinned: setup exits 1
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:24:39.0275120Z ok   other Kubernetes version pinned: message names kubelet
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:24:39.5119714Z ok   after repair: setup exits 0 and reports unchanged
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:24:39.5120486Z -- 5. --force recreates only the named environment
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:26.2472885Z ok   --force exits 0
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:26.2488556Z ok   dev: result line says recreated
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:26.2774550Z ok   dev: containers were replaced
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:26.3220974Z ok   dev: three nodes Ready
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:26.3451931Z -- 6. deleted kubeconfig is re-exported without re-creating the cluster
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:27.1890883Z ok   setup exits 0
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:27.1906829Z ok   result line says kubeconfig-restored
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:27.1942302Z ok   kubeconfig is back with mode 600
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:27.2201884Z ok   container IDs identical
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:27.2202317Z -- 7. teardown removes only the experiment clusters
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:27.2339880Z ok   teardown of an unknown name exits 2
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:31.6850003Z ok   teardown exits 0
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:31.6972928Z ok   dev: no container left
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:31.6994233Z ok   dev: kubeconfig removed
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:31.7007446Z ok   dev: result line says deleted
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:31.7147409Z ok   decoy cluster is still running
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:31.8646612Z ok   teardown with nothing to delete exits 0
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:31.8683123Z ok   the user kubeconfig (sandbox HOME/.kube/config) is byte-identical
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:31.8688591Z ok   the real ~/.kube/config is byte-identical
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:31.8689139Z -- 8. pre-flight failures are refused before anything is created (exit 2)
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:33.0268544Z ok   busy API port: setup exits 2
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:33.0285484Z ok   busy API port: message names the port
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:33.0415888Z ok   busy API port: no container was created
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:33.0573440Z ok   remote Docker endpoint: setup exits 2
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:33.0587431Z ok   remote Docker endpoint: message says not a local socket
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:33.0729436Z ok   remote Docker endpoint: no container was created
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:33.1935894Z ok   unwritable kubeconfig directory: setup exits 2
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:33.1948890Z ok   unwritable kubeconfig directory: message says cannot create
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:33.2086490Z ok   unwritable kubeconfig directory: no container was created
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:33.2803175Z ok   kind at another version than the pin: setup exits 2
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:33.2817479Z ok   kind at another version than the pin: message names the pin
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:33.2941322Z ok   kind at another version than the pin: no container was created
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:25:33.2942044Z -- 9. a cluster that fails verification right after creation is removed (or kept on request)
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:26:21.2945043Z ok   failed verification: setup exits 1
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:26:21.2958294Z ok   failed verification: message names the kubelet
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:26:21.3091227Z ok   failed verification: the half-created cluster was deleted
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:26:21.3112945Z ok   failed verification: no kubeconfig left behind
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:27:09.8942332Z ok   KIND_KEEP_ON_FAILURE=1: setup exits 1
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:27:09.9179971Z ok   KIND_KEEP_ON_FAILURE=1: the cluster was kept for inspection
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:27:13.3025712Z ok   kept cluster is removed by teardown
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:27:13.3026244Z -- 10. re-create from zero and tear down again
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:27:54.1562325Z ok   re-create exits 0
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:27:54.2056932Z ok   dev: three nodes Ready after re-create
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:27:57.6864327Z ok   final teardown exits 0
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:27:57.7020877Z ok   dev: no container left
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:27:57.7021447Z -- 11. the user's kubeconfig was never touched
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:27:57.7059835Z ok   the user kubeconfig (sandbox HOME/.kube/config) is byte-identical
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:27:57.7065409Z ok   the real ~/.kube/config is byte-identical
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:27:57.7443073Z ok   current kubectl context is unchanged (fake-aks-prod)
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:27:57.7583557Z ok   decoy cluster is still running
+kind-lifecycle	Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)	2026-12-08T12:27:57.7584015Z == lifecycle: 68 checks, 0 failed
+kind-lifecycle	Post Checkout	﻿2026-12-08T12:27:59.2714307Z Post job cleanup.
+kind-lifecycle	Post Checkout	2026-12-08T12:27:59.3449530Z [command]/usr/bin/git version
+kind-lifecycle	Post Checkout	2026-12-08T12:27:59.3486300Z git version 2.56.1
+kind-lifecycle	Post Checkout	2026-12-08T12:27:59.3515070Z Temporarily overriding HOME='/home/runner/work/_temp/b91da8bc-2f45-4e19-8d5c-c4b6e55208a6' before making global git config changes
+kind-lifecycle	Post Checkout	2026-12-08T12:27:59.3516367Z Adding repository directory to the temporary git global config as a safe directory
+kind-lifecycle	Post Checkout	2026-12-08T12:27:59.3518910Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo/infrastructure-repo
+kind-lifecycle	Post Checkout	2026-12-08T12:27:59.3551378Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+kind-lifecycle	Post Checkout	2026-12-08T12:27:59.3580898Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+kind-lifecycle	Post Checkout	2026-12-08T12:27:59.3848523Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+kind-lifecycle	Post Checkout	2026-12-08T12:27:59.3871706Z http.https://github.com/.extraheader
+kind-lifecycle	Post Checkout	2026-12-08T12:27:59.3895553Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+kind-lifecycle	Post Checkout	2026-12-08T12:27:59.3926508Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+kind-lifecycle	Post Checkout	2026-12-08T12:27:59.4202992Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+kind-lifecycle	Post Checkout	2026-12-08T12:27:59.4244102Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+kind-lifecycle	Complete job	﻿2026-12-08T12:27:59.4676529Z Cleaning up orphan processes
+kind-lifecycle	Complete job	2026-12-08T12:27:59.5262591Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

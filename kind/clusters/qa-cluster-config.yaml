@@ -1,4 +1,6 @@
-# infrastructure-repo/kind/clusters/qa-cluster-config.yaml
+# qa-cluster: 1 control-plane + 2 workers; ports as in docs/kind-clusters.md (checked by static-checks.sh).
+# The node image is not set here: kind/setup-kind.sh passes KIND_NODE_IMAGE from versions.env.
+# Everything listens on 127.0.0.1 only (constitution IX).
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 name: qa-cluster
@@ -7,18 +9,23 @@ nodes:
   extraPortMappings:
   - containerPort: 31000
     hostPort: 31000
+    listenAddress: "127.0.0.1"
     protocol: TCP
   - containerPort: 31001
     hostPort: 31001
+    listenAddress: "127.0.0.1"
     protocol: TCP
   - containerPort: 31002
     hostPort: 31002
+    listenAddress: "127.0.0.1"
     protocol: TCP
   - containerPort: 80
     hostPort: 9080
+    listenAddress: "127.0.0.1"
     protocol: TCP
   - containerPort: 443
     hostPort: 9443
+    listenAddress: "127.0.0.1"
     protocol: TCP
 - role: worker
 - role: worker

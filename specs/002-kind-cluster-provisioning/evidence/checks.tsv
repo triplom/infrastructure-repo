@@ -1,0 +1,101 @@
+step	check	result
+1. decoy cluster (must survive everything below)	decoy cluster is running	ok
+2. create from zero	setup exits 0 (took 125s)	ok
+2. create from zero	dev: result line says created	ok
+2. create from zero	dev: kubeconfig exists with mode 600	ok
+2. create from zero	dev: API server is https://127.0.0.1:<port>	ok
+2. create from zero	dev: API port is 6443	ok
+2. create from zero	dev: three node containers	ok
+2. create from zero	dev: three nodes Ready	ok
+2. create from zero	dev: every kubelet is v1.32.2	ok
+2. create from zero	dev: every node container runs the pinned image	ok
+2. create from zero	qa: result line says created	ok
+2. create from zero	qa: kubeconfig exists with mode 600	ok
+2. create from zero	qa: API server is https://127.0.0.1:<port>	ok
+2. create from zero	qa: API port is 6444	ok
+2. create from zero	qa: three node containers	ok
+2. create from zero	qa: three nodes Ready	ok
+2. create from zero	qa: every kubelet is v1.32.2	ok
+2. create from zero	qa: every node container runs the pinned image	ok
+2. create from zero	prod: result line says created	ok
+2. create from zero	prod: kubeconfig exists with mode 600	ok
+2. create from zero	prod: API server is https://127.0.0.1:<port>	ok
+2. create from zero	prod: API port is 6445	ok
+2. create from zero	prod: three node containers	ok
+2. create from zero	prod: three nodes Ready	ok
+2. create from zero	prod: every kubelet is v1.32.2	ok
+2. create from zero	prod: every node container runs the pinned image	ok
+3. idempotent re-run	re-run exits 0	ok
+3. idempotent re-run	dev: result line says unchanged	ok
+3. idempotent re-run	dev: container IDs identical	ok
+3. idempotent re-run	qa: result line says unchanged	ok
+3. idempotent re-run	qa: container IDs identical	ok
+3. idempotent re-run	prod: result line says unchanged	ok
+3. idempotent re-run	prod: container IDs identical	ok
+3. idempotent re-run	--verify exits 0 on healthy clusters	ok
+4. broken and mismatching clusters are reported, not skipped	stopped node: setup exits 1	ok
+4. broken and mismatching clusters are reported, not skipped	stopped node: message names the node	ok
+4. broken and mismatching clusters are reported, not skipped	stopped node: nothing was changed	ok
+4. broken and mismatching clusters are reported, not skipped	node becomes Ready again	ok
+4. broken and mismatching clusters are reported, not skipped	other node image pinned: setup exits 1	ok
+4. broken and mismatching clusters are reported, not skipped	other node image pinned: message says node image	ok
+4. broken and mismatching clusters are reported, not skipped	other node image pinned: nothing was changed	ok
+4. broken and mismatching clusters are reported, not skipped	other Kubernetes version pinned: setup exits 1	ok
+4. broken and mismatching clusters are reported, not skipped	other Kubernetes version pinned: message names kubelet	ok
+4. broken and mismatching clusters are reported, not skipped	after repair: setup exits 0 and reports unchanged	ok
+5. --force recreates only the named environment	--force exits 0	ok
+5. --force recreates only the named environment	dev: result line says recreated	ok
+5. --force recreates only the named environment	dev: containers were replaced	ok
+5. --force recreates only the named environment	dev: three nodes Ready	ok
+5. --force recreates only the named environment	qa: untouched by --force of dev	ok
+5. --force recreates only the named environment	prod: untouched by --force of dev	ok
+6. deleted kubeconfig is re-exported without re-creating the cluster	setup exits 0	ok
+6. deleted kubeconfig is re-exported without re-creating the cluster	result line says kubeconfig-restored	ok
+6. deleted kubeconfig is re-exported without re-creating the cluster	kubeconfig is back with mode 600	ok
+6. deleted kubeconfig is re-exported without re-creating the cluster	container IDs identical	ok
+7. teardown removes only the experiment clusters	teardown of an unknown name exits 2	ok
+7. teardown removes only the experiment clusters	teardown exits 0	ok
+7. teardown removes only the experiment clusters	dev: no container left	ok
+7. teardown removes only the experiment clusters	dev: kubeconfig removed	ok
+7. teardown removes only the experiment clusters	dev: result line says deleted	ok
+7. teardown removes only the experiment clusters	qa: no container left	ok
+7. teardown removes only the experiment clusters	qa: kubeconfig removed	ok
+7. teardown removes only the experiment clusters	qa: result line says deleted	ok
+7. teardown removes only the experiment clusters	prod: no container left	ok
+7. teardown removes only the experiment clusters	prod: kubeconfig removed	ok
+7. teardown removes only the experiment clusters	prod: result line says deleted	ok
+7. teardown removes only the experiment clusters	decoy cluster is still running	ok
+7. teardown removes only the experiment clusters	teardown with nothing to delete exits 0	ok
+7. teardown removes only the experiment clusters	the user kubeconfig (sandbox HOME/.kube/config) is byte-identical	ok
+7. teardown removes only the experiment clusters	the real ~/.kube/config is byte-identical	ok
+8. pre-flight failures are refused before anything is created (exit 2)	busy API port: setup exits 2	ok
+8. pre-flight failures are refused before anything is created (exit 2)	busy API port: message names the port	ok
+8. pre-flight failures are refused before anything is created (exit 2)	busy API port: no container was created	ok
+8. pre-flight failures are refused before anything is created (exit 2)	remote Docker endpoint: setup exits 2	ok
+8. pre-flight failures are refused before anything is created (exit 2)	remote Docker endpoint: message says not a local socket	ok
+8. pre-flight failures are refused before anything is created (exit 2)	remote Docker endpoint: no container was created	ok
+8. pre-flight failures are refused before anything is created (exit 2)	unwritable kubeconfig directory: setup exits 2	ok
+8. pre-flight failures are refused before anything is created (exit 2)	unwritable kubeconfig directory: message says cannot create	ok
+8. pre-flight failures are refused before anything is created (exit 2)	unwritable kubeconfig directory: no container was created	ok
+8. pre-flight failures are refused before anything is created (exit 2)	kind at another version than the pin: setup exits 2	ok
+8. pre-flight failures are refused before anything is created (exit 2)	kind at another version than the pin: message names the pin	ok
+8. pre-flight failures are refused before anything is created (exit 2)	kind at another version than the pin: no container was created	ok
+9. a cluster that fails verification right after creation is removed (or kept on request)	failed verification: setup exits 1	ok
+9. a cluster that fails verification right after creation is removed (or kept on request)	failed verification: message names the kubelet	ok
+9. a cluster that fails verification right after creation is removed (or kept on request)	failed verification: the half-created cluster was deleted	ok
+9. a cluster that fails verification right after creation is removed (or kept on request)	failed verification: no kubeconfig left behind	ok
+9. a cluster that fails verification right after creation is removed (or kept on request)	KIND_KEEP_ON_FAILURE=1: setup exits 1	ok
+9. a cluster that fails verification right after creation is removed (or kept on request)	KIND_KEEP_ON_FAILURE=1: the cluster was kept for inspection	ok
+9. a cluster that fails verification right after creation is removed (or kept on request)	kept cluster is removed by teardown	ok
+10. re-create from zero and tear down again	re-create exits 0	ok
+10. re-create from zero and tear down again	dev: three nodes Ready after re-create	ok
+10. re-create from zero and tear down again	qa: three nodes Ready after re-create	ok
+10. re-create from zero and tear down again	prod: three nodes Ready after re-create	ok
+10. re-create from zero and tear down again	final teardown exits 0	ok
+10. re-create from zero and tear down again	dev: no container left	ok
+10. re-create from zero and tear down again	qa: no container left	ok
+10. re-create from zero and tear down again	prod: no container left	ok
+11. the user's kubeconfig was never touched	the user kubeconfig (sandbox HOME/.kube/config) is byte-identical	ok
+11. the user's kubeconfig was never touched	the real ~/.kube/config is byte-identical	ok
+11. the user's kubeconfig was never touched	current kubectl context is unchanged (fake-aks-prod)	ok
+11. the user's kubeconfig was never touched	decoy cluster is still running	ok
