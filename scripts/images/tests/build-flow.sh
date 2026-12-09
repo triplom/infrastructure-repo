@@ -148,5 +148,21 @@ IMAGE_REGISTRY="localhost:1/triplom" build --publish
 check "exit 2" same "${RC}" 2
 check "the message names the registry" out_has "registry"
 
+echo "-- 9. a broken demo page (no HTML escaping) blocks the publish of the PHP pair"
+mkdir -p "${R}/src/php-web-app"
+cp -a "${REPO}/src/php-web-app/fpm" "${REPO}/src/php-web-app/nginx" "${R}/src/php-web-app/"
+printf 'app1\tsrc/app1\tapp\nphp-web-app-fpm\tsrc/php-web-app/fpm\tfpm\nphp-web-app-nginx\tsrc/php-web-app/nginx\tnginx\n' >"${R}/scripts/images/images.tsv"
+commit php
+build --publish
+check "the intact page pair is published (exit 0)" same "${RC}" 0
+check "the page checks passed" out_has "SMOKE php-web-app GET / escapes HTML in every value ok"
+sed -i "s/htmlspecialchars(\$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')/\$value/" "${R}/src/php-web-app/fpm/public/index.php"
+commit php-unescaped
+FPM_BAD="$(bash "${REPO}/scripts/images/image-tag.sh" php-web-app-fpm)"
+build --publish
+check "exit 1" same "${RC}" 1
+check "the missing escaping is reported" out_has "SMOKE php-web-app GET / escapes HTML in every value FAIL"
+check "the broken fpm tag was not published" bash -c "! curl -fsS http://127.0.0.1:${PORT}/v2/triplom/php-web-app-fpm/tags/list | grep -q '${FPM_BAD}'"
+
 echo "== build-flow: ${CHECKS} checks, ${FAILED} failed"
 [ "${FAILED}" -eq 0 ]
