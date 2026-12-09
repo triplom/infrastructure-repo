@@ -26,18 +26,20 @@ public: no `imagePullSecrets`. All images run as a numeric non-root user and nee
 
 Probes: `httpGet /health` on port 8080 for liveness and readiness. One gunicorn worker with four threads.
 
-## `php-web-app` (two images, one application)
+## `php-web-app` (two images, one application): the demo front page
 
-`php-web-app-fpm` serves PHP over FastCGI on port 9000 (no HTTP). `php-web-app-nginx` serves HTTP on port 8080 and forwards to
-`FPM_UPSTREAM` (default `127.0.0.1:9000`, that is both containers in one pod; a Service name such as `php-fpm-service:9000` also works).
+A small demo application whose page shows **what is deployed**. `php-web-app-fpm` serves PHP over FastCGI on port 9000 (no HTTP); `php-web-app-nginx` serves HTTP on port 8080 and forwards to
+`FPM_UPSTREAM` (default `127.0.0.1:9000`, that is both containers in one pod; a Service name such as `php-fpm-service:9000` also works). No database, no JavaScript, no external request.
 
 | Endpoint (nginx, port 8080) | Answer |
 |---|---|
-| `GET /` | `200` JSON `{"app", "version", "environment", "php", "hostname"}` from php-fpm |
+| `GET /` | `200` HTML page (inline style, refreshes every 5 s) showing app name, **image version** (the tag), environment badge (`dev`, `qa`, `prod`), pod hostname, PHP version and the render time (UTC) |
+| `GET /api/info` | `200` JSON `{"app", "version", "environment", "php", "hostname"}`: the same facts for scripts and the harness |
 | `GET /health` | `200` JSON `{"status": "ok"}` from php-fpm: end to end |
 | `GET /healthz` | `200` `ok` from nginx alone |
+| any other path | `404` |
 
-Probes: nginx readiness `httpGet /health` (needs php-fpm), liveness `httpGet /healthz`; php-fpm `tcpSocket` 9000.
+Probes: nginx readiness `httpGet /health` (needs php-fpm), liveness `httpGet /healthz`; php-fpm `tcpSocket` 9000. Show it in a browser through `kubectl port-forward` (see [images.md](images.md)).
 
 ## Environment variables
 

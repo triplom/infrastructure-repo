@@ -1,0 +1,5 @@
+image	context	tree	tag	other_tag
+app1	src/app1	9d2ac38e7c854c70e40391f8d4cf92043da38d3f	sha-9d2ac38	sha-9d2ac38
+app2	src/app2	2b010fadaba151f11b59b3eaa6cc1ff82c16e146	sha-2b010fa	sha-2b010fa
+php-web-app-fpm	src/php-web-app/fpm	74e7a95697057836c343f4f64bbb23d39f2295b4	sha-74e7a95	sha-74e7a95
+php-web-app-nginx	src/php-web-app/nginx	97e3d6d11fe2c529f691768029988284aca0888b	sha-97e3d6d	sha-97e3d6d

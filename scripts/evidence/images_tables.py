@@ -115,6 +115,14 @@ def main(d):
         add("Negative test: a pod whose tag does not exist (failure signature for the \"bad image\" fault scenario).",
             table(["Cluster", "Reference", "First reason", "Final reason", "Ready"], rows), "`cluster-pull-negative.csv`")
 
+    page = read_csv(d / "cluster-pull-page.csv")
+    if page:
+        rows = [[r["environment"], f"`{r['fpm_tag']}`", r["ready_seconds"], r["fetch_seconds"], r["page_status"], r["version_in_page"], r["environment_in_page"], r["info_json_version"]]
+                for r in page]
+        add("The PHP demo app as ONE pod with two containers (nginx and php-fpm) in each KIND cluster: seconds to Ready, the page fetched through `kubectl port-forward` "
+            "(seconds, HTTP status), and whether the page shows the image tag and the environment given to the pod; `/api/info` reports the same version.",
+            table(["Cluster", "fpm tag", "Ready (s)", "Fetch (s)", "HTTP", "Tag in page", "Environment in page", "`/api/info` version"], rows), "`cluster-pull-page.csv`")
+
     ci_rows, ci_images = [], {}
     for run in sorted((d / "ci").glob("*/run.json")) if (d / "ci").exists() else []:
         label = run.parent.name

@@ -54,9 +54,10 @@ images-test:
 	bash scripts/images/tests/overlay-commit.sh
 
 # Thesis evidence of spec 003 (docs/evidence.md): needs published images and a clean committed tree. OTHER=<other scenario repository>.
+EVIDENCE_DIR ?= specs/003-ghcr-image-pipeline/evidence
 images-evidence:
 	./scripts/ci/install-tools.sh all
-	bash scripts/images/tests/images-evidence.sh --evidence specs/003-ghcr-image-pipeline/evidence $(if $(OTHER),--other $(OTHER),)
+	bash scripts/images/tests/images-evidence.sh --evidence $(EVIDENCE_DIR) $(if $(OTHER),--other $(OTHER),)
 
 # Install the pinned tools and run all quality gates (constitution principle VI)
 gates:

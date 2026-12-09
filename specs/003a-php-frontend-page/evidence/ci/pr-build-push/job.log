@@ -1,0 +1,294 @@
+build-images	Set up job	﻿2026-12-09T15:42:01.6231013Z Current runner version: '2.338.2'
+build-images	Set up job	2026-12-09T15:42:01.6260122Z ##[group]Runner Image Provisioner
+build-images	Set up job	2026-12-09T15:42:01.6261147Z Hosted Compute Agent
+build-images	Set up job	2026-12-09T15:42:01.6261858Z Version: 20261111.635
+build-images	Set up job	2026-12-09T15:42:01.6262605Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+build-images	Set up job	2026-12-09T15:42:01.6263598Z Build Date: 2026-11-11T01:49:01Z
+build-images	Set up job	2026-12-09T15:42:01.6264496Z Worker ID: {3c2eb2b0-d73c-41d3-9890-a0173ff0fb7f}
+build-images	Set up job	2026-12-09T15:42:01.6265713Z Region: eastus2
+build-images	Set up job	2026-12-09T15:42:01.6266381Z Cloud: Azure
+build-images	Set up job	2026-12-09T15:42:01.6267162Z ##[endgroup]
+build-images	Set up job	2026-12-09T15:42:01.6269293Z ##[group]Operating System
+build-images	Set up job	2026-12-09T15:42:01.6270227Z Ubuntu
+build-images	Set up job	2026-12-09T15:42:01.6270857Z 26.04.1
+build-images	Set up job	2026-12-09T15:42:01.6271538Z LTS
+build-images	Set up job	2026-12-09T15:42:01.6272155Z ##[endgroup]
+build-images	Set up job	2026-12-09T15:42:01.6272864Z ##[group]Runner Image
+build-images	Set up job	2026-12-09T15:42:01.6273647Z Image: ubuntu-26.04
+build-images	Set up job	2026-12-09T15:42:01.6274295Z Version: 20261129.15.1
+build-images	Set up job	2026-12-09T15:42:01.6275888Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+build-images	Set up job	2026-12-09T15:42:01.6278132Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+build-images	Set up job	2026-12-09T15:42:01.6279416Z ##[endgroup]
+build-images	Set up job	2026-12-09T15:42:01.6280896Z ##[group]GITHUB_TOKEN Permissions
+build-images	Set up job	2026-12-09T15:42:01.6283410Z Contents: read
+build-images	Set up job	2026-12-09T15:42:01.6284203Z Metadata: read
+build-images	Set up job	2026-12-09T15:42:01.6284943Z Packages: write
+build-images	Set up job	2026-12-09T15:42:01.6285770Z ##[endgroup]
+build-images	Set up job	2026-12-09T15:42:01.6288283Z Secret source: Actions
+build-images	Set up job	2026-12-09T15:42:01.6289524Z Cache mode: write
+build-images	Set up job	2026-12-09T15:42:01.6290642Z Prepare workflow directory
+build-images	Set up job	2026-12-09T15:42:01.6738625Z Prepare all required actions
+build-images	Set up job	2026-12-09T15:42:01.6797326Z Getting action download info
+build-images	Set up job	2026-12-09T15:42:01.9730642Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+build-images	Set up job	2026-12-09T15:42:02.0749212Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+build-images	Set up job	2026-12-09T15:42:02.3113600Z Complete job name: build-images
+build-images	Checkout	﻿2026-12-09T15:42:02.3821992Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+build-images	Checkout	2026-12-09T15:42:02.3822968Z with:
+build-images	Checkout	2026-12-09T15:42:02.3823363Z   persist-credentials: false
+build-images	Checkout	2026-12-09T15:42:02.3823850Z   repository: triplom/infrastructure-repo
+build-images	Checkout	2026-12-09T15:42:02.3827320Z   token: ***
+build-images	Checkout	2026-12-09T15:42:02.3827700Z   ssh-strict: true
+build-images	Checkout	2026-12-09T15:42:02.3828091Z   ssh-user: git
+build-images	Checkout	2026-12-09T15:42:02.3828468Z   clean: true
+build-images	Checkout	2026-12-09T15:42:02.3828858Z   sparse-checkout-cone-mode: true
+build-images	Checkout	2026-12-09T15:42:02.3829317Z   fetch-depth: 1
+build-images	Checkout	2026-12-09T15:42:02.3829702Z   fetch-tags: false
+build-images	Checkout	2026-12-09T15:42:02.3830094Z   show-progress: true
+build-images	Checkout	2026-12-09T15:42:02.3830502Z   lfs: false
+build-images	Checkout	2026-12-09T15:42:02.3830865Z   submodules: false
+build-images	Checkout	2026-12-09T15:42:02.3831275Z   set-safe-directory: true
+build-images	Checkout	2026-12-09T15:42:02.3831714Z   allow-unsafe-pr-checkout: false
+build-images	Checkout	2026-12-09T15:42:02.3832633Z ##[endgroup]
+build-images	Checkout	2026-12-09T15:42:03.7623899Z Syncing repository: triplom/infrastructure-repo
+build-images	Checkout	2026-12-09T15:42:03.7625459Z ##[group]Getting Git version info
+build-images	Checkout	2026-12-09T15:42:03.7625990Z Working directory is '/home/runner/work/infrastructure-repo/infrastructure-repo'
+build-images	Checkout	2026-12-09T15:42:03.8863888Z [command]/usr/bin/git version
+build-images	Checkout	2026-12-09T15:42:03.8908194Z git version 2.56.1
+build-images	Checkout	2026-12-09T15:42:03.8946206Z ##[endgroup]
+build-images	Checkout	2026-12-09T15:42:03.8955108Z Temporarily overriding HOME='/home/runner/work/_temp/29a43c6f-5b4e-4400-9527-73b3f7102557' before making global git config changes
+build-images	Checkout	2026-12-09T15:42:03.8956601Z Adding repository directory to the temporary git global config as a safe directory
+build-images	Checkout	2026-12-09T15:42:03.8957957Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo/infrastructure-repo
+build-images	Checkout	2026-12-09T15:42:03.9003928Z Deleting the contents of '/home/runner/work/infrastructure-repo/infrastructure-repo'
+build-images	Checkout	2026-12-09T15:42:03.9006697Z ##[group]Determining repository object format
+build-images	Checkout	2026-12-09T15:42:03.9008160Z ##[endgroup]
+build-images	Checkout	2026-12-09T15:42:03.9009234Z ##[group]Initializing the repository
+build-images	Checkout	2026-12-09T15:42:03.9012463Z [command]/usr/bin/git init /home/runner/work/infrastructure-repo/infrastructure-repo
+build-images	Checkout	2026-12-09T15:42:03.9119520Z hint: Using 'master' as the name for the initial branch. This default branch name
+build-images	Checkout	2026-12-09T15:42:03.9120669Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+build-images	Checkout	2026-12-09T15:42:03.9121467Z hint: to use in all of your new repositories, which will suppress this warning,
+build-images	Checkout	2026-12-09T15:42:03.9122084Z hint: call:
+build-images	Checkout	2026-12-09T15:42:03.9122342Z hint:
+build-images	Checkout	2026-12-09T15:42:03.9122683Z hint: 	git config --global init.defaultBranch <name>
+build-images	Checkout	2026-12-09T15:42:03.9123046Z hint:
+build-images	Checkout	2026-12-09T15:42:03.9123404Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+build-images	Checkout	2026-12-09T15:42:03.9123964Z hint: 'development'. The just-created branch can be renamed via this command:
+build-images	Checkout	2026-12-09T15:42:03.9124410Z hint:
+build-images	Checkout	2026-12-09T15:42:03.9124686Z hint: 	git branch -m <name>
+build-images	Checkout	2026-12-09T15:42:03.9124985Z hint:
+build-images	Checkout	2026-12-09T15:42:03.9125739Z hint: Disable this message with "git config set advice.defaultBranchName false"
+build-images	Checkout	2026-12-09T15:42:03.9131029Z Initialized empty Git repository in /home/runner/work/infrastructure-repo/infrastructure-repo/.git/
+build-images	Checkout	2026-12-09T15:42:03.9142151Z [command]/usr/bin/git remote add origin https://github.com/triplom/infrastructure-repo
+build-images	Checkout	2026-12-09T15:42:03.9242397Z ##[endgroup]
+build-images	Checkout	2026-12-09T15:42:03.9243536Z ##[group]Disabling automatic garbage collection
+build-images	Checkout	2026-12-09T15:42:03.9244579Z [command]/usr/bin/git config --local gc.auto 0
+build-images	Checkout	2026-12-09T15:42:03.9278373Z ##[endgroup]
+build-images	Checkout	2026-12-09T15:42:03.9279445Z ##[group]Setting up auth
+build-images	Checkout	2026-12-09T15:42:03.9280181Z Removing SSH command configuration
+build-images	Checkout	2026-12-09T15:42:03.9284500Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+build-images	Checkout	2026-12-09T15:42:03.9318278Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+build-images	Checkout	2026-12-09T15:42:03.9991971Z Removing HTTP extra header
+build-images	Checkout	2026-12-09T15:42:03.9997053Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+build-images	Checkout	2026-12-09T15:42:04.0025032Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+build-images	Checkout	2026-12-09T15:42:04.0267770Z Removing includeIf entries pointing to credentials config files
+build-images	Checkout	2026-12-09T15:42:04.0272588Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+build-images	Checkout	2026-12-09T15:42:04.0302337Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+build-images	Checkout	2026-12-09T15:42:04.0552095Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-4e7bc17b-6932-4645-89d6-0cfeeb025297.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+build-images	Checkout	2026-12-09T15:42:04.0588392Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git.path /home/runner/work/_temp/git-credentials-4e7bc17b-6932-4645-89d6-0cfeeb025297.config
+build-images	Checkout	2026-12-09T15:42:04.0617936Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-4e7bc17b-6932-4645-89d6-0cfeeb025297.config
+build-images	Checkout	2026-12-09T15:42:04.0649387Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-4e7bc17b-6932-4645-89d6-0cfeeb025297.config
+build-images	Checkout	2026-12-09T15:42:04.0678749Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-4e7bc17b-6932-4645-89d6-0cfeeb025297.config
+build-images	Checkout	2026-12-09T15:42:04.0706457Z ##[endgroup]
+build-images	Checkout	2026-12-09T15:42:04.0707189Z ##[group]Fetching the repository
+build-images	Checkout	2026-12-09T15:42:04.0711168Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +aac1aa1c82a591b1c8ea5724033647923b1f1725:refs/remotes/pull/21/merge
+build-images	Checkout	2026-12-09T15:42:04.6058262Z From https://github.com/triplom/infrastructure-repo
+build-images	Checkout	2026-12-09T15:42:04.6058814Z  * [new ref]         aac1aa1c82a591b1c8ea5724033647923b1f1725 -> pull/21/merge
+build-images	Checkout	2026-12-09T15:42:04.6062053Z ##[endgroup]
+build-images	Checkout	2026-12-09T15:42:04.6062596Z ##[group]Determining the checkout info
+build-images	Checkout	2026-12-09T15:42:04.6063182Z ##[endgroup]
+build-images	Checkout	2026-12-09T15:42:04.6068132Z [command]/usr/bin/git sparse-checkout disable
+build-images	Checkout	2026-12-09T15:42:04.6117815Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+build-images	Checkout	2026-12-09T15:42:04.6147176Z ##[group]Checking out the ref
+build-images	Checkout	2026-12-09T15:42:04.6151251Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/21/merge
+build-images	Checkout	2026-12-09T15:42:04.6417459Z Note: switching to 'refs/remotes/pull/21/merge'.
+build-images	Checkout	2026-12-09T15:42:04.6417821Z 
+build-images	Checkout	2026-12-09T15:42:04.6418098Z You are in 'detached HEAD' state. You can look around, make experimental
+build-images	Checkout	2026-12-09T15:42:04.6418594Z changes and commit them, and you can discard any commits you make in this
+build-images	Checkout	2026-12-09T15:42:04.6418993Z state without impacting any branches by switching back to a branch.
+build-images	Checkout	2026-12-09T15:42:04.6419221Z 
+build-images	Checkout	2026-12-09T15:42:04.6419398Z If you want to create a new branch to retain commits you create, you may
+build-images	Checkout	2026-12-09T15:42:04.6419752Z do so (now or later) by using -c with the switch command. Example:
+build-images	Checkout	2026-12-09T15:42:04.6419967Z 
+build-images	Checkout	2026-12-09T15:42:04.6420071Z   git switch -c <new-branch-name>
+build-images	Checkout	2026-12-09T15:42:04.6420214Z 
+build-images	Checkout	2026-12-09T15:42:04.6420325Z Or undo this operation with:
+build-images	Checkout	2026-12-09T15:42:04.6420458Z 
+build-images	Checkout	2026-12-09T15:42:04.6420540Z   git switch -
+build-images	Checkout	2026-12-09T15:42:04.6420643Z 
+build-images	Checkout	2026-12-09T15:42:04.6420825Z Turn off this advice by setting config variable advice.detachedHead to false
+build-images	Checkout	2026-12-09T15:42:04.6421068Z 
+build-images	Checkout	2026-12-09T15:42:04.6421331Z HEAD is now at aac1aa1 Merge 45485342a002d5b9b6089ed83ecd261627678e26 into 706c60699e1d748d089c3e762ba6f3384a1f883f
+build-images	Checkout	2026-12-09T15:42:04.6443035Z ##[endgroup]
+build-images	Checkout	2026-12-09T15:42:04.6476484Z [command]/usr/bin/git log -1 --format=%H
+build-images	Checkout	2026-12-09T15:42:04.6509526Z aac1aa1c82a591b1c8ea5724033647923b1f1725
+build-images	Checkout	2026-12-09T15:42:04.6517475Z ##[group]Removing auth
+build-images	Checkout	2026-12-09T15:42:04.6517851Z Removing SSH command configuration
+build-images	Checkout	2026-12-09T15:42:04.6521111Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+build-images	Checkout	2026-12-09T15:42:04.6548723Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+build-images	Checkout	2026-12-09T15:42:04.6781356Z Removing HTTP extra header
+build-images	Checkout	2026-12-09T15:42:04.6785555Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+build-images	Checkout	2026-12-09T15:42:04.6812821Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+build-images	Checkout	2026-12-09T15:42:04.7039446Z Removing includeIf entries pointing to credentials config files
+build-images	Checkout	2026-12-09T15:42:04.7042436Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+build-images	Checkout	2026-12-09T15:42:04.7064210Z includeif.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git.path
+build-images	Checkout	2026-12-09T15:42:04.7065082Z includeif.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path
+build-images	Checkout	2026-12-09T15:42:04.7065725Z includeif.gitdir:/github/workspace/.git.path
+build-images	Checkout	2026-12-09T15:42:04.7066022Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+build-images	Checkout	2026-12-09T15:42:04.7071246Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git.path
+build-images	Checkout	2026-12-09T15:42:04.7092041Z /home/runner/work/_temp/git-credentials-4e7bc17b-6932-4645-89d6-0cfeeb025297.config
+build-images	Checkout	2026-12-09T15:42:04.7101735Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-4e7bc17b\-6932\-4645\-89d6\-0cfeeb025297\.config
+build-images	Checkout	2026-12-09T15:42:04.7134990Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path
+build-images	Checkout	2026-12-09T15:42:04.7155583Z /home/runner/work/_temp/git-credentials-4e7bc17b-6932-4645-89d6-0cfeeb025297.config
+build-images	Checkout	2026-12-09T15:42:04.7163001Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-4e7bc17b\-6932\-4645\-89d6\-0cfeeb025297\.config
+build-images	Checkout	2026-12-09T15:42:04.7192809Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+build-images	Checkout	2026-12-09T15:42:04.7212920Z /github/runner_temp/git-credentials-4e7bc17b-6932-4645-89d6-0cfeeb025297.config
+build-images	Checkout	2026-12-09T15:42:04.7219255Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-4e7bc17b\-6932\-4645\-89d6\-0cfeeb025297\.config
+build-images	Checkout	2026-12-09T15:42:04.7251327Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+build-images	Checkout	2026-12-09T15:42:04.7271479Z /github/runner_temp/git-credentials-4e7bc17b-6932-4645-89d6-0cfeeb025297.config
+build-images	Checkout	2026-12-09T15:42:04.7278503Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-4e7bc17b\-6932\-4645\-89d6\-0cfeeb025297\.config
+build-images	Checkout	2026-12-09T15:42:04.7308455Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+build-images	Checkout	2026-12-09T15:42:04.7537280Z Removing credentials config '/home/runner/work/_temp/git-credentials-4e7bc17b-6932-4645-89d6-0cfeeb025297.config'
+build-images	Checkout	2026-12-09T15:42:04.7555173Z ##[endgroup]
+build-images	Decide whether to publish	﻿2026-12-09T15:42:04.7833069Z ##[group]Run publish=false
+build-images	Decide whether to publish	2026-12-09T15:42:04.7833400Z [36;1mpublish=false[0m
+build-images	Decide whether to publish	2026-12-09T15:42:04.7833623Z [36;1mcase "${EVENT}" in[0m
+build-images	Decide whether to publish	2026-12-09T15:42:04.7833833Z [36;1m  push) publish=true ;;[0m
+build-images	Decide whether to publish	2026-12-09T15:42:04.7834193Z [36;1m  workflow_dispatch) if [ "${INPUT_PUBLISH}" = true ]; then publish=true; fi ;;[0m
+build-images	Decide whether to publish	2026-12-09T15:42:04.7834535Z [36;1m  pull_request)[0m
+build-images	Decide whether to publish	2026-12-09T15:42:04.7834733Z [36;1m    case ",${LABELS}," in[0m
+build-images	Decide whether to publish	2026-12-09T15:42:04.7835070Z [36;1m      *,publish-images,*) if [ "${HEAD_REPO}" = "${THIS_REPO}" ]; then publish=true; fi ;;[0m
+build-images	Decide whether to publish	2026-12-09T15:42:04.7835532Z [36;1m    esac ;;[0m
+build-images	Decide whether to publish	2026-12-09T15:42:04.7835711Z [36;1mesac[0m
+build-images	Decide whether to publish	2026-12-09T15:42:04.7835923Z [36;1mecho "publish=${publish}" >> "${GITHUB_OUTPUT}"[0m
+build-images	Decide whether to publish	2026-12-09T15:42:04.7836198Z [36;1mecho "publish=${publish} (event ${EVENT})"[0m
+build-images	Decide whether to publish	2026-12-09T15:42:04.7870725Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+build-images	Decide whether to publish	2026-12-09T15:42:04.7871032Z env:
+build-images	Decide whether to publish	2026-12-09T15:42:04.7871230Z   EVENT: pull_request
+build-images	Decide whether to publish	2026-12-09T15:42:04.7871481Z   INPUT_PUBLISH: 
+build-images	Decide whether to publish	2026-12-09T15:42:04.7871674Z   HEAD_REPO: triplom/infrastructure-repo
+build-images	Decide whether to publish	2026-12-09T15:42:04.7871921Z   THIS_REPO: triplom/infrastructure-repo
+build-images	Decide whether to publish	2026-12-09T15:42:04.7872131Z   LABELS: 
+build-images	Decide whether to publish	2026-12-09T15:42:04.7872294Z ##[endgroup]
+build-images	Decide whether to publish	2026-12-09T15:42:04.7938188Z publish=false (event pull_request)
+build-images	Build, smoke-test and publish	﻿2026-12-09T15:42:04.8005056Z ##[group]Run args=(--out images-out)
+build-images	Build, smoke-test and publish	2026-12-09T15:42:04.8005544Z [36;1margs=(--out images-out)[0m
+build-images	Build, smoke-test and publish	2026-12-09T15:42:04.8005813Z [36;1mif [ "${PUBLISH}" = true ]; then args+=(--publish); fi[0m
+build-images	Build, smoke-test and publish	2026-12-09T15:42:04.8006149Z [36;1mscripts/images/build.sh "${args[@]}" | tee images-out.txt[0m
+build-images	Build, smoke-test and publish	2026-12-09T15:42:04.8032288Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+build-images	Build, smoke-test and publish	2026-12-09T15:42:04.8032566Z env:
+build-images	Build, smoke-test and publish	2026-12-09T15:42:04.8032734Z   PUBLISH: false
+build-images	Build, smoke-test and publish	2026-12-09T15:42:04.8034930Z   REGISTRY_TOKEN: ***
+build-images	Build, smoke-test and publish	2026-12-09T15:42:04.8035155Z   REGISTRY_USER: triplom
+build-images	Build, smoke-test and publish	2026-12-09T15:42:04.8035483Z ##[endgroup]
+build-images	Build, smoke-test and publish	2026-12-09T15:42:05.8076501Z PLAN app1 sha-9d2ac38 reused
+build-images	Build, smoke-test and publish	2026-12-09T15:42:06.2050330Z PLAN app2 sha-2b010fa reused
+build-images	Build, smoke-test and publish	2026-12-09T15:42:06.5571901Z PLAN php-web-app-fpm sha-74e7a95 build
+build-images	Build, smoke-test and publish	2026-12-09T15:42:07.2363380Z PLAN php-web-app-nginx sha-97e3d6d reused
+build-images	Build, smoke-test and publish	2026-12-09T15:42:07.2363911Z BUILD php-web-app-fpm sha-74e7a95
+build-images	Build, smoke-test and publish	2026-12-09T15:42:11.5890617Z BUILT php-web-app-fpm sha-74e7a95 4s
+build-images	Build, smoke-test and publish	2026-12-09T15:42:12.1671811Z Unable to find image 'ghcr.io/triplom/php-web-app-nginx:sha-97e3d6d' locally
+build-images	Build, smoke-test and publish	2026-12-09T15:42:13.0341914Z sha-97e3d6d: Pulling from triplom/php-web-app-nginx
+build-images	Build, smoke-test and publish	2026-12-09T15:42:13.4616253Z 3cbf0502908f: Pulling fs layer
+build-images	Build, smoke-test and publish	2026-12-09T15:42:13.4616635Z 618365c07317: Pulling fs layer
+build-images	Build, smoke-test and publish	2026-12-09T15:42:13.4616851Z 0513567031b1: Pulling fs layer
+build-images	Build, smoke-test and publish	2026-12-09T15:42:13.4617135Z a13b50162360: Pulling fs layer
+build-images	Build, smoke-test and publish	2026-12-09T15:42:13.4617479Z 1d2d1c5a3b81: Pulling fs layer
+build-images	Build, smoke-test and publish	2026-12-09T15:42:13.4617681Z a13df183ba7f: Pulling fs layer
+build-images	Build, smoke-test and publish	2026-12-09T15:42:13.4617968Z 911bd3a49d26: Pulling fs layer
+build-images	Build, smoke-test and publish	2026-12-09T15:42:13.4618164Z 511976c6ab3d: Pulling fs layer
+build-images	Build, smoke-test and publish	2026-12-09T15:42:13.5707214Z 27afee97c867: Download complete
+build-images	Build, smoke-test and publish	2026-12-09T15:42:13.5708747Z 1d2d1c5a3b81: Download complete
+build-images	Build, smoke-test and publish	2026-12-09T15:42:13.6708495Z a13b50162360: Download complete
+build-images	Build, smoke-test and publish	2026-12-09T15:42:13.6709699Z 3cbf0502908f: Download complete
+build-images	Build, smoke-test and publish	2026-12-09T15:42:13.6712769Z 511976c6ab3d: Download complete
+build-images	Build, smoke-test and publish	2026-12-09T15:42:13.6715539Z 911bd3a49d26: Download complete
+build-images	Build, smoke-test and publish	2026-12-09T15:42:13.6718239Z a13df183ba7f: Download complete
+build-images	Build, smoke-test and publish	2026-12-09T15:42:13.6721189Z 618365c07317: Download complete
+build-images	Build, smoke-test and publish	2026-12-09T15:42:13.6726504Z 0513567031b1: Download complete
+build-images	Build, smoke-test and publish	2026-12-09T15:42:13.7708296Z 1d2d1c5a3b81: Pull complete
+build-images	Build, smoke-test and publish	2026-12-09T15:42:13.7719274Z a13b50162360: Pull complete
+build-images	Build, smoke-test and publish	2026-12-09T15:42:13.7727998Z 3cbf0502908f: Pull complete
+build-images	Build, smoke-test and publish	2026-12-09T15:42:13.7736157Z 511976c6ab3d: Pull complete
+build-images	Build, smoke-test and publish	2026-12-09T15:42:13.7743878Z 911bd3a49d26: Pull complete
+build-images	Build, smoke-test and publish	2026-12-09T15:42:13.7769526Z a13df183ba7f: Pull complete
+build-images	Build, smoke-test and publish	2026-12-09T15:42:13.7788661Z 618365c07317: Pull complete
+build-images	Build, smoke-test and publish	2026-12-09T15:42:13.7799669Z 0513567031b1: Pull complete
+build-images	Build, smoke-test and publish	2026-12-09T15:42:13.7843715Z Digest: sha256:a93469b2b8fb5aa8e4c3bf7201cc08ab0d724728d4ad1fd2018a1d7d0f344dfc
+build-images	Build, smoke-test and publish	2026-12-09T15:42:13.7844624Z Status: Downloaded newer image for ghcr.io/triplom/php-web-app-nginx:sha-97e3d6d
+build-images	Build, smoke-test and publish	2026-12-09T15:42:15.1986579Z SMOKE php-web-app start ok port 32768
+build-images	Build, smoke-test and publish	2026-12-09T15:42:15.2159363Z SMOKE php-web-app GET /healthz ok 200
+build-images	Build, smoke-test and publish	2026-12-09T15:42:15.3074201Z SMOKE php-web-app GET /health (nginx -> php-fpm) ok 200
+build-images	Build, smoke-test and publish	2026-12-09T15:42:15.4171969Z SMOKE php-web-app GET / (HTML page shows name, version sha-74e7a95, environment) ok 200 text/html
+build-images	Build, smoke-test and publish	2026-12-09T15:42:15.4514320Z SMOKE php-web-app GET /api/info (JSON) ok 200
+build-images	Build, smoke-test and publish	2026-12-09T15:42:15.4697369Z SMOKE php-web-app GET /no-such-page is 404 ok 404
+build-images	Build, smoke-test and publish	2026-12-09T15:42:15.5279178Z SMOKE php-web-app-fpm non-root ok uid=10001
+build-images	Build, smoke-test and publish	2026-12-09T15:42:15.5866145Z SMOKE php-web-app-nginx non-root ok uid=101
+build-images	Build, smoke-test and publish	2026-12-09T15:42:16.1102226Z IMAGE app1 sha-9d2ac38 reused sha256:70d63cac6ef544a25ee0869f894d1396107a722b973e5bb865b487dcc119c17b
+build-images	Build, smoke-test and publish	2026-12-09T15:42:16.1103226Z IMAGE app2 sha-2b010fa reused sha256:c8c8c88ec3149255ef77d474cb427372049b12664c68eefa45b9dc47a08c318d
+build-images	Build, smoke-test and publish	2026-12-09T15:42:16.1103889Z IMAGE php-web-app-fpm sha-74e7a95 built -
+build-images	Build, smoke-test and publish	2026-12-09T15:42:16.1104656Z IMAGE php-web-app-nginx sha-97e3d6d reused sha256:a93469b2b8fb5aa8e4c3bf7201cc08ab0d724728d4ad1fd2018a1d7d0f344dfc
+build-images	Expose the result	﻿2026-12-09T15:42:16.1144585Z ##[group]Run if [ -f images-out/images.json ]; then
+build-images	Expose the result	2026-12-09T15:42:16.1145174Z [36;1mif [ -f images-out/images.json ]; then[0m
+build-images	Expose the result	2026-12-09T15:42:16.1145644Z [36;1m  compact="$(jq -c . images-out/images.json)"[0m
+build-images	Expose the result	2026-12-09T15:42:16.1145936Z [36;1m  echo "images=${compact}" >> "${GITHUB_OUTPUT}"[0m
+build-images	Expose the result	2026-12-09T15:42:16.1146225Z [36;1m  python3 - <<'PY' >> "${GITHUB_STEP_SUMMARY}"[0m
+build-images	Expose the result	2026-12-09T15:42:16.1146478Z [36;1mimport json[0m
+build-images	Expose the result	2026-12-09T15:42:16.1146709Z [36;1mrows = json.load(open("images-out/images.json"))[0m
+build-images	Expose the result	2026-12-09T15:42:16.1147007Z [36;1mprint("| Image | Tag | State | Digest |")[0m
+build-images	Expose the result	2026-12-09T15:42:16.1147253Z [36;1mprint("|---|---|---|---|")[0m
+build-images	Expose the result	2026-12-09T15:42:16.1147468Z [36;1mfor r in rows:[0m
+build-images	Expose the result	2026-12-09T15:42:16.1147760Z [36;1m    print(f"| `{r['name']}` | `{r['tag']}` | {r['state']} | `{(r['digest'] or '-')[:19]}` |")[0m
+build-images	Expose the result	2026-12-09T15:42:16.1148269Z [36;1mPY[0m
+build-images	Expose the result	2026-12-09T15:42:16.1148433Z [36;1mfi[0m
+build-images	Expose the result	2026-12-09T15:42:16.1177771Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+build-images	Expose the result	2026-12-09T15:42:16.1178102Z ##[endgroup]
+build-images	Upload build logs and images.json	﻿2026-12-09T15:42:16.1481460Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+build-images	Upload build logs and images.json	2026-12-09T15:42:16.1481807Z with:
+build-images	Upload build logs and images.json	2026-12-09T15:42:16.1481977Z   name: images-out
+build-images	Upload build logs and images.json	2026-12-09T15:42:16.1482162Z   path: images-out
+build-images	Upload build logs and images.json	2026-12-09T15:42:16.1482350Z   if-no-files-found: warn
+build-images	Upload build logs and images.json	2026-12-09T15:42:16.1482557Z   compression-level: 6
+build-images	Upload build logs and images.json	2026-12-09T15:42:16.1482756Z   overwrite: false
+build-images	Upload build logs and images.json	2026-12-09T15:42:16.1482949Z   include-hidden-files: false
+build-images	Upload build logs and images.json	2026-12-09T15:42:16.1483155Z   archive: true
+build-images	Upload build logs and images.json	2026-12-09T15:42:16.1483333Z ##[endgroup]
+build-images	Upload build logs and images.json	2026-12-09T15:42:16.2710449Z With the provided path, there will be 4 files uploaded
+build-images	Upload build logs and images.json	2026-12-09T15:42:16.2713046Z Artifact name is valid!
+build-images	Upload build logs and images.json	2026-12-09T15:42:16.2713583Z Root directory input is valid!
+build-images	Upload build logs and images.json	2026-12-09T15:42:16.5372784Z Uploading artifact: images-out.zip
+build-images	Upload build logs and images.json	2026-12-09T15:42:16.5405521Z Beginning upload of artifact content to blob storage
+build-images	Upload build logs and images.json	2026-12-09T15:42:16.6611576Z Uploaded bytes 3079
+build-images	Upload build logs and images.json	2026-12-09T15:42:16.6886190Z Finished uploading artifact content to blob storage!
+build-images	Upload build logs and images.json	2026-12-09T15:42:16.6887079Z SHA256 digest of uploaded artifact is 48683194699c8022105756dfebff40d72ac99391c94634649534de1f02d3251e
+build-images	Upload build logs and images.json	2026-12-09T15:42:16.6887609Z Finalizing artifact upload
+build-images	Upload build logs and images.json	2026-12-09T15:42:17.0535379Z Artifact images-out successfully finalized. Artifact ID 16301123527
+build-images	Upload build logs and images.json	2026-12-09T15:42:17.0536223Z Artifact images-out has been successfully uploaded! Final size is 3079 bytes. Artifact ID is 16301123527
+build-images	Upload build logs and images.json	2026-12-09T15:42:17.0539460Z Artifact download URL: https://github.com/triplom/infrastructure-repo/actions/runs/48339609960/artifacts/16301123527
+build-images	Post Checkout	﻿2026-12-09T15:42:17.0725891Z Post job cleanup.
+build-images	Post Checkout	2026-12-09T15:42:17.1446131Z [command]/usr/bin/git version
+build-images	Post Checkout	2026-12-09T15:42:17.1484337Z git version 2.56.1
+build-images	Post Checkout	2026-12-09T15:42:17.1513744Z Temporarily overriding HOME='/home/runner/work/_temp/df389d85-571a-4af9-8080-43a62ad56755' before making global git config changes
+build-images	Post Checkout	2026-12-09T15:42:17.1514869Z Adding repository directory to the temporary git global config as a safe directory
+build-images	Post Checkout	2026-12-09T15:42:17.1518169Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo/infrastructure-repo
+build-images	Post Checkout	2026-12-09T15:42:17.1550278Z Removing SSH command configuration
+build-images	Post Checkout	2026-12-09T15:42:17.1555952Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+build-images	Post Checkout	2026-12-09T15:42:17.1588573Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+build-images	Post Checkout	2026-12-09T15:42:17.1870837Z Removing HTTP extra header
+build-images	Post Checkout	2026-12-09T15:42:17.1871613Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+build-images	Post Checkout	2026-12-09T15:42:17.1905592Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+build-images	Post Checkout	2026-12-09T15:42:17.2174874Z Removing includeIf entries pointing to credentials config files
+build-images	Post Checkout	2026-12-09T15:42:17.2180898Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+build-images	Post Checkout	2026-12-09T15:42:17.2210652Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+build-images	Complete job	﻿2026-12-09T15:42:17.2667059Z Evaluate and set job outputs
+build-images	Complete job	2026-12-09T15:42:17.2675176Z Set output 'images'
+build-images	Complete job	2026-12-09T15:42:17.2676919Z Set output 'publish'
+build-images	Complete job	2026-12-09T15:42:17.2677666Z Cleaning up orphan processes
