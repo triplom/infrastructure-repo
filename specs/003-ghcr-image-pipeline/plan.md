@@ -86,6 +86,11 @@ No violations. Deviations to confirm in review: content-addressed tags (D-TAG) a
 - **D8 Overlay tags via one tool.** `set-overlay-tag.sh <image> <tag> [env...]` runs `kustomize edit set image` in each overlay (pinned kustomize), so the key is the real image name and the format is always `newName` + `newTag`.
 - **D9 Public images, owner UI step.** GHCR has no API to change visibility or Actions access; the first publish creates the package (private) when it does not exist; the owner switches each of four packages to public and adds both repositories with
   Write access (documented in `docs/images.md`). `verify-public.sh` fails until that is done.
+- **D13 Callers own the push trigger.** `build-images.yaml` triggers on `pull_request` (build and smoke test), `workflow_dispatch` and `workflow_call`, not on `push`; `deploy-apps.yaml` (push repository) and
+  `ci-pipeline.yaml` (pull repository) call it on pushes, so a source change never starts two builds. Publishing: caller on a push to `main`, dispatch with `publish=true`, or a pull request of this repository labelled
+  `publish-images` (the way to publish before the merge: tags are content addresses, so what a branch publishes is exactly what `main` would publish). `workflow_dispatch` of a workflow file that is only on a branch is not possible.
+- **D14 Existence answers.** Observed on GHCR (2026-12-09): a missing tag of a public package answers 404; a private or non-existent package answers 403 anonymously; authenticated with push scope a non-existent package answers 404 and an
+  unreadable one 403. Hence `registry-exists.sh` exit 3 (denied): the build stops when publishing, and builds without reuse when not publishing.
 - **D10 Node 24 actions pinned by commit SHA** (`actions/checkout`, `actions/upload-artifact`); no `docker/*` actions (plain `docker` CLI, one dependency less). `quality-gates.yaml` moves to the same pins (closes P-22 / L-25).
 - **D11 Evidence run** `scripts/images/tests/images-evidence.sh --evidence DIR` (same wrapper pattern as spec 002: refuse a dirty tree, manifest first, tee, tables, screenshots, sums).
 - **D12 Push deploy seam.** `deploy-apps.yaml` keeps its `deploy` job but its `build` job is `uses: ./.github/workflows/build-images.yaml` and the deploy job reads `needs.build.outputs.images` (fixes P-02); everything else in that job is spec 005.
@@ -94,14 +99,14 @@ No violations. Deviations to confirm in review: content-addressed tags (D-TAG) a
 
 ```
 scripts/images/image-tag.sh <image>                       prints sha-<7hex>
-scripts/images/registry-exists.sh <image> <tag>           exit 0 exists | 1 not found | 2 error
-scripts/images/build.sh [--publish] [--rebuild-local] [--out DIR]    exit 0 | 1 failed; writes images.json, prints IMAGE lines
-scripts/images/smoke.sh <image> <ref> | php <fpm-ref> <nginx-ref>
-scripts/images/verify-public.sh [--tag-from-json images.json]
-scripts/images/image-facts.sh <image> <tag>               JSON: digest, compressed size, layers, labels
+scripts/images/registry-exists.sh [--auth] <image> <tag>  exit 0 exists | 1 not found | 2 error | 3 denied
+scripts/images/build.sh [--plan] [--publish] [--rebuild-local] [--out DIR]   exit 0 | 1 failed | 2 pre-flight or registry error; writes images.json
+scripts/images/smoke.sh app <name> <ref> | php <fpm-ref> <nginx-ref>
+scripts/images/verify-public.sh [--json images.json]
+scripts/images/image_facts.py <image> <tag>               JSON: digest, compressed size, layers, labels
 scripts/images/set-overlay-tag.sh <image> <tag> [env ...] edit overlays (default: all environments)
 scripts/images/static-checks.sh [--self-test]
-scripts/images/tests/cluster-pull.sh [dev qa prod]        needs Docker; sandboxed
+scripts/images/tests/cluster-pull.sh [--json images.json] [--evidence DIR] [dev qa prod]   needs Docker; sandboxed (default: dev)
 scripts/images/tests/images-evidence.sh --evidence DIR [--other DIR]
 Exit codes: 0 ok | 1 check or build failed | 2 usage, pre-flight or registry error
 ```
@@ -121,6 +126,9 @@ removed: apps/{app1,app2}/{Dockerfile,app.py,requirements.txt,README.md} (moved 
 
 ## Baseline impact (ratchet)
 Expected to disappear from `.quality-gates/known-failures.txt`: the `I-mutable-reference` entries of the base deployments of `app1` and `app2` and of `deploy-apps.yaml` (Docker Hub, `latest`), and the `SC2086` entry of `deploy-apps.yaml` if its lines are replaced. The exact numbers are recorded in the evidence run after the change.
+
+## Orphaned trigger (outside this spec)
+None in this repository: `promote-apps.yaml` is triggered by hand.
 
 ## Risks
 - The first publish needs the owner's GHCR package settings (D9); until then CI cannot publish new tags from the second repository -> documented, `verify-public.sh` fails loudly, nothing silent.

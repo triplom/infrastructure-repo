@@ -78,7 +78,7 @@ def main(d):
     build = d / "build" / "images.json"
     if build.exists():
         rows = [[r["name"], f"`{r['tag']}`", r["state"], r["build_seconds"]] for r in json.loads(build.read_text())]
-        add("Local timed rebuild of every image (`build.sh --rebuild-local`, base images already cached, no publish).",
+        add("Local timed rebuild of every image (`build.sh --rebuild-local`: no layer cache, base images already pulled, no publish).",
             table(["Image", "Tag", "State", "Build seconds"], rows), "`build/images.json`")
 
     smoke = d / "build" / "smoke.log"

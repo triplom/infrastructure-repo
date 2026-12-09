@@ -6,7 +6,7 @@
 #   --plan             only print which images would be built and which reused; build and publish nothing
 #   (default)          plan, build the images whose tag is missing, smoke-test them, publish nothing
 #   --publish          after every smoke test passed, push the new images (never an existing tag)
-#   --rebuild-local    build every image again locally (timing evidence); never publishes
+#   --rebuild-local    build every image again locally without layer cache (timing evidence); never publishes
 #   --out DIR          where images.json, smoke.log and build logs go (default .tools/images-out)
 #
 # For every image: tag = scripts/images/image-tag.sh; the tag exists in the registry -> "reused" (nothing is built or pushed),
@@ -102,7 +102,9 @@ for name in "${names[@]}"; do
   [ "${STATE[${name}]}" = build ] || continue
   start="${SECONDS}"
   log "BUILD ${name} ${TAG[${name}]}"
-  if ! docker build \
+  nocache=()
+  if "${REBUILD_LOCAL}"; then nocache=(--no-cache); fi
+  if ! docker build "${nocache[@]}" \
     --build-arg "APP_VERSION=${TAG[${name}]}" \
     --label "org.opencontainers.image.title=${name}" \
     --label "org.opencontainers.image.source=${SOURCE_URL}" \

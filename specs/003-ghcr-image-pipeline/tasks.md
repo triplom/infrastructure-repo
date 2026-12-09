@@ -5,43 +5,43 @@
 `[P]` = can run in parallel (different files). `[US#]` = user story.
 
 ## Phase 1: Setup
-- [ ] T001 Record the new findings in `specs/000-sdd-bootstrap/baseline.md` (P-23, P-24, P-25)
-- [ ] T002 [P] `scripts/images/images.tsv` (the one list of images); `.gitignore` does not hide `src/` or `scripts/images/`
+- [x] T001 Record the new findings in `specs/000-sdd-bootstrap/baseline.md` (P-23, P-24, P-25)
+- [x] T002 [P] `scripts/images/images.tsv` (the one list of images); `.gitignore` does not hide `src/` or `scripts/images/`
 
 ## Phase 2: Acceptance checks first (US1, US2, US3)
-- [ ] T003 [US1] `scripts/images/static-checks.sh` (+ `--self-test`, six deliberate drifts): base images by digest, no `latest`, non-root user, `.dockerignore`, exact pins, contract versus Dockerfiles and `images.tsv`, overlay tags, no Docker Hub / `latest` / kubeconfig / `docker/login` in build workflows; run it and see it FAIL
-- [ ] T004 [US3] `scripts/images/smoke.sh` (contract of the endpoints, non-root check, PHP pair through nginx); run it against nothing and see it FAIL
-- [ ] T005 [US2] `scripts/images/tests/build-flow.sh`: throw-away local registry (`registry:2` by digest) and `IMAGE_REGISTRY` override; first run builds and pushes, second run reuses, a broken endpoint blocks the push, an existing tag is never pushed, an unreachable registry exits 2; run it and see it FAIL
+- [x] T003 [US1] `scripts/images/static-checks.sh` (+ `--self-test`, six deliberate drifts): base images by digest, no `latest`, non-root user, `.dockerignore`, exact pins, contract versus Dockerfiles and `images.tsv`, overlay tags, no Docker Hub / `latest` / kubeconfig / `docker/login` in build workflows; run it and see it FAIL
+- [x] T004 [US3] `scripts/images/smoke.sh` (contract of the endpoints, non-root check, PHP pair through nginx); run it against nothing and see it FAIL
+- [x] T005 [US2] `scripts/images/tests/build-flow.sh`: throw-away local registry (`registry:2` by digest) and `IMAGE_REGISTRY` override; first run builds and pushes, second run reuses, a broken endpoint blocks the push, an existing tag is never pushed, an unreachable registry exits 2; run it and see it FAIL
 
 ## Phase 3: Sources (US1)
-- [ ] T006 [US1] Canonical `src/app1`, `src/app2` (full freeze of pins, gunicorn, one port, `/`, `/health`, `/metrics`, non-root); move them out of `apps/` (`git mv`)
-- [ ] T007 [US1] `src/php-web-app/fpm` and `src/php-web-app/nginx` (stand-in, D-PHP)
-- [ ] T008 [P] [US1] `docs/app-contract.md`
+- [x] T006 [US1] Canonical `src/app1`, `src/app2` (full freeze of pins, gunicorn, one port, `/`, `/health`, `/metrics`, non-root); move them out of `apps/` (`git mv`)
+- [x] T007 [US1] `src/php-web-app/fpm` and `src/php-web-app/nginx` (stand-in, D-PHP)
+- [x] T008 [P] [US1] `docs/app-contract.md`
 
 ## Phase 4: Scripts (US2, US3)
-- [ ] T009 [US2] `image-tag.sh`, `registry-exists.sh` (exit 0/1/2, bearer flow for GHCR and the local registry)
-- [ ] T010 [US2][US3] `build.sh` (plan, build missing, smoke all, publish, `images.json`, `IMAGE` lines, pre-push re-check, OCI labels)
-- [ ] T011 [US3] `smoke.sh`
-- [ ] T012 [P] [US2] `set-overlay-tag.sh` (`kustomize edit set image`), `image-facts.sh`, `verify-public.sh`
+- [x] T009 [US2] `image-tag.sh`, `registry-exists.sh` (exit 0/1/2, bearer flow for GHCR and the local registry)
+- [x] T010 [US2][US3] `build.sh` (plan, build missing, smoke all, publish, `images.json`, `IMAGE` lines, pre-push re-check, OCI labels)
+- [x] T011 [US3] `smoke.sh`
+- [x] T012 [P] [US2] `set-overlay-tag.sh` (`kustomize edit set image`), `image-facts.sh`, `verify-public.sh`
 
 ## Phase 5: Workflow (US3, US5)
-- [ ] T013 [US3] `.github/workflows/build-images.yaml` (triggers, permissions, concurrency, SHA-pinned Node 24 actions, output `images`, artifact, job `verify-published` after publish)
-- [ ] T014 [P] `quality-gates.yaml`: Node 24 actions (P-22 / L-25), static checks and their self-test, build-flow test
-- [ ] T015 [US5] [US5] `deploy-apps.yaml`: build job = call of `build-images.yaml`, deploy job takes `needs.build.outputs.images` (no Docker Hub, no `latest`, no `github.sha` tag)
+- [x] T013 [US3] `.github/workflows/build-images.yaml` (triggers, permissions, concurrency, SHA-pinned Node 24 actions, output `images`, artifact, job `verify-published` after publish)
+- [x] T014 [P] `quality-gates.yaml`: Node 24 actions (P-22 / L-25), static checks and their self-test, build-flow test
+- [x] T015 [US5] [US5] `deploy-apps.yaml`: build job = call of `build-images.yaml`, deploy job takes `needs.build.outputs.images` (no Docker Hub, no `latest`, no `github.sha` tag)
 
 ## Phase 6: Manifests (US1, US2)
-- [ ] T016 Base Deployments of `app1` and `app2` without tag, overlays with `images:` entries (real name, `newTag`), (the PHP app manifests of this repository are created by spec 005)
+- [x] T016 Base Deployments of `app1` and `app2` without tag, overlays with `images:` entries (real name, `newTag`), (the PHP app manifests of this repository are created by spec 005)
 
 ## Phase 7: Documentation, parity, tooling
-- [ ] T017 [P] `scripts/gen-versions-doc.sh` lists base images and pins; `docs/versions.md` regenerated
-- [ ] T018 [P] `docs/images.md` (how it works, tag rule, local build, publish, owner checklist for GHCR packages)
-- [ ] T019 `scripts/parity-files.txt` (`src/`, workflow, scripts, docs) and copy to the other repository; parity check from both sides
-- [ ] T020 [P] Makefile targets `images-plan`, `images-build`, `images-test`, `images-evidence`
-- [ ] T021 Update README and CONTRIBUTING sections that mention Docker Hub, `apps/<app>/Dockerfile` or the old pipelines
+- [x] T017 [P] `scripts/gen-versions-doc.sh` lists base images and pins; `docs/versions.md` regenerated
+- [x] T018 [P] `docs/images.md` (how it works, tag rule, local build, publish, owner checklist for GHCR packages)
+- [x] T019 `scripts/parity-files.txt` (`src/`, workflow, scripts, docs) and copy to the other repository; parity check from both sides
+- [x] T020 [P] Makefile targets `images-plan`, `images-build`, `images-test`, `images-evidence`
+- [x] T021 Update README and CONTRIBUTING sections that mention Docker Hub, `apps/<app>/Dockerfile` or the old pipelines
 
 ## Phase 8: Cluster test and evidence tooling (US4, US6)
-- [ ] T022 [US4] `scripts/images/tests/cluster-pull.sh` (sandboxed clusters, one pod per image, pull events, negative test, evidence files)
-- [ ] T023 [US6] `scripts/evidence/images_tables.py` and `scripts/images/tests/images-evidence.sh` (tables E1-E6, screenshots, sums, dirty-tree refusal)
+- [x] T022 [US4] `scripts/images/tests/cluster-pull.sh` (sandboxed clusters, one pod per image, pull events, negative test, evidence files)
+- [x] T023 [US6] `scripts/evidence/images_tables.py` and `scripts/images/tests/images-evidence.sh` (tables E1-E6, screenshots, sums, dirty-tree refusal)
 
 ## Phase 9: Verification and delivery
 - [ ] T024 Local: static checks and self-test, build-flow test against the local registry, shellcheck/actionlint/yamllint gates, parity
