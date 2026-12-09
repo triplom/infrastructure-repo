@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Build, test and (optionally) publish the images of scripts/images/images.tsv (spec 003). Same code locally and in CI.
 #
-#   scripts/images/build.sh [--publish] [--rebuild-local] [--out DIR]
+#   scripts/images/build.sh [--plan] [--publish] [--rebuild-local] [--out DIR]
 #
+#   --plan             only print which images would be built and which reused; build and publish nothing
 #   (default)          plan, build the images whose tag is missing, smoke-test them, publish nothing
 #   --publish          after every smoke test passed, push the new images (never an existing tag)
 #   --rebuild-local    build every image again locally (timing evidence); never publishes
@@ -23,17 +24,20 @@ set -euo pipefail
 
 PUBLISH=false
 REBUILD_LOCAL=false
+PLAN_ONLY=false
 OUT="${IMAGES_ROOT}/.tools/images-out"
 while [ $# -gt 0 ]; do
   case "$1" in
+    --plan) PLAN_ONLY=true; shift ;;
     --publish) PUBLISH=true; shift ;;
     --rebuild-local) REBUILD_LOCAL=true; shift ;;
     --out) [ -n "${2:-}" ] || die 2 "--out needs a directory"; OUT="$2"; shift 2 ;;
-    -h | --help) sed -n '2,19p' "$0"; exit 0 ;;
+    -h | --help) sed -n '2,21p' "$0"; exit 0 ;;
     *) die 2 "unknown argument '$1' (see --help)" ;;
   esac
 done
 if "${PUBLISH}" && "${REBUILD_LOCAL}"; then die 2 "--publish and --rebuild-local exclude each other"; fi
+if "${PLAN_ONLY}" && { "${PUBLISH}" || "${REBUILD_LOCAL}"; }; then die 2 "--plan excludes --publish and --rebuild-local"; fi
 
 command -v docker >/dev/null || die 2 "docker not found"
 docker info >/dev/null 2>&1 || die 2 "Docker is not reachable"
@@ -90,6 +94,8 @@ while IFS=$'\t' read -r name ctx _kind; do
     *) die 2 "registry check failed for ${name} (exit ${rc}); not assuming the tag is missing" ;;
   esac
 done < <(image_rows)
+
+if "${PLAN_ONLY}"; then exit 0; fi
 
 # ---- build ----------------------------------------------------------------------------------------------------------------
 for name in "${names[@]}"; do

@@ -1,0 +1,66 @@
+# Images
+
+How the images of the standard app set are built, tagged, published and checked (spec 003). The interface of the images is in
+[app-contract.md](app-contract.md); pinned base images and dependencies are in [versions.md](versions.md).
+
+## The rule in one paragraph
+
+Each image has one source directory (`src/app1`, `src/app2`, `src/php-web-app/fpm`, `src/php-web-app/nginx`, listed in
+`scripts/images/images.tsv`). Its tag is `sha-` plus the first 7 hex characters of the **Git tree hash of that directory**
+(`scripts/images/image-tag.sh <image>`). Same sources, same tag, in any repository. A tag that exists in the registry is **never** rebuilt or
+overwritten: the build reuses it. So the push and the pull repository, which hold identical `src/`, publish nothing twice and deploy the same digest.
+
+## Where things are
+
+| What | Where |
+|---|---|
+| Sources and Dockerfiles | `src/<image>/` (identical in both repositories; checked by `scripts/parity-check.sh`) |
+| Build, test, publish | `scripts/images/build.sh` (the workflow `.github/workflows/build-images.yaml` only calls it) |
+| Tag, existence check | `scripts/images/image-tag.sh`, `scripts/images/registry-exists.sh` (exit 0 exists, 1 missing, 2 error, 3 denied) |
+| Endpoint and non-root test | `scripts/images/smoke.sh` |
+| Overlay tags | `scripts/images/set-overlay-tag.sh <image> <tag> [env ...]` (the only tool that writes them) |
+| Public pull, registry facts | `scripts/images/verify-public.sh`, `scripts/images/image_facts.py` |
+| Checks | `scripts/images/static-checks.sh` (+ `--self-test`), `scripts/images/tests/build-flow.sh`, `scripts/images/tests/cluster-pull.sh` |
+
+## Build locally
+
+```bash
+scripts/ci/install-tools.sh gates      # once: pinned kustomize and the other tools (no sudo)
+make images-plan                       # which images would be built, which reused (anonymous registry check)
+make images-build                      # build and smoke-test what is missing; publishes nothing
+make images-test                       # static checks, self-test and the build-flow test against a throw-away local registry
+```
+
+The build refuses to run on uncommitted changes in a source directory, because the tag comes from the committed tree. Output: `PLAN`, `BUILD`, `SMOKE`
+and `IMAGE <name> <tag> <state> <digest>` lines and `.tools/images-out/images.json`. States: `reused`, `built`, `rebuilt-local` (`--rebuild-local`, timing only).
+
+## What the workflow does
+
+| Event | Builds | Publishes |
+|---|---|---|
+| Pull request | yes (reuses existing tags) | no, unless the PR is from this repository and carries the label `publish-images` |
+| Push to `main` (through the caller workflow) | yes | yes |
+| Manual run (`workflow_dispatch`, input `publish`) | yes | when `publish` is true |
+
+The smoke test runs before anything is pushed; one failing image blocks the whole publish. The job output `images` (JSON) carries every image's reference, tag,
+digest and state; callers use it and never compute a tag. After a publish, `verify-published` pulls every image anonymously and starts it in a KIND cluster.
+
+## GHCR package settings (owner, once per package)
+
+GitHub offers no API for these two settings, so they are set in the web interface for each package (`app1`, `app2`, `php-web-app-fpm`, `php-web-app-nginx`).
+After the first publish creates a package, open `https://github.com/users/triplom/packages/container/<image>/settings` and:
+
+1. **Manage Actions access**: add `triplom/infrastructure-repo` and `triplom/infrastructure-repo-argocd` with role **Write**.
+2. **Danger Zone, Change package visibility**: **Public** (the clusters pull without a secret).
+
+Until both are done, `build.sh --publish` stops with "registry denied access" and `verify-public.sh` fails: nothing is silently skipped.
+
+## Changing an application
+
+Change the files under `src/<dir>`, commit, push. The tree hash changes, so the next run builds a new tag and leaves the old one in place. The Dockerfile, the contract and the smoke test change
+together. Updating a base image means changing the digest in the Dockerfile (get it with `docker buildx imagetools inspect <image:tag>`), which also produces a new tag.
+
+## Legacy tags
+
+The existing public package `ghcr.io/triplom/app1` carries tags from v13 (`latest`, `main`, `sha-<old commit>`). Automation never touches or references them. Deleting them is
+an owner decision (GHCR package page or `gh api -X DELETE /user/packages/container/app1/versions/<id>` with the `delete:packages` scope).

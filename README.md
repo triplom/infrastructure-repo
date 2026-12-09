@@ -39,11 +39,13 @@ infrastructure-repo/
 │   └── workflows/
 │       ├── deploy-infrastructure.yaml   # Provision cert-manager + ingress-nginx
 │       ├── deploy-monitoring.yaml       # Prometheus + Grafana + Alertmanager
-│       ├── deploy-apps.yaml             # Build images → push to Docker Hub → kubectl apply
+│       ├── build-images.yaml            # Shared image workflow: build, smoke-test, publish to GHCR (spec 003)
+│       ├── deploy-apps.yaml             # Calls build-images, then kubectl apply
 │       └── promote-apps.yaml            # Promote image tag dev → qa → prod
+├── src/                                 # Application sources and Dockerfiles: app1, app2, php-web-app/{fpm,nginx} (spec 003)
 ├── apps/
-│   ├── app1/                            # Python Flask app (base + dev/qa/prod overlays)
-│   ├── app2/                            # Python Flask app (base + dev/qa/prod overlays)
+│   ├── app1/                            # Manifests of app1 (base + dev/qa/prod overlays)
+│   ├── app2/                            # Manifests of app2 (base + dev/qa/prod overlays)
 │   ├── external-app1/                   # External app (base + dev/qa/prod overlays)
 │   └── external-app2/                   # External app (base + dev/qa/prod overlays)
 ├── infrastructure/
@@ -70,7 +72,7 @@ infrastructure-repo/
 
 ## CI/CD Workflows
 
-All workflows require `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` secrets. For cluster access, set a `KUBECONFIG` secret (base64-encoded kubeconfig). Without `KUBECONFIG` the workflows run in simulation mode and skip `kubectl` steps.
+Image publishing uses only the built-in `GITHUB_TOKEN` (no Docker Hub, no PAT). For cluster access, set a `KUBECONFIG` secret (base64-encoded kubeconfig). Without `KUBECONFIG` the workflows run in simulation mode and skip `kubectl` steps.
 
 ### 1. Deploy Infrastructure (`deploy-infrastructure.yaml`)
 
@@ -94,9 +96,9 @@ validate → create monitoring namespace → helm upgrade --install kube-prometh
 
 ### 3. Deploy Apps (`deploy-apps.yaml`)
 
-Builds Docker images for `app1` and `app2`, pushes to Docker Hub, then applies the Kustomize overlay for the target environment directly to the cluster.
+Calls `build-images.yaml` (images are built from `src/`, tested and published to GHCR with content-addressed tags), then applies the Kustomize overlay for the target environment directly to the cluster.
 
-**Triggers:** push to `main` affecting `apps/**`; pull requests; manual dispatch.
+**Triggers:** push to `main` affecting `apps/**`, `src/**` or `scripts/images/**`; pull requests (manifests); manual dispatch.
 
 ```
 build (matrix: app1, app2) → deploy to cluster (kubectl apply -k overlays/<env>)
@@ -206,8 +208,6 @@ Each promotion step:
 
 | Secret | Value | Used by |
 |---|---|---|
-| `DOCKERHUB_USERNAME` | `triplom` | `deploy-apps.yaml` |
-| `DOCKERHUB_TOKEN` | Docker Hub PAT | `deploy-apps.yaml` |
 | `KUBECONFIG` | base64-encoded kubeconfig | All deploy workflows |
 | `PAT` | GitHub PAT (for cross-repo commits) | `promote-apps.yaml` |
 
@@ -236,14 +236,15 @@ See Chapter 6 of the thesis for quantitative evaluation metrics.
 
 ## Container Images
 
-Images are pushed to Docker Hub under `triplom/`:
+Images are published to GHCR under `ghcr.io/triplom/` (public, no pull secret) with content-addressed tags `sha-<7 hex>`; see [docs/images.md](docs/images.md):
 
-| Application | Image |
-|---|---|
-| app1 | `triplom/app1:<sha-tag>` |
-| app2 | `triplom/app2:<sha-tag>` |
-| external-app1 | `triplom/external-app1:<sha-tag>` |
-| external-app2 | `triplom/external-app2:<sha-tag>` |
+| Application | Image | Source |
+|---|---|---|
+| app1 | `ghcr.io/triplom/app1:sha-<7 hex>` | `src/app1` |
+| app2 | `ghcr.io/triplom/app2:sha-<7 hex>` | `src/app2` |
+| PHP app (two containers) | `ghcr.io/triplom/php-web-app-fpm:sha-<7 hex>`, `ghcr.io/triplom/php-web-app-nginx:sha-<7 hex>` | `src/php-web-app/{fpm,nginx}` |
+
+`external-app1` and `external-app2` are not part of the standard app set and are not built by the pipeline.
 
 ---
 

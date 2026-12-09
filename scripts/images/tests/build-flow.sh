@@ -110,7 +110,7 @@ commit broken
 TAG3="$(tag_now)"
 build --publish
 check "exit 1" same "${RC}" 1
-check "the smoke test failure is reported" out_has "SMOKE app1 GET /health FAIL"
+check "the smoke test failure is reported" out_has "SMOKE app1 start FAIL /health did not return 200"
 check "the broken tag was not published" bash -c "! grep -q '${TAG3}' <<<\"$(tags)\""
 check "the registry still holds exactly the two good tags" same "$(tags)" "$(printf '%s\n' "${TAG1}" "${TAG2}" | sort | tr '\n' ' ' | sed 's/ $//')"
 git -C "${R}" revert --no-edit -q HEAD >/dev/null 2>&1 || git -C "${R}" -c user.email=t@t -c user.name=t revert --no-edit HEAD >/dev/null

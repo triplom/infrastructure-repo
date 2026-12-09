@@ -6,19 +6,12 @@ resources:
 
 namespace: app1-dev
 
-patches:
-- target:
-    kind: Deployment
-    name: app1
-  patch: |-
-    - op: add
-      path: /spec/template/spec/imagePullSecrets
-      value:
-      - name: github-registry-secret
-
 configMapGenerator:
-- name: app1-config
-  behavior: merge
+- behavior: merge
   literals:
   - ENVIRONMENT=dev
   - LOG_LEVEL=DEBUG
+  name: app1-config
+images:
+- name: ghcr.io/triplom/app1
+  newTag: sha-9d2ac38

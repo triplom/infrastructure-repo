@@ -168,8 +168,9 @@ def check_workflows(root, res):
         text = open(build, encoding="utf-8").read()
         doc = yaml.safe_load(text)
         on = doc.get(True, doc.get("on")) or {}
-        res.check(all(k in on for k in ("pull_request", "push", "workflow_dispatch", "workflow_call")),
-                  "build-images.yaml: triggers pull_request, push, workflow_dispatch, workflow_call", "build-images.yaml must trigger on pull_request, push, workflow_dispatch and workflow_call")
+        res.check(all(k in on for k in ("pull_request", "workflow_dispatch", "workflow_call")) and "push" not in on,
+                  "build-images.yaml: triggers pull_request, workflow_dispatch, workflow_call (callers own the push trigger)",
+                  "build-images.yaml must trigger on pull_request, workflow_dispatch and workflow_call, and not on push")
         res.check((doc.get("permissions") or {}) == {"contents": "read"}, "build-images.yaml: workflow permissions are contents: read", "build-images.yaml: top-level permissions must be exactly contents: read")
         pk = [j for j, v in (doc.get("jobs") or {}).items() if (v.get("permissions") or {}).get("packages") == "write"]
         res.check(len(pk) >= 1, f"build-images.yaml: packages: write only at job level ({', '.join(pk)})", "build-images.yaml: the publishing job must declare packages: write")

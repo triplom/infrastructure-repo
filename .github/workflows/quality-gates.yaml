@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout with full history (gitleaks scans it)
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -40,9 +40,14 @@ jobs:
           kind/tests/static-checks.sh --self-test
           scripts/parity-check.sh --self-test
 
+      - name: Static checks of the images (pins, contract, overlays, build workflow) and their self-test
+        run: |
+          scripts/images/static-checks.sh
+          scripts/images/static-checks.sh --self-test
+
       - name: Upload report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: quality-gates-report
           path: .tools/report/quality-gates.json
@@ -55,7 +60,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install pinned tools (SHA-256 verified)
         run: scripts/ci/install-tools.sh smoke
@@ -70,10 +75,22 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install pinned tools (SHA-256 verified)
         run: scripts/ci/install-tools.sh all
 
       - name: Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)
         run: kind/tests/lifecycle.sh
+
+  image-build-flow:
+    name: image-build-flow
+    needs: gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build-flow test against a throw-away local registry (reuse, new tag, broken image, overwrite refusal)
+        run: scripts/images/tests/build-flow.sh

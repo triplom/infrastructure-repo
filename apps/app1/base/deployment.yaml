@@ -16,11 +16,11 @@ spec:
     spec:
       containers:
       - name: app1
-        image: ghcr.io/triplom/app1:latest
+        image: ghcr.io/triplom/app1
         ports:
-        - containerPort: 8000
+        - containerPort: 8080
         env:
-        - name: ENV
+        - name: ENVIRONMENT
           value: "dev"
         resources:
           requests:
@@ -32,12 +32,12 @@ spec:
         livenessProbe:
           httpGet:
             path: /health
-            port: 8000
+            port: 8080
           initialDelaySeconds: 30
           periodSeconds: 10
         readinessProbe:
           httpGet:
             path: /health
-            port: 8000
+            port: 8080
           initialDelaySeconds: 5
           periodSeconds: 5

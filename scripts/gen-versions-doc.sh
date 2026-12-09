@@ -13,6 +13,29 @@ OUT="${REPO}/docs/versions.md"
 
 sha() { printf '`%s`' "${1:0:12}"; }
 
+# image_rows: the images of scripts/images/images.tsv (name, context)
+image_rows() { grep -vE '^[[:space:]]*(#|$)' "${REPO}/scripts/images/images.tsv" | cut -f1,2; }
+# base_image CONTEXT: the FROM reference of a Dockerfile, digest shortened
+base_image() { sed -n 's/^FROM \([^ ]*\).*/\1/p' "${REPO}/$1/Dockerfile" | head -1 | sed -E 's/@sha256:([0-9a-f]{12})[0-9a-f]*/@sha256:\1.../'; }
+# pins CONTEXT: key dependency pins of a Python context, or the runtime for others
+pins() {
+  local req="${REPO}/$1/requirements.txt"
+  if [ -f "${req}" ]; then
+    local n keys
+    n="$(grep -cE '^[A-Za-z0-9_.-]+==' "${req}")"
+    keys="$(grep -iE '^(flask|gunicorn|prometheus_client|werkzeug)==' "${req}" | sed 's/==/ /' | paste -sd, - | sed 's/,/, /g')"
+    printf '%s (%s packages pinned in `%s/requirements.txt`)' "${keys}" "${n}" "$1"
+  else
+    printf 'no package manager: files copied from `%s`' "$1"
+  fi
+}
+images_table() {
+  local name ctx
+  while IFS=$'\t' read -r name ctx; do
+    printf '| `%s` | `%s` | %s |\n' "${name}" "$(base_image "${ctx}")" "$(pins "${ctx}")"
+  done < <(image_rows)
+}
+
 render() {
   cat <<EOF
 # Pinned versions
@@ -50,6 +73,17 @@ deliberate change of \`versions.env\`.
 | kind | ${KIND_VERSION} | $(sha "${KIND_SHA256}") |
 | kubeconform CRD catalog | commit \`${CRD_CATALOG_COMMIT:0:12}\` | |
 
+## Container images (owner: spec 003)
+
+Generated from the Dockerfiles and requirement files of \`scripts/images/images.tsv\`; the base images are pinned by digest in the Dockerfiles
+(the digest is shortened here). Tags are content addresses: see [images.md](images.md).
+
+| Image | Base image | Dependencies |
+|---|---|---|
+$(images_table)
+
+Test registry image of the build-flow test: \`${TEST_REGISTRY_IMAGE}\`.
+
 ## Not pinned yet (owned by later specs)
 
 | Component | Owner |
@@ -58,7 +92,6 @@ deliberate change of \`versions.env\`.
 | ArgoCD (pull repository only) | pull specs 004 and 005 |
 | ingress-nginx, cert-manager, metrics-server | spec 006 (push), pull spec 008 |
 | kube-prometheus-stack, Grafana | spec 007 (push), pull spec 008 |
-| Application base images and registry tags | spec 003 |
 EOF
 }
 

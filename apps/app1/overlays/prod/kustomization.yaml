@@ -13,8 +13,11 @@ patches:
     name: app1
 
 configMapGenerator:
-- name: app1-config
-  behavior: merge
+- behavior: merge
   literals:
   - ENVIRONMENT=prod
   - LOG_LEVEL=WARN
+  name: app1-config
+images:
+- name: ghcr.io/triplom/app1
+  newTag: sha-9d2ac38

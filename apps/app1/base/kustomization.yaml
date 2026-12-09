@@ -8,9 +8,5 @@ resources:
 
 namespace: app1
 
-images:
-- name: ghcr.io/triplom/app1
-  newTag: latest
-
 commonLabels:
   app: app1

@@ -39,11 +39,12 @@ wait_http() { # URL SECONDS
 }
 
 http_get() { # URL -> sets BODY and CODE
-  local out
-  out="$(curl -sS -o /tmp/smoke-body.$$ -w '%{http_code}' --max-time 5 "$1" 2>/dev/null)" || out=000
+  local out file
+  file="$(mktemp)"
+  out="$(curl -sS -o "${file}" -w '%{http_code}' --max-time 5 "$1" 2>/dev/null)" || out=000
   CODE="${out}"
-  BODY="$(cat /tmp/smoke-body.$$ 2>/dev/null || true)"
-  rm -f /tmp/smoke-body.$$
+  BODY="$(cat "${file}")"
+  rm -f "${file}"
 }
 
 json_has() { # BODY key=value ...
@@ -79,7 +80,7 @@ smoke_app() { # NAME REF
   port="$(host_port "${c}" 8080)"
   base="http://127.0.0.1:${port}"
   if ! wait_http "${base}/health" 40; then
-    report "${name}" start FAIL "no answer on /health within 40 s"
+    report "${name}" start FAIL "/health did not return 200 within 40 s"
     docker logs "${c}" 2>&1 | tail -5 | sed 's/^/    /'
     return
   fi
@@ -106,7 +107,7 @@ smoke_php() { # FPM_REF NGINX_REF
   port="$(host_port "${web}" 8080)"
   base="http://127.0.0.1:${port}"
   if ! wait_http "${base}/healthz" 40; then
-    report php-web-app start FAIL "nginx does not answer on /healthz within 40 s"
+    report php-web-app start FAIL "/healthz did not return 200 within 40 s"
     docker logs "${web}" 2>&1 | tail -5 | sed 's/^/    /'
     return
   fi
