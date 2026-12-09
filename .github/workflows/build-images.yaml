@@ -36,6 +36,11 @@ on:
 permissions:
   contents: read
 
+# "shell: bash" implies -eo pipefail: a failure in front of a pipe (build.sh | tee) must fail the step.
+defaults:
+  run:
+    shell: bash
+
 concurrency:
   group: build-images-${{ github.ref }}
   cancel-in-progress: false

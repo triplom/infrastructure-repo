@@ -180,6 +180,9 @@ def check_workflows(root, res):
         res.check(len(pk) >= 1, f"build-images.yaml: packages: write only at job level ({', '.join(pk)})", "build-images.yaml: the publishing job must declare packages: write")
         res.check("concurrency" in doc and all("timeout-minutes" in v for v in doc["jobs"].values()), "build-images.yaml: concurrency group and job timeouts", "build-images.yaml needs a concurrency group and a timeout on every job")
         res.check(not re.search(r"KUBECONFIG|argocd|kubectl config|self-hosted|docker/login-action|secrets\.(?!GITHUB_TOKEN)", text), "build-images.yaml: no kubeconfig, argocd, self-hosted runner, login action or secret", "build-images.yaml contains a forbidden credential or runner reference")
+        res.check(((doc.get("defaults") or {}).get("run") or {}).get("shell") == "bash",
+                  "build-images.yaml: default shell is bash (pipefail), so a failure before a pipe is not masked",
+                  "build-images.yaml must set defaults.run.shell: bash (the default shell has no pipefail: 'build.sh | tee' would hide a failure)")
         res.check("scripts/images/build.sh" in text, "build-images.yaml calls scripts/images/build.sh", "build-images.yaml must call scripts/images/build.sh")
     for f in files:
         rel = os.path.relpath(f, root)
@@ -265,6 +268,7 @@ def self_test():
             ("overlay tag main", sub("apps/app1/overlays/dev/kustomization.yaml", r"newTag: \"?sha-[0-9a-f]{7}\"?", "newTag: main")),
             ("Docker Hub in a workflow", append(".github/workflows/build-images.yaml", "\n# push to docker.io/triplom\n")),
             ("unpinned action", sub(".github/workflows/build-images.yaml", r"(uses: actions/checkout)@[0-9a-f]{40}", r"\1@v4")),
+            ("masked pipe (no pipefail shell)", sub(".github/workflows/build-images.yaml", r"^defaults:\n  run:\n    shell: bash\n", "")),
         ]
         for name, fn in muts:
             work = os.path.join(tmp, "work")
