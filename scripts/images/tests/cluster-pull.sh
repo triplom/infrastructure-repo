@@ -103,11 +103,11 @@ tag_of() {
   else bash "${REPO}/scripts/images/image-tag.sh" "$1"; fi
 }
 
-probe_yaml() { # KIND
+probe_yaml() { # KIND -> container fields, indented to match the pod manifest below
   case "$1" in
-    app) printf '        readinessProbe: {httpGet: {path: /health, port: 8080}, periodSeconds: 2}\n        ports: [{containerPort: 8080}]' ;;
-    fpm) printf '        readinessProbe: {tcpSocket: {port: 9000}, periodSeconds: 2}\n        ports: [{containerPort: 9000}]' ;;
-    nginx) printf '        readinessProbe: {httpGet: {path: /healthz, port: 8080}, periodSeconds: 2}\n        ports: [{containerPort: 8080}]' ;;
+    app) printf '    readinessProbe: {httpGet: {path: /health, port: 8080}, periodSeconds: 2}\n    ports: [{containerPort: 8080}]' ;;
+    fpm) printf '    readinessProbe: {tcpSocket: {port: 9000}, periodSeconds: 2}\n    ports: [{containerPort: 9000}]' ;;
+    nginx) printf '    readinessProbe: {httpGet: {path: /healthz, port: 8080}, periodSeconds: 2}\n    ports: [{containerPort: 8080}]' ;;
   esac
 }
 
