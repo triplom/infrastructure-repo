@@ -1,0 +1,62 @@
+# Automated updates of the pinned inputs of the standard app set (spec 003b). Identical in both scenario repositories.
+#
+# One pull request per update, checked by the existing gates; the owner merges the same update in BOTH repositories
+# or in neither (principle II). Not covered on purpose: versions.env (kind, kindest/node, kubectl, kustomize, gitleaks,
+# test registry: the experiment environment, changed by a thesis decision) and apps/external-app* (not built).
+# Drift check: scripts/images/static_checks.py (every Dockerfile, requirements file and the workflows must be listed).
+version: 2
+
+updates:
+  # Base image tags and digests of the four images
+  - package-ecosystem: docker
+    directories:
+      - /src/app1
+      - /src/app2
+      - /src/php-web-app/fpm
+      - /src/php-web-app/nginx
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    cooldown:
+      default-days: 7
+    labels: [deps]
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      base-images:
+        patterns: ["*"]
+
+  # Python pins of the two Flask apps
+  - package-ecosystem: pip
+    directories:
+      - /src/app1
+      - /src/app2
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    cooldown:
+      default-days: 7
+    labels: [deps]
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      python-packages:
+        patterns: ["*"]
+
+  # Actions pinned by commit SHA (Dependabot updates the SHA and the version comment)
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    cooldown:
+      default-days: 7
+    labels: [deps]
+    commit-message:
+      prefix: ci(deps)
+    groups:
+      github-actions:
+        patterns: ["*"]

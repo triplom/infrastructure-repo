@@ -1,0 +1,18 @@
+ok   self-test: the unmodified copy passes
+ok   self-test: 'FROM without digest' is detected
+ok   self-test: 'latest in a Dockerfile' is detected
+ok   self-test: 'root user' is detected
+ok   self-test: 'contract port drift' is detected
+ok   self-test: 'unpinned requirement' is detected
+ok   self-test: 'overlay tag main' is detected
+ok   self-test: 'Docker Hub in a workflow' is detected
+ok   self-test: 'unpinned action' is detected
+ok   self-test: 'masked pipe (no pipefail shell)' is detected
+ok   self-test: 'new Dockerfile outside dependabot' is detected
+ok   self-test: 'new requirements file outside dependabot' is detected
+ok   self-test: 'dependabot directory misspelled' is detected
+ok   self-test: 'dependabot without github-actions' is detected
+ok   self-test: 'dependabot without schedule' is detected
+ok   self-test: 'dependabot without label' is detected
+ok   self-test: 'dependabot cooldown too short' is detected
+ok   self-test: 'dependabot without commit prefix' is detected

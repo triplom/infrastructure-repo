@@ -74,6 +74,28 @@ Until both are done, `build.sh --publish` stops with "registry denied access" an
 Change the files under `src/<dir>`, commit, push. The tree hash changes, so the next run builds a new tag and leaves the old one in place. The Dockerfile, the contract and the smoke test change
 together. Updating a base image means changing the digest in the Dockerfile (get it with `docker buildx imagetools inspect <image:tag>`), which also produces a new tag.
 
+## Keeping the pins current (spec 003b)
+
+`.github/dependabot.yml` (identical in both repositories) opens at most one pull request per ecosystem and directory each Monday: base image tags and digests (`docker`, the four
+`src/**/Dockerfile`), Python pins (`pip`, `src/app1`, `src/app2`) and Actions pinned by SHA (`github-actions`). A release is adopted only 7 days after it appeared (cooldown); security updates
+ignore the cooldown. The pull requests are labelled `deps` and use `chore(deps)` / `ci(deps)` titles. The image build runs on them in pull request mode (build and smoke test, nothing published).
+`scripts/images/static-checks.sh` fails when a Dockerfile, a requirements file or the workflows are not listed in `dependabot.yml`, or when it lists a directory that does not exist.
+
+| Rule | Why |
+|---|---|
+| Merge the same update in **both** repositories, or in neither | The sources stay identical (principle II); the second repository then derives the same tag and reuses the image |
+| An update changes the source tree, so it **creates a new tag**; the old tag stays | Content-addressed tags (above); nothing is overwritten |
+| Experiments run from a **frozen commit** (tag `thesis-data-v1.0`, spec 010), never from a moving `main` | A merged update must not change the inputs of a running or published measurement |
+| `versions.env` (kind, `kindest/node`, kubectl, kustomize, gitleaks, test registry) and `apps/external-app*` are **not** automated | The first defines the experiment environment and changes by a thesis decision; the second is not built |
+
+A base image pull request also changes the generated `docs/versions.md`, so the documentation check fails until it is regenerated. On the pull request branch:
+
+```bash
+gh pr checkout <number>
+scripts/gen-versions-doc.sh          # rewrites docs/versions.md from the Dockerfiles and versions.env
+git commit -am "docs: regenerate versions.md" && git push
+```
+
 ## Legacy tags
 
 The existing public package `ghcr.io/triplom/app1` carries tags from v13 (`latest`, `main`, `sha-<old commit>`). Automation never touches or references them. Deleting them is

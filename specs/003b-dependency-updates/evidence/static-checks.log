@@ -1,0 +1,116 @@
+ok   images.tsv lists 4 images
+ok   docs/app-contract.md has an image table
+ok   app1: every FROM is pinned by digest
+ok   app1: no latest reference
+ok   app1: runs as a numeric non-root user (10001:10001)
+ok   app1: no sudo or pipe-to-shell
+ok   app1: has .dockerignore
+ok   app1: EXPOSE ['8080'] equals the contract
+ok   app1: user equals the contract
+ok   app1: 9 dependencies pinned exactly
+ok   app2: every FROM is pinned by digest
+ok   app2: no latest reference
+ok   app2: runs as a numeric non-root user (10001:10001)
+ok   app2: no sudo or pipe-to-shell
+ok   app2: has .dockerignore
+ok   app2: EXPOSE ['8080'] equals the contract
+ok   app2: user equals the contract
+ok   app2: 9 dependencies pinned exactly
+ok   php-web-app-fpm: every FROM is pinned by digest
+ok   php-web-app-fpm: no latest reference
+ok   php-web-app-fpm: runs as a numeric non-root user (10001:10001)
+ok   php-web-app-fpm: no sudo or pipe-to-shell
+ok   php-web-app-fpm: has .dockerignore
+ok   php-web-app-fpm: EXPOSE ['9000'] equals the contract
+ok   php-web-app-fpm: user equals the contract
+ok   php-web-app-nginx: every FROM is pinned by digest
+ok   php-web-app-nginx: no latest reference
+ok   php-web-app-nginx: runs as a numeric non-root user (101)
+ok   php-web-app-nginx: no sudo or pipe-to-shell
+ok   php-web-app-nginx: has .dockerignore
+ok   php-web-app-nginx: EXPOSE ['8080'] equals the contract
+ok   php-web-app-nginx: user equals the contract
+ok   the contract lists no image that is not in images.tsv
+ok   apps/app1/base references app1 without a tag
+ok   apps/app1/base has no imagePullSecrets (public images)
+ok   apps/app1/base: no Docker Hub or latest
+ok   apps/app1/overlays/dev/kustomization.yaml: app1 -> sha-9d2ac38
+ok   apps/app1/overlays/qa/kustomization.yaml: app1 -> sha-9d2ac38
+ok   apps/app1/overlays/prod/kustomization.yaml: app1 -> sha-9d2ac38
+ok   apps/app2/base references app2 without a tag
+ok   apps/app2/base has no imagePullSecrets (public images)
+ok   apps/app2/base: no Docker Hub or latest
+ok   apps/app2/overlays/dev/kustomization.yaml: app2 -> sha-2b010fa
+ok   apps/app2/overlays/qa/kustomization.yaml: app2 -> sha-2b010fa
+ok   apps/app2/overlays/prod/kustomization.yaml: app2 -> sha-2b010fa
+ok   .github/workflows/build-images.yaml: no Docker Hub
+ok   .github/workflows/build-images.yaml: actions/checkout pinned by commit SHA
+ok   .github/workflows/build-images.yaml: actions/upload-artifact pinned by commit SHA
+ok   .github/workflows/build-images.yaml: actions/checkout pinned by commit SHA
+ok   .github/workflows/deploy-apps.yaml: no Docker Hub
+ok   .github/workflows/deploy-apps.yaml: actions/checkout pinned by commit SHA
+ok   .github/workflows/deploy-infrastructure.yaml: no Docker Hub
+ok   .github/workflows/deploy-monitoring.yaml: no Docker Hub
+ok   .github/workflows/promote-apps.yaml: no Docker Hub
+ok   .github/workflows/quality-gates.yaml: no Docker Hub
+ok   .github/workflows/quality-gates.yaml: actions/checkout pinned by commit SHA
+ok   .github/workflows/quality-gates.yaml: actions/upload-artifact pinned by commit SHA
+ok   .github/workflows/quality-gates.yaml: actions/checkout pinned by commit SHA
+ok   .github/workflows/quality-gates.yaml: actions/checkout pinned by commit SHA
+ok   .github/workflows/quality-gates.yaml: actions/checkout pinned by commit SHA
+ok   build-images.yaml: triggers pull_request, workflow_dispatch, workflow_call (callers own the push trigger)
+ok   build-images.yaml: workflow permissions are contents: read
+ok   build-images.yaml: packages: write only at job level (build)
+ok   build-images.yaml: concurrency group and job timeouts
+ok   build-images.yaml: no kubeconfig, argocd, self-hosted runner, login action or secret
+ok   build-images.yaml: default shell is bash (pipefail), so a failure before a pipe is not masked
+ok   build-images.yaml calls scripts/images/build.sh
+ok   .github/workflows/deploy-apps.yaml: job build has no cluster credential or access
+ok   app1: image-tag.sh prints sha-9d2ac38
+ok   app2: image-tag.sh prints sha-2b010fa
+ok   php-web-app-fpm: image-tag.sh prints sha-74e7a95
+ok   php-web-app-nginx: image-tag.sh prints sha-97e3d6d
+ok   .github/dependabot.yml: version 2, 7 (ecosystem, directory) pairs
+ok   dependabot covers docker /src/app1
+ok   dependabot covers pip /src/app1
+ok   dependabot covers docker /src/app2
+ok   dependabot covers pip /src/app2
+ok   dependabot covers docker /src/php-web-app/fpm
+ok   dependabot covers docker /src/php-web-app/nginx
+ok   dependabot covers github-actions /
+ok   dependabot: docker /src/app1 exists
+ok   dependabot: docker /src/app2 exists
+ok   dependabot: docker /src/php-web-app/fpm exists
+ok   dependabot: docker /src/php-web-app/nginx exists
+ok   dependabot: github-actions uses directory /
+ok   dependabot: pip /src/app1 exists
+ok   dependabot: pip /src/app2 exists
+ok   dependabot docker /src/app1: schedule weekly
+ok   dependabot docker /src/app1: label deps
+ok   dependabot docker /src/app1: cooldown 7 days
+ok   dependabot docker /src/app1: commit prefix chore(deps)
+ok   dependabot docker /src/app2: schedule weekly
+ok   dependabot docker /src/app2: label deps
+ok   dependabot docker /src/app2: cooldown 7 days
+ok   dependabot docker /src/app2: commit prefix chore(deps)
+ok   dependabot docker /src/php-web-app/fpm: schedule weekly
+ok   dependabot docker /src/php-web-app/fpm: label deps
+ok   dependabot docker /src/php-web-app/fpm: cooldown 7 days
+ok   dependabot docker /src/php-web-app/fpm: commit prefix chore(deps)
+ok   dependabot docker /src/php-web-app/nginx: schedule weekly
+ok   dependabot docker /src/php-web-app/nginx: label deps
+ok   dependabot docker /src/php-web-app/nginx: cooldown 7 days
+ok   dependabot docker /src/php-web-app/nginx: commit prefix chore(deps)
+ok   dependabot github-actions /: schedule weekly
+ok   dependabot github-actions /: label deps
+ok   dependabot github-actions /: cooldown 7 days
+ok   dependabot github-actions /: commit prefix ci(deps)
+ok   dependabot pip /src/app1: schedule weekly
+ok   dependabot pip /src/app1: label deps
+ok   dependabot pip /src/app1: cooldown 7 days
+ok   dependabot pip /src/app1: commit prefix chore(deps)
+ok   dependabot pip /src/app2: schedule weekly
+ok   dependabot pip /src/app2: label deps
+ok   dependabot pip /src/app2: cooldown 7 days
+ok   dependabot pip /src/app2: commit prefix chore(deps)
+image static checks: all passed

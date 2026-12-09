@@ -1,0 +1,152 @@
+step	check	result
+1. static checks (including dependabot.yml) and self-test of the drifts	images.tsv lists 4 images	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	docs/app-contract.md has an image table	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	app1: every FROM is pinned by digest	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	app1: no latest reference	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	app1: runs as a numeric non-root user (10001:10001)	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	app1: no sudo or pipe-to-shell	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	app1: has .dockerignore	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	app1: EXPOSE ['8080'] equals the contract	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	app1: user equals the contract	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	app1: 9 dependencies pinned exactly	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	app2: every FROM is pinned by digest	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	app2: no latest reference	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	app2: runs as a numeric non-root user (10001:10001)	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	app2: no sudo or pipe-to-shell	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	app2: has .dockerignore	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	app2: EXPOSE ['8080'] equals the contract	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	app2: user equals the contract	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	app2: 9 dependencies pinned exactly	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	php-web-app-fpm: every FROM is pinned by digest	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	php-web-app-fpm: no latest reference	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	php-web-app-fpm: runs as a numeric non-root user (10001:10001)	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	php-web-app-fpm: no sudo or pipe-to-shell	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	php-web-app-fpm: has .dockerignore	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	php-web-app-fpm: EXPOSE ['9000'] equals the contract	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	php-web-app-fpm: user equals the contract	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	php-web-app-nginx: every FROM is pinned by digest	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	php-web-app-nginx: no latest reference	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	php-web-app-nginx: runs as a numeric non-root user (101)	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	php-web-app-nginx: no sudo or pipe-to-shell	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	php-web-app-nginx: has .dockerignore	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	php-web-app-nginx: EXPOSE ['8080'] equals the contract	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	php-web-app-nginx: user equals the contract	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	the contract lists no image that is not in images.tsv	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	apps/app1/base references app1 without a tag	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	apps/app1/base has no imagePullSecrets (public images)	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	apps/app1/base: no Docker Hub or latest	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	apps/app1/overlays/dev/kustomization.yaml: app1 -> sha-9d2ac38	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	apps/app1/overlays/qa/kustomization.yaml: app1 -> sha-9d2ac38	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	apps/app1/overlays/prod/kustomization.yaml: app1 -> sha-9d2ac38	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	apps/app2/base references app2 without a tag	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	apps/app2/base has no imagePullSecrets (public images)	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	apps/app2/base: no Docker Hub or latest	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	apps/app2/overlays/dev/kustomization.yaml: app2 -> sha-2b010fa	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	apps/app2/overlays/qa/kustomization.yaml: app2 -> sha-2b010fa	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	apps/app2/overlays/prod/kustomization.yaml: app2 -> sha-2b010fa	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	.github/workflows/build-images.yaml: no Docker Hub	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	.github/workflows/build-images.yaml: actions/checkout pinned by commit SHA	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	.github/workflows/build-images.yaml: actions/upload-artifact pinned by commit SHA	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	.github/workflows/build-images.yaml: actions/checkout pinned by commit SHA	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	.github/workflows/deploy-apps.yaml: no Docker Hub	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	.github/workflows/deploy-apps.yaml: actions/checkout pinned by commit SHA	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	.github/workflows/deploy-infrastructure.yaml: no Docker Hub	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	.github/workflows/deploy-monitoring.yaml: no Docker Hub	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	.github/workflows/promote-apps.yaml: no Docker Hub	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	.github/workflows/quality-gates.yaml: no Docker Hub	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	.github/workflows/quality-gates.yaml: actions/checkout pinned by commit SHA	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	.github/workflows/quality-gates.yaml: actions/upload-artifact pinned by commit SHA	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	.github/workflows/quality-gates.yaml: actions/checkout pinned by commit SHA	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	.github/workflows/quality-gates.yaml: actions/checkout pinned by commit SHA	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	.github/workflows/quality-gates.yaml: actions/checkout pinned by commit SHA	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	build-images.yaml: triggers pull_request, workflow_dispatch, workflow_call (callers own the push trigger)	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	build-images.yaml: workflow permissions are contents: read	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	build-images.yaml: packages: write only at job level (build)	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	build-images.yaml: concurrency group and job timeouts	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	build-images.yaml: no kubeconfig, argocd, self-hosted runner, login action or secret	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	build-images.yaml: default shell is bash (pipefail), so a failure before a pipe is not masked	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	build-images.yaml calls scripts/images/build.sh	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	.github/workflows/deploy-apps.yaml: job build has no cluster credential or access	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	app1: image-tag.sh prints sha-9d2ac38	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	app2: image-tag.sh prints sha-2b010fa	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	php-web-app-fpm: image-tag.sh prints sha-74e7a95	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	php-web-app-nginx: image-tag.sh prints sha-97e3d6d	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	.github/dependabot.yml: version 2, 7 (ecosystem, directory) pairs	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot covers docker /src/app1	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot covers pip /src/app1	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot covers docker /src/app2	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot covers pip /src/app2	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot covers docker /src/php-web-app/fpm	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot covers docker /src/php-web-app/nginx	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot covers github-actions /	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot: docker /src/app1 exists	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot: docker /src/app2 exists	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot: docker /src/php-web-app/fpm exists	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot: docker /src/php-web-app/nginx exists	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot: github-actions uses directory /	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot: pip /src/app1 exists	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot: pip /src/app2 exists	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot docker /src/app1: schedule weekly	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot docker /src/app1: label deps	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot docker /src/app1: cooldown 7 days	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot docker /src/app1: commit prefix chore(deps)	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot docker /src/app2: schedule weekly	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot docker /src/app2: label deps	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot docker /src/app2: cooldown 7 days	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot docker /src/app2: commit prefix chore(deps)	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot docker /src/php-web-app/fpm: schedule weekly	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot docker /src/php-web-app/fpm: label deps	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot docker /src/php-web-app/fpm: cooldown 7 days	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot docker /src/php-web-app/fpm: commit prefix chore(deps)	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot docker /src/php-web-app/nginx: schedule weekly	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot docker /src/php-web-app/nginx: label deps	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot docker /src/php-web-app/nginx: cooldown 7 days	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot docker /src/php-web-app/nginx: commit prefix chore(deps)	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot github-actions /: schedule weekly	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot github-actions /: label deps	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot github-actions /: cooldown 7 days	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot github-actions /: commit prefix ci(deps)	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot pip /src/app1: schedule weekly	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot pip /src/app1: label deps	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot pip /src/app1: cooldown 7 days	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot pip /src/app1: commit prefix chore(deps)	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot pip /src/app2: schedule weekly	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot pip /src/app2: label deps	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot pip /src/app2: cooldown 7 days	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	dependabot pip /src/app2: commit prefix chore(deps)	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	self-test: the unmodified copy passes	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	self-test: 'FROM without digest' is detected	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	self-test: 'latest in a Dockerfile' is detected	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	self-test: 'root user' is detected	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	self-test: 'contract port drift' is detected	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	self-test: 'unpinned requirement' is detected	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	self-test: 'overlay tag main' is detected	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	self-test: 'Docker Hub in a workflow' is detected	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	self-test: 'unpinned action' is detected	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	self-test: 'masked pipe (no pipefail shell)' is detected	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	self-test: 'new Dockerfile outside dependabot' is detected	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	self-test: 'new requirements file outside dependabot' is detected	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	self-test: 'dependabot directory misspelled' is detected	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	self-test: 'dependabot without github-actions' is detected	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	self-test: 'dependabot without schedule' is detected	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	self-test: 'dependabot without label' is detected	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	self-test: 'dependabot cooldown too short' is detected	ok
+1. static checks (including dependabot.yml) and self-test of the drifts	self-test: 'dependabot without commit prefix' is detected	ok
+2. coverage of the pin sources by dependabot.yml	docker /src/app1 is covered	ok
+2. coverage of the pin sources by dependabot.yml	pip /src/app1 is covered	ok
+2. coverage of the pin sources by dependabot.yml	docker /src/app2 is covered	ok
+2. coverage of the pin sources by dependabot.yml	pip /src/app2 is covered	ok
+2. coverage of the pin sources by dependabot.yml	docker /src/php-web-app/fpm is covered	ok
+2. coverage of the pin sources by dependabot.yml	docker /src/php-web-app/nginx is covered	ok
+2. coverage of the pin sources by dependabot.yml	github-actions / is covered	ok
+2. coverage of the pin sources by dependabot.yml	all 7 pin sources are covered	ok
+3. rehearsal of the documented versions.md fix-up (a base image digest changes)	fix-up: before the update, docs/versions.md is current	ok
+3. rehearsal of the documented versions.md fix-up (a base image digest changes)	fix-up: after the update the documentation check fails (versions.md is out of date)	ok
+3. rehearsal of the documented versions.md fix-up (a base image digest changes)	fix-up: scripts/gen-versions-doc.sh wrote the new digest into docs/versions.md	ok
+3. rehearsal of the documented versions.md fix-up (a base image digest changes)	fix-up: after the fix-up the documentation check passes	ok
+4. dependabot.yml against the published JSON schema	dependabot.yml is valid against the published schema (schema-validation.json)	ok
+5. security settings of both repositories	triplom/infrastructure-repo: dependabot_alerts is enabled	ok
+5. security settings of both repositories	triplom/infrastructure-repo: dependabot_security_updates is enabled	ok
+5. security settings of both repositories	triplom/infrastructure-repo-argocd: dependabot_alerts is enabled	ok
+5. security settings of both repositories	triplom/infrastructure-repo-argocd: dependabot_security_updates is enabled	ok
+6. parity of the shared files	parity with the other repository: 0 differences	ok
