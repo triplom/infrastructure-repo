@@ -1,0 +1,6 @@
+# The one list of images (spec 003). Columns separated by a TAB: image name, build context, kind of smoke test.
+# Registry path: ghcr.io/triplom/<image> (override with IMAGE_REGISTRY for tests). Tag: scripts/images/image-tag.sh <image>.
+app1	src/app1	app
+app2	src/app2	app
+php-web-app-fpm	src/php-web-app/fpm	fpm
+php-web-app-nginx	src/php-web-app/nginx	nginx
