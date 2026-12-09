@@ -36,3 +36,10 @@ scripts/parity-files.txt
 # evidence convention (all specs)
 docs/evidence.md
 scripts/evidence/
+
+# spec 003: images (sources, pipeline, contract, evidence of the image pipeline)
+src/
+.github/workflows/build-images.yaml
+scripts/images/
+docs/app-contract.md
+docs/images.md

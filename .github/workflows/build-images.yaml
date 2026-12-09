@@ -1,0 +1,152 @@
+name: Build images
+
+# Content-addressed, immutable GHCR images of the standard app set (spec 003). Identical in both scenario repositories.
+#
+# - Every image is tagged sha-<7 hex of the Git tree hash of its build context>; an existing tag is never rebuilt
+#   or overwritten, so the other repository (same sources, same tags) reuses the images: both scenarios run one digest.
+# - Pull requests build and smoke-test without publishing. Publishing happens when a caller runs on a push to main,
+#   on workflow_dispatch with publish=true, and on pull requests of this repository labelled "publish-images".
+# - Callers (deploy-apps.yaml in the push repository, ci-pipeline.yaml in the pull repository) own the push trigger.
+# - All logic is in scripts/images/build.sh (same code locally and in CI). No Docker Hub, no PAT, no kubeconfig:
+#   only GITHUB_TOKEN.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+    paths:
+      - 'src/**'
+      - 'scripts/images/**'
+      - '.github/workflows/build-images.yaml'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish images whose tag does not exist yet'
+        type: boolean
+        default: true
+  workflow_call:
+    inputs:
+      publish:
+        description: 'Publish images whose tag does not exist yet'
+        type: boolean
+        default: true
+    outputs:
+      images:
+        description: 'images.json: name, ref, tag, digest and state of every image'
+        value: ${{ jobs.build.outputs.images }}
+
+permissions:
+  contents: read
+
+# "shell: bash" implies -eo pipefail: a failure in front of a pipe (build.sh | tee) must fail the step.
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: build-images-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build-images
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      images: ${{ steps.result.outputs.images }}
+      publish: ${{ steps.mode.outputs.publish }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Decide whether to publish
+        id: mode
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_PUBLISH: ${{ inputs.publish }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          THIS_REPO: ${{ github.repository }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          publish=false
+          case "${EVENT}" in
+            push) publish=true ;;
+            workflow_dispatch) if [ "${INPUT_PUBLISH}" = true ]; then publish=true; fi ;;
+            pull_request)
+              case ",${LABELS}," in
+                *,publish-images,*) if [ "${HEAD_REPO}" = "${THIS_REPO}" ]; then publish=true; fi ;;
+              esac ;;
+          esac
+          echo "publish=${publish}" >> "${GITHUB_OUTPUT}"
+          echo "publish=${publish} (event ${EVENT})"
+
+      - name: Log in to GHCR
+        if: steps.mode.outputs.publish == 'true'
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "${REGISTRY_TOKEN}" | docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
+
+      - name: Build, smoke-test and publish
+        env:
+          PUBLISH: ${{ steps.mode.outputs.publish }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REGISTRY_USER: ${{ github.actor }}
+        run: |
+          args=(--out images-out)
+          if [ "${PUBLISH}" = true ]; then args+=(--publish); fi
+          scripts/images/build.sh "${args[@]}" | tee images-out.txt
+
+      - name: Expose the result
+        id: result
+        if: always()
+        run: |
+          if [ -f images-out/images.json ]; then
+            compact="$(jq -c . images-out/images.json)"
+            echo "images=${compact}" >> "${GITHUB_OUTPUT}"
+            python3 - <<'PY' >> "${GITHUB_STEP_SUMMARY}"
+          import json
+          rows = json.load(open("images-out/images.json"))
+          print("| Image | Tag | State | Digest |")
+          print("|---|---|---|---|")
+          for r in rows:
+              print(f"| `{r['name']}` | `{r['tag']}` | {r['state']} | `{(r['digest'] or '-')[:19]}` |")
+          PY
+          fi
+
+      - name: Upload build logs and images.json
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: images-out
+          path: images-out
+          if-no-files-found: warn
+
+  verify-published:
+    name: verify-published
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pinned tools (SHA-256 verified)
+        run: scripts/ci/install-tools.sh all
+
+      - name: Anonymous pull of every image (empty Docker configuration)
+        env:
+          IMAGES: ${{ needs.build.outputs.images }}
+        run: |
+          printf '%s' "${IMAGES}" > images.json
+          scripts/images/verify-public.sh --json images.json
+
+      - name: KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff
+        run: scripts/images/tests/cluster-pull.sh --json images.json dev

@@ -33,6 +33,20 @@ deliberate change of `versions.env`.
 | kind | 0.27.0 | `a6875aaea358` |
 | kubeconform CRD catalog | commit `b47880ea17fe` | |
 
+## Container images (owner: spec 003)
+
+Generated from the Dockerfiles and requirement files of `scripts/images/images.tsv`; the base images are pinned by digest in the Dockerfiles
+(the digest is shortened here). Tags are content addresses: see [images.md](images.md).
+
+| Image | Base image | Dependencies |
+|---|---|---|
+| `app1` | `python:3.13-slim@sha256:168d3a5d10f2...` | Flask 3.1.3, gunicorn 27.0.1, prometheus_client 0.26.0, Werkzeug 3.1.9 (9 packages pinned in `src/app1/requirements.txt`) |
+| `app2` | `python:3.13-slim@sha256:168d3a5d10f2...` | Flask 3.1.3, gunicorn 27.0.1, prometheus_client 0.26.0, Werkzeug 3.1.9 (9 packages pinned in `src/app2/requirements.txt`) |
+| `php-web-app-fpm` | `php:8.4-fpm-alpine@sha256:ac0640d15ef5...` | no package manager: files copied from `src/php-web-app/fpm` |
+| `php-web-app-nginx` | `nginxinc/nginx-unprivileged:stable-alpine-slim@sha256:5d8bb9437d74...` | no package manager: files copied from `src/php-web-app/nginx` |
+
+Test registry image of the build-flow test: `registry:2@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373`.
+
 ## Not pinned yet (owned by later specs)
 
 | Component | Owner |
@@ -41,4 +55,3 @@ deliberate change of `versions.env`.
 | ArgoCD (pull repository only) | pull specs 004 and 005 |
 | ingress-nginx, cert-manager, metrics-server | spec 006 (push), pull spec 008 |
 | kube-prometheus-stack, Grafana | spec 007 (push), pull spec 008 |
-| Application base images and registry tags | spec 003 |

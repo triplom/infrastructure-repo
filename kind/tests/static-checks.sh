@@ -194,7 +194,7 @@ self_test() {
   trap 'rm -rf "${tmp}"' RETURN
   base="${tmp}/base"; mkdir -p "${base}"
   local p
-  for p in versions.env docs kind scripts .gitignore; do [ -e "${REPO}/${p}" ] && cp -a "${REPO}/${p}" "${base}/"; done
+  for p in versions.env docs kind scripts src .gitignore; do [ -e "${REPO}/${p}" ] && cp -a "${REPO}/${p}" "${base}/"; done
   rm -rf "${base}/scripts/ci/tests/fixtures"
   if bash "${BASH_SOURCE[0]}" --root "${base}" >"${tmp}/base.log" 2>&1; then echo "ok   self-test: the unmodified copy passes"; else echo "FAIL self-test: the unmodified copy must pass"; cat "${tmp}/base.log"; return 1; fi
   local failed=0

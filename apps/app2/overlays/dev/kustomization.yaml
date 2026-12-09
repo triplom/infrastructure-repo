@@ -7,17 +7,15 @@ resources:
 - ../../base
 - ingress.yaml
 
-images:
-- name: ghcr.io/triplom/app2
-  newName: ghcr.io/triplom/app2
-  newTag: latest
-  
 patchesStrategicMerge:
 - patches.yaml
 
 configMapGenerator:
-- name: app2-config
-  behavior: merge
+- behavior: merge
   literals:
   - ENVIRONMENT=dev
   - LOG_LEVEL=DEBUG
+  name: app2-config
+images:
+- name: ghcr.io/triplom/app2
+  newTag: sha-2b010fa

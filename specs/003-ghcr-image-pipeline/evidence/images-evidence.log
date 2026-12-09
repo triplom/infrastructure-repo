@@ -1,0 +1,195 @@
+== image pipeline evidence run (50d63b2, 2026-12-09T13:18Z)
+-- 1. static checks of sources, contract, overlays and workflow
+ok   images.tsv lists 4 images
+ok   docs/app-contract.md has an image table
+ok   app1: every FROM is pinned by digest
+ok   app1: no latest reference
+ok   app1: runs as a numeric non-root user (10001:10001)
+ok   app1: no sudo or pipe-to-shell
+ok   app1: has .dockerignore
+ok   app1: EXPOSE ['8080'] equals the contract
+ok   app1: user equals the contract
+ok   app1: 9 dependencies pinned exactly
+ok   app2: every FROM is pinned by digest
+ok   app2: no latest reference
+ok   app2: runs as a numeric non-root user (10001:10001)
+ok   app2: no sudo or pipe-to-shell
+ok   app2: has .dockerignore
+ok   app2: EXPOSE ['8080'] equals the contract
+ok   app2: user equals the contract
+ok   app2: 9 dependencies pinned exactly
+ok   php-web-app-fpm: every FROM is pinned by digest
+ok   php-web-app-fpm: no latest reference
+ok   php-web-app-fpm: runs as a numeric non-root user (10001:10001)
+ok   php-web-app-fpm: no sudo or pipe-to-shell
+ok   php-web-app-fpm: has .dockerignore
+ok   php-web-app-fpm: EXPOSE ['9000'] equals the contract
+ok   php-web-app-fpm: user equals the contract
+ok   php-web-app-nginx: every FROM is pinned by digest
+ok   php-web-app-nginx: no latest reference
+ok   php-web-app-nginx: runs as a numeric non-root user (101)
+ok   php-web-app-nginx: no sudo or pipe-to-shell
+ok   php-web-app-nginx: has .dockerignore
+ok   php-web-app-nginx: EXPOSE ['8080'] equals the contract
+ok   php-web-app-nginx: user equals the contract
+ok   the contract lists no image that is not in images.tsv
+ok   apps/app1/base references app1 without a tag
+ok   apps/app1/base has no imagePullSecrets (public images)
+ok   apps/app1/base: no Docker Hub or latest
+ok   apps/app1/overlays/dev/kustomization.yaml: app1 -> sha-9d2ac38
+ok   apps/app1/overlays/qa/kustomization.yaml: app1 -> sha-9d2ac38
+ok   apps/app1/overlays/prod/kustomization.yaml: app1 -> sha-9d2ac38
+ok   apps/app2/base references app2 without a tag
+ok   apps/app2/base has no imagePullSecrets (public images)
+ok   apps/app2/base: no Docker Hub or latest
+ok   apps/app2/overlays/dev/kustomization.yaml: app2 -> sha-2b010fa
+ok   apps/app2/overlays/qa/kustomization.yaml: app2 -> sha-2b010fa
+ok   apps/app2/overlays/prod/kustomization.yaml: app2 -> sha-2b010fa
+ok   .github/workflows/build-images.yaml: no Docker Hub
+ok   .github/workflows/build-images.yaml: actions/checkout pinned by commit SHA
+ok   .github/workflows/build-images.yaml: actions/upload-artifact pinned by commit SHA
+ok   .github/workflows/build-images.yaml: actions/checkout pinned by commit SHA
+ok   .github/workflows/deploy-apps.yaml: no Docker Hub
+ok   .github/workflows/deploy-apps.yaml: actions/checkout pinned by commit SHA
+ok   .github/workflows/deploy-infrastructure.yaml: no Docker Hub
+ok   .github/workflows/deploy-monitoring.yaml: no Docker Hub
+ok   .github/workflows/promote-apps.yaml: no Docker Hub
+ok   .github/workflows/quality-gates.yaml: no Docker Hub
+ok   .github/workflows/quality-gates.yaml: actions/checkout pinned by commit SHA
+ok   .github/workflows/quality-gates.yaml: actions/upload-artifact pinned by commit SHA
+ok   .github/workflows/quality-gates.yaml: actions/checkout pinned by commit SHA
+ok   .github/workflows/quality-gates.yaml: actions/checkout pinned by commit SHA
+ok   .github/workflows/quality-gates.yaml: actions/checkout pinned by commit SHA
+ok   build-images.yaml: triggers pull_request, workflow_dispatch, workflow_call (callers own the push trigger)
+ok   build-images.yaml: workflow permissions are contents: read
+ok   build-images.yaml: packages: write only at job level (build)
+ok   build-images.yaml: concurrency group and job timeouts
+ok   build-images.yaml: no kubeconfig, argocd, self-hosted runner, login action or secret
+ok   build-images.yaml: default shell is bash (pipefail), so a failure before a pipe is not masked
+ok   build-images.yaml calls scripts/images/build.sh
+ok   .github/workflows/deploy-apps.yaml: job build has no cluster credential or access
+ok   app1: image-tag.sh prints sha-9d2ac38
+ok   app2: image-tag.sh prints sha-2b010fa
+ok   php-web-app-fpm: image-tag.sh prints sha-86d7299
+ok   php-web-app-nginx: image-tag.sh prints sha-97e3d6d
+ok   self-test: the unmodified copy passes
+ok   self-test: 'FROM without digest' is detected
+ok   self-test: 'latest in a Dockerfile' is detected
+ok   self-test: 'root user' is detected
+ok   self-test: 'contract port drift' is detected
+ok   self-test: 'unpinned requirement' is detected
+ok   self-test: 'overlay tag main' is detected
+ok   self-test: 'Docker Hub in a workflow' is detected
+ok   self-test: 'unpinned action' is detected
+ok   self-test: 'masked pipe (no pipefail shell)' is detected
+-- 2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)
+ok   build-flow: tag derived from the tree hash: sha-9d2ac38
+ok   build-flow: exit 0
+ok   build-flow: IMAGE line says built
+ok   build-flow: the tag exists in the registry
+ok   build-flow: images.json digest equals the registry digest
+ok   build-flow: images.json state is built
+ok   build-flow: exit 0
+ok   build-flow: IMAGE line says reused
+ok   build-flow: nothing was built
+ok   build-flow: registry digest unchanged
+ok   build-flow: images.json state is reused
+ok   build-flow: the tag changed
+ok   build-flow: exit 0
+ok   build-flow: IMAGE line says built for the new tag
+ok   build-flow: both tags exist
+ok   build-flow: the old tag still has its digest
+ok   build-flow: exit 1
+ok   build-flow: the smoke test failure is reported
+ok   build-flow: the broken tag was not published
+ok   build-flow: the registry still holds exactly the two good tags
+ok   build-flow: exit 0
+ok   build-flow: IMAGE line says built
+ok   build-flow: the tag was not published
+ok   build-flow: exit 1
+ok   build-flow: the refusal is reported
+ok   build-flow: the competing image is still there (digest of the first tag)
+ok   build-flow: no other tag appeared
+ok   build-flow: exit 0
+ok   build-flow: state rebuilt-local
+ok   build-flow: exit 2
+ok   build-flow: the message names the registry
+ok   overlay-commit: exit 0
+ok   overlay-commit: exactly one new commit on the remote
+ok   overlay-commit: the commit message carries [skip ci]
+ok   overlay-commit: the author is the bot
+ok   overlay-commit: only dev overlay files changed
+ok   overlay-commit: app1 dev has the new tag
+ok   overlay-commit: app2 dev has the new tag
+ok   overlay-commit: qa and prod overlays still hold the initial tag
+ok   overlay-commit: exit 0
+ok   overlay-commit: no new commit
+ok   overlay-commit: the log says up to date
+ok   overlay-commit: exit 0 although the local branch was behind
+ok   overlay-commit: the competing commit and the overlay commit are both on the remote
+ok   overlay-commit: the unrelated file is still there
+ok   overlay-commit: app1 dev has the newest tag
+ok   overlay-commit: exit 1
+ok   overlay-commit: the guard names the file
+ok   overlay-commit: nothing was pushed
+-- 3. parity and tag derivation
+ok   parity with the other repository: 0 differences
+ok   app1: same tag sha-9d2ac38 in both repositories
+ok   app2: same tag sha-2b010fa in both repositories
+ok   php-web-app-fpm: same tag sha-86d7299 in both repositories
+ok   php-web-app-nginx: same tag sha-97e3d6d in both repositories
+-- 4. plan against the registry, local timed rebuild and smoke test
+ok   plan against the registry (see plan.log)
+ok   all images rebuilt locally
+ok   smoke: app1 start ok port 32815
+ok   smoke: app1 GET / ok 200
+ok   smoke: app1 GET /health ok 200
+ok   smoke: app1 GET /metrics ok 200
+ok   smoke: app1 non-root ok uid=10001
+ok   smoke: app2 start ok port 32816
+ok   smoke: app2 GET / ok 200
+ok   smoke: app2 GET /health ok 200
+ok   smoke: app2 GET /metrics ok 200
+ok   smoke: app2 non-root ok uid=10001
+ok   smoke: php-web-app start ok port 32817
+ok   smoke: php-web-app GET /healthz ok 200
+ok   smoke: php-web-app GET /health (nginx -> php-fpm) ok 200
+ok   smoke: php-web-app GET / (nginx -> php-fpm) ok 200
+ok   smoke: php-web-app-fpm non-root ok uid=10001
+ok   smoke: php-web-app-nginx non-root ok uid=101
+-- 5. registry facts and anonymous pull of the published images
+ok   app1:sha-9d2ac38 is published and readable anonymously
+ok   app2:sha-2b010fa is published and readable anonymously
+ok   php-web-app-fpm:sha-86d7299 is published and readable anonymously
+ok   php-web-app-nginx:sha-97e3d6d is published and readable anonymously
+ok   every image pulls with an empty Docker configuration
+-- 6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff
+ok   cluster-pull: clusters created
+ok   cluster-pull: dev: app1 pulled anonymously and Ready
+ok   cluster-pull: dev: app2 pulled anonymously and Ready
+ok   cluster-pull: dev: php-web-app-fpm pulled anonymously and Ready
+ok   cluster-pull: dev: php-web-app-nginx pulled anonymously and Ready
+ok   cluster-pull: dev: no pod uses imagePullSecrets
+ok   cluster-pull: qa: app1 pulled anonymously and Ready
+ok   cluster-pull: qa: app2 pulled anonymously and Ready
+ok   cluster-pull: qa: php-web-app-fpm pulled anonymously and Ready
+ok   cluster-pull: qa: php-web-app-nginx pulled anonymously and Ready
+ok   cluster-pull: qa: no pod uses imagePullSecrets
+ok   cluster-pull: prod: app1 pulled anonymously and Ready
+ok   cluster-pull: prod: app2 pulled anonymously and Ready
+ok   cluster-pull: prod: php-web-app-fpm pulled anonymously and Ready
+ok   cluster-pull: prod: php-web-app-nginx pulled anonymously and Ready
+ok   cluster-pull: prod: no pod uses imagePullSecrets
+ok   cluster-pull: dev: the missing tag shows ErrImagePull first
+ok   cluster-pull: dev: the missing tag ends in ImagePullBackOff
+ok   cluster-pull: dev: the pod with the missing tag is never Ready
+ok   cluster-pull: qa: the missing tag shows ErrImagePull first
+ok   cluster-pull: qa: the missing tag ends in ImagePullBackOff
+ok   cluster-pull: qa: the pod with the missing tag is never Ready
+ok   cluster-pull: prod: the missing tag shows ErrImagePull first
+ok   cluster-pull: prod: the missing tag ends in ImagePullBackOff
+ok   cluster-pull: prod: the pod with the missing tag is never Ready
+ok   cluster-pull: clusters deleted
+ok   cluster-pull: the real ~/.kube/config is byte-identical
+wrote tables.md in evidence/ (11 tables)
+== image evidence: 186 checks, 0 failed

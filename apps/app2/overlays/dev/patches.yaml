@@ -14,7 +14,6 @@ spec:
     spec:
       containers:
       - name: app2
-        image: ghcr.io/triplom/app2:latest
         env:
         - name: ENVIRONMENT
           value: "development"

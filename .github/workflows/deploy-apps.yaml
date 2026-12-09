@@ -1,12 +1,16 @@
 name: Deploy Apps
 
-# Chapter 5 (Push-based): Build images → push to Docker Hub → kubectl apply to cluster
-# This is the CI+CD pipeline — no GitOps operator; the pipeline itself pushes to cluster.
+# Chapter 5 (Push-based): shared image workflow (spec 003) -> kubectl apply to cluster.
+# This is the CI+CD pipeline, no GitOps operator: the pipeline itself pushes to the cluster.
+# The build job is the same workflow the pull repository uses; its output carries the tags (P-02 fixed).
+# What the deploy job does to the cluster is reworked by spec 005.
 on:
   push:
     branches: [main]
     paths:
       - 'apps/**'
+      - 'src/**'
+      - 'scripts/images/**'
       - '.github/workflows/deploy-apps.yaml'
   pull_request:
     branches: [main]
@@ -25,62 +29,22 @@ on:
         required: true
         default: 'all'
         type: choice
-        options: [all, app1, app2, external-app1, external-app2]
+        options: [all, app1, app2]
 
 permissions:
   contents: read
 
 env:
-  REGISTRY: docker.io
-  IMAGE_PREFIX: triplom
   ENV: ${{ github.event.inputs.environment || 'dev' }}
 
 jobs:
-  # ── Job 1: Build & push all app images ────────────────────────────────────
+  # ── Job 1: build, test and publish the images (shared workflow) ───────────
   build:
-    name: Build & Push — ${{ matrix.app }}
-    runs-on: ubuntu-latest
-    if: github.event_name != 'pull_request' || github.event_name == 'pull_request'
-
-    strategy:
-      fail-fast: false
-      matrix:
-        app: [app1, app2]
-
-    outputs:
-      sha_tag: ${{ steps.sha_tag.outputs.tag }}
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Compute short SHA tag
-        id: sha_tag
-        run: echo "tag=sha-$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Log in to Docker Hub
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      - name: Build and push ${{ matrix.app }}
-        uses: docker/build-push-action@v5
-        with:
-          context: ./apps/${{ matrix.app }}
-          push: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
-          tags: |
-            ${{ env.IMAGE_PREFIX }}/${{ matrix.app }}:${{ steps.sha_tag.outputs.tag }}
-            ${{ env.IMAGE_PREFIX }}/${{ matrix.app }}:latest
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-      - name: Image digest
-        run: echo "Built ${{ env.IMAGE_PREFIX }}/${{ matrix.app }}:${{ steps.sha_tag.outputs.tag }}"
+    name: Build images
+    uses: ./.github/workflows/build-images.yaml
+    permissions:
+      contents: read
+      packages: write
 
   # ── Job 2: Push-based deploy to cluster ───────────────────────────────────
   deploy:
@@ -92,15 +56,14 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup kubectl
-        uses: azure/setup-kubectl@v3
-
-      - name: Setup Kustomize
-        uses: imranismail/setup-kustomize@v2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          kustomize-version: '5.3.0'
+          persist-credentials: false
+
+      - name: Install pinned kubectl and kustomize (SHA-256 verified)
+        run: |
+          scripts/ci/install-tools.sh smoke
+          echo "${PWD}/.tools/bin" >> "${GITHUB_PATH}"
 
       - name: Configure kubeconfig
         run: |
@@ -115,18 +78,16 @@ jobs:
           chmod 600 ~/.kube/config
           kubectl config use-context kind-${{ env.ENV }}-cluster
 
-      - name: Update image tags in kustomization (push-based GitOps)
+      - name: Set the image tags of this environment from the build output
         env:
-          SHA_TAG: sha-${{ github.sha }}
+          IMAGES: ${{ needs.build.outputs.images }}
         run: |
-          # Push-based: CI updates the image tag and applies directly
-          # (in pull-based GitOps, ArgoCD would reconcile this automatically)
+          # The tag is the one the build workflow reported: no tag is computed here.
+          # (Committing it to Git before applying is the scope of spec 005.)
           for APP in app1 app2; do
-            KFILE="apps/${APP}/overlays/${{ env.ENV }}/kustomization.yaml"
-            if [ -f "$KFILE" ]; then
-              sed -i "s/newTag: .*/newTag: \"${SHA_TAG}\"/" "$KFILE"
-              echo "Updated $APP image tag to ${SHA_TAG}"
-            fi
+            TAG="$(jq -r --arg n "${APP}" '.[] | select(.name == $n) | .tag' <<<"${IMAGES}")"
+            [ -n "${TAG}" ] || { echo "no tag for ${APP} in the build output" >&2; exit 1; }
+            scripts/images/set-overlay-tag.sh "${APP}" "${TAG}" "${ENV}"
           done
 
       - name: Deploy apps to ${{ env.ENV }} (push-based)

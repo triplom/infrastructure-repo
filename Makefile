@@ -1,4 +1,4 @@
-.PHONY: setup setup-monitoring deploy clean gates test help kind-up kind-down kind-verify kind-test kind-evidence
+.PHONY: setup setup-monitoring deploy clean gates test help kind-up kind-down kind-verify kind-test kind-evidence images-plan images-build images-test images-evidence
 
 # KIND clusters (spec 002): pinned versions, idempotent, one kubeconfig per cluster under .kube/, ~/.kube/config untouched
 kind-up:
@@ -40,6 +40,24 @@ deploy:
 # Clean up all resources
 clean: kind-down
 
+# Images (spec 003): content-addressed tags, build what is missing, smoke-test, never publish from here (CI publishes). See docs/images.md.
+images-plan:
+	bash scripts/images/build.sh --plan
+
+images-build:
+	bash scripts/images/build.sh
+
+images-test:
+	bash scripts/images/static-checks.sh
+	bash scripts/images/static-checks.sh --self-test
+	bash scripts/images/tests/build-flow.sh
+	bash scripts/images/tests/overlay-commit.sh
+
+# Thesis evidence of spec 003 (docs/evidence.md): needs published images and a clean committed tree. OTHER=<other scenario repository>.
+images-evidence:
+	./scripts/ci/install-tools.sh all
+	bash scripts/images/tests/images-evidence.sh --evidence specs/003-ghcr-image-pipeline/evidence $(if $(OTHER),--other $(OTHER),)
+
 # Install the pinned tools and run all quality gates (constitution principle VI)
 gates:
 	./scripts/ci/install-tools.sh gates
@@ -49,6 +67,8 @@ gates:
 test: gates
 	bash kind/tests/static-checks.sh
 	bash kind/tests/static-checks.sh --self-test
+	bash scripts/images/static-checks.sh
+	bash scripts/images/static-checks.sh --self-test
 	bash scripts/parity-check.sh --self-test
 
 # Show help
@@ -60,6 +80,10 @@ help:
 	@echo "  kind-down       - Delete the KIND clusters and their kubeconfig files"
 	@echo "  kind-test       - Lifecycle test of the KIND scripts (ALL=1 for all three clusters)"
 	@echo "  kind-evidence   - Full lifecycle run that writes the thesis evidence (docs/evidence.md)"
+	@echo "  images-plan     - Which images would be built and which reused"
+	@echo "  images-build    - Build and smoke-test the missing images locally (no publish)"
+	@echo "  images-test     - Static checks, self-test and build-flow test of the image pipeline"
+	@echo "  images-evidence - Thesis evidence of the image pipeline (docs/evidence.md)"
 	@echo "  setup-monitoring- Setup simple monitoring"
 	@echo "  deploy          - Deploy apps to dev"
 	@echo "  gates           - Install pinned tools and run the quality gates"

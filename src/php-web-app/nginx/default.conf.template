@@ -1,0 +1,29 @@
+# Rendered at start by the nginx image (envsubst replaces only ${FPM_UPSTREAM}).
+server {
+    listen 8080;
+    server_name _;
+    server_tokens off;
+
+    # nginx itself is alive (does not need php-fpm)
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    # end to end: nginx -> php-fpm
+    location = /health {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME /srv/app/public/health.php;
+        fastcgi_pass ${FPM_UPSTREAM};
+        fastcgi_read_timeout 5s;
+    }
+
+    location / {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME /srv/app/public/index.php;
+        fastcgi_param SCRIPT_NAME /index.php;
+        fastcgi_pass ${FPM_UPSTREAM};
+        fastcgi_read_timeout 30s;
+    }
+}
