@@ -45,6 +45,13 @@ and `IMAGE <name> <tag> <state> <digest>` lines and `.tools/images-out/images.js
 The smoke test runs before anything is pushed; one failing image blocks the whole publish. The job output `images` (JSON) carries every image's reference, tag,
 digest and state; callers use it and never compute a tag. After a publish, `verify-published` pulls every image anonymously and starts it in a KIND cluster.
 
+## Seeing the PHP demo page
+
+```bash
+kubectl --kubeconfig .kube/dev-cluster.kubeconfig -n <namespace> port-forward svc/<php service> 8080:8080
+# open http://127.0.0.1:8080/ : the page shows the image version (tag), the environment and the pod; /api/info is the JSON
+```
+
 ## Committing the tags to Git
 
 `scripts/images/update-dev-overlay.sh <images.json> [--push]` writes the tags of a build into the **dev** overlays (through `set-overlay-tag.sh`), refuses if any other

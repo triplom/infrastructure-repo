@@ -37,7 +37,7 @@ if [ -z "${IMAGES_EVIDENCE_CHILD:-}" ]; then
   python3 "${REPO}/scripts/evidence/env_manifest.py" "${manifest_args[@]}"
   rm -rf "${EVID}/build" "${EVID}/screenshots"/images-evidence-*.png
   rm -f "${EVID}"/{images-evidence.log,checks.tsv,tags.tsv,registry-facts.jsonl,public-pull.log,plan.log,static-checks.log,self-test.log,build-flow.log,overlay-commit.log} \
-    "${EVID}"/{parity.txt,cluster-pull.csv,cluster-pull-negative.csv,cluster-pull.log,tables.md,SHA256SUMS}
+    "${EVID}"/{parity.txt,cluster-pull.csv,cluster-pull-negative.csv,cluster-pull-page.csv,cluster-pull.log,tables.md,SHA256SUMS}
   args=(--evidence "${EVID}")
   if [ -n "${OTHER}" ]; then args+=(--other "${OTHER}"); fi
   rc=0

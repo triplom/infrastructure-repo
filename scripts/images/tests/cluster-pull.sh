@@ -6,7 +6,7 @@
 # Creates the clusters with kind/setup-kind.sh (spec 002), runs one pod per image of scripts/images/images.tsv WITHOUT imagePullSecrets,
 # records the pull duration (from the "Pulled" event) and the time to Ready, then runs a pod whose tag does not exist and requires
 # ErrImagePull -> ImagePullBackOff without ever becoming Ready. Tears the clusters down. Tags come from images.json (CI) or from
-# scripts/images/image-tag.sh. With --evidence DIR it writes cluster-pull.csv and cluster-pull-negative.csv there.
+# scripts/images/image-tag.sh. It also runs the PHP app as ONE pod with two containers and fetches the page through the pod. With --evidence DIR it writes cluster-pull.csv, cluster-pull-negative.csv and cluster-pull-page.csv there.
 #
 # Safety (constitution IX): the scripts run with a SANDBOX HOME holding a fake kubeconfig, KUBECONFIG unset, `--kubeconfig` everywhere; the
 # test refuses to start unless kind/tests/static-checks.sh passes and when a cluster of the tested names already exists.
@@ -80,13 +80,17 @@ POSITIVE="${TMP}/cluster-pull.csv"
 NEGATIVE="${TMP}/cluster-pull-negative.csv"
 echo 'environment,image,tag,result,pull_seconds,ready_seconds,image_bytes' >"${POSITIVE}"
 echo 'environment,reference,first_reason,seconds_to_first_reason,final_reason,seconds_to_final_reason,ready' >"${NEGATIVE}"
+PAGE="${TMP}/cluster-pull-page.csv"
+echo 'environment,fpm_tag,nginx_tag,ready_seconds,fetch_seconds,page_status,version_in_page,environment_in_page,info_json_version' >"${PAGE}"
+PF_PID=""
 
 cleanup() {
   local rc=$?
   if [ "${OWNED}" = 1 ]; then
     bash "${REPO}/kind/teardown-kind.sh" "${ENVS[@]}" >"${TMP}/teardown.log" 2>&1 || { echo "WARNING: teardown failed, see ${TMP}/teardown.log" >&2; rc=1; }
   fi
-  if [ -n "${EVID}" ]; then cp "${POSITIVE}" "${NEGATIVE}" "${EVID}/" || rc=1; fi
+  if [ -n "${PF_PID}" ] && kill -0 "${PF_PID}" 2>/dev/null; then kill "${PF_PID}"; fi
+  if [ -n "${EVID}" ]; then cp "${POSITIVE}" "${NEGATIVE}" "${PAGE}" "${EVID}/" || rc=1; fi
   if [ "${rc}" -eq 0 ]; then rm -rf "${TMP}"; else echo "logs kept in ${TMP}" >&2; fi
   exit "${rc}"
 }
@@ -127,6 +131,32 @@ spec:
     imagePullPolicy: Always
     securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
 $(probe_yaml "$4")
+EOF
+}
+
+apply_pair_pod() { # ENV FPM_REF NGINX_REF: the PHP app as ONE pod with two containers (nginx reaches php-fpm on 127.0.0.1:9000)
+  kubectl --kubeconfig "$(kc "$1")" -n image-pull-test apply -f - >/dev/null <<EOF
+apiVersion: v1
+kind: Pod
+metadata:
+  name: php-pair
+  labels: {app.kubernetes.io/part-of: image-pull-test}
+spec:
+  restartPolicy: Never
+  securityContext: {runAsNonRoot: true, seccompProfile: {type: RuntimeDefault}}
+  containers:
+  - name: php-fpm
+    image: $2
+    imagePullPolicy: Always
+    env: [{name: ENVIRONMENT, value: $1}]
+    ports: [{containerPort: 9000}]
+    securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+  - name: nginx
+    image: $3
+    imagePullPolicy: Always
+    ports: [{containerPort: 8080}]
+    readinessProbe: {httpGet: {path: /health, port: 8080}, periodSeconds: 2}
+    securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
 EOF
 }
 
@@ -181,7 +211,46 @@ for e in "${ENVS[@]}"; do
   check "${e}: no pod uses imagePullSecrets" bash -c "! kubectl --kubeconfig '$(kc "${e}")' -n image-pull-test get pods -o json | grep -q imagePullSecrets"
 done
 
-echo "-- 3. a tag that does not exist ends in ImagePullBackOff and never becomes Ready"
+echo "-- 3. the PHP app as one pod with two containers: the page shows the image tag and the environment"
+for e in "${ENVS[@]}"; do
+  fpm_tag="$(tag_of php-web-app-fpm)"
+  nginx_tag="$(tag_of php-web-app-nginx)"
+  apply_pair_pod "${e}" "$(image_ref php-web-app-fpm "${fpm_tag}")" "$(image_ref php-web-app-nginx "${nginx_tag}")"
+  if kubectl --kubeconfig "$(kc "${e}")" -n image-pull-test wait --for=condition=Ready pod/php-pair --timeout=240s >/dev/null 2>&1; then pair=ok; else pair=FAIL; fi
+  read -r _ ready _ <<<"$(pod_facts "${e}" php-pair)"
+  check "${e}: the PHP pair is one pod and becomes Ready" test "${pair}" = ok
+  status=0; fetch="-"; has_version=no; has_env=no; info_version="-"
+  if [ "${pair}" = ok ]; then
+    pf_log="${TMP}/portforward-${e}.log"
+    kubectl --kubeconfig "$(kc "${e}")" -n image-pull-test port-forward --address 127.0.0.1 pod/php-pair :8080 >"${pf_log}" 2>&1 &
+    PF_PID=$!
+    port=""
+    for _ in $(seq 1 30); do
+      port="$(sed -n 's/^Forwarding from 127\.0\.0\.1:\([0-9]*\) -> 8080$/\1/p' "${pf_log}" | head -1)"
+      [ -z "${port}" ] || break
+      sleep 1
+    done
+    if [ -n "${port}" ]; then
+      start_ns="$(date +%s%N)"
+      status="$(curl -sS -o "${TMP}/page-${e}.html" -w '%{http_code}' --max-time 20 "http://127.0.0.1:${port}/")" || status=000
+      fetch="$(python3 -c "import time,sys; print(f'{(time.time_ns()-int(sys.argv[1]))/1e9:.3f}')" "${start_ns}")"
+      if grep -q "${fpm_tag}" "${TMP}/page-${e}.html"; then has_version=yes; fi
+      if grep -qi "<span class=\"env\">${e}</span>" "${TMP}/page-${e}.html"; then has_env=yes; fi
+      info_version="$(curl -sS --max-time 20 "http://127.0.0.1:${port}/api/info" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("version","-"))')" || info_version="-"
+    fi
+    if kill -0 "${PF_PID}" 2>/dev/null; then kill "${PF_PID}"; fi
+    if wait "${PF_PID}" 2>/dev/null; then :; fi
+    PF_PID=""
+  fi
+  printf '%s,%s,%s,%s,%s,%s,%s,%s,%s\n' "${e}" "${fpm_tag}" "${nginx_tag}" "${ready}" "${fetch}" "${status}" "${has_version}" "${has_env}" "${info_version}" >>"${PAGE}"
+  printf 'CPAGE %s fpm=%s nginx=%s ready=%ss fetch=%ss http=%s version_in_page=%s environment_in_page=%s info=%s\n' "${e}" "${fpm_tag}" "${nginx_tag}" "${ready}" "${fetch}" "${status}" "${has_version}" "${has_env}" "${info_version}"
+  check "${e}: GET / through the pod returns 200" test "${status}" = 200
+  check "${e}: the page shows the image tag ${fpm_tag}" test "${has_version}" = yes
+  check "${e}: the page shows the environment ${e}" test "${has_env}" = yes
+  check "${e}: /api/info reports the same version" test "${info_version}" = "${fpm_tag}"
+done
+
+echo "-- 4. a tag that does not exist ends in ImagePullBackOff and never becomes Ready"
 for e in "${ENVS[@]}"; do
   missing="$(image_ref app1 sha-0000000)"
   apply_pod "${e}" pull-missing "${missing}" app
@@ -202,7 +271,7 @@ for e in "${ENVS[@]}"; do
   check "${e}: the pod with the missing tag is never Ready" test "${ready:-False}" != True
 done
 
-echo "-- 4. tear down and check the user's kubeconfig"
+echo "-- 5. tear down and check the user's kubeconfig"
 bash "${REPO}/kind/teardown-kind.sh" "${ENVS[@]}" >"${TMP}/teardown.log" 2>&1 && OWNED=0
 check "clusters deleted" test "${OWNED}" = 0
 check "the real ~/.kube/config is byte-identical" test "${REAL_SHA_BEFORE}" = "$(
