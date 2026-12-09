@@ -81,37 +81,55 @@ step	check	result
 1. static checks of sources, contract, overlays and workflow	self-test: 'Docker Hub in a workflow' is detected	ok
 1. static checks of sources, contract, overlays and workflow	self-test: 'unpinned action' is detected	ok
 1. static checks of sources, contract, overlays and workflow	self-test: 'masked pipe (no pipefail shell)' is detected	ok
-2. build-flow test against a throw-away local registry	build-flow: tag derived from the tree hash: sha-9d2ac38	ok
-2. build-flow test against a throw-away local registry	build-flow: exit 0	ok
-2. build-flow test against a throw-away local registry	build-flow: IMAGE line says built	ok
-2. build-flow test against a throw-away local registry	build-flow: the tag exists in the registry	ok
-2. build-flow test against a throw-away local registry	build-flow: images.json digest equals the registry digest	ok
-2. build-flow test against a throw-away local registry	build-flow: images.json state is built	ok
-2. build-flow test against a throw-away local registry	build-flow: exit 0	ok
-2. build-flow test against a throw-away local registry	build-flow: IMAGE line says reused	ok
-2. build-flow test against a throw-away local registry	build-flow: nothing was built	ok
-2. build-flow test against a throw-away local registry	build-flow: registry digest unchanged	ok
-2. build-flow test against a throw-away local registry	build-flow: images.json state is reused	ok
-2. build-flow test against a throw-away local registry	build-flow: the tag changed	ok
-2. build-flow test against a throw-away local registry	build-flow: exit 0	ok
-2. build-flow test against a throw-away local registry	build-flow: IMAGE line says built for the new tag	ok
-2. build-flow test against a throw-away local registry	build-flow: both tags exist	ok
-2. build-flow test against a throw-away local registry	build-flow: the old tag still has its digest	ok
-2. build-flow test against a throw-away local registry	build-flow: exit 1	ok
-2. build-flow test against a throw-away local registry	build-flow: the smoke test failure is reported	ok
-2. build-flow test against a throw-away local registry	build-flow: the broken tag was not published	ok
-2. build-flow test against a throw-away local registry	build-flow: the registry still holds exactly the two good tags	ok
-2. build-flow test against a throw-away local registry	build-flow: exit 0	ok
-2. build-flow test against a throw-away local registry	build-flow: IMAGE line says built	ok
-2. build-flow test against a throw-away local registry	build-flow: the tag was not published	ok
-2. build-flow test against a throw-away local registry	build-flow: exit 1	ok
-2. build-flow test against a throw-away local registry	build-flow: the refusal is reported	ok
-2. build-flow test against a throw-away local registry	build-flow: the competing image is still there (digest of the first tag)	ok
-2. build-flow test against a throw-away local registry	build-flow: no other tag appeared	ok
-2. build-flow test against a throw-away local registry	build-flow: exit 0	ok
-2. build-flow test against a throw-away local registry	build-flow: state rebuilt-local	ok
-2. build-flow test against a throw-away local registry	build-flow: exit 2	ok
-2. build-flow test against a throw-away local registry	build-flow: the message names the registry	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: tag derived from the tree hash: sha-9d2ac38	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: exit 0	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: IMAGE line says built	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: the tag exists in the registry	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: images.json digest equals the registry digest	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: images.json state is built	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: exit 0	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: IMAGE line says reused	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: nothing was built	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: registry digest unchanged	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: images.json state is reused	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: the tag changed	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: exit 0	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: IMAGE line says built for the new tag	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: both tags exist	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: the old tag still has its digest	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: exit 1	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: the smoke test failure is reported	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: the broken tag was not published	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: the registry still holds exactly the two good tags	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: exit 0	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: IMAGE line says built	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: the tag was not published	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: exit 1	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: the refusal is reported	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: the competing image is still there (digest of the first tag)	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: no other tag appeared	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: exit 0	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: state rebuilt-local	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: exit 2	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: the message names the registry	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: exit 0	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: exactly one new commit on the remote	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: the commit message carries [skip ci]	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: the author is the bot	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: only dev overlay files changed	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: app1 dev has the new tag	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: app2 dev has the new tag	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: qa and prod overlays still hold the initial tag	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: exit 0	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: no new commit	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: the log says up to date	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: exit 0 although the local branch was behind	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: the competing commit and the overlay commit are both on the remote	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: the unrelated file is still there	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: app1 dev has the newest tag	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: exit 1	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: the guard names the file	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: nothing was pushed	ok
 3. parity and tag derivation	parity with the other repository: 0 differences	ok
 3. parity and tag derivation	app1: same tag sha-9d2ac38 in both repositories	ok
 3. parity and tag derivation	app2: same tag sha-2b010fa in both repositories	ok
@@ -119,17 +137,17 @@ step	check	result
 3. parity and tag derivation	php-web-app-nginx: same tag sha-97e3d6d in both repositories	ok
 4. plan against the registry, local timed rebuild and smoke test	plan against the registry (see plan.log)	ok
 4. plan against the registry, local timed rebuild and smoke test	all images rebuilt locally	ok
-4. plan against the registry, local timed rebuild and smoke test	smoke: app1 start ok port 32795	ok
+4. plan against the registry, local timed rebuild and smoke test	smoke: app1 start ok port 32815	ok
 4. plan against the registry, local timed rebuild and smoke test	smoke: app1 GET / ok 200	ok
 4. plan against the registry, local timed rebuild and smoke test	smoke: app1 GET /health ok 200	ok
 4. plan against the registry, local timed rebuild and smoke test	smoke: app1 GET /metrics ok 200	ok
 4. plan against the registry, local timed rebuild and smoke test	smoke: app1 non-root ok uid=10001	ok
-4. plan against the registry, local timed rebuild and smoke test	smoke: app2 start ok port 32796	ok
+4. plan against the registry, local timed rebuild and smoke test	smoke: app2 start ok port 32816	ok
 4. plan against the registry, local timed rebuild and smoke test	smoke: app2 GET / ok 200	ok
 4. plan against the registry, local timed rebuild and smoke test	smoke: app2 GET /health ok 200	ok
 4. plan against the registry, local timed rebuild and smoke test	smoke: app2 GET /metrics ok 200	ok
 4. plan against the registry, local timed rebuild and smoke test	smoke: app2 non-root ok uid=10001	ok
-4. plan against the registry, local timed rebuild and smoke test	smoke: php-web-app start ok port 32797	ok
+4. plan against the registry, local timed rebuild and smoke test	smoke: php-web-app start ok port 32817	ok
 4. plan against the registry, local timed rebuild and smoke test	smoke: php-web-app GET /healthz ok 200	ok
 4. plan against the registry, local timed rebuild and smoke test	smoke: php-web-app GET /health (nginx -> php-fpm) ok 200	ok
 4. plan against the registry, local timed rebuild and smoke test	smoke: php-web-app GET / (nginx -> php-fpm) ok 200	ok

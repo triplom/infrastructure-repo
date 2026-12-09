@@ -1,4 +1,4 @@
-== image pipeline evidence run (ddff5d5, 2026-12-09T12:53Z)
+== image pipeline evidence run (50d63b2, 2026-12-09T13:18Z)
 -- 1. static checks of sources, contract, overlays and workflow
 ok   images.tsv lists 4 images
 ok   docs/app-contract.md has an image table
@@ -82,7 +82,7 @@ ok   self-test: 'overlay tag main' is detected
 ok   self-test: 'Docker Hub in a workflow' is detected
 ok   self-test: 'unpinned action' is detected
 ok   self-test: 'masked pipe (no pipefail shell)' is detected
--- 2. build-flow test against a throw-away local registry
+-- 2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)
 ok   build-flow: tag derived from the tree hash: sha-9d2ac38
 ok   build-flow: exit 0
 ok   build-flow: IMAGE line says built
@@ -114,6 +114,24 @@ ok   build-flow: exit 0
 ok   build-flow: state rebuilt-local
 ok   build-flow: exit 2
 ok   build-flow: the message names the registry
+ok   overlay-commit: exit 0
+ok   overlay-commit: exactly one new commit on the remote
+ok   overlay-commit: the commit message carries [skip ci]
+ok   overlay-commit: the author is the bot
+ok   overlay-commit: only dev overlay files changed
+ok   overlay-commit: app1 dev has the new tag
+ok   overlay-commit: app2 dev has the new tag
+ok   overlay-commit: qa and prod overlays still hold the initial tag
+ok   overlay-commit: exit 0
+ok   overlay-commit: no new commit
+ok   overlay-commit: the log says up to date
+ok   overlay-commit: exit 0 although the local branch was behind
+ok   overlay-commit: the competing commit and the overlay commit are both on the remote
+ok   overlay-commit: the unrelated file is still there
+ok   overlay-commit: app1 dev has the newest tag
+ok   overlay-commit: exit 1
+ok   overlay-commit: the guard names the file
+ok   overlay-commit: nothing was pushed
 -- 3. parity and tag derivation
 ok   parity with the other repository: 0 differences
 ok   app1: same tag sha-9d2ac38 in both repositories
@@ -123,17 +141,17 @@ ok   php-web-app-nginx: same tag sha-97e3d6d in both repositories
 -- 4. plan against the registry, local timed rebuild and smoke test
 ok   plan against the registry (see plan.log)
 ok   all images rebuilt locally
-ok   smoke: app1 start ok port 32795
+ok   smoke: app1 start ok port 32815
 ok   smoke: app1 GET / ok 200
 ok   smoke: app1 GET /health ok 200
 ok   smoke: app1 GET /metrics ok 200
 ok   smoke: app1 non-root ok uid=10001
-ok   smoke: app2 start ok port 32796
+ok   smoke: app2 start ok port 32816
 ok   smoke: app2 GET / ok 200
 ok   smoke: app2 GET /health ok 200
 ok   smoke: app2 GET /metrics ok 200
 ok   smoke: app2 non-root ok uid=10001
-ok   smoke: php-web-app start ok port 32797
+ok   smoke: php-web-app start ok port 32817
 ok   smoke: php-web-app GET /healthz ok 200
 ok   smoke: php-web-app GET /health (nginx -> php-fpm) ok 200
 ok   smoke: php-web-app GET / (nginx -> php-fpm) ok 200
@@ -174,4 +192,4 @@ ok   cluster-pull: prod: the pod with the missing tag is never Ready
 ok   cluster-pull: clusters deleted
 ok   cluster-pull: the real ~/.kube/config is byte-identical
 wrote tables.md in evidence/ (11 tables)
-== image evidence: 168 checks, 0 failed
+== image evidence: 186 checks, 0 failed

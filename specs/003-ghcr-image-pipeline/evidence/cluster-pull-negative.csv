@@ -1,4 +1,4 @@
 environment,reference,first_reason,seconds_to_first_reason,final_reason,seconds_to_final_reason,ready
-dev,ghcr.io/triplom/app1:sha-0000000,ErrImagePull,3,ImagePullBackOff,14,False
-qa,ghcr.io/triplom/app1:sha-0000000,ErrImagePull,2,ImagePullBackOff,17,False
-prod,ghcr.io/triplom/app1:sha-0000000,ErrImagePull,3,ImagePullBackOff,19,False
+dev,ghcr.io/triplom/app1:sha-0000000,ErrImagePull,3,ImagePullBackOff,18,False
+qa,ghcr.io/triplom/app1:sha-0000000,ErrImagePull,1,ImagePullBackOff,14,False
+prod,ghcr.io/triplom/app1:sha-0000000,ErrImagePull,2,ImagePullBackOff,17,False

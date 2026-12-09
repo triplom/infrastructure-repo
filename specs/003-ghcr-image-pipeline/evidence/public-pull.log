@@ -1,4 +1,4 @@
-PULL app1 sha-9d2ac38 ok 3
+PULL app1 sha-9d2ac38 ok 5
 PULL app2 sha-2b010fa ok 3
-PULL php-web-app-fpm sha-86d7299 ok 5
+PULL php-web-app-fpm sha-86d7299 ok 3
 PULL php-web-app-nginx sha-97e3d6d ok 3

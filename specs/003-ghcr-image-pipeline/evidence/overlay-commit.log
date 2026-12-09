@@ -1,0 +1,24 @@
+== overlay-commit rehearsal
+-- 1. one commit, dev overlays only, [skip ci]
+ok   exit 0
+ok   exactly one new commit on the remote
+ok   the commit message carries [skip ci]
+ok   the author is the bot
+ok   only dev overlay files changed
+ok   app1 dev has the new tag
+ok   app2 dev has the new tag
+ok   qa and prod overlays still hold the initial tag
+-- 2. the same build again changes nothing
+ok   exit 0
+ok   no new commit
+ok   the log says up to date
+-- 3. a competing push between the check and the push is rebased over
+ok   exit 0 although the local branch was behind
+ok   the competing commit and the overlay commit are both on the remote
+ok   the unrelated file is still there
+ok   app1 dev has the newest tag
+-- 4. a change outside the dev overlays is refused and nothing is pushed
+ok   exit 1
+ok   the guard names the file
+ok   nothing was pushed
+== overlay-commit: 18 checks, 0 failed

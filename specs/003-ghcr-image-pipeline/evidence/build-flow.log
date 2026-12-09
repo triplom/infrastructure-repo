@@ -1,4 +1,4 @@
-== build-flow test (local registry on port 32788)
+== build-flow test (local registry on port 32808)
 -- 1. first run builds and publishes
 ok   tag derived from the tree hash: sha-9d2ac38
 ok   exit 0

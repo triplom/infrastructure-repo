@@ -2,43 +2,43 @@
 -- 1. create the clusters (spec 002 scripts)
 ok   clusters created
 -- 2. one pod per image, no pull secret
-CPULL dev app1 sha-9d2ac38 ok pull=11.420s ready=14s size=45549146
+CPULL dev app1 sha-9d2ac38 ok pull=10.291s ready=12s size=45549146
 ok   dev: app1 pulled anonymously and Ready
-CPULL dev app2 sha-2b010fa ok pull=11.743s ready=14s size=45549190
+CPULL dev app2 sha-2b010fa ok pull=11.298s ready=13s size=45549190
 ok   dev: app2 pulled anonymously and Ready
-CPULL dev php-web-app-fpm sha-86d7299 ok pull=8.826s ready=21s size=36809596
+CPULL dev php-web-app-fpm sha-86d7299 ok pull=7.691s ready=18s size=36809596
 ok   dev: php-web-app-fpm pulled anonymously and Ready
-CPULL dev php-web-app-nginx sha-97e3d6d ok pull=7.132s ready=20s size=8229435
+CPULL dev php-web-app-nginx sha-97e3d6d ok pull=4.833s ready=17s size=8229435
 ok   dev: php-web-app-nginx pulled anonymously and Ready
 ok   dev: no pod uses imagePullSecrets
-CPULL qa app1 sha-9d2ac38 ok pull=12.977s ready=16s size=45549146
+CPULL qa app1 sha-9d2ac38 ok pull=11.937s ready=14s size=45549146
 ok   qa: app1 pulled anonymously and Ready
-CPULL qa app2 sha-2b010fa ok pull=12.844s ready=15s size=45549190
+CPULL qa app2 sha-2b010fa ok pull=13.960s ready=17s size=45549190
 ok   qa: app2 pulled anonymously and Ready
-CPULL qa php-web-app-fpm sha-86d7299 ok pull=7.054s ready=22s size=36809596
+CPULL qa php-web-app-fpm sha-86d7299 ok pull=11.810s ready=24s size=36809596
 ok   qa: php-web-app-fpm pulled anonymously and Ready
-CPULL qa php-web-app-nginx sha-97e3d6d ok pull=5.872s ready=19s size=8229435
+CPULL qa php-web-app-nginx sha-97e3d6d ok pull=4.263s ready=19s size=8229435
 ok   qa: php-web-app-nginx pulled anonymously and Ready
 ok   qa: no pod uses imagePullSecrets
-CPULL prod app1 sha-9d2ac38 ok pull=12.168s ready=15s size=45549146
+CPULL prod app1 sha-9d2ac38 ok pull=11.595s ready=14s size=45549146
 ok   prod: app1 pulled anonymously and Ready
-CPULL prod app2 sha-2b010fa ok pull=11.834s ready=16s size=45549190
+CPULL prod app2 sha-2b010fa ok pull=11.717s ready=15s size=45549190
 ok   prod: app2 pulled anonymously and Ready
-CPULL prod php-web-app-fpm sha-86d7299 ok pull=8.051s ready=20s size=36809596
+CPULL prod php-web-app-fpm sha-86d7299 ok pull=7.589s ready=20s size=36809596
 ok   prod: php-web-app-fpm pulled anonymously and Ready
-CPULL prod php-web-app-nginx sha-97e3d6d ok pull=7.604s ready=20s size=8229435
+CPULL prod php-web-app-nginx sha-97e3d6d ok pull=6.736s ready=20s size=8229435
 ok   prod: php-web-app-nginx pulled anonymously and Ready
 ok   prod: no pod uses imagePullSecrets
 -- 3. a tag that does not exist ends in ImagePullBackOff and never becomes Ready
-CNEG dev ghcr.io/triplom/app1:sha-0000000 first=ErrImagePull(3s) final=ImagePullBackOff(14s) ready=False
+CNEG dev ghcr.io/triplom/app1:sha-0000000 first=ErrImagePull(3s) final=ImagePullBackOff(18s) ready=False
 ok   dev: the missing tag shows ErrImagePull first
 ok   dev: the missing tag ends in ImagePullBackOff
 ok   dev: the pod with the missing tag is never Ready
-CNEG qa ghcr.io/triplom/app1:sha-0000000 first=ErrImagePull(2s) final=ImagePullBackOff(17s) ready=False
+CNEG qa ghcr.io/triplom/app1:sha-0000000 first=ErrImagePull(1s) final=ImagePullBackOff(14s) ready=False
 ok   qa: the missing tag shows ErrImagePull first
 ok   qa: the missing tag ends in ImagePullBackOff
 ok   qa: the pod with the missing tag is never Ready
-CNEG prod ghcr.io/triplom/app1:sha-0000000 first=ErrImagePull(3s) final=ImagePullBackOff(19s) ready=False
+CNEG prod ghcr.io/triplom/app1:sha-0000000 first=ErrImagePull(2s) final=ImagePullBackOff(17s) ready=False
 ok   prod: the missing tag shows ErrImagePull first
 ok   prod: the missing tag ends in ImagePullBackOff
 ok   prod: the pod with the missing tag is never Ready

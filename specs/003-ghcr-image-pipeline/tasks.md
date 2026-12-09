@@ -48,6 +48,6 @@
 - [x] T025 CI: pull request run in both repositories (build, no publish) and a deliberately broken branch (fails, registry unchanged)
 - [x] T026 First publish from the push repository (`workflow_dispatch`, `publish=true`); owner sets package visibility and access (D9); same run in the pull repository (all `reused`); second run (all `reused`)
 - [x] T027 Commit the initial tags (all environments) into the overlays with `set-overlay-tag.sh`
-- [ ] T028 Evidence: `make images-evidence` from a clean committed tree in both repositories (one after the other), CI run evidence, GHCR page and Actions screenshots, `figure-map.md`
-- [ ] T029 Ratchet (`--update-baseline`, reviewed diff), `/speckit.analyze`, `/speckit.converge`
-- [ ] T030 Pull request `Closes #5` (do not merge: the owner approves); issue checklist; CI green
+- [x] T028 Evidence: `make images-evidence` from a clean committed tree in both repositories (one after the other), CI run evidence, GHCR page and Actions screenshots, `figure-map.md`
+- [x] T029 Ratchet (`--update-baseline`, reviewed diff), `/speckit.analyze`, `/speckit.converge`
+- [x] T030 Pull request `Closes #5` (do not merge: the owner approves); issue checklist; CI green
