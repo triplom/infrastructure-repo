@@ -16,10 +16,6 @@ constitution-lint	.github/workflows/promote-apps.yaml	IV-masked-failure	P-05	fai
 constitution-lint	.github/workflows/promote-apps.yaml	IV-simulation	P-04	simulation mode on missing KUBECONFIG
 constitution-lint	.github/workflows/promote-apps.yaml	IX-use-context	P-20	changes the current kubectl context
 constitution-lint	Makefile	IX-use-context	P-20	changes the current kubectl context
-constitution-lint	apps/external-app1/base/deployment.yaml	I-mutable-reference	P-08	mutable reference (:latest, releases/latest, stable)
-constitution-lint	apps/external-app2/base/deployment.yaml	I-mutable-reference	P-08	mutable reference (:latest, releases/latest, stable)
-constitution-lint	apps/external-app2/overlays/dev/patches.yaml	I-mutable-reference	P-08	mutable reference (:latest, releases/latest, stable)
-constitution-lint	apps/external-app2/overlays/qa/patches.yaml	I-mutable-reference	P-08	mutable reference (:latest, releases/latest, stable)
 constitution-lint	infrastructure/github-registry/github-setup.sh	IV-masked-failure	P-05	failure masked with || true / continue-on-error
 constitution-lint	infrastructure/github-registry/setup-registry.sh	I-mutable-reference	P-08	mutable reference (:latest, releases/latest, stable)
 constitution-lint	infrastructure/github-registry/setup-registry.sh	IV-masked-failure	P-05	failure masked with || true / continue-on-error
@@ -44,12 +40,6 @@ kustomize	apps/app1/overlays/qa	-	P-16	overlay does not build (configMapGenerato
 kustomize	apps/app2/overlays/dev	-	P-16	overlay does not build (configMapGenerator behavior: merge without a base ConfigMap)
 kustomize	apps/app2/overlays/prod	-	P-16	overlay does not build (configMapGenerator behavior: merge without a base ConfigMap)
 kustomize	apps/app2/overlays/qa	-	P-16	overlay does not build (configMapGenerator behavior: merge without a base ConfigMap)
-kustomize	apps/external-app1/overlays/dev	-	P-16	overlay does not build (configMapGenerator behavior: merge without a base ConfigMap)
-kustomize	apps/external-app1/overlays/prod	-	P-16	overlay does not build (configMapGenerator behavior: merge without a base ConfigMap)
-kustomize	apps/external-app1/overlays/qa	-	P-16	overlay does not build (configMapGenerator behavior: merge without a base ConfigMap)
-kustomize	apps/external-app2/overlays/dev	-	P-16	overlay does not build (configMapGenerator behavior: merge without a base ConfigMap)
-kustomize	apps/external-app2/overlays/prod	-	P-16	overlay does not build (configMapGenerator behavior: merge without a base ConfigMap)
-kustomize	apps/external-app2/overlays/qa	-	P-16	overlay does not build (configMapGenerator behavior: merge without a base ConfigMap)
 shellcheck	infrastructure/github-registry/setup-registry.sh	-	P-18	shellcheck warning (SC2337)
 yamllint	apps/app1/base/deployment.yaml	-	P-17	YAML formatting (for example no newline at end of file)
 yamllint	apps/app1/base/service.yaml	-	P-17	YAML formatting (for example no newline at end of file)
@@ -61,15 +51,6 @@ yamllint	apps/app2/overlays/dev/ingress.yaml	-	P-17	YAML formatting (for example
 yamllint	apps/app2/overlays/dev/patches.yaml	-	P-17	YAML formatting (for example no newline at end of file)
 yamllint	apps/app2/overlays/prod/patches.yaml	-	P-17	YAML formatting (for example no newline at end of file)
 yamllint	apps/app2/overlays/qa/patches.yaml	-	P-17	YAML formatting (for example no newline at end of file)
-yamllint	apps/external-app1/base/deployment.yaml	-	P-17	YAML formatting (for example no newline at end of file)
-yamllint	apps/external-app1/base/kustomization.yaml	-	P-17	YAML formatting (for example no newline at end of file)
-yamllint	apps/external-app1/base/service.yaml	-	P-17	YAML formatting (for example no newline at end of file)
-yamllint	apps/external-app2/overlays/dev/kustomization.yaml	-	P-17	YAML formatting (for example no newline at end of file)
-yamllint	apps/external-app2/overlays/dev/patches.yaml	-	P-17	YAML formatting (for example no newline at end of file)
-yamllint	apps/external-app2/overlays/prod/kustomization.yaml	-	P-17	YAML formatting (for example no newline at end of file)
-yamllint	apps/external-app2/overlays/prod/patches.yaml	-	P-17	YAML formatting (for example no newline at end of file)
-yamllint	apps/external-app2/overlays/qa/kustomization.yaml	-	P-17	YAML formatting (for example no newline at end of file)
-yamllint	apps/external-app2/overlays/qa/patches.yaml	-	P-17	YAML formatting (for example no newline at end of file)
 yamllint	infrastructure/cert-manager/base/kustomization.yaml	-	P-17	YAML formatting (for example no newline at end of file)
 yamllint	infrastructure/cert-manager/overlays/dev/kustomization.yaml	-	P-17	YAML formatting (for example no newline at end of file)
 yamllint	infrastructure/cert-manager/overlays/prod/kustomization.yaml	-	P-17	YAML formatting (for example no newline at end of file)
