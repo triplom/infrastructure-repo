@@ -1,0 +1,41 @@
+== build-flow test (local registry on port 32788)
+-- 1. first run builds and publishes
+ok   tag derived from the tree hash: sha-9d2ac38
+ok   exit 0
+ok   IMAGE line says built
+ok   the tag exists in the registry
+ok   images.json digest equals the registry digest
+ok   images.json state is built
+-- 2. second run reuses and pushes nothing
+ok   exit 0
+ok   IMAGE line says reused
+ok   nothing was built
+ok   registry digest unchanged
+ok   images.json state is reused
+-- 3. a source change gets a new tag, the old tag stays
+ok   the tag changed
+ok   exit 0
+ok   IMAGE line says built for the new tag
+ok   both tags exist
+ok   the old tag still has its digest
+-- 4. a broken endpoint blocks the publish
+ok   exit 1
+ok   the smoke test failure is reported
+ok   the broken tag was not published
+ok   the registry still holds exactly the two good tags
+-- 5. pull request mode builds and tests but never pushes
+ok   exit 0
+ok   IMAGE line says built
+ok   the tag was not published
+-- 6. an existing tag is never overwritten (race between check and push)
+ok   exit 1
+ok   the refusal is reported
+ok   the competing image is still there (digest of the first tag)
+ok   no other tag appeared
+-- 7. --rebuild-local builds again without pushing
+ok   exit 0
+ok   state rebuilt-local
+-- 8. an unreachable registry is an error, never 'missing'
+ok   exit 2
+ok   the message names the registry
+== build-flow: 31 checks, 0 failed

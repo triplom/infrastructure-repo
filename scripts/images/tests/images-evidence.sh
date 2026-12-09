@@ -36,7 +36,7 @@ if [ -z "${IMAGES_EVIDENCE_CHILD:-}" ]; then
   if [ -n "${OTHER}" ]; then manifest_args+=(--other "${OTHER}"); fi
   python3 "${REPO}/scripts/evidence/env_manifest.py" "${manifest_args[@]}"
   rm -rf "${EVID}/build" "${EVID}/screenshots"/images-evidence-*.png
-  rm -f "${EVID}"/{images-evidence.log,checks.tsv,tags.tsv,registry-facts.jsonl,public-pull.log,plan.log,static-checks.log,self-test.log,build-flow.log} \
+  rm -f "${EVID}"/{images-evidence.log,checks.tsv,tags.tsv,registry-facts.jsonl,public-pull.log,plan.log,static-checks.log,self-test.log,build-flow.log,overlay-commit.log} \
     "${EVID}"/{parity.txt,cluster-pull.csv,cluster-pull-negative.csv,cluster-pull.log,tables.md,SHA256SUMS}
   args=(--evidence "${EVID}")
   if [ -n "${OTHER}" ]; then args+=(--other "${OTHER}"); fi
@@ -89,9 +89,11 @@ record_lines "${EVID}/static-checks.log" ""
 if run_logged "${EVID}/self-test.log" bash "${REPO}/scripts/images/static-checks.sh" --self-test; then :; fi
 record_lines "${EVID}/self-test.log" ""
 
-step "2. build-flow test against a throw-away local registry"
+step "2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)"
 if run_logged "${EVID}/build-flow.log" bash "${REPO}/scripts/images/tests/build-flow.sh"; then :; fi
 record_lines "${EVID}/build-flow.log" "build-flow: "
+if run_logged "${EVID}/overlay-commit.log" bash "${REPO}/scripts/images/tests/overlay-commit.sh"; then :; fi
+record_lines "${EVID}/overlay-commit.log" "overlay-commit: "
 
 step "3. parity and tag derivation"
 if [ -n "${OTHER}" ]; then

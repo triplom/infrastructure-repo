@@ -45,6 +45,13 @@ and `IMAGE <name> <tag> <state> <digest>` lines and `.tools/images-out/images.js
 The smoke test runs before anything is pushed; one failing image blocks the whole publish. The job output `images` (JSON) carries every image's reference, tag,
 digest and state; callers use it and never compute a tag. After a publish, `verify-published` pulls every image anonymously and starts it in a KIND cluster.
 
+## Committing the tags to Git
+
+`scripts/images/update-dev-overlay.sh <images.json> [--push]` writes the tags of a build into the **dev** overlays (through `set-overlay-tag.sh`), refuses if any other
+file changed, makes one `[skip ci]` commit as the bot and pushes with `pull --rebase` and up to three attempts. The pull repository's `ci-pipeline.yaml` calls it on `main`;
+`scripts/images/tests/overlay-commit.sh` rehearses it against a throw-away bare repository (one commit, no change on a repeat, a competing push, a refused foreign change).
+qa and prod change only by promotion (spec 007).
+
 ## GHCR package settings (owner, once per package)
 
 GitHub offers no API for these two settings, so they are set in the web interface for each package (`app1`, `app2`, `php-web-app-fpm`, `php-web-app-nginx`).

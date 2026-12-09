@@ -5,7 +5,7 @@
 #
 # Runs "kustomize edit set image ghcr.io/triplom/<image>:<tag>" in apps/<app>/overlays/<env> with the pinned kustomize
 # (scripts/ci/install-tools.sh gates). The key stays the real image name; only newTag changes. The tag must look like sha-<7 hex>.
-# Exit codes: 0 | 1 an overlay is missing or the edit failed | 2 usage error
+# Exit codes: 0 | 1 an overlay is missing or the edit failed | 2 usage error | 3 this repository has no apps/<app> at all
 set -euo pipefail
 # shellcheck source=lib.sh
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
@@ -28,6 +28,10 @@ KUSTOMIZE="${IMAGES_ROOT}/.tools/bin/kustomize"
 [ -x "${KUSTOMIZE}" ] || KUSTOMIZE="${REPO_DIR}/.tools/bin/kustomize"
 [ -x "${KUSTOMIZE}" ] || die 2 "pinned kustomize not found; run scripts/ci/install-tools.sh gates"
 
+if [ ! -d "${IMAGES_ROOT}/apps/${app}" ]; then
+  echo "no apps/${app} in this repository" >&2
+  exit 3
+fi
 for env in "${envs[@]}"; do
   case "${env}" in dev | qa | prod) ;; *) die 2 "unknown environment '${env}'" ;; esac
   dir="${IMAGES_ROOT}/apps/${app}/overlays/${env}"

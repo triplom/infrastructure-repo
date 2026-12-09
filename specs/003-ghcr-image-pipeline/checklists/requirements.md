@@ -31,3 +31,11 @@
   published from a public repository are public at once (no UI step for them); the legacy private package `app2` needed the owner to grant Actions access and visibility. Legacy tags of `app1` and `app2` (`latest`, `main`, old `sha-*`) remain and are never referenced.
 - Open for later specs: `promote-apps.yaml` (pull) listened to the deleted workflow, so automatic promotion no longer fires (spec 007); README text on `KUBECONFIG` and `setup-registry` (spec 004); on pull requests the push repository runs the build twice
   (once directly, once through `deploy-apps.yaml`), which is harmless because the second run reuses; `external-app1`/`external-app2` are outside the standard set; the constitution does not yet name the evidence step.
+
+## Convergence (/speckit.converge equivalent, 2026-12-09)
+- One gap found and closed: the pull job `update-dev-overlay` (user story 5, SC-007) holds the only write to `main` and had never executed (it runs on `main` only) while its logic lived inline in the workflow. It is now
+  `scripts/images/update-dev-overlay.sh`, rehearsed against a throw-away bare repository by `scripts/images/tests/overlay-commit.sh` (one `[skip ci]` commit touching only dev overlays, a repeat changes nothing, a competing push is
+  rebased over, a foreign change is refused, qa and prod untouched), run in CI (`image-build-flow`) and in the evidence run. `set-overlay-tag.sh` returns 3 when a repository has no `apps/<app>` (the PHP app in the push
+  repository until spec 005) and the script logs a `SKIP`.
+- Still to observe after the merge (cannot be done before): the first real run of the job on `main` (SC-007: exactly one build run and one overlay commit). The owner should watch that run and the commit it makes.
+- All other FR and SC are verified by executable checks and recorded in the evidence (`evidence/tables.md`, `figure-map.md`); no `missing`, `partial`, `contradicts` or `unrequested` finding remains.

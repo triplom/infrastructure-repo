@@ -51,6 +51,7 @@ images-test:
 	bash scripts/images/static-checks.sh
 	bash scripts/images/static-checks.sh --self-test
 	bash scripts/images/tests/build-flow.sh
+	bash scripts/images/tests/overlay-commit.sh
 
 # Thesis evidence of spec 003 (docs/evidence.md): needs published images and a clean committed tree. OTHER=<other scenario repository>.
 images-evidence:

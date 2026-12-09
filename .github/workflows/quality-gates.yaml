@@ -92,5 +92,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Install pinned tools (SHA-256 verified)
+        run: scripts/ci/install-tools.sh gates
+
       - name: Build-flow test against a throw-away local registry (reuse, new tag, broken image, overwrite refusal)
         run: scripts/images/tests/build-flow.sh
+
+      - name: Rehearsal of the dev overlay commit against a throw-away bare repository
+        run: scripts/images/tests/overlay-commit.sh
