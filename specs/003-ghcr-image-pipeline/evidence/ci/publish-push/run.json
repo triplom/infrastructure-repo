@@ -1,0 +1,127 @@
+{
+    "branch": "003-ghcr-image-pipeline",
+    "commit": "90daec48a5d56d85d152bf5b7c043a2bc7c622bc",
+    "conclusion": "failure",
+    "created_utc": "2026-12-09T12:37:18Z",
+    "event": "pull_request",
+    "jobs": [
+        {
+            "completed_utc": "2026-12-09T12:40:11Z",
+            "conclusion": "success",
+            "name": "build-images",
+            "started_utc": "2026-12-09T12:39:28Z",
+            "steps": [
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Set up job",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Decide whether to publish",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Log in to GHCR",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Build, smoke-test and publish",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Expose the result",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Upload build logs and images.json",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Post Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Complete job",
+                    "started_utc": null
+                }
+            ],
+            "url": "https://github.com/triplom/infrastructure-repo/actions/runs/48303481048/job/148302932826"
+        },
+        {
+            "completed_utc": "2026-12-09T12:41:22Z",
+            "conclusion": "failure",
+            "name": "verify-published",
+            "started_utc": "2026-12-09T12:40:13Z",
+            "steps": [
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Set up job",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Install pinned tools (SHA-256 verified)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Anonymous pull of every image (empty Docker configuration)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "failure",
+                    "name": "KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Post Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Complete job",
+                    "started_utc": null
+                }
+            ],
+            "url": "https://github.com/triplom/infrastructure-repo/actions/runs/48303481048/job/148303382702"
+        }
+    ],
+    "run_id": 48303481048,
+    "status": "completed",
+    "updated_utc": "2026-12-09T12:41:23Z",
+    "url": "https://github.com/triplom/infrastructure-repo/actions/runs/48303481048"
+}

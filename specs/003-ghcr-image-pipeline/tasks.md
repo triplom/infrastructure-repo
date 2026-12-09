@@ -44,10 +44,10 @@
 - [x] T023 [US6] `scripts/evidence/images_tables.py` and `scripts/images/tests/images-evidence.sh` (tables E1-E6, screenshots, sums, dirty-tree refusal)
 
 ## Phase 9: Verification and delivery
-- [ ] T024 Local: static checks and self-test, build-flow test against the local registry, shellcheck/actionlint/yamllint gates, parity
-- [ ] T025 CI: pull request run in both repositories (build, no publish) and a deliberately broken branch (fails, registry unchanged)
-- [ ] T026 First publish from the push repository (`workflow_dispatch`, `publish=true`); owner sets package visibility and access (D9); same run in the pull repository (all `reused`); second run (all `reused`)
-- [ ] T027 Commit the initial tags (all environments) into the overlays with `set-overlay-tag.sh`
+- [x] T024 Local: static checks and self-test, build-flow test against the local registry, shellcheck/actionlint/yamllint gates, parity
+- [x] T025 CI: pull request run in both repositories (build, no publish) and a deliberately broken branch (fails, registry unchanged)
+- [x] T026 First publish from the push repository (`workflow_dispatch`, `publish=true`); owner sets package visibility and access (D9); same run in the pull repository (all `reused`); second run (all `reused`)
+- [x] T027 Commit the initial tags (all environments) into the overlays with `set-overlay-tag.sh`
 - [ ] T028 Evidence: `make images-evidence` from a clean committed tree in both repositories (one after the other), CI run evidence, GHCR page and Actions screenshots, `figure-map.md`
 - [ ] T029 Ratchet (`--update-baseline`, reviewed diff), `/speckit.analyze`, `/speckit.converge`
 - [ ] T030 Pull request `Closes #5` (do not merge: the owner approves); issue checklist; CI green
