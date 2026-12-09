@@ -53,9 +53,13 @@ Acceptance checks are written before the implementation (test-first for scripts 
 
 ### VII. Measurement Integrity and Traceability
 Every number, figure and table in the thesis MUST be produced by the experiment harness
-(`experiments/`), from raw data committed to the repository together with an environment manifest
-(host, versions, commit SHAs). Ad-hoc scripts, screenshots and manually copied values are
-illustration only, never evidence. Scenarios run sequentially on a freshly reset host, with
+(`experiments/`) or by the acceptance tests of a spec, from raw data committed to the repository
+together with an environment manifest (host, versions, commit SHAs). Every bootstrap, deployment,
+test and metric that the thesis mentions MUST have evidence in `specs/NNN-short-name/evidence/` or
+`experiments/runs/` (conventions in `docs/evidence.md`): raw data, generated tables and screenshots,
+each listed in a `figure-map.md` with its thesis location and the claim it supports. A screenshot
+is a presentation of the machine-produced text or data it shows (that text or data is the evidence);
+ad-hoc scripts and manually copied values are never evidence. Scenarios run sequentially on a freshly reset host, with
 n >= 30 repetitions per treatment and a documented start/stop event for every metric. Negative or
 inconclusive results are reported as such. Recording rules must measure what their name claims.
 
@@ -92,9 +96,12 @@ exploring tooling, and deleting the kind cluster left kubectl without a current 
 1. One tracked issue per spec, in the matching milestone and labelled `sdd`.
 2. Spec-kit cycle per feature: `/speckit.specify` -> `/speckit.clarify` (if needed) ->
    `/speckit.plan` -> `/speckit.tasks` -> `/speckit.analyze` -> `/speckit.implement` ->
-   `/speckit.converge`.
+   `/speckit.converge`. The plan contains an evidence plan, written before implementing: for each
+   claim the thesis will make, the artefact, what produces it and where it goes in the thesis.
 3. Branch named like the spec directory (`NNN-short-name`); one pull request per spec containing
-   `specs/NNN-short-name/` and the code, with `Closes #<issue>`.
+   `specs/NNN-short-name/` (with its `evidence/` directory, produced by a script from a clean
+   committed tree, and its `figure-map.md`) and the code, with `Closes #<issue>`. The description
+   lists deviations from the evidence plan and known gaps.
 4. The repository owner reviews; nothing is merged without the owner's explicit go-ahead.
 5. Writing and analysis tasks that are not code are tracked as issues with checklists and link to
    the spec that produces their evidence.
@@ -104,4 +111,4 @@ This constitution supersedes other practices in this repository. Amendments requ
 an explanation of the evidence that motivated them, and the owner's approval. Pull requests MUST
 state which principles they touch. Complexity and deviations MUST be justified in `plan.md`.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-07
+**Version**: 1.2.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-09
