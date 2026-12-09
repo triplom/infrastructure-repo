@@ -2,7 +2,7 @@
 # Smoke test of freshly built images against the app contract (docs/app-contract.md). Needs Docker and curl.
 #
 #   scripts/images/smoke.sh app <name> <image-ref>         app1 / app2: /, /health, /metrics, non-root
-#   scripts/images/smoke.sh php <fpm-ref> <nginx-ref>      PHP pair through nginx and php-fpm: /, /health, /healthz, non-root
+#   scripts/images/smoke.sh php <fpm-ref> <nginx-ref>      PHP pair through nginx and php-fpm: HTML page /, /api/info, /health, /healthz, 404, non-root
 #
 # Output: one line "SMOKE <image> <check> <ok|FAIL> <http status or detail>" per check. Exit 0 when all pass, 1 otherwise, 2 on usage errors.
 # Containers listen on 127.0.0.1 only and are always removed.
@@ -38,13 +38,15 @@ wait_http() { # URL SECONDS
   return 1
 }
 
-http_get() { # URL -> sets BODY and CODE
-  local out file
+http_get() { # URL -> sets BODY, CODE and CTYPE (content type)
+  local out file hdr
   file="$(mktemp)"
-  out="$(curl -sS -o "${file}" -w '%{http_code}' --max-time 5 "$1" 2>/dev/null)" || out=000
+  hdr="$(mktemp)"
+  out="$(curl -sS -D "${hdr}" -o "${file}" -w '%{http_code}' --max-time 5 "$1" 2>/dev/null)" || out=000
   CODE="${out}"
   BODY="$(cat "${file}")"
-  rm -f "${file}"
+  CTYPE="$(tr -d '\r' <"${hdr}" | awk -F': ' 'tolower($1) == "content-type" {print tolower($2); exit}')"
+  rm -f "${file}" "${hdr}"
 }
 
 json_has() { # BODY key=value ...
@@ -117,8 +119,18 @@ smoke_php() { # FPM_REF NGINX_REF
   if wait_http "${base}/health" 30; then :; fi
   http_get "${base}/health"
   if [ "${CODE}" = 200 ] && json_has "${BODY}" status=ok; then report php-web-app "GET /health (nginx -> php-fpm)" ok "${CODE}"; else report php-web-app "GET /health (nginx -> php-fpm)" FAIL "${CODE} ${BODY:0:120}"; fi
+  local ver
+  ver="$(docker exec "${fpm}" printenv APP_VERSION)"
   http_get "${base}/"
-  if [ "${CODE}" = 200 ] && json_has "${BODY}" app=php-web-app version environment=smoke; then report php-web-app "GET / (nginx -> php-fpm)" ok "${CODE}"; else report php-web-app "GET / (nginx -> php-fpm)" FAIL "${CODE} ${BODY:0:120}"; fi
+  if [ "${CODE}" = 200 ] && [[ "${CTYPE}" == text/html* ]] && grep -q 'php-web-app' <<<"${BODY}" && grep -q "${ver}" <<<"${BODY}" && grep -q 'smoke' <<<"${BODY}"; then
+    report php-web-app "GET / (HTML page shows name, version ${ver}, environment)" ok "${CODE} ${CTYPE%%;*}"
+  else
+    report php-web-app "GET / (HTML page shows name, version ${ver}, environment)" FAIL "${CODE} ${CTYPE} ${BODY:0:80}"
+  fi
+  http_get "${base}/api/info"
+  if [ "${CODE}" = 200 ] && json_has "${BODY}" app=php-web-app "version=${ver}" environment=smoke php hostname; then report php-web-app "GET /api/info (JSON)" ok "${CODE}"; else report php-web-app "GET /api/info (JSON)" FAIL "${CODE} ${BODY:0:120}"; fi
+  http_get "${base}/no-such-page"
+  if [ "${CODE}" = 404 ]; then report php-web-app "GET /no-such-page is 404" ok "${CODE}"; else report php-web-app "GET /no-such-page is 404" FAIL "${CODE}"; fi
   non_root php-web-app-fpm "${fpm}"
   non_root php-web-app-nginx "${web}"
 }
