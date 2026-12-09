@@ -1,0 +1,13 @@
+environment,image,tag,result,pull_seconds,ready_seconds,image_bytes
+dev,app1,sha-9d2ac38,ok,12.242,18,45549146
+dev,app2,sha-2b010fa,ok,12.881,17,45549190
+dev,php-web-app-fpm,sha-74e7a95,ok,8.972,25,36811063
+dev,php-web-app-nginx,sha-97e3d6d,ok,5.411,21,8229435
+qa,app1,sha-9d2ac38,ok,13.396,16,45549146
+qa,app2,sha-2b010fa,ok,13.352,16,45549190
+qa,php-web-app-fpm,sha-74e7a95,ok,9.754,26,36811063
+qa,php-web-app-nginx,sha-97e3d6d,ok,7.483,22,8229435
+prod,app1,sha-9d2ac38,ok,12.425,15,45549146
+prod,app2,sha-2b010fa,ok,11.903,15,45549190
+prod,php-web-app-fpm,sha-74e7a95,ok,7.683,21,36811063
+prod,php-web-app-nginx,sha-97e3d6d,ok,6.554,19,8229435

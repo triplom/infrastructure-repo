@@ -12,5 +12,5 @@
 ## Phase 3: Verification and delivery
 - [x] T006 Local: static checks, `build.sh --rebuild-local` (smoke), gates, parity
 - [x] T007 Pull request; publish with the label `publish-images` (push repository); the other repository reuses; CI green
-- [ ] T008 Evidence: cluster test in dev, qa, prod; page screenshots (images and pod); tables; figure map; `SHA256SUMS`
-- [ ] T009 `/speckit.analyze`, `/speckit.converge`; PR ready (not merged)
+- [x] T008 Evidence: cluster test in dev, qa, prod; page screenshots (images and pod); tables; figure map; `SHA256SUMS`
+- [x] T009 `/speckit.analyze`, `/speckit.converge`; PR ready (not merged)

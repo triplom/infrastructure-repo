@@ -1,0 +1,212 @@
+step	check	result
+1. static checks of sources, contract, overlays and workflow	images.tsv lists 4 images	ok
+1. static checks of sources, contract, overlays and workflow	docs/app-contract.md has an image table	ok
+1. static checks of sources, contract, overlays and workflow	app1: every FROM is pinned by digest	ok
+1. static checks of sources, contract, overlays and workflow	app1: no latest reference	ok
+1. static checks of sources, contract, overlays and workflow	app1: runs as a numeric non-root user (10001:10001)	ok
+1. static checks of sources, contract, overlays and workflow	app1: no sudo or pipe-to-shell	ok
+1. static checks of sources, contract, overlays and workflow	app1: has .dockerignore	ok
+1. static checks of sources, contract, overlays and workflow	app1: EXPOSE ['8080'] equals the contract	ok
+1. static checks of sources, contract, overlays and workflow	app1: user equals the contract	ok
+1. static checks of sources, contract, overlays and workflow	app1: 9 dependencies pinned exactly	ok
+1. static checks of sources, contract, overlays and workflow	app2: every FROM is pinned by digest	ok
+1. static checks of sources, contract, overlays and workflow	app2: no latest reference	ok
+1. static checks of sources, contract, overlays and workflow	app2: runs as a numeric non-root user (10001:10001)	ok
+1. static checks of sources, contract, overlays and workflow	app2: no sudo or pipe-to-shell	ok
+1. static checks of sources, contract, overlays and workflow	app2: has .dockerignore	ok
+1. static checks of sources, contract, overlays and workflow	app2: EXPOSE ['8080'] equals the contract	ok
+1. static checks of sources, contract, overlays and workflow	app2: user equals the contract	ok
+1. static checks of sources, contract, overlays and workflow	app2: 9 dependencies pinned exactly	ok
+1. static checks of sources, contract, overlays and workflow	php-web-app-fpm: every FROM is pinned by digest	ok
+1. static checks of sources, contract, overlays and workflow	php-web-app-fpm: no latest reference	ok
+1. static checks of sources, contract, overlays and workflow	php-web-app-fpm: runs as a numeric non-root user (10001:10001)	ok
+1. static checks of sources, contract, overlays and workflow	php-web-app-fpm: no sudo or pipe-to-shell	ok
+1. static checks of sources, contract, overlays and workflow	php-web-app-fpm: has .dockerignore	ok
+1. static checks of sources, contract, overlays and workflow	php-web-app-fpm: EXPOSE ['9000'] equals the contract	ok
+1. static checks of sources, contract, overlays and workflow	php-web-app-fpm: user equals the contract	ok
+1. static checks of sources, contract, overlays and workflow	php-web-app-nginx: every FROM is pinned by digest	ok
+1. static checks of sources, contract, overlays and workflow	php-web-app-nginx: no latest reference	ok
+1. static checks of sources, contract, overlays and workflow	php-web-app-nginx: runs as a numeric non-root user (101)	ok
+1. static checks of sources, contract, overlays and workflow	php-web-app-nginx: no sudo or pipe-to-shell	ok
+1. static checks of sources, contract, overlays and workflow	php-web-app-nginx: has .dockerignore	ok
+1. static checks of sources, contract, overlays and workflow	php-web-app-nginx: EXPOSE ['8080'] equals the contract	ok
+1. static checks of sources, contract, overlays and workflow	php-web-app-nginx: user equals the contract	ok
+1. static checks of sources, contract, overlays and workflow	the contract lists no image that is not in images.tsv	ok
+1. static checks of sources, contract, overlays and workflow	apps/app1/base references app1 without a tag	ok
+1. static checks of sources, contract, overlays and workflow	apps/app1/base has no imagePullSecrets (public images)	ok
+1. static checks of sources, contract, overlays and workflow	apps/app1/base: no Docker Hub or latest	ok
+1. static checks of sources, contract, overlays and workflow	apps/app1/overlays/dev/kustomization.yaml: app1 -> sha-9d2ac38	ok
+1. static checks of sources, contract, overlays and workflow	apps/app1/overlays/qa/kustomization.yaml: app1 -> sha-9d2ac38	ok
+1. static checks of sources, contract, overlays and workflow	apps/app1/overlays/prod/kustomization.yaml: app1 -> sha-9d2ac38	ok
+1. static checks of sources, contract, overlays and workflow	apps/app2/base references app2 without a tag	ok
+1. static checks of sources, contract, overlays and workflow	apps/app2/base has no imagePullSecrets (public images)	ok
+1. static checks of sources, contract, overlays and workflow	apps/app2/base: no Docker Hub or latest	ok
+1. static checks of sources, contract, overlays and workflow	apps/app2/overlays/dev/kustomization.yaml: app2 -> sha-2b010fa	ok
+1. static checks of sources, contract, overlays and workflow	apps/app2/overlays/qa/kustomization.yaml: app2 -> sha-2b010fa	ok
+1. static checks of sources, contract, overlays and workflow	apps/app2/overlays/prod/kustomization.yaml: app2 -> sha-2b010fa	ok
+1. static checks of sources, contract, overlays and workflow	.github/workflows/build-images.yaml: no Docker Hub	ok
+1. static checks of sources, contract, overlays and workflow	.github/workflows/build-images.yaml: actions/checkout pinned by commit SHA	ok
+1. static checks of sources, contract, overlays and workflow	.github/workflows/build-images.yaml: actions/upload-artifact pinned by commit SHA	ok
+1. static checks of sources, contract, overlays and workflow	.github/workflows/build-images.yaml: actions/checkout pinned by commit SHA	ok
+1. static checks of sources, contract, overlays and workflow	.github/workflows/deploy-apps.yaml: no Docker Hub	ok
+1. static checks of sources, contract, overlays and workflow	.github/workflows/deploy-apps.yaml: actions/checkout pinned by commit SHA	ok
+1. static checks of sources, contract, overlays and workflow	.github/workflows/deploy-infrastructure.yaml: no Docker Hub	ok
+1. static checks of sources, contract, overlays and workflow	.github/workflows/deploy-monitoring.yaml: no Docker Hub	ok
+1. static checks of sources, contract, overlays and workflow	.github/workflows/promote-apps.yaml: no Docker Hub	ok
+1. static checks of sources, contract, overlays and workflow	.github/workflows/quality-gates.yaml: no Docker Hub	ok
+1. static checks of sources, contract, overlays and workflow	.github/workflows/quality-gates.yaml: actions/checkout pinned by commit SHA	ok
+1. static checks of sources, contract, overlays and workflow	.github/workflows/quality-gates.yaml: actions/upload-artifact pinned by commit SHA	ok
+1. static checks of sources, contract, overlays and workflow	.github/workflows/quality-gates.yaml: actions/checkout pinned by commit SHA	ok
+1. static checks of sources, contract, overlays and workflow	.github/workflows/quality-gates.yaml: actions/checkout pinned by commit SHA	ok
+1. static checks of sources, contract, overlays and workflow	.github/workflows/quality-gates.yaml: actions/checkout pinned by commit SHA	ok
+1. static checks of sources, contract, overlays and workflow	build-images.yaml: triggers pull_request, workflow_dispatch, workflow_call (callers own the push trigger)	ok
+1. static checks of sources, contract, overlays and workflow	build-images.yaml: workflow permissions are contents: read	ok
+1. static checks of sources, contract, overlays and workflow	build-images.yaml: packages: write only at job level (build)	ok
+1. static checks of sources, contract, overlays and workflow	build-images.yaml: concurrency group and job timeouts	ok
+1. static checks of sources, contract, overlays and workflow	build-images.yaml: no kubeconfig, argocd, self-hosted runner, login action or secret	ok
+1. static checks of sources, contract, overlays and workflow	build-images.yaml: default shell is bash (pipefail), so a failure before a pipe is not masked	ok
+1. static checks of sources, contract, overlays and workflow	build-images.yaml calls scripts/images/build.sh	ok
+1. static checks of sources, contract, overlays and workflow	.github/workflows/deploy-apps.yaml: job build has no cluster credential or access	ok
+1. static checks of sources, contract, overlays and workflow	app1: image-tag.sh prints sha-9d2ac38	ok
+1. static checks of sources, contract, overlays and workflow	app2: image-tag.sh prints sha-2b010fa	ok
+1. static checks of sources, contract, overlays and workflow	php-web-app-fpm: image-tag.sh prints sha-74e7a95	ok
+1. static checks of sources, contract, overlays and workflow	php-web-app-nginx: image-tag.sh prints sha-97e3d6d	ok
+1. static checks of sources, contract, overlays and workflow	self-test: the unmodified copy passes	ok
+1. static checks of sources, contract, overlays and workflow	self-test: 'FROM without digest' is detected	ok
+1. static checks of sources, contract, overlays and workflow	self-test: 'latest in a Dockerfile' is detected	ok
+1. static checks of sources, contract, overlays and workflow	self-test: 'root user' is detected	ok
+1. static checks of sources, contract, overlays and workflow	self-test: 'contract port drift' is detected	ok
+1. static checks of sources, contract, overlays and workflow	self-test: 'unpinned requirement' is detected	ok
+1. static checks of sources, contract, overlays and workflow	self-test: 'overlay tag main' is detected	ok
+1. static checks of sources, contract, overlays and workflow	self-test: 'Docker Hub in a workflow' is detected	ok
+1. static checks of sources, contract, overlays and workflow	self-test: 'unpinned action' is detected	ok
+1. static checks of sources, contract, overlays and workflow	self-test: 'masked pipe (no pipefail shell)' is detected	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: tag derived from the tree hash: sha-9d2ac38	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: exit 0	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: IMAGE line says built	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: the tag exists in the registry	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: images.json digest equals the registry digest	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: images.json state is built	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: exit 0	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: IMAGE line says reused	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: nothing was built	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: registry digest unchanged	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: images.json state is reused	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: the tag changed	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: exit 0	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: IMAGE line says built for the new tag	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: both tags exist	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: the old tag still has its digest	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: exit 1	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: the smoke test failure is reported	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: the broken tag was not published	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: the registry still holds exactly the two good tags	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: exit 0	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: IMAGE line says built	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: the tag was not published	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: exit 1	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: the refusal is reported	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: the competing image is still there (digest of the first tag)	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: no other tag appeared	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: exit 0	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: state rebuilt-local	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: exit 2	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: the message names the registry	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: the intact page pair is published (exit 0)	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: the page checks passed	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: exit 1	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: the missing escaping is reported	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	build-flow: the broken fpm tag was not published	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: exit 0	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: exactly one new commit on the remote	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: the commit message carries [skip ci]	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: the author is the bot	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: only dev overlay files changed	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: app1 dev has the new tag	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: app2 dev has the new tag	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: qa and prod overlays still hold the initial tag	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: exit 0	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: no new commit	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: the log says up to date	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: exit 0 although the local branch was behind	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: the competing commit and the overlay commit are both on the remote	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: the unrelated file is still there	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: app1 dev has the newest tag	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: exit 1	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: the guard names the file	ok
+2. build-flow test (local registry) and rehearsal of the dev overlay commit (bare repository)	overlay-commit: nothing was pushed	ok
+3. parity and tag derivation	parity with the other repository: 0 differences	ok
+3. parity and tag derivation	app1: same tag sha-9d2ac38 in both repositories	ok
+3. parity and tag derivation	app2: same tag sha-2b010fa in both repositories	ok
+3. parity and tag derivation	php-web-app-fpm: same tag sha-74e7a95 in both repositories	ok
+3. parity and tag derivation	php-web-app-nginx: same tag sha-97e3d6d in both repositories	ok
+4. plan against the registry, local timed rebuild and smoke test	plan against the registry (see plan.log)	ok
+4. plan against the registry, local timed rebuild and smoke test	all images rebuilt locally	ok
+4. plan against the registry, local timed rebuild and smoke test	smoke: app1 start ok port 32865	ok
+4. plan against the registry, local timed rebuild and smoke test	smoke: app1 GET / ok 200	ok
+4. plan against the registry, local timed rebuild and smoke test	smoke: app1 GET /health ok 200	ok
+4. plan against the registry, local timed rebuild and smoke test	smoke: app1 GET /metrics ok 200	ok
+4. plan against the registry, local timed rebuild and smoke test	smoke: app1 non-root ok uid=10001	ok
+4. plan against the registry, local timed rebuild and smoke test	smoke: app2 start ok port 32866	ok
+4. plan against the registry, local timed rebuild and smoke test	smoke: app2 GET / ok 200	ok
+4. plan against the registry, local timed rebuild and smoke test	smoke: app2 GET /health ok 200	ok
+4. plan against the registry, local timed rebuild and smoke test	smoke: app2 GET /metrics ok 200	ok
+4. plan against the registry, local timed rebuild and smoke test	smoke: app2 non-root ok uid=10001	ok
+4. plan against the registry, local timed rebuild and smoke test	smoke: php-web-app start ok port 32867	ok
+4. plan against the registry, local timed rebuild and smoke test	smoke: php-web-app GET /healthz ok 200	ok
+4. plan against the registry, local timed rebuild and smoke test	smoke: php-web-app GET /health (nginx -> php-fpm) ok 200	ok
+4. plan against the registry, local timed rebuild and smoke test	smoke: php-web-app GET / (HTML page shows name, version sha-74e7a95, environment) ok 200 text/html	ok
+4. plan against the registry, local timed rebuild and smoke test	smoke: php-web-app GET / refreshes itself every 5 s ok 200	ok
+4. plan against the registry, local timed rebuild and smoke test	smoke: php-web-app GET / needs no script and no external file ok 200	ok
+4. plan against the registry, local timed rebuild and smoke test	smoke: php-web-app GET / escapes HTML in every value ok checked	ok
+4. plan against the registry, local timed rebuild and smoke test	smoke: php-web-app GET /api/info (JSON) ok 200	ok
+4. plan against the registry, local timed rebuild and smoke test	smoke: php-web-app GET /no-such-page is 404 ok 404	ok
+4. plan against the registry, local timed rebuild and smoke test	smoke: php-web-app-fpm non-root ok uid=10001	ok
+4. plan against the registry, local timed rebuild and smoke test	smoke: php-web-app-nginx non-root ok uid=101	ok
+5. registry facts and anonymous pull of the published images	app1:sha-9d2ac38 is published and readable anonymously	ok
+5. registry facts and anonymous pull of the published images	app2:sha-2b010fa is published and readable anonymously	ok
+5. registry facts and anonymous pull of the published images	php-web-app-fpm:sha-74e7a95 is published and readable anonymously	ok
+5. registry facts and anonymous pull of the published images	php-web-app-nginx:sha-97e3d6d is published and readable anonymously	ok
+5. registry facts and anonymous pull of the published images	every image pulls with an empty Docker configuration	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: clusters created	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: dev: app1 pulled anonymously and Ready	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: dev: app2 pulled anonymously and Ready	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: dev: php-web-app-fpm pulled anonymously and Ready	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: dev: php-web-app-nginx pulled anonymously and Ready	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: dev: no pod uses imagePullSecrets	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: qa: app1 pulled anonymously and Ready	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: qa: app2 pulled anonymously and Ready	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: qa: php-web-app-fpm pulled anonymously and Ready	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: qa: php-web-app-nginx pulled anonymously and Ready	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: qa: no pod uses imagePullSecrets	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: prod: app1 pulled anonymously and Ready	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: prod: app2 pulled anonymously and Ready	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: prod: php-web-app-fpm pulled anonymously and Ready	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: prod: php-web-app-nginx pulled anonymously and Ready	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: prod: no pod uses imagePullSecrets	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: dev: the PHP pair is one pod and becomes Ready	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: dev: GET / through the pod returns 200	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: dev: the page shows the image tag sha-74e7a95	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: dev: the page shows the environment dev	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: dev: /api/info reports the same version	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: qa: the PHP pair is one pod and becomes Ready	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: qa: GET / through the pod returns 200	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: qa: the page shows the image tag sha-74e7a95	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: qa: the page shows the environment qa	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: qa: /api/info reports the same version	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: prod: the PHP pair is one pod and becomes Ready	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: prod: GET / through the pod returns 200	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: prod: the page shows the image tag sha-74e7a95	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: prod: the page shows the environment prod	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: prod: /api/info reports the same version	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: dev: the missing tag shows ErrImagePull first	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: dev: the missing tag ends in ImagePullBackOff	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: dev: the pod with the missing tag is never Ready	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: qa: the missing tag shows ErrImagePull first	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: qa: the missing tag ends in ImagePullBackOff	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: qa: the pod with the missing tag is never Ready	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: prod: the missing tag shows ErrImagePull first	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: prod: the missing tag ends in ImagePullBackOff	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: prod: the pod with the missing tag is never Ready	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: clusters deleted	ok
+6. pods in dev, qa and prod pull every image; a missing tag ends in ImagePullBackOff	cluster-pull: the real ~/.kube/config is byte-identical	ok
