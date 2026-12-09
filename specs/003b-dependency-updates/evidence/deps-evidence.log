@@ -1,4 +1,4 @@
-== dependency update evidence run (c693cb1, 2026-12-09T16:45Z)
+== dependency update evidence run (37c22c4, 2026-12-09T17:16Z)
 -- 1. static checks (including dependabot.yml) and self-test of the drifts
 ok   images.tsv lists 4 images
 ok   docs/app-contract.md has an image table
@@ -156,5 +156,5 @@ ok   triplom/infrastructure-repo-argocd: dependabot_alerts is enabled
 ok   triplom/infrastructure-repo-argocd: dependabot_security_updates is enabled
 -- 6. parity of the shared files
 ok   parity with the other repository: 0 differences
-wrote tables.md in evidence/ (6 tables)
+wrote tables.md in evidence/ (8 tables)
 == dependency update evidence: 151 checks, 0 failed

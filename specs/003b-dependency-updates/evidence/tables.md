@@ -61,7 +61,7 @@ _Source: `schema-validation.json`._
 
 **Table 6.** Security settings of both repositories before and after this spec (GitHub API).
 
-| Repository | Setting | Before (2026-12-09T16:42Z) | After (2026-12-09T16:45Z) |
+| Repository | Setting | Before (2026-12-09T16:42Z) | After (2026-12-09T17:16Z) |
 |---|---|---|---|
 | `triplom/infrastructure-repo` | dependabot alerts | disabled | enabled |
 | `triplom/infrastructure-repo` | dependabot security updates | disabled | enabled |
@@ -73,4 +73,26 @@ _Source: `schema-validation.json`._
 | `triplom/infrastructure-repo-argocd` | secret scanning push protection | enabled | enabled |
 
 _Source: `repo-settings-before.json`, `repo-settings.json` (`scripts/evidence/repo_settings.sh`)._
+
+**Table 7.** Dependabot update runs after the configuration reached `main` (version updates; the security-update runs for the removed legacy apps are not listed).
+
+| Repository | Run | Conclusion | Started (UTC) |
+|---|---|---|---|
+| `triplom/infrastructure-repo` | github_actions in /. - Update #1774053351 | success | 2026-12-09T17:04:00Z |
+| `triplom/infrastructure-repo` | pip in /src/app1, /src/app2 - Update #1774053324 | success | 2026-12-09T17:04:00Z |
+| `triplom/infrastructure-repo` | docker in /src/app1, /src/app2, /src/php-web-app/fpm, /src/php-web-app/nginx - Update #1774053293 | success | 2026-12-09T17:04:00Z |
+| `triplom/infrastructure-repo-argocd` | pip in /src/app1, /src/app2 - Update #1774054494 | success | 2026-12-09T17:04:16Z |
+| `triplom/infrastructure-repo-argocd` | docker in /src/app1, /src/app2, /src/php-web-app/fpm, /src/php-web-app/nginx - Update #1774054455 | success | 2026-12-09T17:04:16Z |
+| `triplom/infrastructure-repo-argocd` | github_actions in /. - Update #1774054525 | success | 2026-12-09T17:04:17Z |
+
+_Source: `dependabot-runs.json` (`scripts/evidence/collect_dependabot_prs.py`)._
+
+**Table 8.** Pull requests opened by Dependabot after the configuration reached `main`, and the CI result on each.
+
+| Repository | PR | Title | Files | Opened (UTC) | CI checks |
+|---|---|---|---|---|---|
+| `triplom/infrastructure-repo` | #28 | ci(deps): bump the github-actions group with 4 updates | 3 | 2026-12-09T17:04:53Z | 4 of 4 passed |
+| `triplom/infrastructure-repo-argocd` | #42 | ci(deps): bump the github-actions group with 4 updates | 4 | 2026-12-09T17:05:07Z | 4 of 4 passed |
+
+_Source: `dependabot-prs.json` (`gh pr list`, `gh pr checks`)._
 
