@@ -1,0 +1,84 @@
+{
+    "branch": "003a-php-frontend-page",
+    "commit": "45485342a002d5b9b6089ed83ecd261627678e26",
+    "conclusion": "success",
+    "created_utc": "2026-12-09T15:41:58Z",
+    "event": "pull_request",
+    "jobs": [
+        {
+            "completed_utc": "2026-12-09T15:42:18Z",
+            "conclusion": "success",
+            "name": "build-images",
+            "started_utc": "2026-12-09T15:42:00Z",
+            "steps": [
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Set up job",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Decide whether to publish",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "skipped",
+                    "name": "Log in to GHCR",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Build, smoke-test and publish",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Expose the result",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Upload build logs and images.json",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Post Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Complete job",
+                    "started_utc": null
+                }
+            ],
+            "url": "https://github.com/triplom/infrastructure-repo/actions/runs/48339609960/job/148430079987"
+        },
+        {
+            "completed_utc": "2026-12-09T15:42:20Z",
+            "conclusion": "skipped",
+            "name": "verify-published",
+            "started_utc": "2026-12-09T15:42:20Z",
+            "steps": [],
+            "url": "https://github.com/triplom/infrastructure-repo/actions/runs/48339609960/job/148430350771"
+        }
+    ],
+    "run_id": 48339609960,
+    "status": "completed",
+    "updated_utc": "2026-12-09T15:42:21Z",
+    "url": "https://github.com/triplom/infrastructure-repo/actions/runs/48339609960"
+}

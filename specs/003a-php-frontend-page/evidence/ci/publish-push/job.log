@@ -1,0 +1,232 @@
+verify-published	Set up job	﻿2026-12-09T15:49:31.3057499Z Current runner version: '2.338.2'
+verify-published	Set up job	2026-12-09T15:49:31.3083375Z ##[group]Runner Image Provisioner
+verify-published	Set up job	2026-12-09T15:49:31.3084405Z Hosted Compute Agent
+verify-published	Set up job	2026-12-09T15:49:31.3085166Z Version: 20261111.635
+verify-published	Set up job	2026-12-09T15:49:31.3085739Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+verify-published	Set up job	2026-12-09T15:49:31.3086375Z Build Date: 2026-11-11T01:49:01Z
+verify-published	Set up job	2026-12-09T15:49:31.3086974Z Worker ID: {fdc6265c-a4df-45dd-9278-d42a5c5fa543}
+verify-published	Set up job	2026-12-09T15:49:31.3087545Z Region: eastus2
+verify-published	Set up job	2026-12-09T15:49:31.3088026Z Cloud: Azure
+verify-published	Set up job	2026-12-09T15:49:31.3088469Z ##[endgroup]
+verify-published	Set up job	2026-12-09T15:49:31.3089838Z ##[group]Operating System
+verify-published	Set up job	2026-12-09T15:49:31.3090738Z Ubuntu
+verify-published	Set up job	2026-12-09T15:49:31.3091223Z 26.04.1
+verify-published	Set up job	2026-12-09T15:49:31.3091691Z LTS
+verify-published	Set up job	2026-12-09T15:49:31.3092119Z ##[endgroup]
+verify-published	Set up job	2026-12-09T15:49:31.3092566Z ##[group]Runner Image
+verify-published	Set up job	2026-12-09T15:49:31.3093135Z Image: ubuntu-26.04
+verify-published	Set up job	2026-12-09T15:49:31.3093598Z Version: 20261129.15.1
+verify-published	Set up job	2026-12-09T15:49:31.3094483Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+verify-published	Set up job	2026-12-09T15:49:31.3095909Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+verify-published	Set up job	2026-12-09T15:49:31.3096736Z ##[endgroup]
+verify-published	Set up job	2026-12-09T15:49:31.3097685Z ##[group]GITHUB_TOKEN Permissions
+verify-published	Set up job	2026-12-09T15:49:31.3099558Z Contents: read
+verify-published	Set up job	2026-12-09T15:49:31.3100085Z Metadata: read
+verify-published	Set up job	2026-12-09T15:49:31.3100896Z ##[endgroup]
+verify-published	Set up job	2026-12-09T15:49:31.3102626Z Secret source: Actions
+verify-published	Set up job	2026-12-09T15:49:31.3103545Z Cache mode: write
+verify-published	Set up job	2026-12-09T15:49:31.3104331Z Prepare workflow directory
+verify-published	Set up job	2026-12-09T15:49:31.3414869Z Prepare all required actions
+verify-published	Set up job	2026-12-09T15:49:31.3454840Z Getting action download info
+verify-published	Set up job	2026-12-09T15:49:31.6002127Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+verify-published	Set up job	2026-12-09T15:49:31.7557361Z Complete job name: verify-published
+verify-published	Checkout	﻿2026-12-09T15:49:31.8315351Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+verify-published	Checkout	2026-12-09T15:49:31.8316231Z with:
+verify-published	Checkout	2026-12-09T15:49:31.8316640Z   persist-credentials: false
+verify-published	Checkout	2026-12-09T15:49:31.8317099Z   repository: triplom/infrastructure-repo
+verify-published	Checkout	2026-12-09T15:49:31.8320693Z   token: ***
+verify-published	Checkout	2026-12-09T15:49:31.8321064Z   ssh-strict: true
+verify-published	Checkout	2026-12-09T15:49:31.8321438Z   ssh-user: git
+verify-published	Checkout	2026-12-09T15:49:31.8321787Z   clean: true
+verify-published	Checkout	2026-12-09T15:49:31.8322163Z   sparse-checkout-cone-mode: true
+verify-published	Checkout	2026-12-09T15:49:31.8322592Z   fetch-depth: 1
+verify-published	Checkout	2026-12-09T15:49:31.8322945Z   fetch-tags: false
+verify-published	Checkout	2026-12-09T15:49:31.8323309Z   show-progress: true
+verify-published	Checkout	2026-12-09T15:49:31.8323675Z   lfs: false
+verify-published	Checkout	2026-12-09T15:49:31.8324013Z   submodules: false
+verify-published	Checkout	2026-12-09T15:49:31.8324383Z   set-safe-directory: true
+verify-published	Checkout	2026-12-09T15:49:31.8324791Z   allow-unsafe-pr-checkout: false
+verify-published	Checkout	2026-12-09T15:49:31.8325442Z ##[endgroup]
+verify-published	Checkout	2026-12-09T15:49:32.1332251Z Syncing repository: triplom/infrastructure-repo
+verify-published	Checkout	2026-12-09T15:49:32.1335138Z ##[group]Getting Git version info
+verify-published	Checkout	2026-12-09T15:49:32.1336602Z Working directory is '/home/runner/work/infrastructure-repo/infrastructure-repo'
+verify-published	Checkout	2026-12-09T15:49:32.1338362Z [command]/usr/bin/git version
+verify-published	Checkout	2026-12-09T15:49:32.1346637Z git version 2.56.1
+verify-published	Checkout	2026-12-09T15:49:32.1364687Z ##[endgroup]
+verify-published	Checkout	2026-12-09T15:49:32.1375759Z Temporarily overriding HOME='/home/runner/work/_temp/3ac51548-49e7-42dc-9f53-8743a13e4e89' before making global git config changes
+verify-published	Checkout	2026-12-09T15:49:32.1377788Z Adding repository directory to the temporary git global config as a safe directory
+verify-published	Checkout	2026-12-09T15:49:32.1380227Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo/infrastructure-repo
+verify-published	Checkout	2026-12-09T15:49:32.1445289Z Deleting the contents of '/home/runner/work/infrastructure-repo/infrastructure-repo'
+verify-published	Checkout	2026-12-09T15:49:32.1448427Z ##[group]Determining repository object format
+verify-published	Checkout	2026-12-09T15:49:32.1449963Z ##[endgroup]
+verify-published	Checkout	2026-12-09T15:49:32.1451462Z ##[group]Initializing the repository
+verify-published	Checkout	2026-12-09T15:49:32.1455165Z [command]/usr/bin/git init /home/runner/work/infrastructure-repo/infrastructure-repo
+verify-published	Checkout	2026-12-09T15:49:32.1556574Z hint: Using 'master' as the name for the initial branch. This default branch name
+verify-published	Checkout	2026-12-09T15:49:32.1559048Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+verify-published	Checkout	2026-12-09T15:49:32.1560772Z hint: to use in all of your new repositories, which will suppress this warning,
+verify-published	Checkout	2026-12-09T15:49:32.1562041Z hint: call:
+verify-published	Checkout	2026-12-09T15:49:32.1563033Z hint:
+verify-published	Checkout	2026-12-09T15:49:32.1563908Z hint: 	git config --global init.defaultBranch <name>
+verify-published	Checkout	2026-12-09T15:49:32.1564804Z hint:
+verify-published	Checkout	2026-12-09T15:49:32.1565643Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+verify-published	Checkout	2026-12-09T15:49:32.1566953Z hint: 'development'. The just-created branch can be renamed via this command:
+verify-published	Checkout	2026-12-09T15:49:32.1568084Z hint:
+verify-published	Checkout	2026-12-09T15:49:32.1568753Z hint: 	git branch -m <name>
+verify-published	Checkout	2026-12-09T15:49:32.1569537Z hint:
+verify-published	Checkout	2026-12-09T15:49:32.1570705Z hint: Disable this message with "git config set advice.defaultBranchName false"
+verify-published	Checkout	2026-12-09T15:49:32.1572441Z Initialized empty Git repository in /home/runner/work/infrastructure-repo/infrastructure-repo/.git/
+verify-published	Checkout	2026-12-09T15:49:32.1578354Z [command]/usr/bin/git remote add origin https://github.com/triplom/infrastructure-repo
+verify-published	Checkout	2026-12-09T15:49:32.1651220Z ##[endgroup]
+verify-published	Checkout	2026-12-09T15:49:32.1652564Z ##[group]Disabling automatic garbage collection
+verify-published	Checkout	2026-12-09T15:49:32.1653763Z [command]/usr/bin/git config --local gc.auto 0
+verify-published	Checkout	2026-12-09T15:49:32.1679536Z ##[endgroup]
+verify-published	Checkout	2026-12-09T15:49:32.1681312Z ##[group]Setting up auth
+verify-published	Checkout	2026-12-09T15:49:32.1682114Z Removing SSH command configuration
+verify-published	Checkout	2026-12-09T15:49:32.1685470Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+verify-published	Checkout	2026-12-09T15:49:32.1724455Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+verify-published	Checkout	2026-12-09T15:49:32.2151764Z Removing HTTP extra header
+verify-published	Checkout	2026-12-09T15:49:32.2156759Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+verify-published	Checkout	2026-12-09T15:49:32.2187072Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+verify-published	Checkout	2026-12-09T15:49:32.2430630Z Removing includeIf entries pointing to credentials config files
+verify-published	Checkout	2026-12-09T15:49:32.2435122Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+verify-published	Checkout	2026-12-09T15:49:32.2466227Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+verify-published	Checkout	2026-12-09T15:49:32.2714397Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-c694f279-bb88-4f38-bf5b-e7d530ed867b.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+verify-published	Checkout	2026-12-09T15:49:32.2758701Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git.path /home/runner/work/_temp/git-credentials-c694f279-bb88-4f38-bf5b-e7d530ed867b.config
+verify-published	Checkout	2026-12-09T15:49:32.2792192Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-c694f279-bb88-4f38-bf5b-e7d530ed867b.config
+verify-published	Checkout	2026-12-09T15:49:32.2827345Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-c694f279-bb88-4f38-bf5b-e7d530ed867b.config
+verify-published	Checkout	2026-12-09T15:49:32.2861933Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-c694f279-bb88-4f38-bf5b-e7d530ed867b.config
+verify-published	Checkout	2026-12-09T15:49:32.2890872Z ##[endgroup]
+verify-published	Checkout	2026-12-09T15:49:32.2892005Z ##[group]Fetching the repository
+verify-published	Checkout	2026-12-09T15:49:32.2897925Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +aac1aa1c82a591b1c8ea5724033647923b1f1725:refs/remotes/pull/21/merge
+verify-published	Checkout	2026-12-09T15:49:32.6870558Z From https://github.com/triplom/infrastructure-repo
+verify-published	Checkout	2026-12-09T15:49:32.6872478Z  * [new ref]         aac1aa1c82a591b1c8ea5724033647923b1f1725 -> pull/21/merge
+verify-published	Checkout	2026-12-09T15:49:32.6875785Z ##[endgroup]
+verify-published	Checkout	2026-12-09T15:49:32.6877071Z ##[group]Determining the checkout info
+verify-published	Checkout	2026-12-09T15:49:32.6878407Z ##[endgroup]
+verify-published	Checkout	2026-12-09T15:49:32.6880282Z [command]/usr/bin/git sparse-checkout disable
+verify-published	Checkout	2026-12-09T15:49:32.6933130Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+verify-published	Checkout	2026-12-09T15:49:32.6961479Z ##[group]Checking out the ref
+verify-published	Checkout	2026-12-09T15:49:32.6964169Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/21/merge
+verify-published	Checkout	2026-12-09T15:49:32.7233764Z Note: switching to 'refs/remotes/pull/21/merge'.
+verify-published	Checkout	2026-12-09T15:49:32.7234721Z 
+verify-published	Checkout	2026-12-09T15:49:32.7235426Z You are in 'detached HEAD' state. You can look around, make experimental
+verify-published	Checkout	2026-12-09T15:49:32.7236878Z changes and commit them, and you can discard any commits you make in this
+verify-published	Checkout	2026-12-09T15:49:32.7238378Z state without impacting any branches by switching back to a branch.
+verify-published	Checkout	2026-12-09T15:49:32.7239112Z 
+verify-published	Checkout	2026-12-09T15:49:32.7239791Z If you want to create a new branch to retain commits you create, you may
+verify-published	Checkout	2026-12-09T15:49:32.7241391Z do so (now or later) by using -c with the switch command. Example:
+verify-published	Checkout	2026-12-09T15:49:32.7242338Z 
+verify-published	Checkout	2026-12-09T15:49:32.7242823Z   git switch -c <new-branch-name>
+verify-published	Checkout	2026-12-09T15:49:32.7243417Z 
+verify-published	Checkout	2026-12-09T15:49:32.7243967Z Or undo this operation with:
+verify-published	Checkout	2026-12-09T15:49:32.7244533Z 
+verify-published	Checkout	2026-12-09T15:49:32.7245033Z   git switch -
+verify-published	Checkout	2026-12-09T15:49:32.7245493Z 
+verify-published	Checkout	2026-12-09T15:49:32.7246388Z Turn off this advice by setting config variable advice.detachedHead to false
+verify-published	Checkout	2026-12-09T15:49:32.7247398Z 
+verify-published	Checkout	2026-12-09T15:49:32.7248749Z HEAD is now at aac1aa1 Merge 45485342a002d5b9b6089ed83ecd261627678e26 into 706c60699e1d748d089c3e762ba6f3384a1f883f
+verify-published	Checkout	2026-12-09T15:49:32.7252936Z ##[endgroup]
+verify-published	Checkout	2026-12-09T15:49:32.7299665Z [command]/usr/bin/git log -1 --format=%H
+verify-published	Checkout	2026-12-09T15:49:32.7325714Z aac1aa1c82a591b1c8ea5724033647923b1f1725
+verify-published	Checkout	2026-12-09T15:49:32.7334625Z ##[group]Removing auth
+verify-published	Checkout	2026-12-09T15:49:32.7335974Z Removing SSH command configuration
+verify-published	Checkout	2026-12-09T15:49:32.7338082Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+verify-published	Checkout	2026-12-09T15:49:32.7368313Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+verify-published	Checkout	2026-12-09T15:49:32.7635744Z Removing HTTP extra header
+verify-published	Checkout	2026-12-09T15:49:32.7638297Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+verify-published	Checkout	2026-12-09T15:49:32.7669687Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+verify-published	Checkout	2026-12-09T15:49:32.7919257Z Removing includeIf entries pointing to credentials config files
+verify-published	Checkout	2026-12-09T15:49:32.7922442Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+verify-published	Checkout	2026-12-09T15:49:32.7946817Z includeif.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git.path
+verify-published	Checkout	2026-12-09T15:49:32.7949662Z includeif.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path
+verify-published	Checkout	2026-12-09T15:49:32.7951708Z includeif.gitdir:/github/workspace/.git.path
+verify-published	Checkout	2026-12-09T15:49:32.7953056Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+verify-published	Checkout	2026-12-09T15:49:32.7956723Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git.path
+verify-published	Checkout	2026-12-09T15:49:32.7977483Z /home/runner/work/_temp/git-credentials-c694f279-bb88-4f38-bf5b-e7d530ed867b.config
+verify-published	Checkout	2026-12-09T15:49:32.7989025Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-c694f279\-bb88\-4f38\-bf5b\-e7d530ed867b\.config
+verify-published	Checkout	2026-12-09T15:49:32.8023466Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path
+verify-published	Checkout	2026-12-09T15:49:32.8044127Z /home/runner/work/_temp/git-credentials-c694f279-bb88-4f38-bf5b-e7d530ed867b.config
+verify-published	Checkout	2026-12-09T15:49:32.8052936Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-c694f279\-bb88\-4f38\-bf5b\-e7d530ed867b\.config
+verify-published	Checkout	2026-12-09T15:49:32.8084969Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+verify-published	Checkout	2026-12-09T15:49:32.8105758Z /github/runner_temp/git-credentials-c694f279-bb88-4f38-bf5b-e7d530ed867b.config
+verify-published	Checkout	2026-12-09T15:49:32.8113124Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-c694f279\-bb88\-4f38\-bf5b\-e7d530ed867b\.config
+verify-published	Checkout	2026-12-09T15:49:32.8144304Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+verify-published	Checkout	2026-12-09T15:49:32.8166427Z /github/runner_temp/git-credentials-c694f279-bb88-4f38-bf5b-e7d530ed867b.config
+verify-published	Checkout	2026-12-09T15:49:32.8175081Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-c694f279\-bb88\-4f38\-bf5b\-e7d530ed867b\.config
+verify-published	Checkout	2026-12-09T15:49:32.8206179Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+verify-published	Checkout	2026-12-09T15:49:32.8449289Z Removing credentials config '/home/runner/work/_temp/git-credentials-c694f279-bb88-4f38-bf5b-e7d530ed867b.config'
+verify-published	Checkout	2026-12-09T15:49:32.8457606Z ##[endgroup]
+verify-published	Install pinned tools (SHA-256 verified)	﻿2026-12-09T15:49:32.8676971Z ##[group]Run scripts/ci/install-tools.sh all
+verify-published	Install pinned tools (SHA-256 verified)	2026-12-09T15:49:32.8678123Z [36;1mscripts/ci/install-tools.sh all[0m
+verify-published	Install pinned tools (SHA-256 verified)	2026-12-09T15:49:32.8713626Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+verify-published	Install pinned tools (SHA-256 verified)	2026-12-09T15:49:32.8714745Z ##[endgroup]
+verify-published	Install pinned tools (SHA-256 verified)	2026-12-09T15:49:33.0735834Z installed shellcheck 0.12.0 (sha256 verified)
+verify-published	Install pinned tools (SHA-256 verified)	2026-12-09T15:49:33.2008692Z installed actionlint 1.7.12 (sha256 verified)
+verify-published	Install pinned tools (SHA-256 verified)	2026-12-09T15:49:33.3724011Z installed kustomize 5.8.3 (sha256 verified)
+verify-published	Install pinned tools (SHA-256 verified)	2026-12-09T15:49:33.6003595Z installed kubeconform 0.8.0 (sha256 verified)
+verify-published	Install pinned tools (SHA-256 verified)	2026-12-09T15:49:33.8219533Z installed gitleaks 8.30.1 (sha256 verified)
+verify-published	Install pinned tools (SHA-256 verified)	2026-12-09T15:49:34.2307090Z installed helm 3.22.2 (sha256 verified)
+verify-published	Install pinned tools (SHA-256 verified)	2026-12-09T15:49:37.8953322Z installed yamllint 1.38.0 (pip, version pinned)
+verify-published	Install pinned tools (SHA-256 verified)	2026-12-09T15:49:38.2164882Z installed kubectl 1.32.13 (sha256 verified)
+verify-published	Install pinned tools (SHA-256 verified)	2026-12-09T15:49:38.3634180Z installed kind 0.27.0 (sha256 verified)
+verify-published	Install pinned tools (SHA-256 verified)	2026-12-09T15:49:38.3983204Z tools directory: /home/runner/work/infrastructure-repo/infrastructure-repo/.tools/bin
+verify-published	Anonymous pull of every image (empty Docker configuration)	﻿2026-12-09T15:49:38.4114262Z ##[group]Run printf '%s' "${IMAGES}" > images.json
+verify-published	Anonymous pull of every image (empty Docker configuration)	2026-12-09T15:49:38.4114673Z [36;1mprintf '%s' "${IMAGES}" > images.json[0m
+verify-published	Anonymous pull of every image (empty Docker configuration)	2026-12-09T15:49:38.4115026Z [36;1mscripts/images/verify-public.sh --json images.json[0m
+verify-published	Anonymous pull of every image (empty Docker configuration)	2026-12-09T15:49:38.4146866Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+verify-published	Anonymous pull of every image (empty Docker configuration)	2026-12-09T15:49:38.4147227Z env:
+verify-published	Anonymous pull of every image (empty Docker configuration)	2026-12-09T15:49:38.4150160Z   IMAGES: [{"name":"app1","ref":"ghcr.io/triplom/app1:sha-9d2ac38","tag":"sha-9d2ac38","state":"reused","digest":"sha256:70d63cac6ef544a25ee0869f894d1396107a722b973e5bb865b487dcc119c17b","build_seconds":0,"published":false,"note":"","revision":"aac1aa1c82a591b1c8ea5724033647923b1f1725"},{"name":"app2","ref":"ghcr.io/triplom/app2:sha-2b010fa","tag":"sha-2b010fa","state":"reused","digest":"sha256:c8c8c88ec3149255ef77d474cb427372049b12664c68eefa45b9dc47a08c318d","build_seconds":0,"published":false,"note":"","revision":"aac1aa1c82a591b1c8ea5724033647923b1f1725"},{"name":"php-web-app-fpm","ref":"ghcr.io/triplom/php-web-app-fpm:sha-74e7a95","tag":"sha-74e7a95","state":"built","digest":"sha256:2407c5bd32e931bb0ef4468370f2f2af7b789202e44952464aac179f304ff18a","build_seconds":2,"published":true,"note":"","revision":"aac1aa1c82a591b1c8ea5724033647923b1f1725"},{"name":"php-web-app-nginx","ref":"ghcr.io/triplom/php-web-app-nginx:sha-97e3d6d","tag":"sha-97e3d6d","state":"reused","digest":"sha256:a93469b2b8fb5aa8e4c3bf7201cc08ab0d724728d4ad1fd2018a1d7d0f344dfc","build_seconds":0,"published":false,"note":"","revision":"aac1aa1c82a591b1c8ea5724033647923b1f1725"}]
+verify-published	Anonymous pull of every image (empty Docker configuration)	2026-12-09T15:49:38.4153688Z ##[endgroup]
+verify-published	Anonymous pull of every image (empty Docker configuration)	2026-12-09T15:49:40.8978355Z PULL app1 sha-9d2ac38 ok 2
+verify-published	Anonymous pull of every image (empty Docker configuration)	2026-12-09T15:49:43.1459233Z PULL app2 sha-2b010fa ok 3
+verify-published	Anonymous pull of every image (empty Docker configuration)	2026-12-09T15:49:44.8310842Z PULL php-web-app-fpm sha-74e7a95 ok 1
+verify-published	Anonymous pull of every image (empty Docker configuration)	2026-12-09T15:49:47.1522976Z PULL php-web-app-nginx sha-97e3d6d ok 3
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	﻿2026-12-09T15:49:47.1604352Z ##[group]Run scripts/images/tests/cluster-pull.sh --json images.json dev
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	2026-12-09T15:49:47.1604987Z [36;1mscripts/images/tests/cluster-pull.sh --json images.json dev[0m
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	2026-12-09T15:49:47.1646981Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	2026-12-09T15:49:47.1647436Z ##[endgroup]
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	2026-12-09T15:49:47.8267083Z == cluster pull test: dev
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	2026-12-09T15:49:47.8267795Z -- 1. create the clusters (spec 002 scripts)
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	2026-12-09T15:50:41.2568437Z ok   clusters created
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	2026-12-09T15:50:41.2568934Z -- 2. one pod per image, no pull secret
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	2026-12-09T15:50:45.7768844Z CPULL dev app1 sha-9d2ac38 ok pull=2.596s ready=4s size=45549146
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	2026-12-09T15:50:45.7769785Z ok   dev: app1 pulled anonymously and Ready
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	2026-12-09T15:50:47.1852613Z CPULL dev app2 sha-2b010fa ok pull=3.888s ready=6s size=45549190
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	2026-12-09T15:50:47.1853585Z ok   dev: app2 pulled anonymously and Ready
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	2026-12-09T15:50:48.4331031Z CPULL dev php-web-app-fpm sha-74e7a95 ok pull=3.109s ready=7s size=36811063
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	2026-12-09T15:50:48.4332405Z ok   dev: php-web-app-fpm pulled anonymously and Ready
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	2026-12-09T15:50:50.4991626Z CPULL dev php-web-app-nginx sha-97e3d6d ok pull=3.541s ready=8s size=8229435
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	2026-12-09T15:50:50.4992280Z ok   dev: php-web-app-nginx pulled anonymously and Ready
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	2026-12-09T15:50:50.6082631Z ok   dev: no pod uses imagePullSecrets
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	2026-12-09T15:50:50.6083546Z -- 3. the PHP app as one pod with two containers: the page shows the image tag and the environment
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	2026-12-09T15:50:59.2535444Z ok   dev: the PHP pair is one pod and becomes Ready
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	2026-12-09T15:51:00.3205232Z CPAGE dev fpm=sha-74e7a95 nginx=sha-97e3d6d ready=9s fetch=0.022s http=200 version_in_page=yes environment_in_page=yes info=sha-74e7a95
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	2026-12-09T15:51:00.3205978Z ok   dev: GET / through the pod returns 200
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	2026-12-09T15:51:00.3206401Z ok   dev: the page shows the image tag sha-74e7a95
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	2026-12-09T15:51:00.3206770Z ok   dev: the page shows the environment dev
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	2026-12-09T15:51:00.3207097Z ok   dev: /api/info reports the same version
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	2026-12-09T15:51:00.3207555Z -- 4. a tag that does not exist ends in ImagePullBackOff and never becomes Ready
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	2026-12-09T15:51:15.1753716Z CNEG dev ghcr.io/triplom/app1:sha-0000000 first=ErrImagePull(2s) final=ImagePullBackOff(15s) ready=False
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	2026-12-09T15:51:15.1754321Z ok   dev: the missing tag shows ErrImagePull first
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	2026-12-09T15:51:15.1754625Z ok   dev: the missing tag ends in ImagePullBackOff
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	2026-12-09T15:51:15.1754897Z ok   dev: the pod with the missing tag is never Ready
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	2026-12-09T15:51:15.1755202Z -- 5. tear down and check the user's kubeconfig
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	2026-12-09T15:51:20.4339424Z ok   clusters deleted
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	2026-12-09T15:51:20.4346555Z ok   the real ~/.kube/config is byte-identical
+verify-published	KIND cluster pods pull every image without credentials; a missing tag ends in ImagePullBackOff	2026-12-09T15:51:20.4347001Z == cluster pull: 15 checks, 0 failed
+verify-published	Post Checkout	﻿2026-12-09T15:51:20.4546341Z Post job cleanup.
+verify-published	Post Checkout	2026-12-09T15:51:20.5277234Z [command]/usr/bin/git version
+verify-published	Post Checkout	2026-12-09T15:51:20.5351647Z git version 2.56.1
+verify-published	Post Checkout	2026-12-09T15:51:20.5380708Z Temporarily overriding HOME='/home/runner/work/_temp/d76b22ad-d8f6-4542-b8a3-a2a23a268aa7' before making global git config changes
+verify-published	Post Checkout	2026-12-09T15:51:20.5381698Z Adding repository directory to the temporary git global config as a safe directory
+verify-published	Post Checkout	2026-12-09T15:51:20.5384968Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo/infrastructure-repo
+verify-published	Post Checkout	2026-12-09T15:51:20.5419560Z Removing SSH command configuration
+verify-published	Post Checkout	2026-12-09T15:51:20.5425094Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+verify-published	Post Checkout	2026-12-09T15:51:20.5458503Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+verify-published	Post Checkout	2026-12-09T15:51:20.5753187Z Removing HTTP extra header
+verify-published	Post Checkout	2026-12-09T15:51:20.5758319Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+verify-published	Post Checkout	2026-12-09T15:51:20.5802085Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+verify-published	Post Checkout	2026-12-09T15:51:20.6061596Z Removing includeIf entries pointing to credentials config files
+verify-published	Post Checkout	2026-12-09T15:51:20.6068537Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+verify-published	Post Checkout	2026-12-09T15:51:20.6102038Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+verify-published	Complete job	﻿2026-12-09T15:51:20.6489499Z Cleaning up orphan processes

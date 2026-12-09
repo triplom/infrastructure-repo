@@ -127,6 +127,11 @@ smoke_php() { # FPM_REF NGINX_REF
   else
     report php-web-app "GET / (HTML page shows name, version ${ver}, environment)" FAIL "${CODE} ${CTYPE} ${BODY:0:80}"
   fi
+  if grep -q '<meta http-equiv="refresh" content="5">' <<<"${BODY}"; then report php-web-app "GET / refreshes itself every 5 s" ok "${CODE}"; else report php-web-app "GET / refreshes itself every 5 s" FAIL "no refresh meta tag"; fi
+  if ! grep -qiE '<script|<link|<img|<iframe|src=|href=|https?://' <<<"${BODY}"; then report php-web-app "GET / needs no script and no external file" ok "${CODE}"; else report php-web-app "GET / needs no script and no external file" FAIL "script, link or URL found"; fi
+  local hostile
+  hostile="$(docker run --rm -e 'APP_NAME=<b>n&"x"</b>' -e 'ENVIRONMENT=<i>e</i>' -e 'APP_VERSION=<u>v</u>' --entrypoint php "${fpm_ref}" -r '$_SERVER["REQUEST_URI"] = "/"; include "/srv/app/public/index.php";' 2>&1)"
+  if grep -q '&lt;b&gt;n&amp;&quot;x&quot;&lt;/b&gt;' <<<"${hostile}" && grep -q '&lt;i&gt;e&lt;/i&gt;' <<<"${hostile}" && ! grep -qE '<b>|<i>|<u>' <<<"${hostile}"; then report php-web-app "GET / escapes HTML in every value" ok "checked"; else report php-web-app "GET / escapes HTML in every value" FAIL "${hostile:0:100}"; fi
   http_get "${base}/api/info"
   if [ "${CODE}" = 200 ] && json_has "${BODY}" app=php-web-app "version=${ver}" environment=smoke php hostname; then report php-web-app "GET /api/info (JSON)" ok "${CODE}"; else report php-web-app "GET /api/info (JSON)" FAIL "${CODE} ${BODY:0:120}"; fi
   http_get "${base}/no-such-page"

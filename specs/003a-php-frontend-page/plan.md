@@ -11,7 +11,7 @@ is verified before publish and inside a KIND pod.
 
 | # | Evidence | Produced by | Thesis location | Claim |
 |---|---|---|---|---|
-| E1 | Screenshot of the page from the published image pair (and with two different versions) | headless browser against the running pair | Ch. 4 (the demo app); Ch. 6 | The page shows app name, version (image tag), environment, hostname |
+| E1 | Screenshots of the page from the published image pair running as pods in a KIND cluster (dev, qa, prod; one version, three environments) | headless browser through `kubectl port-forward` | Ch. 4 (the demo app); Ch. 6 | The page shows app name, version (image tag), environment, hostname (amended: a second version cannot be shown before the delivery specs roll a change out, see the figure map) |
 | E2 | Screenshot + table: the page fetched from a pod in dev, qa and prod KIND clusters (`cluster-pull-page.csv`) | `scripts/images/tests/cluster-pull.sh` | Ch. 5 §5.2.1.3; Ch. 6 | The pair works as one pod; the page shows the image tag and the environment |
 | E3 | Table: smoke checks of the page and the JSON | `scripts/images/smoke.sh` | Appendix A.4 | The page is checked before every publish |
 | E4 | Table: image facts of the new fpm tag, same digest in both repositories | registry, `ci/*/images.json` | Appendix A.4 | One digest in both scenarios |
