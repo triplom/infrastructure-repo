@@ -35,5 +35,6 @@ Findings that changed the work:
 3. The self-test copy of the repository did not contain `.github/dependabot.yml` (only `.github/workflows`); the copy was extended before the check was written, otherwise every self-test mutation would have failed for the wrong reason.
 
 Residual risks, not closable before the merge:
-- Whether Dependabot updates a digest-pinned `FROM image:tag@sha256:...` exactly as the documentation says, and whether its pull requests pass the gates, is proven only by the first real pull requests (evidence E4, collected after the merge).
+- Dependabot has so far opened one pull request per repository, for the Actions (evidence E4: the four CI jobs passed). Whether it updates a digest-pinned `FROM image:tag@sha256:...` exactly as the documentation says is **still unproven**: no base image had a newer digest past the cooldown yet; it is observed in the weekly cycle, not before the thesis freeze.
+- CI cannot exercise the legacy deploy workflows that the Actions pull request changes (their jobs are skipped on pull requests), so a green check on such a pull request says little about the bump.
 - An update merged in one repository only breaks parity; the policy and `scripts/parity-check.sh` detect it, nothing prevents it.
