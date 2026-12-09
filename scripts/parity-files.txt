@@ -43,3 +43,6 @@ src/
 scripts/images/
 docs/app-contract.md
 docs/images.md
+
+# spec 003b: automated dependency updates
+.github/dependabot.yml

@@ -215,12 +215,81 @@ def check_tag_script(root, res):
                   f"{name}: image-tag.sh prints {r.stdout.strip()}", f"{name}: image-tag.sh failed or differs from the tree hash (rc={r.returncode}, out={r.stdout.strip()!r}, want={want})")
 
 
+DEPENDABOT = ".github/dependabot.yml"
+MIN_COOLDOWN_DAYS = 7
+
+
+def pin_sources(root):
+    """(kind, directory) of every pin source of the standard app set: Dockerfiles and requirements files below src/, the workflows."""
+    out = []
+    for dirpath, _dirs, files in sorted(os.walk(os.path.join(root, "src"))):
+        rel = "/" + os.path.relpath(dirpath, root).replace(os.sep, "/")
+        if "Dockerfile" in files:
+            out.append(("docker", rel))
+        if "requirements.txt" in files:
+            out.append(("pip", rel))
+    if os.path.isdir(os.path.join(root, ".github/workflows")):
+        out.append(("github-actions", "/"))
+    return out
+
+
+def dependabot_updates(root):
+    """{(ecosystem, directory): update} from .github/dependabot.yml, or None if the file is missing or unreadable."""
+    doc = load_yaml(root, DEPENDABOT) if exists(root, DEPENDABOT) else None
+    if not isinstance(doc, dict) or doc.get("version") != 2 or not isinstance(doc.get("updates"), list):
+        return None
+    out = {}
+    for u in doc["updates"]:
+        if not isinstance(u, dict):
+            continue
+        dirs = u.get("directories") or ([u["directory"]] if u.get("directory") else [])
+        for d in dirs:
+            out[(u.get("package-ecosystem"), d)] = u
+    return out
+
+
+def coverage(root):
+    """Rows (kind, path, ecosystem, covered) for the evidence table."""
+    ups = dependabot_updates(root) or {}
+    return [(kind, path, kind, "yes" if (kind, path) in ups else "no") for kind, path in pin_sources(root)]
+
+
+def check_dependabot(root, res):
+    ups = dependabot_updates(root)
+    if ups is None:
+        res.fail(f"{DEPENDABOT} is missing, not valid YAML or not 'version: 2' with an 'updates' list")
+        return
+    res.ok(f"{DEPENDABOT}: version 2, {len(ups)} (ecosystem, directory) pairs")
+    sources = pin_sources(root)
+    for kind, path in sources:
+        res.check((kind, path) in ups, f"dependabot covers {kind} {path}", f"dependabot.yml has no '{kind}' entry for {path} (a pin source outside the automation)")
+    for (eco, d) in sorted(ups, key=str):
+        if eco == "github-actions":
+            res.check(d == "/", "dependabot: github-actions uses directory /", f"dependabot: github-actions must use directory /, not {d}")
+            continue
+        manifest = {"docker": "Dockerfile", "pip": "requirements.txt"}.get(eco)
+        if manifest is None:
+            res.fail(f"dependabot: ecosystem '{eco}' ({d}) has no pin source in this repository")
+        else:
+            res.check(exists(root, f"{d.lstrip('/')}/{manifest}"), f"dependabot: {eco} {d} exists", f"dependabot: {eco} directory {d} has no {manifest} (typo: Dependabot would not update it)")
+    for key, u in sorted(ups.items(), key=str):
+        eco, d = key
+        label = f"dependabot {eco} {d}"
+        interval = (u.get("schedule") or {}).get("interval")
+        res.check(bool(interval), f"{label}: schedule {interval}", f"{label}: no schedule.interval")
+        res.check("deps" in (u.get("labels") or []), f"{label}: label deps", f"{label}: labels must contain 'deps'")
+        days = (u.get("cooldown") or {}).get("default-days")
+        res.check(isinstance(days, int) and days >= MIN_COOLDOWN_DAYS, f"{label}: cooldown {days} days", f"{label}: cooldown.default-days must be an integer >= {MIN_COOLDOWN_DAYS} (is {days!r})")
+        res.check(bool((u.get("commit-message") or {}).get("prefix")), f"{label}: commit prefix {(u.get('commit-message') or {}).get('prefix')}", f"{label}: commit-message.prefix is required (Conventional Commits)")
+
+
 def run_checks(root):
     res = Result()
     check_images(root, res)
     check_manifests(root, res)
     check_workflows(root, res)
     check_tag_script(root, res)
+    check_dependabot(root, res)
     return res
 
 
@@ -234,6 +303,8 @@ def self_test():
             s = os.path.join(REPO, p)
             if os.path.exists(s):
                 shutil.copytree(s, os.path.join(base, p), ignore=shutil.ignore_patterns("__pycache__", "tests"))
+        if os.path.exists(os.path.join(REPO, DEPENDABOT)):
+            shutil.copy2(os.path.join(REPO, DEPENDABOT), os.path.join(base, DEPENDABOT))
         subprocess.run(["git", "init", "-q", base], check=True)
         subprocess.run(["git", "-C", base, "-c", "user.email=t@t", "-c", "user.name=t", "add", "-A"], check=True)
         subprocess.run(["git", "-C", base, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "x"], check=True)
@@ -269,6 +340,14 @@ def self_test():
             ("Docker Hub in a workflow", append(".github/workflows/build-images.yaml", "\n# push to docker.io/triplom\n")),
             ("unpinned action", sub(".github/workflows/build-images.yaml", r"(uses: actions/checkout)@[0-9a-f]{40}", r"\1@v4")),
             ("masked pipe (no pipefail shell)", sub(".github/workflows/build-images.yaml", r"^defaults:\n  run:\n    shell: bash\n", "")),
+            ("new Dockerfile outside dependabot", lambda r: (os.makedirs(os.path.join(r, "src/newapp")), open(os.path.join(r, "src/newapp/Dockerfile"), "w").write("FROM scratch\n"))),
+            ("new requirements file outside dependabot", lambda r: (os.makedirs(os.path.join(r, "src/newpy")), open(os.path.join(r, "src/newpy/requirements.txt"), "w").write("flask==3.0.0\n"))),
+            ("dependabot directory misspelled", sub(DEPENDABOT, r"/src/app1", "/src/appl")),
+            ("dependabot without github-actions", sub(DEPENDABOT, r"package-ecosystem: \"?github-actions\"?", "package-ecosystem: npm")),
+            ("dependabot without schedule", sub(DEPENDABOT, r"^(\s+)schedule:\n\s+interval: \"?weekly\"?\n(\s+day: \"?monday\"?\n)?", "")),
+            ("dependabot without label", sub(DEPENDABOT, r"labels: \[\"?deps\"?\]", "labels: []")),
+            ("dependabot cooldown too short", sub(DEPENDABOT, r"default-days: \d+", "default-days: 1")),
+            ("dependabot without commit prefix", sub(DEPENDABOT, r"prefix: \"?[a-z]+\(deps\)\"?", "prefix: \"\"")),
         ]
         for name, fn in muts:
             work = os.path.join(tmp, "work")
@@ -295,9 +374,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=REPO)
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--coverage", action="store_true", help="print the tab-separated coverage of the pin sources by dependabot.yml")
     a = ap.parse_args()
     if a.self_test:
         return self_test()
+    if a.coverage:
+        print("kind\tpath\tecosystem\tcovered")
+        for row in coverage(os.path.abspath(a.root)):
+            print("\t".join(row))
+        return 0
     res = run_checks(os.path.abspath(a.root))
     print("\n".join(res.lines))
     if res.fails:

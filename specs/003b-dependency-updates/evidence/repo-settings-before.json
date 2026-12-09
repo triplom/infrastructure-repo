@@ -1,0 +1,17 @@
+{
+  "captured_at": "2026-12-09T16:42Z",
+  "repositories": {
+    "triplom/infrastructure-repo": {
+      "dependabot_alerts": "disabled",
+      "dependabot_security_updates": "disabled",
+      "secret_scanning": "enabled",
+      "secret_scanning_push_protection": "enabled"
+    },
+    "triplom/infrastructure-repo-argocd": {
+      "dependabot_alerts": "disabled",
+      "dependabot_security_updates": "disabled",
+      "secret_scanning": "enabled",
+      "secret_scanning_push_protection": "enabled"
+    }
+  }
+}

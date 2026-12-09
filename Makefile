@@ -1,4 +1,4 @@
-.PHONY: setup setup-monitoring deploy clean gates test help kind-up kind-down kind-verify kind-test kind-evidence images-plan images-build images-test images-evidence
+.PHONY: setup setup-monitoring deploy clean gates test help kind-up kind-down kind-verify kind-test kind-evidence images-plan images-build images-test images-evidence deps-evidence
 
 # KIND clusters (spec 002): pinned versions, idempotent, one kubeconfig per cluster under .kube/, ~/.kube/config untouched
 kind-up:
@@ -59,6 +59,11 @@ images-evidence:
 	./scripts/ci/install-tools.sh all
 	bash scripts/images/tests/images-evidence.sh --evidence $(EVIDENCE_DIR) $(if $(OTHER),--other $(OTHER),)
 
+DEPS_EVIDENCE_DIR ?= specs/003b-dependency-updates/evidence
+deps-evidence:
+	./scripts/ci/install-tools.sh all
+	bash scripts/images/tests/deps-evidence.sh --evidence $(DEPS_EVIDENCE_DIR) $(if $(OTHER),--other $(OTHER),)
+
 # Install the pinned tools and run all quality gates (constitution principle VI)
 gates:
 	./scripts/ci/install-tools.sh gates
@@ -85,6 +90,7 @@ help:
 	@echo "  images-build    - Build and smoke-test the missing images locally (no publish)"
 	@echo "  images-test     - Static checks, self-test and build-flow test of the image pipeline"
 	@echo "  images-evidence - Thesis evidence of the image pipeline (docs/evidence.md)"
+	@echo "  deps-evidence   - Thesis evidence of the automated dependency updates (spec 003b)"
 	@echo "  setup-monitoring- Setup simple monitoring"
 	@echo "  deploy          - Deploy apps to dev"
 	@echo "  gates           - Install pinned tools and run the quality gates"
