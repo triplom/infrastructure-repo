@@ -251,7 +251,7 @@ def self_test():
             ("FROM without digest", sub("src/app1/Dockerfile", r"(FROM \S+?)@sha256:[0-9a-f]{64}", r"\1")),
             ("latest in a Dockerfile", append("src/app2/Dockerfile", "\n# base: python:latest\nRUN echo python:latest\n")),
             ("root user", sub("src/app1/Dockerfile", r"^USER .*$", "USER root")),
-            ("contract port drift", sub("docs/app-contract.md", r"\| app1 \| 8080 \|", "| app1 | 8081 |")),
+            ("contract port drift", sub("docs/app-contract.md", r"\| `app1` \| 8080 \|", "| `app1` | 8081 |")),
             ("unpinned requirement", sub("src/app1/requirements.txt", r"^(\w+)==", r"\1>=")),
             ("overlay tag main", sub("apps/app1/overlays/dev/kustomization.yaml", r"newTag: \"?sha-[0-9a-f]{7}\"?", "newTag: main")),
             ("Docker Hub in a workflow", append(".github/workflows/build-images.yaml", "\n# push to docker.io/triplom\n")),
