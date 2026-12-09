@@ -11,6 +11,6 @@
 ## Phase 3: Verification and delivery
 - [x] T005 Local: all CI steps, parity between the repositories
 - [x] T006 Enable Dependabot alerts and security updates on both repositories (settings recorded before and after)
-- [ ] T007 Evidence run from a clean tree; figure map; screenshots README
-- [ ] T008 Pull request (`Refs`, not `Closes`: the issue closes with the Dependabot evidence); CI green; owner go-ahead
+- [x] T007 Evidence run from a clean tree; figure map; screenshots README
+- [x] T008 Pull request (`Refs`, not `Closes`: the issue closes with the Dependabot evidence); CI green; owner go-ahead
 - [ ] T009 After the merge: Dependabot pull request, CI on it, evidence collected; issue closed
