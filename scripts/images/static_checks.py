@@ -166,7 +166,11 @@ def check_workflows(root, res):
         res.fail(".github/workflows/build-images.yaml is missing")
     else:
         text = open(build, encoding="utf-8").read()
-        doc = yaml.safe_load(text)
+        try:
+            doc = yaml.safe_load(text)
+        except yaml.YAMLError as e:
+            res.fail(f"build-images.yaml is not valid YAML: {str(e).splitlines()[0]}")
+            return
         on = doc.get(True, doc.get("on")) or {}
         res.check(all(k in on for k in ("pull_request", "workflow_dispatch", "workflow_call")) and "push" not in on,
                   "build-images.yaml: triggers pull_request, workflow_dispatch, workflow_call (callers own the push trigger)",
@@ -181,7 +185,12 @@ def check_workflows(root, res):
         rel = os.path.relpath(f, root)
         text = open(f, encoding="utf-8").read()
         if "build-images.yaml" in text and os.path.basename(f) != "build-images.yaml":
-            for job, v in ((yaml.safe_load(text) or {}).get("jobs") or {}).items():
+            try:
+                caller = yaml.safe_load(text) or {}
+            except yaml.YAMLError as e:
+                res.fail(f"{rel}: not valid YAML: {str(e).splitlines()[0]}")
+                continue
+            for job, v in (caller.get("jobs") or {}).items():
                 jt = yaml.dump(v)
                 if re.search(r"build-images\.yaml", jt) or "update-dev" in job or "overlay" in job:
                     res.check(not re.search(r"KUBECONFIG|argocd|kubectl|self-hosted", jt), f"{rel}: job {job} has no cluster credential or access", f"{rel}: job {job} references a cluster credential, kubectl, argocd or a self-hosted runner")
