@@ -33,3 +33,13 @@
   (repaired, checksum identical to the original). The test now refuses to start unless the static safety checks pass and runs the
   scripts in a sandbox `HOME`.
 - Open: the constitution does not yet name the evidence step (docs/evidence.md); proposed as an amendment, owner approval needed.
+
+## Convergence (/speckit.converge equivalent, 2026-12-09)
+- Code, scripts, docs and tests satisfy FR-001..FR-015 and SC-001..SC-009; no `missing`, `partial`, `contradicts` or `unrequested` finding remains, so no task was appended.
+- SC-006: `scripts/parity-check.sh` reports 0 differences from both sides. SC-007: the `kind-lifecycle` job passes on a GitHub-hosted runner
+  in about 5 minutes (`evidence/ci/run.json`, Table 7). SC-009: the evidence directory holds every file of FR-015 and its SHA-256 sums verify.
+- Evidence run: from a clean committed tree (`tracked_files_modified=false`), all three clusters, 100 checks, 0 failed, in both repositories, one after the other.
+- Defect found by checking the evidence itself: the evidence wrapper deleted the committed `screenshots/` files and recorded a dirty tree
+  in the manifest; fixed (the wrapper now refuses a dirty tree, writes the manifest first and replaces only the files it generates) and re-run.
+- Observation: nine idle nodes use about 3 GB on the 16 GB host and about 0.66 GB for three nodes on the hosted runner; footprints are not comparable across hosts.
+- Open for later specs: scripts that still expect contexts in `~/.kube/config` (plan.md, "Impact on other scripts"); Node 20 actions (P-22 / L-25).

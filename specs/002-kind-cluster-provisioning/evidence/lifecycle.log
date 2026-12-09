@@ -1,0 +1,116 @@
+== lifecycle test for: dev qa prod (kind v0.27.0, node image kindest/node:v1.32.2)
+-- 1. decoy cluster (must survive everything below)
+ok   decoy cluster is running
+-- 2. create from zero
+ok   setup exits 0 (took 125s)
+ok   dev: result line says created
+ok   dev: kubeconfig exists with mode 600
+ok   dev: API server is https://127.0.0.1:<port>
+ok   dev: API port is 6443
+ok   dev: three node containers
+ok   dev: three nodes Ready
+ok   dev: every kubelet is v1.32.2
+ok   dev: every node container runs the pinned image
+ok   qa: result line says created
+ok   qa: kubeconfig exists with mode 600
+ok   qa: API server is https://127.0.0.1:<port>
+ok   qa: API port is 6444
+ok   qa: three node containers
+ok   qa: three nodes Ready
+ok   qa: every kubelet is v1.32.2
+ok   qa: every node container runs the pinned image
+ok   prod: result line says created
+ok   prod: kubeconfig exists with mode 600
+ok   prod: API server is https://127.0.0.1:<port>
+ok   prod: API port is 6445
+ok   prod: three node containers
+ok   prod: three nodes Ready
+ok   prod: every kubelet is v1.32.2
+ok   prod: every node container runs the pinned image
+MEASURE clusters=3 nodes=9 seconds=125 node_memory_mib=2996
+settling for 60s to sample the idle footprint
+-- 3. idempotent re-run
+ok   re-run exits 0
+ok   dev: result line says unchanged
+ok   dev: container IDs identical
+ok   qa: result line says unchanged
+ok   qa: container IDs identical
+ok   prod: result line says unchanged
+ok   prod: container IDs identical
+ok   --verify exits 0 on healthy clusters
+-- 4. broken and mismatching clusters are reported, not skipped
+ok   stopped node: setup exits 1
+ok   stopped node: message names the node
+ok   stopped node: nothing was changed
+ok   node becomes Ready again
+ok   other node image pinned: setup exits 1
+ok   other node image pinned: message says node image
+ok   other node image pinned: nothing was changed
+ok   other Kubernetes version pinned: setup exits 1
+ok   other Kubernetes version pinned: message names kubelet
+ok   after repair: setup exits 0 and reports unchanged
+-- 5. --force recreates only the named environment
+ok   --force exits 0
+ok   dev: result line says recreated
+ok   dev: containers were replaced
+ok   dev: three nodes Ready
+ok   qa: untouched by --force of dev
+ok   prod: untouched by --force of dev
+-- 6. deleted kubeconfig is re-exported without re-creating the cluster
+ok   setup exits 0
+ok   result line says kubeconfig-restored
+ok   kubeconfig is back with mode 600
+ok   container IDs identical
+-- 7. teardown removes only the experiment clusters
+ok   teardown of an unknown name exits 2
+ok   teardown exits 0
+ok   dev: no container left
+ok   dev: kubeconfig removed
+ok   dev: result line says deleted
+ok   qa: no container left
+ok   qa: kubeconfig removed
+ok   qa: result line says deleted
+ok   prod: no container left
+ok   prod: kubeconfig removed
+ok   prod: result line says deleted
+ok   decoy cluster is still running
+ok   teardown with nothing to delete exits 0
+ok   the user kubeconfig (sandbox HOME/.kube/config) is byte-identical
+ok   the real ~/.kube/config is byte-identical
+-- 8. pre-flight failures are refused before anything is created (exit 2)
+ok   busy API port: setup exits 2
+ok   busy API port: message names the port
+ok   busy API port: no container was created
+ok   remote Docker endpoint: setup exits 2
+ok   remote Docker endpoint: message says not a local socket
+ok   remote Docker endpoint: no container was created
+ok   unwritable kubeconfig directory: setup exits 2
+ok   unwritable kubeconfig directory: message says cannot create
+ok   unwritable kubeconfig directory: no container was created
+ok   kind at another version than the pin: setup exits 2
+ok   kind at another version than the pin: message names the pin
+ok   kind at another version than the pin: no container was created
+-- 9. a cluster that fails verification right after creation is removed (or kept on request)
+ok   failed verification: setup exits 1
+ok   failed verification: message names the kubelet
+ok   failed verification: the half-created cluster was deleted
+ok   failed verification: no kubeconfig left behind
+ok   KIND_KEEP_ON_FAILURE=1: setup exits 1
+ok   KIND_KEEP_ON_FAILURE=1: the cluster was kept for inspection
+ok   kept cluster is removed by teardown
+-- 10. re-create from zero and tear down again
+ok   re-create exits 0
+ok   dev: three nodes Ready after re-create
+ok   qa: three nodes Ready after re-create
+ok   prod: three nodes Ready after re-create
+ok   final teardown exits 0
+ok   dev: no container left
+ok   qa: no container left
+ok   prod: no container left
+-- 11. the user's kubeconfig was never touched
+ok   the user kubeconfig (sandbox HOME/.kube/config) is byte-identical
+ok   the real ~/.kube/config is byte-identical
+ok   current kubectl context is unchanged (fake-aks-prod)
+ok   decoy cluster is still running
+wrote tables.md in evidence/ (7 tables)
+== lifecycle: 100 checks, 0 failed

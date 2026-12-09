@@ -39,8 +39,8 @@
 - [x] T023 [US1][US2] Lifecycle tests for the scenarios that had none: remote Docker endpoint (US1.4), unwritable kubeconfig directory, kind at another version than the pin, a cluster that fails verification right after creation is deleted or kept (US2.5)
 
 ## Phase 7: Verification and delivery
-- [ ] T015 Evidence run from a clean committed tree, one repository after the other: `make kind-evidence OTHER=<other repo>` (all three clusters, 60 s idle sample); review `evidence/` (transcript, CSV/TSV, manifest, `tables.md`, screenshots, `SHA256SUMS`) and write `figure-map.md`
-- [ ] T016 Ratchet: run the gates, remove the fixed entries with `--update-baseline` (review the diff by hand), record the new counts in `evidence.md`; `make test` passes
-- [ ] T017 Parity check against the other repository: 0 differences from both sides
-- [ ] T018 `/speckit.analyze`, then `/speckit.converge`; fix what they find
+- [x] T015 Evidence run from a clean committed tree, one repository after the other: `make kind-evidence OTHER=<other repo>` (all three clusters, 60 s idle sample); review `evidence/` (transcript, CSV/TSV, manifest, `tables.md`, screenshots, `SHA256SUMS`) and write `figure-map.md`
+- [x] T016 Ratchet: run the gates, remove the fixed entries with `--update-baseline` (review the diff by hand), record the new counts in `evidence.md`; `make test` passes
+- [x] T017 Parity check against the other repository: 0 differences from both sides
+- [x] T018 `/speckit.analyze`, then `/speckit.converge`; fix what they find
 - [ ] T019 Pull request `Closes #4` (do not merge: the owner approves); update the issue checklist; CI green on the hosted runner
