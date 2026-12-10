@@ -145,18 +145,7 @@ _Source: `isolation-gh-runner.csv`._
 
 _Source: `token-defaults-before.jsonl`, `token-defaults-after.jsonl`._
 
-**Table 7.** Repository settings captured at 2026-12-10T12:33Z (push-after).
-
-| Setting | Value |
-|---|---|
-| default workflow token | read |
-| workflows may approve PRs | False |
-| fork PR workflows need approval for | all_external_contributors |
-| registered runners | kind-runner (online, self-hosted,Linux,X64,kind) |
-
-_Source: `settings-push-after.json`._
-
-**Table 8.** Repository settings captured at 2026-12-10T12:33Z (push-before).
+**Table 7.** Repository settings captured at 2026-12-10T12:33Z (push-before).
 
 | Setting | Value |
 |---|---|
@@ -166,6 +155,17 @@ _Source: `settings-push-after.json`._
 | registered runners | kind-runner (online, self-hosted,Linux,X64,kind) |
 
 _Source: `settings-push-before.json`._
+
+**Table 8.** Repository settings captured at 2026-12-10T12:33Z (push-after).
+
+| Setting | Value |
+|---|---|
+| default workflow token | read |
+| workflows may approve PRs | False |
+| fork PR workflows need approval for | all_external_contributors |
+| registered runners | kind-runner (online, self-hosted,Linux,X64,kind) |
+
+_Source: `settings-push-after.json`._
 
 **Table 9.** GitHub Environments: required reviewer and deployment branch policy.
 
