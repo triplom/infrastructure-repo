@@ -1,0 +1,45 @@
+name: Runner checks
+
+# Spec 004 (push scenario only). Static checks of the runner and credential model with the proof that each rule fails on a deliberate
+# drift, and the container test of the setup, publish and teardown logic (a throw-away Ubuntu container with a fake runner tarball:
+# no user, no service and no registration on the CI host). Needs no secret and no kubeconfig.
+on:
+  pull_request:
+    paths:
+      - 'runner/**'
+      - '.github/workflows/runner-*.yaml'
+      - 'docs/runner.md'
+      - 'AGENTS.md'
+  push:
+    branches: [main]
+    paths:
+      - 'runner/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runner-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  runner-checks:
+    name: runner-checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Static checks and proof that each rule fails on a deliberate drift
+        run: |
+          runner/tests/static-checks.sh
+          runner/tests/static-checks.sh --self-test
+
+      - name: Container test of setup, publish, environments, settings and teardown
+        run: runner/tests/container-test.sh

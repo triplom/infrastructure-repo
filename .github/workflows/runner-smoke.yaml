@@ -1,0 +1,120 @@
+name: Runner smoke test
+
+# Spec 004. Proves the credential model of the push scenario with two kinds of job:
+#   hosted-negative: on a GitHub-hosted runner there is no kubeconfig and no route to a KIND cluster
+#                    (the run fails if there is one);
+#   reach: on the dedicated self-hosted runner, one job per environment lists the nodes of that cluster with
+#          the kubeconfig that /srv/gh-runner/kubeconfig/ holds, and re-runs the isolation test inside the
+#          real service sandbox.
+# Triggered by hand only: a self-hosted job must never run on a pull request (a fork would execute code on
+# the host). The environments (dev, qa, prod) carry the approval gate and the branch policy: qa and prod
+# run from main only, prod waits for the owner. Nothing is deployed.
+
+on:
+  workflow_dispatch:
+    inputs:
+      environments:
+        description: 'Environments to reach, comma separated (dev, qa, prod); qa and prod only from main'
+        default: 'dev'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runner-smoke
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  hosted-negative:
+    name: hosted runner has no cluster access
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: No kubeconfig and nothing listens on the KIND API port
+        run: |
+          set -euo pipefail
+          test -z "${KUBECONFIG:-}"
+          if [ -e "${HOME}/.kube/config" ]; then echo "FAIL a kubeconfig exists on the hosted runner"; exit 1; fi
+          if [ -d /srv/gh-runner ]; then echo "FAIL /srv/gh-runner exists on a hosted runner"; exit 1; fi
+          for port in 6443 6444 6445; do
+            if (exec 3<>"/dev/tcp/127.0.0.1/${port}") 2>/dev/null; then
+              echo "FAIL 127.0.0.1:${port} accepts connections on a hosted runner"
+              exit 1
+            fi
+            echo "ok   nothing listens on 127.0.0.1:${port}"
+          done
+          echo "ok   no kubeconfig, no /srv/gh-runner: a hosted job cannot reach a cluster"
+
+  select:
+    name: select environments
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      envs: ${{ steps.pick.outputs.envs }}
+    steps:
+      - name: Validate the input
+        id: pick
+        env:
+          INPUT: ${{ inputs.environments }}
+        run: |
+          set -euo pipefail
+          json="["
+          sep=""
+          IFS=',' read -ra items <<<"${INPUT// /}"
+          for e in "${items[@]}"; do
+            case "${e}" in
+              dev | qa | prod) json="${json}${sep}\"${e}\""; sep="," ;;
+              *) echo "unknown environment '${e}' (dev, qa or prod)"; exit 1 ;;
+            esac
+          done
+          json="${json}]"
+          [ "${json}" != "[]" ] || { echo "no environment selected"; exit 1; }
+          echo "envs=${json}" >>"${GITHUB_OUTPUT}"
+          echo "selected: ${json}"
+
+  reach:
+    name: reach ${{ matrix.env }}-cluster from the runner
+    needs: [hosted-negative, select]
+    runs-on: [self-hosted, linux, kind]
+    environment: ${{ matrix.env }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        env: ${{ fromJSON(needs.select.outputs.envs) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Isolation test inside the service sandbox (what a hostile workflow could try)
+        run: bash runner/tests/isolation.sh --in-service --kubeconfigs "${{ matrix.env }}"
+
+      - name: Pinned kubectl
+        run: scripts/ci/install-tools.sh smoke
+
+      - name: List the nodes of the cluster with its own kubeconfig
+        env:
+          ENV_NAME: ${{ matrix.env }}
+        run: |
+          set -euo pipefail
+          export PATH="${PWD}/.tools/bin:${PATH}"
+          kc="/srv/gh-runner/kubeconfig/${ENV_NAME}-cluster.kubeconfig"
+          if [ ! -r "${kc}" ]; then
+            echo "FAIL ${kc} is not readable: the owner runs runner/publish-kubeconfigs.sh ${ENV_NAME}"
+            exit 1
+          fi
+          server="$(kubectl --kubeconfig "${kc}" config view --minify -o jsonpath='{.clusters[0].cluster.server}')"
+          case "${server}" in
+            https://127.0.0.1:* | https://localhost:*) echo "ok   API server of ${ENV_NAME}-cluster is loopback" ;;
+            *) echo "FAIL API server '${server}' is not loopback"; exit 1 ;;
+          esac
+          kubectl --kubeconfig "${kc}" get nodes -o wide
+          ready="$(kubectl --kubeconfig "${kc}" get nodes --no-headers | awk '$2 == "Ready" {n++} END {print n + 0}')"
+          total="$(kubectl --kubeconfig "${kc}" get nodes --no-headers | wc -l)"
+          echo "NODES ${ENV_NAME}-cluster ready=${ready} total=${total}"
+          [ "${ready}" = 3 ] && [ "${total}" = 3 ]

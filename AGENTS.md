@@ -16,5 +16,6 @@ Counterpart repository: `triplom/infrastructure-repo-argocd`. Umbrella issues an
 - No `|| true`, no simulation mode, no secrets in Git, no `latest` tags (see constitution I, IV, V).
 - Local-only blast radius (constitution IX): always `--context kind-<env>-cluster` or an isolated `KUBECONFIG`;
   never `kubectl config use-context`; refuse non-loopback API servers. This machine has AKS contexts.
-- Do not touch `actions-runner/` or `.env` (local, ignored, contain credentials).
+- No runner or credential file belongs inside the repository tree (no `actions-runner/`, `.env`, runner credentials, kubeconfig outside `.kube/`): the runner lives in
+  `/srv/gh-runner` under its own user (docs/runner.md). `runner/tests/static-checks.sh` fails if such a file appears. Never use `sudo` unless the owner says so for that command.
 - Verify tool versions with `<tool> --version`; do not trust version numbers in documents.

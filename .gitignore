@@ -40,6 +40,7 @@ eggs/
 .eggs/
 lib/
 !kind/lib/
+!runner/lib/
 lib64/
 parts/
 sdist/

@@ -1,0 +1,46 @@
+# Rendered from runner/gh-runner.service.tmpl by runner/setup-runner.sh (runner v@RUNNER_VERSION@). Spec 004: a runner that can do no more than the experiment needs.
+# It runs as a dedicated user without sudo and without the Docker group; it cannot see /home or /root, cannot write outside its own directory,
+# cannot gain privileges, and can only talk IPv4, IPv6 and Unix sockets. It must NOT set MemoryDenyWriteExecute (the .NET runtime needs a JIT).
+[Unit]
+Description=GitHub Actions runner for triplom/infrastructure-repo (labels self-hosted, linux, kind)
+Documentation=https://github.com/triplom/infrastructure-repo/blob/main/docs/runner.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=gh-runner
+Group=gh-runner
+WorkingDirectory=/srv/gh-runner/runner
+Environment=HOME=/srv/gh-runner/runner/_home
+ExecStart=/srv/gh-runner/runner/run.sh
+Restart=always
+RestartSec=10
+KillMode=process
+KillSignal=SIGTERM
+TimeoutStopSec=300
+
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/srv/gh-runner/runner
+ReadOnlyPaths=/srv/gh-runner/kubeconfig
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectProc=invisible
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
