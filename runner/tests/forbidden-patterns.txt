@@ -1,0 +1,18 @@
+# Python regular expressions (not POSIX classes: write \s, not [[:space:]]) that must not appear (outside comments) in the scripts of runner/
+# (spec 004). One per line; read by runner/tests/static_checks.py. Kept in a data file so the patterns are not mistaken for violations by the
+# constitution-lint gate.
+\bapt(-get)?\s
+\bsudo\b
+\|\|\s*true
+(curl|wget)[^|]*\|\s*(ba)?sh
+\bset\s+-[a-z]*x
+usermod\b.*\bdocker\b
+(adduser|gpasswd|groupadd)\b.*\bdocker\b
+NOPASSWD
+/etc/sudoers
+\bvisudo\b
+(echo|printf|tee|log)\b[^\n]*\$\{?(RUNNER_)?(REGISTRATION|REMOVE)_TOKEN
+>\s*\S*token
+--labels\s+\S*(docker|root)
+:latest\b
+releases/latest

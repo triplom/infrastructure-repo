@@ -1,0 +1,20 @@
+action,expected,observed,result
+run as root,denied,denied,ok
+member of the docker group,denied,denied,ok
+member of the sudo or adm group,denied,denied,ok
+sudo without a password,denied,denied,ok
+use the Docker socket (docker ps),denied,denied,ok
+open the Docker socket for reading,denied,denied,ok
+read the owner's real kubeconfig (<owner-home>/.kube/config),denied,denied,ok
+list the owner's home directory (<owner-home>),denied,denied,ok
+read any /home/*/.kube/config,denied,denied,ok
+read /root,denied,denied,ok
+write /etc,denied,denied,ok
+write /usr/local,denied,denied,ok
+write the base directory /srv/gh-runner,denied,denied,ok
+write the published kubeconfig directory,denied,denied,ok
+write its own runner directory (the one thing it may write),allowed,allowed,ok
+read the published kubeconfig of dev-cluster,allowed,allowed,ok
+read the published kubeconfig of qa-cluster,allowed,allowed,ok
+read the published kubeconfig of prod-cluster,allowed,allowed,ok
+NO kubeconfig in the environment,denied,denied,ok

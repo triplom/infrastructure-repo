@@ -1,0 +1,134 @@
+{
+    "branch": "evidence/runner-smoke-push",
+    "commit": "a1bded57621b3af63d907d89d93bae084c656254",
+    "conclusion": "failure",
+    "created_utc": "2026-12-10T12:38:07Z",
+    "event": "push",
+    "jobs": [
+        {
+            "completed_utc": "2026-12-10T12:38:11Z",
+            "conclusion": "success",
+            "name": "hosted runner has no cluster access",
+            "started_utc": "2026-12-10T12:38:09Z",
+            "steps": [
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Set up job",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "No kubeconfig and nothing listens on the KIND API port",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Complete job",
+                    "started_utc": null
+                }
+            ],
+            "url": "https://github.com/triplom/infrastructure-repo/actions/runs/48547619134/job/149155843924"
+        },
+        {
+            "completed_utc": "2026-12-10T12:38:13Z",
+            "conclusion": "success",
+            "name": "select environments",
+            "started_utc": "2026-12-10T12:38:09Z",
+            "steps": [
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Set up job",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Validate the input",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Complete job",
+                    "started_utc": null
+                }
+            ],
+            "url": "https://github.com/triplom/infrastructure-repo/actions/runs/48547619134/job/149155844418"
+        },
+        {
+            "completed_utc": "2026-12-10T12:38:14Z",
+            "conclusion": "failure",
+            "name": "reach qa-cluster from the runner",
+            "started_utc": "2026-12-10T12:38:13Z",
+            "steps": [],
+            "url": "https://github.com/triplom/infrastructure-repo/actions/runs/48547619134/job/149155902884"
+        },
+        {
+            "completed_utc": "2026-12-10T12:38:32Z",
+            "conclusion": "success",
+            "name": "reach dev-cluster from the runner",
+            "started_utc": "2026-12-10T12:38:15Z",
+            "steps": [
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Set up job",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Isolation test inside the service sandbox (what a hostile workflow could try)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Pinned kubectl",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "List the nodes of the cluster with its own kubeconfig",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Post Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Complete job",
+                    "started_utc": null
+                }
+            ],
+            "url": "https://github.com/triplom/infrastructure-repo/actions/runs/48547619134/job/149155902903"
+        },
+        {
+            "completed_utc": "2026-12-10T12:38:14Z",
+            "conclusion": "failure",
+            "name": "reach prod-cluster from the runner",
+            "started_utc": "2026-12-10T12:38:13Z",
+            "steps": [],
+            "url": "https://github.com/triplom/infrastructure-repo/actions/runs/48547619134/job/149155902936"
+        }
+    ],
+    "run_id": 48547619134,
+    "status": "completed",
+    "updated_utc": "2026-12-10T12:38:32Z",
+    "url": "https://github.com/triplom/infrastructure-repo/actions/runs/48547619134"
+}

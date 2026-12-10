@@ -30,7 +30,7 @@ thesis without a row in a `figure-map.md` that points to raw data is not allowed
 1. **Produced, not transcribed.** Numbers come from the tools under test or from `docker`/`/proc`; tables are generated from the raw files.
 2. **Traceable.** Run from a clean, committed tree: `env-manifest.json` must say `tracked_files_modified: false` and records the commit.
    Failures stay in the log; an inconclusive or negative result is reported as such.
-3. **No secrets.** The manifest has no host name, user name or environment variable. Screenshots never show tokens, passwords,
+3. **No secrets.** The manifest has no host name, user name or environment variable; `collect-ci-run.sh` redacts the "Machine name" line that a self-hosted runner prints in a job log. Screenshots never show tokens, passwords,
    kubeconfig contents or personal data; crop or redact, and note it in `screenshots/README.md`. The gitleaks gate scans these files too.
 4. **Sequential and clean host.** Measurements run one at a time on a freshly reset host (principle VII); the manifest and
    `host.csv` show the memory and load at each phase.
