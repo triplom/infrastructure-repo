@@ -86,7 +86,7 @@ ignore the cooldown. The pull requests are labelled `deps` and use `chore(deps)`
 | Merge the same update in **both** repositories, or in neither | The sources stay identical (principle II); the second repository then derives the same tag and reuses the image |
 | An update changes the source tree, so it **creates a new tag**; the old tag stays | Content-addressed tags (above); nothing is overwritten |
 | Experiments run from a **frozen commit** (tag `thesis-data-v1.0`, spec 010), never from a moving `main` | A merged update must not change the inputs of a running or published measurement |
-| `versions.env` (kind, `kindest/node`, kubectl, kustomize, gitleaks, test registry) and `apps/external-app*` are **not** automated | The first defines the experiment environment and changes by a thesis decision; the second is not built |
+| `versions.env` (kind, `kindest/node`, kubectl, kustomize, gitleaks, test registry) is **not** automated | It defines the experiment environment and changes by a thesis decision |
 
 A base image pull request also changes the generated `docs/versions.md`, so the documentation check fails until it is regenerated. On the pull request branch:
 

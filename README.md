@@ -46,8 +46,6 @@ infrastructure-repo/
 ├── apps/
 │   ├── app1/                            # Manifests of app1 (base + dev/qa/prod overlays)
 │   ├── app2/                            # Manifests of app2 (base + dev/qa/prod overlays)
-│   ├── external-app1/                   # External app (base + dev/qa/prod overlays)
-│   └── external-app2/                   # External app (base + dev/qa/prod overlays)
 ├── infrastructure/
 │   ├── cert-manager/                    # cert-manager (base + overlays)
 │   ├── ingress-nginx/                   # NGINX Ingress Controller (base + overlays)
@@ -243,8 +241,6 @@ Images are published to GHCR under `ghcr.io/triplom/` (public, no pull secret) w
 | app1 | `ghcr.io/triplom/app1:sha-<7 hex>` | `src/app1` |
 | app2 | `ghcr.io/triplom/app2:sha-<7 hex>` | `src/app2` |
 | PHP app (two containers) | `ghcr.io/triplom/php-web-app-fpm:sha-<7 hex>`, `ghcr.io/triplom/php-web-app-nginx:sha-<7 hex>` | `src/php-web-app/{fpm,nginx}` |
-
-`external-app1` and `external-app2` are not part of the standard app set and are not built by the pipeline.
 
 ---
 

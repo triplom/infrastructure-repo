@@ -2,7 +2,7 @@
 #
 # One pull request per update, checked by the existing gates; the owner merges the same update in BOTH repositories
 # or in neither (principle II). Not covered on purpose: versions.env (kind, kindest/node, kubectl, kustomize, gitleaks,
-# test registry: the experiment environment, changed by a thesis decision) and apps/external-app* (not built).
+# test registry: the experiment environment, changed by a thesis decision).
 # Drift check: scripts/images/static_checks.py (every Dockerfile, requirements file and the workflows must be listed).
 version: 2
 
