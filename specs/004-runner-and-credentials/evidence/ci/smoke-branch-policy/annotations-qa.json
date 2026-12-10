@@ -1,0 +1,1 @@
+[{"level":"failure","message":"Branch \"evidence/runner-smoke-push\" is not allowed to deploy to qa due to environment protection rules."},{"level":"failure","message":"The deployment was rejected or didn't satisfy other protection rules."}]

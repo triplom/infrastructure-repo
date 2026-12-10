@@ -110,6 +110,16 @@ def main(d):
     if runs:
         add("Workflow runs collected as evidence (smoke test on the runner and the hosted negative job, and CI runs).", table(["Run", "Event", "Conclusion", "Commit", "Jobs"], runs), "`ci/*/run.json`")
 
+    pol = []
+    for f in sorted(d.glob("ci/*/annotations-*.json")):
+        env = f.stem.split("-", 1)[1]
+        msgs = json.loads(f.read_text())
+        reason = next((m["message"] for m in msgs if "not allowed to deploy" in m["message"]), msgs[0]["message"] if msgs else "")
+        pol.append([env, f"`{reason}`"])
+    if pol:
+        add("Environment protection: asking for qa and prod from a branch other than main is refused by GitHub before any runner is assigned (no step executed).",
+            table(["Environment", "GitHub's reason"], pol), "`ci/*/annotations-*.json` (check-run annotations of the failed jobs)")
+
     (d / "tables.md").write_text("\n".join(parts) + "\n")
     print(f"wrote tables.md in {d.name}/ ({n} tables)")
 

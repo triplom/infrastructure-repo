@@ -14,6 +14,6 @@
 - [x] T008 [US6] `evidence/decommission.md` from the recorded session output; settings before and after; evidence tooling
 ## Phase 3: Verification and delivery
 - [x] T009 Local: static checks, self-test, container test, all CI steps, parity
-- [ ] T010 Repository settings (fork approval policy) and Environments created; recorded
-- [ ] T011 Owner go-ahead for the host install; install; isolation test; publish kubeconfigs; smoke workflow (dev, then qa and prod from `main`, prod approval); evidence run
+- [x] T010 Repository settings (fork approval policy) and Environments created; recorded
+- [~] T011 Owner go-ahead for the host install; install; isolation test; publish kubeconfigs; smoke workflow (dev, then qa and prod from `main`, prod approval); evidence run
 - [ ] T012 `/speckit.analyze`, `/speckit.converge`; PR (not merged until the evidence from the host exists)

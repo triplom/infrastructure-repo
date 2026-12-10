@@ -33,6 +33,8 @@ gh run view "${run}" --repo "${repo}" --json databaseId,headSha,headBranch,event
 if [ -n "${logjob}" ]; then
   job_id="$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print([j["url"].rsplit("/",1)[1] for j in d["jobs"] if j["name"]==sys.argv[2]][0])' "${out}/run.json" "${logjob}")"
   gh run view --repo "${repo}" --job "${job_id}" --log >"${out}/job.log"
+  # a self-hosted runner prints the machine's host name in "Set up job": evidence never carries it (docs/evidence.md, rule 3)
+  sed -i -E "s/(Machine name: ')[^']*(')/\\1<redacted>\\2/" "${out}/job.log"
   if grep -qE 'gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY' "${out}/job.log"; then
     rm -f "${out}/job.log"
     echo "REFUSING to keep the job log: it contains a token-like string" >&2

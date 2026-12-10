@@ -17,7 +17,7 @@
 
 ## Feature readiness
 - [x] Acceptance scenarios exist for every story
-- [x] Acceptance checks are executable: `runner/tests/static-checks.sh` (+ `--self-test`, 27 drifts), `runner/tests/container-test.sh` (68 checks), `runner/tests/isolation.sh` (host and service sandbox), `runner-smoke.yaml`, `runner-checks.yaml` (CI)
+- [x] Acceptance checks are executable and were run: `runner/tests/static-checks.sh` (+ `--self-test`, 27 drifts), `runner/tests/container-test.sh` (68 checks), `runner/tests/isolation.sh` (19 of 19 on the host, 16 of 16 in the service sandbox), `runner-smoke.yaml` (dev reached; qa and prod refused for a branch), `runner-checks.yaml` (CI)
 - [x] Constitution check in plan.md: one principle (V) amended with the owner's approval (v1.3.0)
 
 ## Analysis (/speckit.analyze equivalent, 2026-12-10)
@@ -25,7 +25,7 @@ Coverage, requirement to executable check:
 - FR-001 pins and checksum: static checks (format, URL, repository) and the container test (a wrong checksum is refused before anything is created). FR-002 setup: container test (user, groups, modes, idempotence, registration flags, the token only as a hash and in no file) and static rules (`--disableupdate`, no apt, no sudoers, no docker group, system user).
 - FR-003 teardown: container test (removal, marker refusal, no-token refusal, idempotence, owner untouched). FR-004 publish and environments: container test (loopback only, 0640, readable by the runner and not by others; dry-run calls of environments and settings).
 - FR-005 smoke workflow: static rules (dispatch only, permissions, pinned actions, hosted negative job, runner labels, environment). FR-006: the static checks and their self-test. FR-007: the container test and `isolation.sh` (host part open). FR-008: `settings.sh` (applied for the token defaults on 2026-12-10; the fork policy with the install). FR-009: docs, AGENTS.md, constitution. FR-010: this directory.
-- SC-001, SC-002, SC-003 need the host install (open); SC-004 and SC-005 are met by the checks above and the settings records.
+- SC-001 met on the host (19 of 19); SC-002 met for `dev` (3 nodes from the runner) and the branch policy shown for `qa` and `prod`, the approved run of `qa` and `prod` from `main` is open; SC-003 met (hosted negative job); SC-004 and SC-005 met by the checks above and the settings records.
 
 Findings that changed the work (all fixed, each with a check):
 1. **A runner already existed**, which turned "install a runner" into "decommission an unsafe one and build a safe one": it ran under the owner's account with Docker and AKS credentials in reach, on a public repository, with credentials in the repository tree. Recorded in `decommission.md`; the isolation test run as that account fails 11 of 19 checks.
@@ -38,8 +38,13 @@ Findings that changed the work (all fixed, each with a check):
 8. **A claim I could not support** ("the Actions history shows no run that used the runner") was checked job by job before it was kept: 108 runs, none on the runner.
 9. **The `lib/` trap again.** `.gitignore` hides every `lib/` directory; `runner/lib/` got its negation up front and a check that every script is visible to git (the same trap hid `kind/lib` and `argocd/lib`).
 
-Residual risks and open work, not closable without the host:
-- **Everything that needs root and the real runner is untested**: the registration with a real token, GitHub accepting `--disableupdate`, the systemd service starting as `gh-runner` inside its sandbox (the .NET runtime and `ProtectSystem=strict` may need an adjustment, which the first smoke run would reveal), the real isolation test as `gh-runner`, and the environments' approval behaviour. The PR therefore stays open until that evidence exists.
+10. **The live install needed no change** to the scripts or the unit (first try): the tarball matched the pinned checksum, the registration with a real token worked, `--disableupdate` was accepted (the runner connected and stayed on v2.338.2), and the hardened service (exposure 2.9) started and ran the isolation test and `kubectl` inside its sandbox.
+11. **The host name leaked into a collected job log** (a self-hosted runner prints it in `Set up job`), found by looking for it before committing, not by a tool; redacted, and the shared collector now redacts it itself (pull #49).
+12. **Pre-merge testing needed a trick.** A workflow cannot be dispatched by hand until its file is on `main`, so a throw-away push-triggered copy on a deleted branch ran the smoke test; as a bonus it gave the negative test of the branch policy.
+
+Residual risks and open work:
+- **Open: `qa` and `prod` from `main`, and the owner approving `prod`**, can only be run after the merge (dispatch needs the file on `main`); the evidence follows in a small PR like spec 003b.
+- Not rebooted: the service is enabled, but a reboot of the host was not tested.
 - The registration token is visible in the process list for the moment of the `config.sh` call (two local users on this host): accepted, documented.
 - The runner version is a pin with `--disableupdate`: GitHub refusing it stops the pipeline until the pin is refreshed (maintenance cost, accepted for a reproducible environment).
 - The kubeconfigs must be published again after every cluster re-creation (the harness of spec 010 does it); a stale file fails loudly.
