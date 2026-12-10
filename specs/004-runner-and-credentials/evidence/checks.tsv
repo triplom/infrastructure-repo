@@ -1,0 +1,171 @@
+step	check	result
+1. static checks	runner/versions.env exists	ok
+1. static checks	versions.env defines RUNNER_VERSION	ok
+1. static checks	versions.env defines RUNNER_URL	ok
+1. static checks	versions.env defines RUNNER_SHA256	ok
+1. static checks	versions.env defines RUNNER_USER	ok
+1. static checks	versions.env defines RUNNER_BASE_DIR	ok
+1. static checks	versions.env defines RUNNER_EXTRA_LABELS	ok
+1. static checks	versions.env defines RUNNER_REPO	ok
+1. static checks	RUNNER_VERSION 2.338.2 is a full version	ok
+1. static checks	RUNNER_SHA256 is a SHA-256	ok
+1. static checks	RUNNER_URL is the release asset of the pinned version	ok
+1. static checks	RUNNER_USER is gh-runner	ok
+1. static checks	RUNNER_BASE_DIR is /srv/gh-runner	ok
+1. static checks	the only custom label is kind (with the default self-hosted, linux, x64)	ok
+1. static checks	the runner is registered to triplom/infrastructure-repo only	ok
+1. static checks	unit: User=gh-runner	ok
+1. static checks	unit: NoNewPrivileges=yes	ok
+1. static checks	unit: ProtectHome=yes	ok
+1. static checks	unit: ProtectSystem=strict	ok
+1. static checks	unit: PrivateTmp=yes	ok
+1. static checks	unit: PrivateDevices=yes	ok
+1. static checks	unit: ProtectKernelTunables=yes	ok
+1. static checks	unit: ProtectKernelModules=yes	ok
+1. static checks	unit: ProtectControlGroups=yes	ok
+1. static checks	unit: RestrictSUIDSGID=yes	ok
+1. static checks	unit: CapabilityBoundingSet=	ok
+1. static checks	unit: LockPersonality=yes	ok
+1. static checks	unit: no line matches ^User=(?!gh-runner\b)	ok
+1. static checks	unit: no line matches ^SupplementaryGroups=.*\bdocker\b	ok
+1. static checks	unit: no line matches ^Group=(docker|root|sudo)\b	ok
+1. static checks	unit: no line matches ^AmbientCapabilities=\S	ok
+1. static checks	unit: no line matches ^CapabilityBoundingSet=\S	ok
+1. static checks	unit: no line matches ^PermissionsStartOnly	ok
+1. static checks	unit: writes only below /srv/gh-runner/runner	ok
+1. static checks	forbidden-patterns.txt is present	ok
+1. static checks	forbidden patterns use Python syntax	ok
+1. static checks	runner/setup-runner.sh: visible to git	ok
+1. static checks	runner/setup-runner.sh: no forbidden pattern	ok
+1. static checks	runner/setup-runner.sh: set -euo pipefail	ok
+1. static checks	runner/teardown-runner.sh: visible to git	ok
+1. static checks	runner/teardown-runner.sh: no forbidden pattern	ok
+1. static checks	runner/teardown-runner.sh: set -euo pipefail	ok
+1. static checks	runner/publish-kubeconfigs.sh: visible to git	ok
+1. static checks	runner/publish-kubeconfigs.sh: no forbidden pattern	ok
+1. static checks	runner/publish-kubeconfigs.sh: set -euo pipefail	ok
+1. static checks	runner/environments.sh: visible to git	ok
+1. static checks	runner/environments.sh: no forbidden pattern	ok
+1. static checks	runner/environments.sh: set -euo pipefail	ok
+1. static checks	runner/settings.sh: visible to git	ok
+1. static checks	runner/settings.sh: no forbidden pattern	ok
+1. static checks	runner/settings.sh: set -euo pipefail	ok
+1. static checks	runner/lib/common.sh: visible to git	ok
+1. static checks	runner/lib/common.sh: no forbidden pattern	ok
+1. static checks	runner/lib/common.sh: set -euo pipefail	ok
+1. static checks	setup: config.sh with --unattended --disableupdate (the version stays the pin)	ok
+1. static checks	setup: verifies the tarball checksum	ok
+1. static checks	setup: system user with no login shell	ok
+1. static checks	setup: registers to RUNNER_REPO only	ok
+1. static checks	runner-smoke.yaml job hosted-negative: probes the loopback API port	ok
+1. static checks	runner-smoke.yaml job reach: self-hosted job without a pull-request trigger	ok
+1. static checks	runner-smoke.yaml job reach: runs-on ['self-hosted', 'linux', 'kind']	ok
+1. static checks	runner-smoke.yaml job reach: declares an environment (approval gate and branch policy)	ok
+1. static checks	runner-smoke has the hosted negative job	ok
+1. static checks	legacy workflow deploy-apps.yaml still needs its exemption (spec 005 replaces it)	ok
+1. static checks	legacy workflow deploy-infrastructure.yaml still needs its exemption (spec 005 replaces it)	ok
+1. static checks	legacy workflow deploy-monitoring.yaml still needs its exemption (spec 005 replaces it)	ok
+1. static checks	legacy workflow promote-apps.yaml still needs its exemption (spec 005 replaces it)	ok
+1. static checks	runner-smoke: workflow_dispatch only	ok
+1. static checks	runner-smoke: permissions contents: read	ok
+1. static checks	runner-smoke: actions pinned by commit SHA	ok
+1. static checks	runner-smoke: reads the published kubeconfigs	ok
+1. static checks	no runner or credential file in the repository tree	ok
+1. static checks	docs/runner.md names the pinned version, the user and the kubeconfig directory	ok
+1. static checks	AGENTS.md no longer tells agents to keep credential files in the tree	ok
+2. self-test	self-test: the unmodified copy passes	ok
+2. self-test	self-test: 'unit without NoNewPrivileges' is detected	ok
+2. self-test	self-test: 'unit without ProtectHome' is detected	ok
+2. self-test	self-test: 'unit runs as another user' is detected	ok
+2. self-test	self-test: 'unit with the docker group' is detected	ok
+2. self-test	self-test: 'unit with capabilities' is detected	ok
+2. self-test	self-test: 'unit writes to /home' is detected	ok
+2. self-test	self-test: 'runner checksum malformed' is detected	ok
+2. self-test	self-test: 'runner URL of another version' is detected	ok
+2. self-test	self-test: 'runner registered to an account' is detected	ok
+2. self-test	self-test: 'apt in the setup script' is detected	ok
+2. self-test	self-test: 'masked failure in the setup script' is detected	ok
+2. self-test	self-test: 'docker group for the runner user' is detected	ok
+2. self-test	self-test: 'sudoers entry' is detected	ok
+2. self-test	self-test: 'trace mode in the setup script' is detected	ok
+2. self-test	self-test: 'token echoed' is detected	ok
+2. self-test	self-test: 'no --disableupdate' is detected	ok
+2. self-test	self-test: 'no checksum verification' is detected	ok
+2. self-test	self-test: 'self-hosted job on pull_request' is detected	ok
+2. self-test	self-test: 'hosted job with a kubeconfig' is detected	ok
+2. self-test	self-test: 'self-hosted job without environment' is detected	ok
+2. self-test	self-test: 'self-hosted job with other labels' is detected	ok
+2. self-test	self-test: 'smoke workflow on pull_request' is detected	ok
+2. self-test	self-test: 'runner directory in the tree' is detected	ok
+2. self-test	self-test: 'kubeconfig file in the tree' is detected	ok
+2. self-test	self-test: 'AGENTS.md keeps credential files' is detected	ok
+2. self-test	self-test: 'docs without the version' is detected	ok
+2. self-test	self-test: 'script hidden by .gitignore' is detected	ok
+0. pre-flight refusals change nothing	the test tools (git, curl) are installed in the test container	ok
+0. pre-flight refusals change nothing	not root: exit 2	ok
+0. pre-flight refusals change nothing	not root: the message says root	ok
+0. pre-flight refusals change nothing	unknown owner user: exit 2	ok
+0. pre-flight refusals change nothing	registration wanted but no token: exit 2	ok
+0. pre-flight refusals change nothing	registration wanted but no token: the message names RUNNER_REGISTRATION_TOKEN	ok
+0. pre-flight refusals change nothing	wrong checksum: exit 1	ok
+0. pre-flight refusals change nothing	wrong checksum: the message names the checksum	ok
+0. pre-flight refusals change nothing	no refusal created the user	ok
+0. pre-flight refusals change nothing	no refusal created /srv/gh-runner	ok
+1. setup without registration and without a service	setup exits 0	ok
+1. setup without registration and without a service	result: user created	ok
+1. setup without registration and without a service	result: runner installed	ok
+1. setup without registration and without a service	result: service rendered, not started	ok
+1. setup without registration and without a service	the user is a system user (uid below 1000)	ok
+1. setup without registration and without a service	the shell is nologin	ok
+1. setup without registration and without a service	the user belongs to its own group only (no docker, sudo, adm)	ok
+1. setup without registration and without a service	/srv/gh-runner is root:root 755	ok
+1. setup without registration and without a service	the runner directory is gh-runner:gh-runner 750	ok
+1. setup without registration and without a service	the kubeconfig directory is owner:gh-runner 2750 (setgid)	ok
+1. setup without registration and without a service	the runner files belong to gh-runner	ok
+1. setup without registration and without a service	config.sh was not called (--no-register)	ok
+1. setup without registration and without a service	the unit was rendered without placeholders	ok
+1. setup without registration and without a service	the unit runs as gh-runner from the runner directory	ok
+2. registration: the arguments are right and the token leaks nowhere	setup with a token exits 0	ok
+2. registration: the arguments are right and the token leaks nowhere	config.sh was called with 'arg --unattended'	ok
+2. registration: the arguments are right and the token leaks nowhere	config.sh was called with 'arg --disableupdate'	ok
+2. registration: the arguments are right and the token leaks nowhere	config.sh was called with 'arg --url'	ok
+2. registration: the arguments are right and the token leaks nowhere	config.sh was called with 'arg https://github.com/triplom/infrastructure-repo'	ok
+2. registration: the arguments are right and the token leaks nowhere	config.sh was called with 'arg --labels'	ok
+2. registration: the arguments are right and the token leaks nowhere	config.sh was called with 'arg kind'	ok
+2. registration: the arguments are right and the token leaks nowhere	config.sh was called with 'arg --replace'	ok
+2. registration: the arguments are right and the token leaks nowhere	config.sh was called with 'user gh-runner'	ok
+2. registration: the arguments are right and the token leaks nowhere	config.sh received the token (as a hash only in the record)	ok
+2. registration: the arguments are right and the token leaks nowhere	the token is not in the output of the setup	ok
+2. registration: the arguments are right and the token leaks nowhere	the token is in no file under /srv, /etc, /tmp, /var/log or the unit	ok
+3. idempotence	second run exits 0	ok
+3. idempotence	second run: user unchanged	ok
+3. idempotence	second run: runner unchanged	ok
+4. publish kubeconfigs: loopback only, runner-readable, nobody else	dev (loopback): exit 0	ok
+4. publish kubeconfigs: loopback only, runner-readable, nobody else	dev: published as owner:gh-runner 640	ok
+4. publish kubeconfigs: loopback only, runner-readable, nobody else	dev: readable by gh-runner	ok
+4. publish kubeconfigs: loopback only, runner-readable, nobody else	dev: NOT readable by another user	ok
+4. publish kubeconfigs: loopback only, runner-readable, nobody else	qa (not loopback): exit 2	ok
+4. publish kubeconfigs: loopback only, runner-readable, nobody else	qa: not published	ok
+4. publish kubeconfigs: loopback only, runner-readable, nobody else	prod (one of two clusters not loopback): exit 2	ok
+4. publish kubeconfigs: loopback only, runner-readable, nobody else	prod: not published	ok
+4. publish kubeconfigs: loopback only, runner-readable, nobody else	--remove dev: exit 0 and the file is gone	ok
+5. GitHub settings and environments (dry run: the calls are printed, nothing is sent)	environments: dry run exits 0	ok
+5. GitHub settings and environments (dry run: the calls are printed, nothing is sent)	environments: prod has a required reviewer	ok
+5. GitHub settings and environments (dry run: the calls are printed, nothing is sent)	environments: qa and prod are limited to main	ok
+5. GitHub settings and environments (dry run: the calls are printed, nothing is sent)	environments: dev has no reviewer	ok
+5. GitHub settings and environments (dry run: the calls are printed, nothing is sent)	settings: dry run exits 0	ok
+5. GitHub settings and environments (dry run: the calls are printed, nothing is sent)	settings: default workflow token read	ok
+5. GitHub settings and environments (dry run: the calls are printed, nothing is sent)	settings: workflows may not approve pull requests	ok
+5. GitHub settings and environments (dry run: the calls are printed, nothing is sent)	settings: fork pull requests need approval for all external contributors	ok
+6. the unit passes systemd's own verification (installed in this test container only)	systemd-analyze is available	ok
+6. the unit passes systemd's own verification (installed in this test container only)	systemd-analyze verify: no error for the unit	ok
+6. the unit passes systemd's own verification (installed in this test container only)	the unit's systemd exposure score is below 5.0	ok
+7. teardown: refuses a directory it did not create, removes everything it did, never touches the owner	no marker file: teardown refuses (exit 2)	ok
+7. teardown: refuses a directory it did not create, removes everything it did, never touches the owner	no marker file: nothing was deleted	ok
+7. teardown: refuses a directory it did not create, removes everything it did, never touches the owner	teardown without a removal token and without --no-unregister: exit 2	ok
+7. teardown: refuses a directory it did not create, removes everything it did, never touches the owner	teardown exits 0	ok
+7. teardown: refuses a directory it did not create, removes everything it did, never touches the owner	teardown: the user is gone	ok
+7. teardown: refuses a directory it did not create, removes everything it did, never touches the owner	teardown: /srv/gh-runner is gone	ok
+7. teardown: refuses a directory it did not create, removes everything it did, never touches the owner	teardown: the unit is gone	ok
+7. teardown: refuses a directory it did not create, removes everything it did, never touches the owner	teardown: the owner user and unrelated directories are untouched	ok
+7. teardown: refuses a directory it did not create, removes everything it did, never touches the owner	teardown again: exit 0 (idempotent)	ok

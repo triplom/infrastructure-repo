@@ -1,0 +1,168 @@
+== runner container test (Ubuntu 24.04.5 LTS, root in a throw-away container)
+-- 0. pre-flight refusals change nothing
+ok   the test tools (git, curl) are installed in the test container
+ok   not root: exit 2
+ok   not root: the message says root
+ok   unknown owner user: exit 2
+ok   registration wanted but no token: exit 2
+ok   registration wanted but no token: the message names RUNNER_REGISTRATION_TOKEN
+ok   wrong checksum: exit 1
+ok   wrong checksum: the message names the checksum
+ok   no refusal created the user
+ok   no refusal created /srv/gh-runner
+-- 1. setup without registration and without a service
+ok   setup exits 0
+ok   result: user created
+ok   result: runner installed
+ok   result: service rendered, not started
+ok   the user is a system user (uid below 1000)
+ok   the shell is nologin
+ok   the user belongs to its own group only (no docker, sudo, adm)
+ok   /srv/gh-runner is root:root 755
+ok   the runner directory is gh-runner:gh-runner 750
+ok   the kubeconfig directory is owner:gh-runner 2750 (setgid)
+ok   the runner files belong to gh-runner
+ok   config.sh was not called (--no-register)
+ok   the unit was rendered without placeholders
+ok   the unit runs as gh-runner from the runner directory
+-- 2. registration: the arguments are right and the token leaks nowhere
+ok   setup with a token exits 0
+ok   config.sh was called with 'arg --unattended'
+ok   config.sh was called with 'arg --disableupdate'
+ok   config.sh was called with 'arg --url'
+ok   config.sh was called with 'arg https://github.com/triplom/infrastructure-repo'
+ok   config.sh was called with 'arg --labels'
+ok   config.sh was called with 'arg kind'
+ok   config.sh was called with 'arg --replace'
+ok   config.sh was called with 'user gh-runner'
+ok   config.sh received the token (as a hash only in the record)
+ok   the token is not in the output of the setup
+ok   the token is in no file under /srv, /etc, /tmp, /var/log or the unit
+-- 3. idempotence
+ok   second run exits 0
+ok   second run: user unchanged
+ok   second run: runner unchanged
+-- 4. publish kubeconfigs: loopback only, runner-readable, nobody else
+ok   dev (loopback): exit 0
+ok   dev: published as owner:gh-runner 640
+ok   dev: readable by gh-runner
+ok   dev: NOT readable by another user
+ok   qa (not loopback): exit 2
+ok   qa: not published
+ok   prod (one of two clusters not loopback): exit 2
+ok   prod: not published
+ok   --remove dev: exit 0 and the file is gone
+-- 5. GitHub settings and environments (dry run: the calls are printed, nothing is sent)
+ok   environments: dry run exits 0
+ok   environments: prod has a required reviewer
+ok   environments: qa and prod are limited to main
+ok   environments: dev has no reviewer
+ok   settings: dry run exits 0
+ok   settings: default workflow token read
+ok   settings: workflows may not approve pull requests
+ok   settings: fork pull requests need approval for all external contributors
+-- 6. the unit passes systemd's own verification (installed in this test container only)
+ok   systemd-analyze is available
+=== unit-verify.txt
+exit=0
+=== end
+ok   systemd-analyze verify: no error for the unit
+=== unit-security.txt
+  NAME                                                        DESCRIPTION                                                                   EXPOSURE
+✗ RemoveIPC=                                                  Service user may leave SysV IPC objects around                                     0.1
+✗ RootDirectory=/RootImage=                                   Service runs within the host's root directory                                      0.1
+✓ User=/DynamicUser=                                          Service runs under a static non-root user identity                            
+✓ RestrictRealtime=                                           Service realtime scheduling access is restricted                              
+✓ CapabilityBoundingSet=~CAP_SYS_TIME                         Service processes cannot change the system clock                              
+✓ NoNewPrivileges=                                            Service processes cannot acquire new privileges                               
+✓ AmbientCapabilities=                                        Service process does not receive ambient capabilities                         
+✓ CapabilityBoundingSet=~CAP_BPF                              Service may load BPF programs                                                 
+✓ SystemCallArchitectures=                                    Service may execute system calls only with native ABI                         
+✗ MemoryDenyWriteExecute=                                     Service may create writable executable memory mappings                             0.1
+✗ RestrictAddressFamilies=~AF_UNIX                            Service may allocate local sockets                                                 0.1
+✗ RestrictAddressFamilies=~AF_(INET|INET6)                    Service may allocate Internet sockets                                              0.3
+✓ ProtectSystem=                                              Service has strict read-only access to the OS file hierarchy                  
+✓ ProtectProc=                                                Service has restricted access to process tree (/proc hidepid=)                
+✓ SupplementaryGroups=                                        Service has no supplementary groups                                           
+✓ CapabilityBoundingSet=~CAP_SYS_RAWIO                        Service has no raw I/O access                                                 
+✓ CapabilityBoundingSet=~CAP_SYS_PTRACE                       Service has no ptrace() debugging abilities                                   
+✓ CapabilityBoundingSet=~CAP_SYS_(NICE|RESOURCE)              Service has no privileges to change resource use parameters                   
+✓ CapabilityBoundingSet=~CAP_NET_ADMIN                        Service has no network configuration privileges                               
+✓ CapabilityBoundingSet=~CAP_NET_(BIND_SERVICE|BROADCAST|RAW) Service has no elevated networking privileges                                 
+✓ CapabilityBoundingSet=~CAP_AUDIT_*                          Service has no audit subsystem access                                         
+✓ CapabilityBoundingSet=~CAP_SYS_ADMIN                        Service has no administrator privileges                                       
+✓ PrivateTmp=                                                 Service has no access to other software's temporary files                     
+✓ CapabilityBoundingSet=~CAP_SYSLOG                           Service has no access to kernel logging                                       
+✓ ProtectHome=                                                Service has no access to home directories                                     
+✓ PrivateDevices=                                             Service has no access to hardware devices                                     
+✗ ProcSubset=                                                 Service has full access to non-process /proc files (/proc subset=)                 0.1
+✗ PrivateNetwork=                                             Service has access to the host's network                                           0.5
+✗ PrivateUsers=                                               Service has access to other users                                                  0.2
+✗ DeviceAllow=                                                Service has a device ACL with some special devices: char-rtc:r                     0.1
+✓ KeyringMode=                                                Service doesn't share key material with other services                        
+✓ Delegate=                                                   Service does not maintain its own delegated control group subtree             
+✗ SystemCallFilter=~@clock                                    Service does not filter system calls                                               0.2
+✗ SystemCallFilter=~@cpu-emulation                            Service does not filter system calls                                               0.1
+✗ SystemCallFilter=~@debug                                    Service does not filter system calls                                               0.2
+✗ SystemCallFilter=~@module                                   Service does not filter system calls                                               0.2
+✗ SystemCallFilter=~@mount                                    Service does not filter system calls                                               0.2
+✗ SystemCallFilter=~@obsolete                                 Service does not filter system calls                                               0.1
+✗ SystemCallFilter=~@privileged                               Service does not filter system calls                                               0.2
+✗ SystemCallFilter=~@raw-io                                   Service does not filter system calls                                               0.2
+✗ SystemCallFilter=~@reboot                                   Service does not filter system calls                                               0.2
+✗ SystemCallFilter=~@resources                                Service does not filter system calls                                               0.2
+✗ SystemCallFilter=~@swap                                     Service does not filter system calls                                               0.2
+✗ IPAddressDeny=                                              Service does not define an IP address allow list                                   0.2
+✓ NotifyAccess=                                               Service child processes cannot alter service state                            
+✓ ProtectClock=                                               Service cannot write to the hardware clock or system clock                    
+✓ CapabilityBoundingSet=~CAP_SYS_PACCT                        Service cannot use acct()                                                     
+✓ CapabilityBoundingSet=~CAP_KILL                             Service cannot send UNIX signals to arbitrary processes                       
+✓ ProtectKernelLogs=                                          Service cannot read from or write to the kernel log ring buffer               
+✓ CapabilityBoundingSet=~CAP_WAKE_ALARM                       Service cannot program timers that wake up the system                         
+✓ CapabilityBoundingSet=~CAP_(DAC_*|FOWNER|IPC_OWNER)         Service cannot override UNIX file/IPC permission checks                       
+✓ ProtectControlGroups=                                       Service cannot modify the control group file system                           
+✓ CapabilityBoundingSet=~CAP_LINUX_IMMUTABLE                  Service cannot mark files immutable                                           
+✓ CapabilityBoundingSet=~CAP_IPC_LOCK                         Service cannot lock memory into RAM                                           
+✓ ProtectKernelModules=                                       Service cannot load or read kernel modules                                    
+✓ CapabilityBoundingSet=~CAP_SYS_MODULE                       Service cannot load kernel modules                                            
+✓ CapabilityBoundingSet=~CAP_SYS_TTY_CONFIG                   Service cannot issue vhangup()                                                
+✓ CapabilityBoundingSet=~CAP_SYS_BOOT                         Service cannot issue reboot()                                                 
+✓ CapabilityBoundingSet=~CAP_SYS_CHROOT                       Service cannot issue chroot()                                                 
+✓ PrivateMounts=                                              Service cannot install system mounts                                          
+✓ CapabilityBoundingSet=~CAP_BLOCK_SUSPEND                    Service cannot establish wake locks                                           
+✓ RestrictNamespaces=~user                                    Service cannot create user namespaces                                         
+✓ RestrictNamespaces=~pid                                     Service cannot create process namespaces                                      
+✓ RestrictNamespaces=~net                                     Service cannot create network namespaces                                      
+✓ RestrictNamespaces=~uts                                     Service cannot create hostname namespaces                                     
+✓ RestrictNamespaces=~mnt                                     Service cannot create file system namespaces                                  
+✓ CapabilityBoundingSet=~CAP_LEASE                            Service cannot create file leases                                             
+✓ CapabilityBoundingSet=~CAP_MKNOD                            Service cannot create device nodes                                            
+✓ RestrictNamespaces=~cgroup                                  Service cannot create cgroup namespaces                                       
+✓ RestrictNamespaces=~ipc                                     Service cannot create IPC namespaces                                          
+✓ ProtectHostname=                                            Service cannot change system host/domainname                                  
+✓ CapabilityBoundingSet=~CAP_(CHOWN|FSETID|SETFCAP)           Service cannot change file ownership/access mode/capabilities                 
+✓ CapabilityBoundingSet=~CAP_SET(UID|GID|PCAP)                Service cannot change UID/GID identities/capabilities                         
+✓ LockPersonality=                                            Service cannot change ABI personality                                         
+✓ ProtectKernelTunables=                                      Service cannot alter kernel tunables (/proc/sys, …)                           
+✓ RestrictAddressFamilies=~AF_PACKET                          Service cannot allocate packet sockets                                        
+✓ RestrictAddressFamilies=~AF_NETLINK                         Service cannot allocate netlink sockets                                       
+✓ RestrictAddressFamilies=~…                                  Service cannot allocate exotic sockets                                        
+✓ CapabilityBoundingSet=~CAP_MAC_*                            Service cannot adjust SMACK MAC                                               
+✓ RestrictSUIDSGID=                                           SUID/SGID file creation by service is restricted                              
+✓ UMask=                                                      Files created by service are accessible only by service's own user by default 
+
+→ Overall exposure level for gh-runner.service: 2.9 OK :-)
+=== end
+exposure score of the unit: 2.9 (0 best, 10 worst; the unit must score below 5.0)
+ok   the unit's systemd exposure score is below 5.0
+-- 7. teardown: refuses a directory it did not create, removes everything it did, never touches the owner
+ok   no marker file: teardown refuses (exit 2)
+ok   no marker file: nothing was deleted
+ok   teardown without a removal token and without --no-unregister: exit 2
+ok   teardown exits 0
+ok   teardown: the user is gone
+ok   teardown: /srv/gh-runner is gone
+ok   teardown: the unit is gone
+ok   teardown: the owner user and unrelated directories are untouched
+ok   teardown again: exit 0 (idempotent)
+== runner container test: 68 checks, 0 failed

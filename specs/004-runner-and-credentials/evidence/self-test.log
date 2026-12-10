@@ -1,0 +1,28 @@
+ok   self-test: the unmodified copy passes
+ok   self-test: 'unit without NoNewPrivileges' is detected
+ok   self-test: 'unit without ProtectHome' is detected
+ok   self-test: 'unit runs as another user' is detected
+ok   self-test: 'unit with the docker group' is detected
+ok   self-test: 'unit with capabilities' is detected
+ok   self-test: 'unit writes to /home' is detected
+ok   self-test: 'runner checksum malformed' is detected
+ok   self-test: 'runner URL of another version' is detected
+ok   self-test: 'runner registered to an account' is detected
+ok   self-test: 'apt in the setup script' is detected
+ok   self-test: 'masked failure in the setup script' is detected
+ok   self-test: 'docker group for the runner user' is detected
+ok   self-test: 'sudoers entry' is detected
+ok   self-test: 'trace mode in the setup script' is detected
+ok   self-test: 'token echoed' is detected
+ok   self-test: 'no --disableupdate' is detected
+ok   self-test: 'no checksum verification' is detected
+ok   self-test: 'self-hosted job on pull_request' is detected
+ok   self-test: 'hosted job with a kubeconfig' is detected
+ok   self-test: 'self-hosted job without environment' is detected
+ok   self-test: 'self-hosted job with other labels' is detected
+ok   self-test: 'smoke workflow on pull_request' is detected
+ok   self-test: 'runner directory in the tree' is detected
+ok   self-test: 'kubeconfig file in the tree' is detected
+ok   self-test: 'AGENTS.md keeps credential files' is detected
+ok   self-test: 'docs without the version' is detected
+ok   self-test: 'script hidden by .gitignore' is detected

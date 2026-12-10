@@ -17,7 +17,7 @@
 
 ## Feature readiness
 - [x] Acceptance scenarios exist for every story
-- [x] Acceptance checks are executable: `runner/tests/static-checks.sh` (+ `--self-test`, 28 drifts), `runner/tests/container-test.sh` (68 checks), `runner/tests/isolation.sh` (host and service sandbox), `runner-smoke.yaml`, `runner-checks.yaml` (CI)
+- [x] Acceptance checks are executable: `runner/tests/static-checks.sh` (+ `--self-test`, 27 drifts), `runner/tests/container-test.sh` (68 checks), `runner/tests/isolation.sh` (host and service sandbox), `runner-smoke.yaml`, `runner-checks.yaml` (CI)
 - [x] Constitution check in plan.md: one principle (V) amended with the owner's approval (v1.3.0)
 
 ## Analysis (/speckit.analyze equivalent, 2026-12-10)
