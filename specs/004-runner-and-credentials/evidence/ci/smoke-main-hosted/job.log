@@ -1,0 +1,50 @@
+hosted runner has no cluster access	Set up job	﻿2026-12-10T13:01:11.4910548Z Current runner version: '2.338.2'
+hosted runner has no cluster access	Set up job	2026-12-10T13:01:11.4949239Z ##[group]Runner Image Provisioner
+hosted runner has no cluster access	Set up job	2026-12-10T13:01:11.4950757Z Hosted Compute Agent
+hosted runner has no cluster access	Set up job	2026-12-10T13:01:11.4952500Z Version: 20261111.635
+hosted runner has no cluster access	Set up job	2026-12-10T13:01:11.4953841Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+hosted runner has no cluster access	Set up job	2026-12-10T13:01:11.4955221Z Build Date: 2026-11-11T01:49:01Z
+hosted runner has no cluster access	Set up job	2026-12-10T13:01:11.4956460Z Worker ID: {93a97993-3472-48a4-8ad7-bf2a73bef782}
+hosted runner has no cluster access	Set up job	2026-12-10T13:01:11.4957829Z Region: eastus
+hosted runner has no cluster access	Set up job	2026-12-10T13:01:11.4958840Z Cloud: Azure
+hosted runner has no cluster access	Set up job	2026-12-10T13:01:11.4959799Z ##[endgroup]
+hosted runner has no cluster access	Set up job	2026-12-10T13:01:11.4962985Z ##[group]Operating System
+hosted runner has no cluster access	Set up job	2026-12-10T13:01:11.4964049Z Ubuntu
+hosted runner has no cluster access	Set up job	2026-12-10T13:01:11.4965108Z 26.04.1
+hosted runner has no cluster access	Set up job	2026-12-10T13:01:11.4966010Z LTS
+hosted runner has no cluster access	Set up job	2026-12-10T13:01:11.4967023Z ##[endgroup]
+hosted runner has no cluster access	Set up job	2026-12-10T13:01:11.4967994Z ##[group]Runner Image
+hosted runner has no cluster access	Set up job	2026-12-10T13:01:11.4969307Z Image: ubuntu-26.04
+hosted runner has no cluster access	Set up job	2026-12-10T13:01:11.4970428Z Version: 20261129.15.1
+hosted runner has no cluster access	Set up job	2026-12-10T13:01:11.4972407Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+hosted runner has no cluster access	Set up job	2026-12-10T13:01:11.4976001Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+hosted runner has no cluster access	Set up job	2026-12-10T13:01:11.4977910Z ##[endgroup]
+hosted runner has no cluster access	Set up job	2026-12-10T13:01:11.4980136Z ##[group]GITHUB_TOKEN Permissions
+hosted runner has no cluster access	Set up job	2026-12-10T13:01:11.4983388Z Contents: read
+hosted runner has no cluster access	Set up job	2026-12-10T13:01:11.4984542Z Metadata: read
+hosted runner has no cluster access	Set up job	2026-12-10T13:01:11.4985621Z ##[endgroup]
+hosted runner has no cluster access	Set up job	2026-12-10T13:01:11.4989301Z Secret source: Actions
+hosted runner has no cluster access	Set up job	2026-12-10T13:01:11.4990949Z Cache mode: write
+hosted runner has no cluster access	Set up job	2026-12-10T13:01:11.4993103Z Prepare workflow directory
+hosted runner has no cluster access	Set up job	2026-12-10T13:01:11.5588093Z Prepare all required actions
+hosted runner has no cluster access	Set up job	2026-12-10T13:01:11.5651028Z Complete job name: hosted runner has no cluster access
+hosted runner has no cluster access	No kubeconfig and nothing listens on the KIND API port	﻿2026-12-10T13:01:11.6736791Z ##[group]Run set -euo pipefail
+hosted runner has no cluster access	No kubeconfig and nothing listens on the KIND API port	2026-12-10T13:01:11.6737673Z [36;1mset -euo pipefail[0m
+hosted runner has no cluster access	No kubeconfig and nothing listens on the KIND API port	2026-12-10T13:01:11.6738371Z [36;1mtest -z "${KUBECONFIG:-}"[0m
+hosted runner has no cluster access	No kubeconfig and nothing listens on the KIND API port	2026-12-10T13:01:11.6739694Z [36;1mif [ -e "${HOME}/.kube/config" ]; then echo "FAIL a kubeconfig exists on the hosted runner"; exit 1; fi[0m
+hosted runner has no cluster access	No kubeconfig and nothing listens on the KIND API port	2026-12-10T13:01:11.6741105Z [36;1mif [ -d /srv/gh-runner ]; then echo "FAIL /srv/gh-runner exists on a hosted runner"; exit 1; fi[0m
+hosted runner has no cluster access	No kubeconfig and nothing listens on the KIND API port	2026-12-10T13:01:11.6742207Z [36;1mfor port in 6443 6444 6445; do[0m
+hosted runner has no cluster access	No kubeconfig and nothing listens on the KIND API port	2026-12-10T13:01:11.6743310Z [36;1m  if (exec 3<>"/dev/tcp/127.0.0.1/${port}") 2>/dev/null; then[0m
+hosted runner has no cluster access	No kubeconfig and nothing listens on the KIND API port	2026-12-10T13:01:11.6744322Z [36;1m    echo "FAIL 127.0.0.1:${port} accepts connections on a hosted runner"[0m
+hosted runner has no cluster access	No kubeconfig and nothing listens on the KIND API port	2026-12-10T13:01:11.6745269Z [36;1m    exit 1[0m
+hosted runner has no cluster access	No kubeconfig and nothing listens on the KIND API port	2026-12-10T13:01:11.6745944Z [36;1m  fi[0m
+hosted runner has no cluster access	No kubeconfig and nothing listens on the KIND API port	2026-12-10T13:01:11.6746645Z [36;1m  echo "ok   nothing listens on 127.0.0.1:${port}"[0m
+hosted runner has no cluster access	No kubeconfig and nothing listens on the KIND API port	2026-12-10T13:01:11.6747443Z [36;1mdone[0m
+hosted runner has no cluster access	No kubeconfig and nothing listens on the KIND API port	2026-12-10T13:01:11.6748229Z [36;1mecho "ok   no kubeconfig, no /srv/gh-runner: a hosted job cannot reach a cluster"[0m
+hosted runner has no cluster access	No kubeconfig and nothing listens on the KIND API port	2026-12-10T13:01:11.7101736Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+hosted runner has no cluster access	No kubeconfig and nothing listens on the KIND API port	2026-12-10T13:01:11.7103440Z ##[endgroup]
+hosted runner has no cluster access	No kubeconfig and nothing listens on the KIND API port	2026-12-10T13:01:11.7304553Z ok   nothing listens on 127.0.0.1:6443
+hosted runner has no cluster access	No kubeconfig and nothing listens on the KIND API port	2026-12-10T13:01:11.7305611Z ok   nothing listens on 127.0.0.1:6444
+hosted runner has no cluster access	No kubeconfig and nothing listens on the KIND API port	2026-12-10T13:01:11.7310425Z ok   nothing listens on 127.0.0.1:6445
+hosted runner has no cluster access	No kubeconfig and nothing listens on the KIND API port	2026-12-10T13:01:11.7311650Z ok   no kubeconfig, no /srv/gh-runner: a hosted job cannot reach a cluster
+hosted runner has no cluster access	Complete job	﻿2026-12-10T13:01:11.7466729Z Cleaning up orphan processes

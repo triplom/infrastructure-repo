@@ -184,10 +184,23 @@ _Source: `environments.json` (`gh api repos/.../environments`)._
 | smoke-branch-policy | push | failure | a1bded5 | hosted runner has no cluster access: success; select environments: success; reach qa-cluster from the runner: failure; reach dev-cluster from the runner: success; reach prod-cluster from the runner: failure |
 | smoke-dev-hosted | push | success | 34f0766 | select environments: success; hosted runner has no cluster access: success; reach dev-cluster from the runner: success |
 | smoke-dev-reach | push | success | 34f0766 | select environments: success; hosted runner has no cluster access: success; reach dev-cluster from the runner: success |
+| smoke-main-dev | workflow_dispatch | success | 5f0abba | select environments: success; hosted runner has no cluster access: success; reach qa-cluster from the runner: success; reach dev-cluster from the runner: success; reach prod-cluster from the runner: success |
+| smoke-main-hosted | workflow_dispatch | success | 5f0abba | select environments: success; hosted runner has no cluster access: success; reach qa-cluster from the runner: success; reach dev-cluster from the runner: success; reach prod-cluster from the runner: success |
+| smoke-main-prod | workflow_dispatch | success | 5f0abba | select environments: success; hosted runner has no cluster access: success; reach qa-cluster from the runner: success; reach dev-cluster from the runner: success; reach prod-cluster from the runner: success |
+| smoke-main-qa | workflow_dispatch | success | 5f0abba | select environments: success; hosted runner has no cluster access: success; reach qa-cluster from the runner: success; reach dev-cluster from the runner: success; reach prod-cluster from the runner: success |
 
 _Source: `ci/*/run.json`._
 
-**Table 11.** Environment protection: asking for qa and prod from a branch other than main is refused by GitHub before any runner is assigned (no step executed).
+**Table 11.** The production gate in the smoke run from main: the pending deployment before the approval (required reviewer, who may approve) and the approval record afterwards.
+
+| Environment | State | Reviewer / approver | Current user may approve |
+|---|---|---|---|
+| prod | waiting for review | triplom | True |
+| prod | approved | triplom | - |
+
+_Source: `ci/smoke-main-approval/pending-prod.json`, `approvals.json`._
+
+**Table 12.** Environment protection: asking for qa and prod from a branch other than main is refused by GitHub before any runner is assigned (no step executed).
 
 | Environment | GitHub's reason |
 |---|---|

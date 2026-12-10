@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-10
 
-**Status**: Draft (awaiting owner review)
+**Status**: Implemented, merged and verified on the host (2026-12-10)
 
 **Input**: Issue triplom/infrastructure-repo#6; baseline findings P-03, P-06, P-14; owner decisions of 2026-12-09 and 2026-12-10 (dedicated unprivileged user and kubeconfigs as files, not GitHub secrets: 12-09; stop and remove the old runner, read-only workflow token defaults: 12-10); owner rule: every bootstrap needs evidence (`docs/evidence.md`).
 

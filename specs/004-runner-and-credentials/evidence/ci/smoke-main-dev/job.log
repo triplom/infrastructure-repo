@@ -1,0 +1,205 @@
+reach dev-cluster from the runner	Set up job	﻿2026-12-10T13:01:19.8356893Z Current runner version: '2.338.2'
+reach dev-cluster from the runner	Set up job	2026-12-10T13:01:19.8371845Z Runner name: 'kind-runner'
+reach dev-cluster from the runner	Set up job	2026-12-10T13:01:19.8372589Z Runner group name: 'Default'
+reach dev-cluster from the runner	Set up job	2026-12-10T13:01:19.8373424Z Machine name: '<redacted>'
+reach dev-cluster from the runner	Set up job	2026-12-10T13:01:19.8375872Z ##[group]GITHUB_TOKEN Permissions
+reach dev-cluster from the runner	Set up job	2026-12-10T13:01:19.8379147Z Contents: read
+reach dev-cluster from the runner	Set up job	2026-12-10T13:01:19.8379622Z Metadata: read
+reach dev-cluster from the runner	Set up job	2026-12-10T13:01:19.8380083Z ##[endgroup]
+reach dev-cluster from the runner	Set up job	2026-12-10T13:01:19.8383289Z Secret source: Actions
+reach dev-cluster from the runner	Set up job	2026-12-10T13:01:19.8384093Z Cache mode: write
+reach dev-cluster from the runner	Set up job	2026-12-10T13:01:19.8384701Z Prepare workflow directory
+reach dev-cluster from the runner	Set up job	2026-12-10T13:01:19.9808849Z Prepare all required actions
+reach dev-cluster from the runner	Set up job	2026-12-10T13:01:19.9870184Z Getting action download info
+reach dev-cluster from the runner	Set up job	2026-12-10T13:01:20.7491634Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+reach dev-cluster from the runner	Set up job	2026-12-10T13:01:21.8924633Z Complete job name: reach dev-cluster from the runner
+reach dev-cluster from the runner	Checkout	﻿2026-12-10T13:01:22.2207622Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:22.2211573Z with:
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:22.2214693Z   repository: triplom/infrastructure-repo
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:22.2238810Z   token: ***
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:22.2246632Z   ssh-strict: true
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:22.2267934Z   ssh-user: git
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:22.2270014Z   persist-credentials: true
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:22.2271755Z   clean: true
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:22.2273120Z   sparse-checkout-cone-mode: true
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:22.2303817Z   fetch-depth: 1
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:22.2307537Z   fetch-tags: false
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:22.2309295Z   show-progress: true
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:22.2311210Z   lfs: false
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:22.2314447Z   submodules: false
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:22.2316059Z   set-safe-directory: true
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:22.2335689Z   allow-unsafe-pr-checkout: false
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:22.2339917Z ##[endgroup]
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:22.9807342Z Syncing repository: triplom/infrastructure-repo
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:22.9812178Z ##[group]Getting Git version info
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:22.9814269Z Working directory is '/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo'
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:22.9817497Z [command]/usr/bin/git version
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:22.9921740Z git version 2.48.1
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.0316398Z ##[endgroup]
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.0407015Z Temporarily overriding HOME='/srv/gh-runner/runner/_work/_temp/decec6dc-5ed7-40c2-bf8c-f1f0e71bb805' before making global git config changes
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.0448221Z Adding repository directory to the temporary git global config as a safe directory
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.0479466Z [command]/usr/bin/git config --global --add safe.directory /srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.0661699Z [command]/usr/bin/git config --local --get remote.origin.url
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.0730067Z https://github.com/triplom/infrastructure-repo
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.0838402Z ##[group]Removing previously created refs, to avoid conflicts
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.0852767Z [command]/usr/bin/git rev-parse --symbolic-full-name --verify --quiet HEAD
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.0856299Z refs/heads/evidence/runner-smoke-push
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.0862957Z [command]/usr/bin/git checkout --detach
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.1505601Z HEAD is now at a1bded5 test: ask the throw-away smoke for dev, qa and prod (qa and prod must refuse this branch)
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.1677355Z [command]/usr/bin/git branch --delete --force evidence/runner-smoke-push
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.1964619Z Deleted branch evidence/runner-smoke-push (was a1bded5).
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.2392230Z ##[endgroup]
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.2393675Z [command]/usr/bin/git submodule status
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.3618468Z ##[group]Cleaning the repository
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.3624557Z [command]/usr/bin/git clean -ffdx
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.3693571Z Removing .tools/
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.3701024Z [command]/usr/bin/git reset --hard HEAD
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.3870687Z HEAD is now at a1bded5 test: ask the throw-away smoke for dev, qa and prod (qa and prod must refuse this branch)
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.3924136Z ##[endgroup]
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.3932913Z ##[group]Disabling automatic garbage collection
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.3939676Z [command]/usr/bin/git config --local gc.auto 0
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.4071301Z ##[endgroup]
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.4094542Z ##[group]Setting up auth
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.4130840Z Removing SSH command configuration
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.4147477Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.4207870Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.4923482Z Removing HTTP extra header
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.4929197Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.4999887Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.5655848Z Removing includeIf entries pointing to credentials config files
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.5665090Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.5794449Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.6587834Z [command]/usr/bin/git config --file /srv/gh-runner/runner/_work/_temp/git-credentials-e6682c2f-f0e9-4701-b448-8d9daf5cd4c3.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.6674562Z [command]/usr/bin/git config --local includeIf.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git.path /srv/gh-runner/runner/_work/_temp/git-credentials-e6682c2f-f0e9-4701-b448-8d9daf5cd4c3.config
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.6881399Z [command]/usr/bin/git config --local includeIf.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path /srv/gh-runner/runner/_work/_temp/git-credentials-e6682c2f-f0e9-4701-b448-8d9daf5cd4c3.config
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.6890333Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-e6682c2f-f0e9-4701-b448-8d9daf5cd4c3.config
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.6955598Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-e6682c2f-f0e9-4701-b448-8d9daf5cd4c3.config
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.7042122Z ##[endgroup]
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.7044428Z ##[group]Fetching the repository
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:23.7047845Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +5f0abbaec2b367c03a0a5eb68166ae6ba5b6e16b:refs/remotes/origin/main
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:24.9198009Z From https://github.com/triplom/infrastructure-repo
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:24.9199482Z  * [new ref]         5f0abbaec2b367c03a0a5eb68166ae6ba5b6e16b -> origin/main
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:24.9271724Z [command]/usr/bin/git branch --list --remote origin/main
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:24.9317720Z   origin/main
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:24.9332681Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:24.9385142Z 5f0abbaec2b367c03a0a5eb68166ae6ba5b6e16b
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:24.9412315Z ##[endgroup]
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:24.9413249Z ##[group]Determining the checkout info
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:24.9415206Z ##[endgroup]
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:24.9415719Z [command]/usr/bin/git sparse-checkout disable
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:24.9534858Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:24.9615911Z ##[group]Checking out the ref
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:24.9621786Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:24.9854128Z Previous HEAD position was a1bded5 test: ask the throw-away smoke for dev, qa and prod (qa and prod must refuse this branch)
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:24.9924081Z Switched to a new branch 'main'
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:24.9928497Z branch 'main' set up to track 'origin/main'.
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:24.9940228Z ##[endgroup]
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:24.9993746Z [command]/usr/bin/git log -1 --format=%H
+reach dev-cluster from the runner	Checkout	2026-12-10T13:01:25.0046747Z 5f0abbaec2b367c03a0a5eb68166ae6ba5b6e16b
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	﻿2026-12-10T13:01:25.0674773Z ##[group]Run bash runner/tests/isolation.sh --in-service --kubeconfigs "dev"
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.0675752Z [36;1mbash runner/tests/isolation.sh --in-service --kubeconfigs "dev"[0m
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.0722568Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.0723060Z ##[endgroup]
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.0870800Z action,expected,observed,result
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.0922059Z ok   run as root: denied
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.0922610Z run as root,denied,denied,ok
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.0961946Z ok   member of the docker group: denied
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.0963042Z member of the docker group,denied,denied,ok
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.1001054Z ok   member of the sudo or adm group: denied
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.1001599Z member of the sudo or adm group,denied,denied,ok
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.1116916Z ok   sudo without a password: denied
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.1117812Z sudo without a password,denied,denied,ok
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.1677301Z ok   use the Docker socket (docker ps): denied
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.1679163Z use the Docker socket (docker ps),denied,denied,ok
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.1721486Z ok   open the Docker socket for reading: denied
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.1724446Z open the Docker socket for reading,denied,denied,ok
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.1837283Z ok   read any /home/*/.kube/config: denied
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.1838843Z read any /home/*/.kube/config,denied,denied,ok
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.1949139Z ok   read /root: denied
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.1951038Z read /root,denied,denied,ok
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.2065909Z ok   write /etc: denied
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.2068340Z write /etc,denied,denied,ok
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.2186275Z ok   write /usr/local: denied
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.2187771Z write /usr/local,denied,denied,ok
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.2250151Z write the base directory /srv/gh-runner,denied,denied,ok
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.2287249Z ok   write the base directory /srv/gh-runner: denied
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.2321990Z ok   write the published kubeconfig directory: denied
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.2322905Z write the published kubeconfig directory,denied,denied,ok
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.2487472Z ok   see any directory below /home: denied
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.2490487Z see any directory below /home,denied,denied,ok
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.2693118Z ok   write its own runner directory (the one thing it may write): allowed
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.2694637Z write its own runner directory (the one thing it may write),allowed,allowed,ok
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.2721117Z ok   read the published kubeconfig of dev-cluster: allowed
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.2732738Z read the published kubeconfig of dev-cluster,allowed,allowed,ok
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.2781041Z NO kubeconfig in the environment,denied,denied,ok
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.2799453Z ok   NO kubeconfig in the environment: denied
+reach dev-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:25.2800351Z == isolation test: 16 checks, 0 failed
+reach dev-cluster from the runner	Pinned kubectl	﻿2026-12-10T13:01:25.2899044Z ##[group]Run scripts/ci/install-tools.sh smoke
+reach dev-cluster from the runner	Pinned kubectl	2026-12-10T13:01:25.2900922Z [36;1mscripts/ci/install-tools.sh smoke[0m
+reach dev-cluster from the runner	Pinned kubectl	2026-12-10T13:01:25.2960644Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+reach dev-cluster from the runner	Pinned kubectl	2026-12-10T13:01:25.2961783Z ##[endgroup]
+reach dev-cluster from the runner	Pinned kubectl	2026-12-10T13:01:30.9644537Z installed kubectl 1.32.13 (sha256 verified)
+reach dev-cluster from the runner	Pinned kubectl	2026-12-10T13:01:32.8702974Z installed kind 0.27.0 (sha256 verified)
+reach dev-cluster from the runner	Pinned kubectl	2026-12-10T13:01:34.5500059Z installed kustomize 5.8.3 (sha256 verified)
+reach dev-cluster from the runner	Pinned kubectl	2026-12-10T13:01:34.5502148Z tools directory: /srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.tools/bin
+reach dev-cluster from the runner	List the nodes of the cluster with its own kubeconfig	﻿2026-12-10T13:01:34.5702298Z ##[group]Run set -euo pipefail
+reach dev-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:01:34.5702891Z [36;1mset -euo pipefail[0m
+reach dev-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:01:34.5703266Z [36;1mexport PATH="${PWD}/.tools/bin:${PATH}"[0m
+reach dev-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:01:34.5704008Z [36;1mkc="/srv/gh-runner/kubeconfig/${ENV_NAME}-cluster.kubeconfig"[0m
+reach dev-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:01:34.5704439Z [36;1mif [ ! -r "${kc}" ]; then[0m
+reach dev-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:01:34.5704911Z [36;1m  echo "FAIL ${kc} is not readable: the owner runs runner/publish-kubeconfigs.sh ${ENV_NAME}"[0m
+reach dev-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:01:34.5705646Z [36;1m  exit 1[0m
+reach dev-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:01:34.5705850Z [36;1mfi[0m
+reach dev-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:01:34.5706316Z [36;1mserver="$(kubectl --kubeconfig "${kc}" config view --minify -o jsonpath='{.clusters[0].cluster.server}')"[0m
+reach dev-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:01:34.5706828Z [36;1mcase "${server}" in[0m
+reach dev-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:01:34.5707361Z [36;1m  https://127.0.0.1:* | https://localhost:*) echo "ok   API server of ${ENV_NAME}-cluster is loopback" ;;[0m
+reach dev-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:01:34.5708011Z [36;1m  *) echo "FAIL API server '${server}' is not loopback"; exit 1 ;;[0m
+reach dev-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:01:34.5708629Z [36;1mesac[0m
+reach dev-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:01:34.5709057Z [36;1mkubectl --kubeconfig "${kc}" get nodes -o wide[0m
+reach dev-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:01:34.5709873Z [36;1mready="$(kubectl --kubeconfig "${kc}" get nodes --no-headers | awk '$2 == "Ready" {n++} END {print n + 0}')"[0m
+reach dev-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:01:34.5710858Z [36;1mtotal="$(kubectl --kubeconfig "${kc}" get nodes --no-headers | wc -l)"[0m
+reach dev-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:01:34.5711691Z [36;1mecho "NODES ${ENV_NAME}-cluster ready=${ready} total=${total}"[0m
+reach dev-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:01:34.5712369Z [36;1m[ "${ready}" = 3 ] && [ "${total}" = 3 ][0m
+reach dev-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:01:34.5741385Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+reach dev-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:01:34.5741827Z env:
+reach dev-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:01:34.5742034Z   ENV_NAME: dev
+reach dev-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:01:34.5742242Z ##[endgroup]
+reach dev-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:01:34.6535961Z ok   API server of dev-cluster is loopback
+reach dev-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:01:34.8196472Z NAME                        STATUS   ROLES           AGE     VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION                      CONTAINER-RUNTIME
+reach dev-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:01:34.8198485Z dev-cluster-control-plane   Ready    control-plane   3m26s   v1.32.2   172.18.0.4    <none>        Debian GNU/Linux 12 (bookworm)   6.18.33.2-microsoft-standard-WSL2   containerd://2.0.2
+reach dev-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:01:34.8200367Z dev-cluster-worker          Ready    <none>          3m15s   v1.32.2   172.18.0.3    <none>        Debian GNU/Linux 12 (bookworm)   6.18.33.2-microsoft-standard-WSL2   containerd://2.0.2
+reach dev-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:01:34.8215845Z dev-cluster-worker2         Ready    <none>          3m15s   v1.32.2   172.18.0.2    <none>        Debian GNU/Linux 12 (bookworm)   6.18.33.2-microsoft-standard-WSL2   containerd://2.0.2
+reach dev-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:01:35.0903799Z NODES dev-cluster ready=3 total=3
+reach dev-cluster from the runner	Post Checkout	﻿2026-12-10T13:01:35.1256539Z Post job cleanup.
+reach dev-cluster from the runner	Post Checkout	2026-12-10T13:01:35.6308511Z [command]/usr/bin/git version
+reach dev-cluster from the runner	Post Checkout	2026-12-10T13:01:35.6650496Z git version 2.48.1
+reach dev-cluster from the runner	Post Checkout	2026-12-10T13:01:35.6932378Z Temporarily overriding HOME='/srv/gh-runner/runner/_work/_temp/5bccb893-2dc5-4341-bb67-f060a3f1964c' before making global git config changes
+reach dev-cluster from the runner	Post Checkout	2026-12-10T13:01:35.6936078Z Adding repository directory to the temporary git global config as a safe directory
+reach dev-cluster from the runner	Post Checkout	2026-12-10T13:01:35.6950863Z [command]/usr/bin/git config --global --add safe.directory /srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo
+reach dev-cluster from the runner	Post Checkout	2026-12-10T13:01:35.7053085Z Removing SSH command configuration
+reach dev-cluster from the runner	Post Checkout	2026-12-10T13:01:35.7063009Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+reach dev-cluster from the runner	Post Checkout	2026-12-10T13:01:35.7177617Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+reach dev-cluster from the runner	Post Checkout	2026-12-10T13:01:35.7865612Z Removing HTTP extra header
+reach dev-cluster from the runner	Post Checkout	2026-12-10T13:01:35.7870277Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+reach dev-cluster from the runner	Post Checkout	2026-12-10T13:01:35.7936990Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+reach dev-cluster from the runner	Post Checkout	2026-12-10T13:01:35.8565711Z Removing includeIf entries pointing to credentials config files
+reach dev-cluster from the runner	Post Checkout	2026-12-10T13:01:35.8575293Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+reach dev-cluster from the runner	Post Checkout	2026-12-10T13:01:35.8666161Z includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git.path
+reach dev-cluster from the runner	Post Checkout	2026-12-10T13:01:35.8668434Z includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path
+reach dev-cluster from the runner	Post Checkout	2026-12-10T13:01:35.8669656Z includeif.gitdir:/github/workspace/.git.path
+reach dev-cluster from the runner	Post Checkout	2026-12-10T13:01:35.8670468Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+reach dev-cluster from the runner	Post Checkout	2026-12-10T13:01:35.8679652Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git.path
+reach dev-cluster from the runner	Post Checkout	2026-12-10T13:01:35.8735817Z /srv/gh-runner/runner/_work/_temp/git-credentials-e6682c2f-f0e9-4701-b448-8d9daf5cd4c3.config
+reach dev-cluster from the runner	Post Checkout	2026-12-10T13:01:35.8773625Z [command]/usr/bin/git config --local --unset includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git.path \/srv\/gh\-runner\/runner\/_work\/_temp\/git\-credentials\-e6682c2f\-f0e9\-4701\-b448\-8d9daf5cd4c3\.config
+reach dev-cluster from the runner	Post Checkout	2026-12-10T13:01:35.8863641Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path
+reach dev-cluster from the runner	Post Checkout	2026-12-10T13:01:35.8911036Z /srv/gh-runner/runner/_work/_temp/git-credentials-e6682c2f-f0e9-4701-b448-8d9daf5cd4c3.config
+reach dev-cluster from the runner	Post Checkout	2026-12-10T13:01:35.8947899Z [command]/usr/bin/git config --local --unset includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path \/srv\/gh\-runner\/runner\/_work\/_temp\/git\-credentials\-e6682c2f\-f0e9\-4701\-b448\-8d9daf5cd4c3\.config
+reach dev-cluster from the runner	Post Checkout	2026-12-10T13:01:35.9110250Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+reach dev-cluster from the runner	Post Checkout	2026-12-10T13:01:35.9205057Z /github/runner_temp/git-credentials-e6682c2f-f0e9-4701-b448-8d9daf5cd4c3.config
+reach dev-cluster from the runner	Post Checkout	2026-12-10T13:01:35.9225278Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-e6682c2f\-f0e9\-4701\-b448\-8d9daf5cd4c3\.config
+reach dev-cluster from the runner	Post Checkout	2026-12-10T13:01:35.9334675Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+reach dev-cluster from the runner	Post Checkout	2026-12-10T13:01:35.9409129Z /github/runner_temp/git-credentials-e6682c2f-f0e9-4701-b448-8d9daf5cd4c3.config
+reach dev-cluster from the runner	Post Checkout	2026-12-10T13:01:35.9425524Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-e6682c2f\-f0e9\-4701\-b448\-8d9daf5cd4c3\.config
+reach dev-cluster from the runner	Post Checkout	2026-12-10T13:01:35.9508160Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+reach dev-cluster from the runner	Post Checkout	2026-12-10T13:01:35.9859481Z Removing credentials config '/srv/gh-runner/runner/_work/_temp/git-credentials-e6682c2f-f0e9-4701-b448-8d9daf5cd4c3.config'
+reach dev-cluster from the runner	Complete job	﻿2026-12-10T13:01:36.0101616Z Cleaning up orphan processes
