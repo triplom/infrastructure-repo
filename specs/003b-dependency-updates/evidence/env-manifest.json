@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-09T16:45:51Z",
+  "generated_utc": "2026-12-09T17:16:30Z",
   "host": {
     "os": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
     "kernel": "6.18.33.2-microsoft-standard-WSL2",
@@ -38,8 +38,8 @@
   "node_image_id_local": "sha256:f226345927d7e348497136874b6d207e0b32cc52154ad8323129352923a3142f",
   "git": {
     "repository": "infrastructure-repo",
-    "commit": "c693cb108a60584f3fd29d89cc4fbc5298e7f1f1",
-    "branch": "003b-dependency-updates",
+    "commit": "37c22c4b583ee8c0263aa445223406db5455eb55",
+    "branch": "003b-dependabot-evidence",
     "tracked_files_modified": false
   },
   "rendering": {
@@ -47,8 +47,8 @@
   },
   "git_other_repository": {
     "repository": "infrastructure-repo-argocd",
-    "commit": "e3d92b64ad2bc5a0e1d1c4c7e102e54a5e655eaa",
-    "branch": "003b-dependency-updates",
+    "commit": "032fbac3a0d85d3c91af639787f502897048c8c5",
+    "branch": "003b-dependabot-evidence",
     "tracked_files_modified": false
   }
 }

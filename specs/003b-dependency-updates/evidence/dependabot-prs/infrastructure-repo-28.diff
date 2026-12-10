@@ -1,0 +1,107 @@
+diff --git a/.github/workflows/deploy-infrastructure.yaml b/.github/workflows/deploy-infrastructure.yaml
+index 5a41aa8..bf199f6 100644
+--- a/.github/workflows/deploy-infrastructure.yaml
++++ b/.github/workflows/deploy-infrastructure.yaml
+@@ -35,13 +35,13 @@ jobs:
+     runs-on: ubuntu-latest
+     steps:
+       - name: Checkout
+-        uses: actions/checkout@v4
++        uses: actions/checkout@v7
+ 
+       - name: Setup kubectl
+-        uses: azure/setup-kubectl@v3
++        uses: azure/setup-kubectl@v5
+ 
+       - name: Setup Kustomize
+-        uses: imranismail/setup-kustomize@v2
++        uses: imranismail/setup-kustomize@v3
+         with:
+           kustomize-version: '5.3.0'
+ 
+@@ -64,18 +64,18 @@ jobs:
+ 
+     steps:
+       - name: Checkout
+-        uses: actions/checkout@v4
++        uses: actions/checkout@v7
+ 
+       - name: Setup kubectl
+-        uses: azure/setup-kubectl@v3
++        uses: azure/setup-kubectl@v5
+ 
+       - name: Setup Kustomize
+-        uses: imranismail/setup-kustomize@v2
++        uses: imranismail/setup-kustomize@v3
+         with:
+           kustomize-version: '5.3.0'
+ 
+       - name: Setup Helm
+-        uses: azure/setup-helm@v3
++        uses: azure/setup-helm@v5
+         with:
+           version: 'v3.14.0'
+ 
+diff --git a/.github/workflows/deploy-monitoring.yaml b/.github/workflows/deploy-monitoring.yaml
+index ff6a331..46f0861 100644
+--- a/.github/workflows/deploy-monitoring.yaml
++++ b/.github/workflows/deploy-monitoring.yaml
+@@ -31,10 +31,10 @@ jobs:
+     runs-on: ubuntu-latest
+     steps:
+       - name: Checkout
+-        uses: actions/checkout@v4
++        uses: actions/checkout@v7
+ 
+       - name: Setup Kustomize
+-        uses: imranismail/setup-kustomize@v2
++        uses: imranismail/setup-kustomize@v3
+         with:
+           kustomize-version: '5.3.0'
+ 
+@@ -57,18 +57,18 @@ jobs:
+ 
+     steps:
+       - name: Checkout
+-        uses: actions/checkout@v4
++        uses: actions/checkout@v7
+ 
+       - name: Setup kubectl
+-        uses: azure/setup-kubectl@v3
++        uses: azure/setup-kubectl@v5
+ 
+       - name: Setup Kustomize
+-        uses: imranismail/setup-kustomize@v2
++        uses: imranismail/setup-kustomize@v3
+         with:
+           kustomize-version: '5.3.0'
+ 
+       - name: Setup Helm
+-        uses: azure/setup-helm@v3
++        uses: azure/setup-helm@v5
+         with:
+           version: 'v3.14.0'
+ 
+diff --git a/.github/workflows/promote-apps.yaml b/.github/workflows/promote-apps.yaml
+index b87d1e8..14ee3aa 100644
+--- a/.github/workflows/promote-apps.yaml
++++ b/.github/workflows/promote-apps.yaml
+@@ -53,15 +53,15 @@ jobs:
+ 
+     steps:
+       - name: Checkout
+-        uses: actions/checkout@v4
++        uses: actions/checkout@v7
+         with:
+           token: ${{ secrets.PAT || secrets.GITHUB_TOKEN }}
+ 
+       - name: Setup kubectl
+-        uses: azure/setup-kubectl@v3
++        uses: azure/setup-kubectl@v5
+ 
+       - name: Setup Kustomize
+-        uses: imranismail/setup-kustomize@v2
++        uses: imranismail/setup-kustomize@v3
+         with:
+           kustomize-version: '5.3.0'
+ 

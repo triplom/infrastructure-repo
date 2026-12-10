@@ -1,0 +1,73 @@
+[
+  {
+    "repo": "triplom/infrastructure-repo",
+    "number": 28,
+    "title": "ci(deps): bump the github-actions group with 4 updates",
+    "state": "OPEN",
+    "created_at": "2026-12-09T17:04:53Z",
+    "merged_at": null,
+    "branch": "dependabot/github_actions/github-actions-ec9f4ef640",
+    "head": "9cea13405a2ad10ec5e910d0bf02e9d8f36284a0",
+    "url": "https://github.com/triplom/infrastructure-repo/pull/28",
+    "labels": [
+      "deps"
+    ],
+    "files": [
+      {
+        "path": ".github/workflows/deploy-infrastructure.yaml",
+        "additions": 7,
+        "deletions": 7
+      },
+      {
+        "path": ".github/workflows/deploy-monitoring.yaml",
+        "additions": 6,
+        "deletions": 6
+      },
+      {
+        "path": ".github/workflows/promote-apps.yaml",
+        "additions": 3,
+        "deletions": 3
+      }
+    ],
+    "checks": "4 of 4 passed",
+    "quality_gates_run": "48357156114"
+  },
+  {
+    "repo": "triplom/infrastructure-repo-argocd",
+    "number": 42,
+    "title": "ci(deps): bump the github-actions group with 4 updates",
+    "state": "OPEN",
+    "created_at": "2026-12-09T17:05:07Z",
+    "merged_at": null,
+    "branch": "dependabot/github_actions/github-actions-ec9f4ef640",
+    "head": "9dd67074e7ed61b432532bb2e39f84b04ab5d6f3",
+    "url": "https://github.com/triplom/infrastructure-repo-argocd/pull/42",
+    "labels": [
+      "deps"
+    ],
+    "files": [
+      {
+        "path": ".github/workflows/deploy-argocd.yaml",
+        "additions": 4,
+        "deletions": 4
+      },
+      {
+        "path": ".github/workflows/deploy-infrastructure.yaml",
+        "additions": 7,
+        "deletions": 7
+      },
+      {
+        "path": ".github/workflows/deploy-monitoring.yaml",
+        "additions": 5,
+        "deletions": 5
+      },
+      {
+        "path": ".github/workflows/promote-apps.yaml",
+        "additions": 1,
+        "deletions": 1
+      }
+    ],
+    "checks": "4 of 4 passed",
+    "quality_gates_run": "48357211492"
+  }
+]

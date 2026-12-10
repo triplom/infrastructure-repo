@@ -97,10 +97,17 @@ def main(d):
             table(["Repository", "Setting", f"Before ({(before or {}).get('captured_at', 'n/a')})", f"After ({after['captured_at']})"], rows),
             "`repo-settings-before.json`, `repo-settings.json` (`scripts/evidence/repo_settings.sh`)")
 
+    runs = read_json(d / "dependabot-runs.json")
+    if runs:
+        add("Dependabot update runs after the configuration reached `main` (version updates; the security-update runs for the removed legacy apps are not listed).",
+            table(["Repository", "Run", "Conclusion", "Started (UTC)"], [[f"`{r['repo']}`", r["name"], r["conclusion"], r["created_at"]] for r in runs]),
+            "`dependabot-runs.json` (`scripts/evidence/collect_dependabot_prs.py`)")
+
     prs = read_json(d / "dependabot-prs.json")
     if prs:
         add("Pull requests opened by Dependabot after the configuration reached `main`, and the CI result on each.",
-            table(["Repository", "PR", "Title", "Opened (UTC)", "CI checks"], [[f"`{p['repo']}`", f"#{p['number']}", p["title"], p["created_at"], p["checks"]] for p in prs]),
+            table(["Repository", "PR", "Title", "Files", "Opened (UTC)", "CI checks"],
+                  [[f"`{p['repo']}`", f"#{p['number']}", p["title"], len(p["files"]), p["created_at"], p["checks"]] for p in prs]),
             "`dependabot-prs.json` (`gh pr list`, `gh pr checks`)")
 
     (d / "tables.md").write_text("\n".join(parts) + "\n")

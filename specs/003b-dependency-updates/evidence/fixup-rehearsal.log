@@ -1,7 +1,7 @@
 ok   before the update, docs/versions.md is current
 update: src/app1/Dockerfile base digest 168d3a5d10f2... -> 000000000000... (what Dependabot does)
---- /tmp/tmp.4NBSSGbJ2b/docs/versions.md	2026-12-09 16:45:54.879035240 +0000
-+++ /dev/fd/63	2026-12-09 16:45:54.915818105 +0000
+--- /tmp/tmp.YFUmHyVCOy/docs/versions.md	2026-12-09 17:16:34.021344380 +0000
++++ /dev/fd/63	2026-12-09 17:16:34.061297897 +0000
 @@ -40,7 +40,7 @@
  
  | Image | Base image | Dependencies |
