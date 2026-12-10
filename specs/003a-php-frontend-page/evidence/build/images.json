@@ -1,0 +1,46 @@
+[
+  {
+    "name": "app1",
+    "ref": "ghcr.io/triplom/app1:sha-9d2ac38",
+    "tag": "sha-9d2ac38",
+    "state": "rebuilt-local",
+    "digest": "",
+    "build_seconds": 6,
+    "published": false,
+    "note": "",
+    "revision": "cc537a320e4b1ed6e5fc7a0571101df706c32e78"
+  },
+  {
+    "name": "app2",
+    "ref": "ghcr.io/triplom/app2:sha-2b010fa",
+    "tag": "sha-2b010fa",
+    "state": "rebuilt-local",
+    "digest": "",
+    "build_seconds": 5,
+    "published": false,
+    "note": "",
+    "revision": "cc537a320e4b1ed6e5fc7a0571101df706c32e78"
+  },
+  {
+    "name": "php-web-app-fpm",
+    "ref": "ghcr.io/triplom/php-web-app-fpm:sha-74e7a95",
+    "tag": "sha-74e7a95",
+    "state": "rebuilt-local",
+    "digest": "",
+    "build_seconds": 2,
+    "published": false,
+    "note": "",
+    "revision": "cc537a320e4b1ed6e5fc7a0571101df706c32e78"
+  },
+  {
+    "name": "php-web-app-nginx",
+    "ref": "ghcr.io/triplom/php-web-app-nginx:sha-97e3d6d",
+    "tag": "sha-97e3d6d",
+    "state": "rebuilt-local",
+    "digest": "",
+    "build_seconds": 1,
+    "published": false,
+    "note": "",
+    "revision": "cc537a320e4b1ed6e5fc7a0571101df706c32e78"
+  }
+]

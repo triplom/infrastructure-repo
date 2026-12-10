@@ -1,0 +1,16 @@
+SMOKE app1 start ok port 32815
+SMOKE app1 GET / ok 200
+SMOKE app1 GET /health ok 200
+SMOKE app1 GET /metrics ok 200
+SMOKE app1 non-root ok uid=10001
+SMOKE app2 start ok port 32816
+SMOKE app2 GET / ok 200
+SMOKE app2 GET /health ok 200
+SMOKE app2 GET /metrics ok 200
+SMOKE app2 non-root ok uid=10001
+SMOKE php-web-app start ok port 32817
+SMOKE php-web-app GET /healthz ok 200
+SMOKE php-web-app GET /health (nginx -> php-fpm) ok 200
+SMOKE php-web-app GET / (nginx -> php-fpm) ok 200
+SMOKE php-web-app-fpm non-root ok uid=10001
+SMOKE php-web-app-nginx non-root ok uid=101

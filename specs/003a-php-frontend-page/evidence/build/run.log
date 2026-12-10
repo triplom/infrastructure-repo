@@ -1,0 +1,37 @@
+PLAN app1 sha-9d2ac38 build (--rebuild-local)
+PLAN app2 sha-2b010fa build (--rebuild-local)
+PLAN php-web-app-fpm sha-74e7a95 build (--rebuild-local)
+PLAN php-web-app-nginx sha-97e3d6d build (--rebuild-local)
+BUILD app1 sha-9d2ac38
+BUILT app1 sha-9d2ac38 6s
+BUILD app2 sha-2b010fa
+BUILT app2 sha-2b010fa 5s
+BUILD php-web-app-fpm sha-74e7a95
+BUILT php-web-app-fpm sha-74e7a95 2s
+BUILD php-web-app-nginx sha-97e3d6d
+BUILT php-web-app-nginx sha-97e3d6d 1s
+SMOKE app1 start ok port 32865
+SMOKE app1 GET / ok 200
+SMOKE app1 GET /health ok 200
+SMOKE app1 GET /metrics ok 200
+SMOKE app1 non-root ok uid=10001
+SMOKE app2 start ok port 32866
+SMOKE app2 GET / ok 200
+SMOKE app2 GET /health ok 200
+SMOKE app2 GET /metrics ok 200
+SMOKE app2 non-root ok uid=10001
+SMOKE php-web-app start ok port 32867
+SMOKE php-web-app GET /healthz ok 200
+SMOKE php-web-app GET /health (nginx -> php-fpm) ok 200
+SMOKE php-web-app GET / (HTML page shows name, version sha-74e7a95, environment) ok 200 text/html
+SMOKE php-web-app GET / refreshes itself every 5 s ok 200
+SMOKE php-web-app GET / needs no script and no external file ok 200
+SMOKE php-web-app GET / escapes HTML in every value ok checked
+SMOKE php-web-app GET /api/info (JSON) ok 200
+SMOKE php-web-app GET /no-such-page is 404 ok 404
+SMOKE php-web-app-fpm non-root ok uid=10001
+SMOKE php-web-app-nginx non-root ok uid=101
+IMAGE app1 sha-9d2ac38 rebuilt-local -
+IMAGE app2 sha-2b010fa rebuilt-local -
+IMAGE php-web-app-fpm sha-74e7a95 rebuilt-local -
+IMAGE php-web-app-nginx sha-97e3d6d rebuilt-local -

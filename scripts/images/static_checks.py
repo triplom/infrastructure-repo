@@ -215,6 +215,35 @@ def check_tag_script(root, res):
                   f"{name}: image-tag.sh prints {r.stdout.strip()}", f"{name}: image-tag.sh failed or differs from the tree hash (rc={r.returncode}, out={r.stdout.strip()!r}, want={want})")
 
 
+def visible_to_git(root, rel):
+    """True when git would see the file (tracked, or untracked and not ignored). Always True outside a git work tree."""
+    if not os.path.isdir(os.path.join(root, ".git")):
+        return True
+    r = subprocess.run(["git", "-C", root, "ls-files", "--cached", "--others", "--exclude-standard", "--", rel], capture_output=True, text=True)
+    return r.returncode == 0 and r.stdout.strip() == rel
+
+
+def check_evidence_tracked(root, res):
+    """Every file named by a specs/*/evidence/SHA256SUMS must exist and be visible to git (a .gitignore rule once hid evidence/build/)."""
+    sums = sorted(glob.glob(os.path.join(root, "specs", "*", "evidence", "SHA256SUMS")))
+    bad = []
+    n = 0
+    for s in sums:
+        base = os.path.dirname(s)
+        for line in open(s, encoding="utf-8"):
+            parts = line.rstrip("\n").split(None, 1)
+            if len(parts) != 2:
+                continue
+            name = parts[1][1:] if parts[1].startswith("*") else parts[1]
+            name = name[2:] if name.startswith("./") else name
+            rel = os.path.relpath(os.path.join(base, name), root)
+            n += 1
+            if not os.path.exists(os.path.join(root, rel)) or not visible_to_git(root, rel):
+                bad.append(rel)
+    res.check(not bad, f"evidence: all {n} files named by the SHA256SUMS of the specs exist and are visible to git",
+              f"evidence: {len(bad)} file(s) named by a SHA256SUMS are missing or hidden by .gitignore (a fresh checkout cannot verify them): {bad[:3]}")
+
+
 DEPENDABOT = ".github/dependabot.yml"
 MIN_COOLDOWN_DAYS = 7
 
@@ -290,6 +319,7 @@ def run_checks(root):
     check_workflows(root, res)
     check_tag_script(root, res)
     check_dependabot(root, res)
+    check_evidence_tracked(root, res)
     return res
 
 
@@ -347,6 +377,11 @@ def self_test():
             ("dependabot without schedule", sub(DEPENDABOT, r"^(\s+)schedule:\n\s+interval: \"?weekly\"?\n(\s+day: \"?monday\"?\n)?", "")),
             ("dependabot without label", sub(DEPENDABOT, r"labels: \[\"?deps\"?\]", "labels: []")),
             ("dependabot cooldown too short", sub(DEPENDABOT, r"default-days: \d+", "default-days: 1")),
+            ("evidence file hidden by .gitignore", lambda r: (open(os.path.join(r, ".gitignore"), "w").write("build/\n"), os.makedirs(os.path.join(r, "specs/999-x/evidence/build")),
+                                                              open(os.path.join(r, "specs/999-x/evidence/build/x.json"), "w").write("{}\n"),
+                                                              open(os.path.join(r, "specs/999-x/evidence/SHA256SUMS"), "w").write("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./build/x.json\n"))),
+            ("evidence file missing", lambda r: (os.makedirs(os.path.join(r, "specs/999-x/evidence")),
+                                                 open(os.path.join(r, "specs/999-x/evidence/SHA256SUMS"), "w").write("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./gone.json\n"))),
             ("dependabot without commit prefix", sub(DEPENDABOT, r"prefix: \"?[a-z]+\(deps\)\"?", "prefix: \"\"")),
         ]
         for name, fn in muts:
