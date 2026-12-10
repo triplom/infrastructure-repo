@@ -187,6 +187,12 @@ class Ctx:
     def chart_dirs(self):
         return sorted({str(pathlib.PurePosixPath(f).parent) for f in self.files if pathlib.PurePosixPath(f).name == "Chart.yaml"})
 
+    def chart_variants(self, chart_dir: str) -> list:
+        """Value files a chart is checked with: its ci/*-values.yaml (the Helm chart-testing convention), or [None] (the chart's own defaults)."""
+        prefix = "" if chart_dir == "." else chart_dir + "/"
+        found = sorted(f for f in self.files if re.fullmatch(re.escape(prefix) + r"ci/[^/]*-values\.ya?ml", f))
+        return found or [None]
+
     def render(self) -> dict:
         """target -> (ok, text). Kustomize overlays and Helm charts rendered once and shared by gates."""
         if self._rendered is None:
@@ -195,8 +201,8 @@ class Ctx:
                 rc, text = run(["kustomize", "build", d], self.root)
                 out[("kustomize", d)] = (rc == 0, text)
             for d in self.chart_dirs():
-                rc, text = run(["helm", "template", "qg", d], self.root)
-                out[("helm", d)] = (rc == 0, text)
+                runs = [run(["helm", "template", "qg", d] + (["-f", v] if v else []), self.root) for v in self.chart_variants(d)]
+                out[("helm", d)] = (all(rc == 0 for rc, _ in runs), "\n---\n".join(text for _, text in runs))
             self._rendered = out
         return self._rendered
 
@@ -279,8 +285,9 @@ def gate_kubeconform(ctx):
 def gate_helm(ctx):
     res = []
     for d in ctx.chart_dirs():
-        rc, out = run(["helm", "lint", d], ctx.root)
-        res.append(Result("helm", d, "lint", rc == 0, out[-800:]))
+        for v in ctx.chart_variants(d):
+            rc, out = run(["helm", "lint", d] + (["-f", v] if v else []), ctx.root)
+            res.append(Result("helm", d, "lint" if v is None else f"lint[{pathlib.PurePosixPath(v).name}]", rc == 0, out[-800:]))
         ok, text = ctx.render()[("helm", d)]
         res.append(Result("helm", d, "template", ok, "" if ok else text[-800:]))
     return res
@@ -456,6 +463,8 @@ def self_test(versions) -> int:
     for g in ("shellcheck", "actionlint", "yamllint", "kustomize", "kubeconform", "helm"):
         check(any(r.gate == g for r in good), f"{g} has at least one good target")
     check(len([r for r in good if r.gate == "constitution-lint"]) >= len(LINT_RULES), "constitution-lint evaluated every rule on good files")
+    check(any(r.gate == "helm" and r.target == "charts/required-values" and r.rule == "lint[default-values.yaml]" and r.ok for r in good),
+          "a chart with required values is linted and rendered with its ci/*-values.yaml")
 
     print("[3] every gate fails on its bad fixture")
     bad = run_gates(fx / "bad", tool_gates, versions)
@@ -463,6 +472,7 @@ def self_test(versions) -> int:
     expected = {
         ("shellcheck", "scripts/bad.sh", "-"), ("actionlint", ".github/workflows/bad-workflow.yaml", "-"), ("yamllint", "broken.yaml", "-"),
         ("kustomize", "kustomize/missing-resource", "-"), ("kubeconform", "kustomize/bad-schema", "-"), ("helm", "charts/bad-chart", "lint"),
+        ("helm", "charts/required-no-ci", "lint"),
         ("constitution-lint", ".github/workflows/bad-masked.yaml", "IV-masked-failure"),
         ("constitution-lint", ".github/workflows/bad-simulation.yaml", "IV-simulation"),
         ("constitution-lint", "manifests/mutable.yaml", "I-mutable-reference"),
