@@ -39,11 +39,20 @@ Every `kubectl wait`/`rollout status`/`argocd app wait` has an explicit timeout 
 fails the job. Shell scripts use `set -euo pipefail` and pass `shellcheck`.
 
 ### V. Least Privilege, No Secrets in Git
-Credentials never enter Git (enforced by gitleaks). Kubeconfigs are stored per environment in GitHub
-Environments; production requires a reviewer. PATs are fine-grained and repository-scoped. ArgoCD
-AppProjects list explicit source repos, destinations and resource kinds (no `'*'`). Workflow
-`permissions:` are declared and minimal. Grafana/ArgoCD admin credentials are generated per
+Credentials never enter Git (enforced by gitleaks). The kubeconfigs of the throw-away KIND clusters are
+files readable only by the dedicated user of the self-hosted runner (`/srv/gh-runner/kubeconfig`, published
+by the cluster owner after each cluster creation): not GitHub secrets, because KIND certificates change at
+every re-creation and the clusters listen on loopback only. GitHub Environments carry the approval gate
+(production requires a reviewer; qa and production deploy from `main` only) and no credential. A
+self-hosted runner MUST run as a dedicated user without sudo, without Docker group membership and without
+access to any other user's home; be registered to one repository; never execute pull-request workflows;
+and be installed and removed by scripts. A job on a hosted runner never uses a kubeconfig. PATs are
+fine-grained and repository-scoped. The default workflow token is read-only and workflows may not approve
+pull requests. ArgoCD AppProjects list explicit source repos, destinations and resource kinds (no `'*'`).
+Workflow `permissions:` are declared and minimal. Grafana/ArgoCD admin credentials are generated per
 install, not committed.
+*Rationale:* on 2026-12-09 a runner was found under the owner's own account (Docker group, real AKS
+kubeconfig in reach) registered to a public repository, with its credentials inside the repository tree.
 
 ### VI. Verifiable by Automated Gates
 A spec is complete only when its acceptance checks pass. Mandatory gates in CI: `actionlint`,
@@ -111,4 +120,4 @@ This constitution supersedes other practices in this repository. Amendments requ
 an explanation of the evidence that motivated them, and the owner's approval. Pull requests MUST
 state which principles they touch. Complexity and deviations MUST be justified in `plan.md`.
 
-**Version**: 1.2.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-09
+**Version**: 1.3.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-10

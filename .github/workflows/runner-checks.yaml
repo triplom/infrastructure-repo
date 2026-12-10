@@ -1,8 +1,9 @@
 name: Runner checks
 
-# Spec 004 (push scenario only). Static checks of the runner and credential model with the proof that each rule fails on a deliberate
-# drift, and the container test of the setup, publish and teardown logic (a throw-away Ubuntu container with a fake runner tarball:
-# no user, no service and no registration on the CI host). Needs no secret and no kubeconfig.
+# Spec 004 (push scenario only). Static checks of the runner and credential model, with the proof that each
+# rule fails on a deliberate drift, and the container test of the setup, publish and teardown logic (a
+# throw-away Ubuntu container with a fake runner tarball: no user, no service and no registration on the CI
+# host). Needs no secret and no kubeconfig.
 on:
   pull_request:
     paths:
