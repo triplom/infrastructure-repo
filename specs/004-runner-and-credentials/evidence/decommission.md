@@ -5,7 +5,7 @@ A record of what was found, what was done and what was **not** done, with the fa
 ## What was found (2026-12-09, read-only)
 | Fact | How it was read |
 |---|---|
-| A systemd service `actions.runner.triplom-infrastructure-repo.dinmCND1464VLV.service` was `active (running)` | `systemctl show <unit> -p ActiveState -p SubState -p User -p WorkingDirectory` |
+| A systemd service `actions.runner.triplom-infrastructure-repo.<host>.service` was `active (running)` | `systemctl show <unit> -p ActiveState -p SubState -p User -p WorkingDirectory` |
 | It ran under **the owner's own account** (`User=` the interactive user), working directory **inside the repository tree** (`<repo>/actions-runner`) | same |
 | That account is a member of the `docker` and `sudo` groups and `sudo -n true` succeeds without a password | `id`, `sudo -n true` |
 | The runner was registered to the **public** repository `triplom/infrastructure-repo`, online, labels `self-hosted, Linux, X64, kind-infra` | `gh api repos/triplom/infrastructure-repo/actions/runners` |
