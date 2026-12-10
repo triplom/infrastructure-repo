@@ -110,6 +110,16 @@ def main(d):
     if runs:
         add("Workflow runs collected as evidence (smoke test on the runner and the hosted negative job, and CI runs).", table(["Run", "Event", "Conclusion", "Commit", "Jobs"], runs), "`ci/*/run.json`")
 
+    appr = d / "ci/smoke-main-approval/approvals.json"
+    pend = d / "ci/smoke-main-approval/pending-prod.json"
+    if appr.exists() and pend.exists():
+        pending = json.loads(pend.read_text())
+        approvals = json.loads(appr.read_text())
+        rows = [[p["environment"]["name"], "waiting for review", ", ".join(r["reviewer"].get("login", "?") for r in p.get("reviewers", [])), str(p.get("current_user_can_approve"))] for p in pending]
+        rows += [[", ".join(e["name"] for e in a["environments"]), a["state"], a["user"]["login"], "-"] for a in approvals]
+        add("The production gate in the smoke run from main: the pending deployment before the approval (required reviewer, who may approve) and the approval record afterwards.",
+            table(["Environment", "State", "Reviewer / approver", "Current user may approve"], rows), "`ci/smoke-main-approval/pending-prod.json`, `approvals.json`")
+
     pol = []
     for f in sorted(d.glob("ci/*/annotations-*.json")):
         env = f.stem.split("-", 1)[1]

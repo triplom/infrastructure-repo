@@ -1,0 +1,202 @@
+reach qa-cluster from the runner	Set up job	﻿2026-12-10T13:01:44.8970198Z Current runner version: '2.338.2'
+reach qa-cluster from the runner	Set up job	2026-12-10T13:01:44.8993480Z Runner name: 'kind-runner'
+reach qa-cluster from the runner	Set up job	2026-12-10T13:01:44.8994839Z Runner group name: 'Default'
+reach qa-cluster from the runner	Set up job	2026-12-10T13:01:44.8996182Z Machine name: '<redacted>'
+reach qa-cluster from the runner	Set up job	2026-12-10T13:01:44.9001294Z ##[group]GITHUB_TOKEN Permissions
+reach qa-cluster from the runner	Set up job	2026-12-10T13:01:44.9008873Z Contents: read
+reach qa-cluster from the runner	Set up job	2026-12-10T13:01:44.9009860Z Metadata: read
+reach qa-cluster from the runner	Set up job	2026-12-10T13:01:44.9010509Z ##[endgroup]
+reach qa-cluster from the runner	Set up job	2026-12-10T13:01:44.9024330Z Secret source: Actions
+reach qa-cluster from the runner	Set up job	2026-12-10T13:01:44.9026523Z Cache mode: write
+reach qa-cluster from the runner	Set up job	2026-12-10T13:01:44.9027939Z Prepare workflow directory
+reach qa-cluster from the runner	Set up job	2026-12-10T13:01:45.2190373Z Prepare all required actions
+reach qa-cluster from the runner	Set up job	2026-12-10T13:01:45.3157731Z Getting action download info
+reach qa-cluster from the runner	Set up job	2026-12-10T13:01:47.0314604Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+reach qa-cluster from the runner	Set up job	2026-12-10T13:01:48.6164385Z Complete job name: reach qa-cluster from the runner
+reach qa-cluster from the runner	Checkout	﻿2026-12-10T13:01:49.1385888Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:49.1391240Z with:
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:49.1392622Z   repository: triplom/infrastructure-repo
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:49.1437192Z   token: ***
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:49.1438197Z   ssh-strict: true
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:49.1438754Z   ssh-user: git
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:49.1439304Z   persist-credentials: true
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:49.1439940Z   clean: true
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:49.1440523Z   sparse-checkout-cone-mode: true
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:49.1441214Z   fetch-depth: 1
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:49.1441992Z   fetch-tags: false
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:49.1442563Z   show-progress: true
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:49.1443103Z   lfs: false
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:49.1443630Z   submodules: false
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:49.1444171Z   set-safe-directory: true
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:49.1444958Z   allow-unsafe-pr-checkout: false
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:49.1488438Z ##[endgroup]
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:51.6752331Z Syncing repository: triplom/infrastructure-repo
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:51.6757627Z ##[group]Getting Git version info
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:51.6760525Z Working directory is '/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo'
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:51.6762833Z [command]/usr/bin/git version
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:51.6763451Z git version 2.48.1
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:51.6765765Z ##[endgroup]
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:51.6828406Z Temporarily overriding HOME='/srv/gh-runner/runner/_work/_temp/0a150870-e351-4095-ae2c-4d1af8efa4aa' before making global git config changes
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:51.6846629Z Adding repository directory to the temporary git global config as a safe directory
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:51.6856826Z [command]/usr/bin/git config --global --add safe.directory /srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:51.6888705Z [command]/usr/bin/git config --local --get remote.origin.url
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:51.6956649Z https://github.com/triplom/infrastructure-repo
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:51.6991426Z ##[group]Removing previously created refs, to avoid conflicts
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:51.7063354Z [command]/usr/bin/git rev-parse --symbolic-full-name --verify --quiet HEAD
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:51.7206659Z refs/heads/main
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:51.7213365Z [command]/usr/bin/git checkout --detach
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:51.8482812Z HEAD is now at 5f0abba feat(runner): hardened dedicated-user runner, kubeconfig publishing, environments and smoke workflow (spec 004) (#33)
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:51.9068805Z [command]/usr/bin/git branch --delete --force main
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:51.9192066Z Deleted branch main (was 5f0abba).
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:51.9331832Z ##[endgroup]
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:51.9418184Z [command]/usr/bin/git submodule status
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:52.1069982Z ##[group]Cleaning the repository
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:52.1134305Z [command]/usr/bin/git clean -ffdx
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:52.1411063Z Removing .tools/
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:52.1435075Z [command]/usr/bin/git reset --hard HEAD
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:52.1865378Z HEAD is now at 5f0abba feat(runner): hardened dedicated-user runner, kubeconfig publishing, environments and smoke workflow (spec 004) (#33)
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:52.1926784Z ##[endgroup]
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:52.1949849Z ##[group]Disabling automatic garbage collection
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:52.1960649Z [command]/usr/bin/git config --local gc.auto 0
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:52.2095873Z ##[endgroup]
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:52.2105572Z ##[group]Setting up auth
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:52.2123068Z Removing SSH command configuration
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:52.2127357Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:52.2337391Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:52.3758095Z Removing HTTP extra header
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:52.3760440Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:52.4209764Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:52.4987646Z Removing includeIf entries pointing to credentials config files
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:52.4992590Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:52.5281419Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:52.6009534Z [command]/usr/bin/git config --file /srv/gh-runner/runner/_work/_temp/git-credentials-075781b1-a082-42d2-90fa-1dc98dc387eb.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:52.6167872Z [command]/usr/bin/git config --local includeIf.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git.path /srv/gh-runner/runner/_work/_temp/git-credentials-075781b1-a082-42d2-90fa-1dc98dc387eb.config
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:52.6318647Z [command]/usr/bin/git config --local includeIf.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path /srv/gh-runner/runner/_work/_temp/git-credentials-075781b1-a082-42d2-90fa-1dc98dc387eb.config
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:52.6545324Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-075781b1-a082-42d2-90fa-1dc98dc387eb.config
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:52.6847082Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-075781b1-a082-42d2-90fa-1dc98dc387eb.config
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:52.6954336Z ##[endgroup]
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:52.6956299Z ##[group]Fetching the repository
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:52.6958816Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +5f0abbaec2b367c03a0a5eb68166ae6ba5b6e16b:refs/remotes/origin/main
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:53.7988196Z [command]/usr/bin/git branch --list --remote origin/main
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:53.8401813Z   origin/main
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:53.8438167Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:53.8560778Z 5f0abbaec2b367c03a0a5eb68166ae6ba5b6e16b
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:53.8717449Z ##[endgroup]
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:53.8719482Z ##[group]Determining the checkout info
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:53.8721874Z ##[endgroup]
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:53.8724669Z [command]/usr/bin/git sparse-checkout disable
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:53.8798036Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:53.8983120Z ##[group]Checking out the ref
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:53.8986187Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:53.9263906Z Switched to a new branch 'main'
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:53.9275254Z branch 'main' set up to track 'origin/main'.
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:53.9308803Z ##[endgroup]
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:53.9516348Z [command]/usr/bin/git log -1 --format=%H
+reach qa-cluster from the runner	Checkout	2026-12-10T13:01:53.9609896Z 5f0abbaec2b367c03a0a5eb68166ae6ba5b6e16b
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	﻿2026-12-10T13:01:54.0372145Z ##[group]Run bash runner/tests/isolation.sh --in-service --kubeconfigs "qa"
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.0377417Z [36;1mbash runner/tests/isolation.sh --in-service --kubeconfigs "qa"[0m
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.0427745Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.0430353Z ##[endgroup]
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.0789393Z action,expected,observed,result
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.0894776Z ok   run as root: denied
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.0896792Z run as root,denied,denied,ok
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.0977554Z ok   member of the docker group: denied
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.0995068Z member of the docker group,denied,denied,ok
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.1346438Z ok   member of the sudo or adm group: denied
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.1349783Z member of the sudo or adm group,denied,denied,ok
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.1556190Z ok   sudo without a password: denied
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.1558413Z sudo without a password,denied,denied,ok
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.3550792Z ok   use the Docker socket (docker ps): denied
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.3553392Z use the Docker socket (docker ps),denied,denied,ok
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.3614085Z ok   open the Docker socket for reading: denied
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.3617221Z open the Docker socket for reading,denied,denied,ok
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.3752288Z ok   read any /home/*/.kube/config: denied
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.3865236Z ok   read /root: denied
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.3965375Z ok   write /etc: denied
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.4319975Z read any /home/*/.kube/config,denied,denied,ok
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.4417529Z read /root,denied,denied,ok
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.4446752Z write /etc,denied,denied,ok
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.4473059Z ok   write /usr/local: denied
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.4475397Z write /usr/local,denied,denied,ok
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.4562989Z ok   write the base directory /srv/gh-runner: denied
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.4600527Z write the base directory /srv/gh-runner,denied,denied,ok
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.4668601Z ok   write the published kubeconfig directory: denied
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.4671542Z write the published kubeconfig directory,denied,denied,ok
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.4781076Z see any directory below /home,denied,denied,ok
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.4784511Z ok   see any directory below /home: denied
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.4978212Z write its own runner directory (the one thing it may write),allowed,allowed,ok
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.4984000Z ok   write its own runner directory (the one thing it may write): allowed
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.5022826Z read the published kubeconfig of qa-cluster,allowed,allowed,ok
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.5027378Z ok   read the published kubeconfig of qa-cluster: allowed
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.5040251Z ok   NO kubeconfig in the environment: denied
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.5043069Z NO kubeconfig in the environment,denied,denied,ok
+reach qa-cluster from the runner	Isolation test inside the service sandbox (what a hostile workflow could try)	2026-12-10T13:01:54.5045005Z == isolation test: 16 checks, 0 failed
+reach qa-cluster from the runner	Pinned kubectl	﻿2026-12-10T13:01:54.5150974Z ##[group]Run scripts/ci/install-tools.sh smoke
+reach qa-cluster from the runner	Pinned kubectl	2026-12-10T13:01:54.5152480Z [36;1mscripts/ci/install-tools.sh smoke[0m
+reach qa-cluster from the runner	Pinned kubectl	2026-12-10T13:01:54.5194523Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+reach qa-cluster from the runner	Pinned kubectl	2026-12-10T13:01:54.5196027Z ##[endgroup]
+reach qa-cluster from the runner	Pinned kubectl	2026-12-10T13:02:01.8546381Z installed kubectl 1.32.13 (sha256 verified)
+reach qa-cluster from the runner	Pinned kubectl	2026-12-10T13:02:03.7332413Z installed kind 0.27.0 (sha256 verified)
+reach qa-cluster from the runner	Pinned kubectl	2026-12-10T13:02:05.1221598Z installed kustomize 5.8.3 (sha256 verified)
+reach qa-cluster from the runner	Pinned kubectl	2026-12-10T13:02:05.1222969Z tools directory: /srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.tools/bin
+reach qa-cluster from the runner	List the nodes of the cluster with its own kubeconfig	﻿2026-12-10T13:02:05.1730963Z ##[group]Run set -euo pipefail
+reach qa-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:02:05.1732033Z [36;1mset -euo pipefail[0m
+reach qa-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:02:05.1732580Z [36;1mexport PATH="${PWD}/.tools/bin:${PATH}"[0m
+reach qa-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:02:05.1734157Z [36;1mkc="/srv/gh-runner/kubeconfig/${ENV_NAME}-cluster.kubeconfig"[0m
+reach qa-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:02:05.1734721Z [36;1mif [ ! -r "${kc}" ]; then[0m
+reach qa-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:02:05.1735396Z [36;1m  echo "FAIL ${kc} is not readable: the owner runs runner/publish-kubeconfigs.sh ${ENV_NAME}"[0m
+reach qa-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:02:05.1737459Z [36;1m  exit 1[0m
+reach qa-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:02:05.1737796Z [36;1mfi[0m
+reach qa-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:02:05.1739046Z [36;1mserver="$(kubectl --kubeconfig "${kc}" config view --minify -o jsonpath='{.clusters[0].cluster.server}')"[0m
+reach qa-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:02:05.1740472Z [36;1mcase "${server}" in[0m
+reach qa-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:02:05.1742982Z [36;1m  https://127.0.0.1:* | https://localhost:*) echo "ok   API server of ${ENV_NAME}-cluster is loopback" ;;[0m
+reach qa-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:02:05.1744247Z [36;1m  *) echo "FAIL API server '${server}' is not loopback"; exit 1 ;;[0m
+reach qa-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:02:05.1744996Z [36;1mesac[0m
+reach qa-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:02:05.1745590Z [36;1mkubectl --kubeconfig "${kc}" get nodes -o wide[0m
+reach qa-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:02:05.1746761Z [36;1mready="$(kubectl --kubeconfig "${kc}" get nodes --no-headers | awk '$2 == "Ready" {n++} END {print n + 0}')"[0m
+reach qa-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:02:05.1747869Z [36;1mtotal="$(kubectl --kubeconfig "${kc}" get nodes --no-headers | wc -l)"[0m
+reach qa-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:02:05.1748727Z [36;1mecho "NODES ${ENV_NAME}-cluster ready=${ready} total=${total}"[0m
+reach qa-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:02:05.1749414Z [36;1m[ "${ready}" = 3 ] && [ "${total}" = 3 ][0m
+reach qa-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:02:05.1878198Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+reach qa-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:02:05.1879026Z env:
+reach qa-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:02:05.1879440Z   ENV_NAME: qa
+reach qa-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:02:05.1879855Z ##[endgroup]
+reach qa-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:02:05.3703426Z ok   API server of qa-cluster is loopback
+reach qa-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:02:05.5535891Z NAME                       STATUS   ROLES           AGE     VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION                      CONTAINER-RUNTIME
+reach qa-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:02:05.5542274Z qa-cluster-control-plane   Ready    control-plane   3m9s    v1.32.2   172.18.0.7    <none>        Debian GNU/Linux 12 (bookworm)   6.18.33.2-microsoft-standard-WSL2   containerd://2.0.2
+reach qa-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:02:05.5575132Z qa-cluster-worker          Ready    <none>          2m55s   v1.32.2   172.18.0.5    <none>        Debian GNU/Linux 12 (bookworm)   6.18.33.2-microsoft-standard-WSL2   containerd://2.0.2
+reach qa-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:02:05.5578761Z qa-cluster-worker2         Ready    <none>          2m55s   v1.32.2   172.18.0.6    <none>        Debian GNU/Linux 12 (bookworm)   6.18.33.2-microsoft-standard-WSL2   containerd://2.0.2
+reach qa-cluster from the runner	List the nodes of the cluster with its own kubeconfig	2026-12-10T13:02:05.7796716Z NODES qa-cluster ready=3 total=3
+reach qa-cluster from the runner	Post Checkout	﻿2026-12-10T13:02:05.8128399Z Post job cleanup.
+reach qa-cluster from the runner	Post Checkout	2026-12-10T13:02:06.0318039Z [command]/usr/bin/git version
+reach qa-cluster from the runner	Post Checkout	2026-12-10T13:02:06.0437531Z git version 2.48.1
+reach qa-cluster from the runner	Post Checkout	2026-12-10T13:02:06.0629535Z Temporarily overriding HOME='/srv/gh-runner/runner/_work/_temp/9db4226b-6e51-4864-b5d1-ce52c7d10f4c' before making global git config changes
+reach qa-cluster from the runner	Post Checkout	2026-12-10T13:02:06.0634265Z Adding repository directory to the temporary git global config as a safe directory
+reach qa-cluster from the runner	Post Checkout	2026-12-10T13:02:06.0694999Z [command]/usr/bin/git config --global --add safe.directory /srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo
+reach qa-cluster from the runner	Post Checkout	2026-12-10T13:02:06.0909372Z Removing SSH command configuration
+reach qa-cluster from the runner	Post Checkout	2026-12-10T13:02:06.0910732Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+reach qa-cluster from the runner	Post Checkout	2026-12-10T13:02:06.1021419Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+reach qa-cluster from the runner	Post Checkout	2026-12-10T13:02:06.1676309Z Removing HTTP extra header
+reach qa-cluster from the runner	Post Checkout	2026-12-10T13:02:06.1692436Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+reach qa-cluster from the runner	Post Checkout	2026-12-10T13:02:06.1816666Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+reach qa-cluster from the runner	Post Checkout	2026-12-10T13:02:06.2249314Z Removing includeIf entries pointing to credentials config files
+reach qa-cluster from the runner	Post Checkout	2026-12-10T13:02:06.2256834Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+reach qa-cluster from the runner	Post Checkout	2026-12-10T13:02:06.2345208Z includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git.path
+reach qa-cluster from the runner	Post Checkout	2026-12-10T13:02:06.2375232Z includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path
+reach qa-cluster from the runner	Post Checkout	2026-12-10T13:02:06.2470918Z includeif.gitdir:/github/workspace/.git.path
+reach qa-cluster from the runner	Post Checkout	2026-12-10T13:02:06.2519131Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+reach qa-cluster from the runner	Post Checkout	2026-12-10T13:02:06.2554497Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git.path
+reach qa-cluster from the runner	Post Checkout	2026-12-10T13:02:06.2556668Z /srv/gh-runner/runner/_work/_temp/git-credentials-075781b1-a082-42d2-90fa-1dc98dc387eb.config
+reach qa-cluster from the runner	Post Checkout	2026-12-10T13:02:06.2559311Z [command]/usr/bin/git config --local --unset includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git.path \/srv\/gh\-runner\/runner\/_work\/_temp\/git\-credentials\-075781b1\-a082\-42d2\-90fa\-1dc98dc387eb\.config
+reach qa-cluster from the runner	Post Checkout	2026-12-10T13:02:06.2645693Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path
+reach qa-cluster from the runner	Post Checkout	2026-12-10T13:02:06.2783071Z /srv/gh-runner/runner/_work/_temp/git-credentials-075781b1-a082-42d2-90fa-1dc98dc387eb.config
+reach qa-cluster from the runner	Post Checkout	2026-12-10T13:02:06.2825079Z [command]/usr/bin/git config --local --unset includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path \/srv\/gh\-runner\/runner\/_work\/_temp\/git\-credentials\-075781b1\-a082\-42d2\-90fa\-1dc98dc387eb\.config
+reach qa-cluster from the runner	Post Checkout	2026-12-10T13:02:06.2923963Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+reach qa-cluster from the runner	Post Checkout	2026-12-10T13:02:06.3005801Z /github/runner_temp/git-credentials-075781b1-a082-42d2-90fa-1dc98dc387eb.config
+reach qa-cluster from the runner	Post Checkout	2026-12-10T13:02:06.3108418Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-075781b1\-a082\-42d2\-90fa\-1dc98dc387eb\.config
+reach qa-cluster from the runner	Post Checkout	2026-12-10T13:02:06.3173139Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+reach qa-cluster from the runner	Post Checkout	2026-12-10T13:02:06.3307108Z /github/runner_temp/git-credentials-075781b1-a082-42d2-90fa-1dc98dc387eb.config
+reach qa-cluster from the runner	Post Checkout	2026-12-10T13:02:06.3346631Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-075781b1\-a082\-42d2\-90fa\-1dc98dc387eb\.config
+reach qa-cluster from the runner	Post Checkout	2026-12-10T13:02:06.3438801Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+reach qa-cluster from the runner	Post Checkout	2026-12-10T13:02:06.4067949Z Removing credentials config '/srv/gh-runner/runner/_work/_temp/git-credentials-075781b1-a082-42d2-90fa-1dc98dc387eb.config'
+reach qa-cluster from the runner	Complete job	﻿2026-12-10T13:02:06.4535054Z Cleaning up orphan processes

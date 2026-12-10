@@ -50,7 +50,7 @@ specs/004-runner-and-credentials/{spec,plan,tasks}.md  checklists/requirements.m
 ```
 
 ## Risks
-- Installing on the host needs root: the owner decides when; until then E1, E2, E4 (runner side) and E3 (approval) cannot exist and the PR says so.
+- Installing on the host needs root: the owner decided (2026-12-10) and the evidence E1 to E4 exists.
 - WSL2: the runner talks to GitHub and to loopback only; systemd is PID 1 on this host, verified.
 - The hosted negative job depends on the hosted image having no process on 6443: it asserts the absence of a listener, not of a cluster in general.
 - A runner version refused by GitHub stops the pipeline: a maintenance cost, accepted for a reproducible environment.
