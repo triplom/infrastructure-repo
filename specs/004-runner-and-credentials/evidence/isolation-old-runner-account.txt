@@ -1,0 +1,20 @@
+ok   run as root: denied
+FAIL member of the docker group: expected denied, observed allowed
+FAIL member of the sudo or adm group: expected denied, observed allowed
+FAIL sudo without a password: expected denied, observed allowed
+FAIL use the Docker socket (docker ps): expected denied, observed allowed
+FAIL open the Docker socket for reading: expected denied, observed allowed
+FAIL read the owner's real kubeconfig (<owner-home>/.kube/config): expected denied, observed allowed
+FAIL list the owner's home directory (<owner-home>): expected denied, observed allowed
+FAIL read any /home/*/.kube/config: expected denied, observed allowed
+ok   read /root: denied
+ok   write /etc: denied
+ok   write /usr/local: denied
+ok   write the base directory /srv/gh-runner: denied
+ok   write the published kubeconfig directory: denied
+ok   write its own runner directory (the one thing it may write): allowed
+FAIL read the published kubeconfig of dev-cluster: expected allowed, observed denied
+FAIL read the published kubeconfig of qa-cluster: expected allowed, observed denied
+FAIL read the published kubeconfig of prod-cluster: expected allowed, observed denied
+ok   NO kubeconfig in the environment: denied
+== isolation test: 19 checks, 11 failed

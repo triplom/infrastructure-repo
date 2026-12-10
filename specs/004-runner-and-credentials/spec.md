@@ -6,12 +6,12 @@
 
 **Status**: Draft (awaiting owner review)
 
-**Input**: Issue triplom/infrastructure-repo#6; baseline findings P-03, P-06, P-14; owner decisions of 2026-12-09 (dedicated unprivileged user; kubeconfigs as files, not GitHub secrets; stop and remove the old runner; read-only workflow token defaults); owner rule: every bootstrap needs evidence (`docs/evidence.md`).
+**Input**: Issue triplom/infrastructure-repo#6; baseline findings P-03, P-06, P-14; owner decisions of 2026-12-09 and 2026-12-10 (dedicated unprivileged user and kubeconfigs as files, not GitHub secrets: 12-09; stop and remove the old runner, read-only workflow token defaults: 12-10); owner rule: every bootstrap needs evidence (`docs/evidence.md`).
 
 **Milestone**: M1 Artefacts | **Depends on**: 002 (KIND clusters) | **Counterpart**: the pull scenario never reaches a cluster from CI (its spec 004 is the ArgoCD bootstrap)
 
 ## Why this is urgent
-When this spec started, a runner was already installed on the host as a systemd service **under the owner's own account** (member of the `docker` group, able to read `~/.kube/config` with real AKS contexts), registered to this **public** repository with the label `kind-infra`, and referenced by no workflow. Its credentials (`actions-runner/.credentials*`) and a `.env` with a token lived inside the repository directory. On 2026-12-09 the owner approved stopping it; it was stopped, disabled, deregistered and its files deleted (record: `evidence/decommission.md`). This spec builds the replacement and the rules that keep such a runner harmless.
+When this spec started, a runner was already installed on the host as a systemd service **under the owner's own account** (member of the `docker` group, able to read `~/.kube/config` with real AKS contexts), registered to this **public** repository with the label `kind-infra`, and referenced by no workflow. Its credentials (`actions-runner/.credentials*`) and a `.env` with a token lived inside the repository directory. It was found on 2026-12-09; on 2026-12-10 the owner approved stopping it, and it was stopped, disabled, deregistered and its files deleted (record: `evidence/decommission.md`). This spec builds the replacement and the rules that keep such a runner harmless.
 
 ## User Scenarios & Testing *(mandatory)*
 

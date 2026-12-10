@@ -18,7 +18,7 @@ root run in a throw-away container first, and on the host only when the owner sa
 | E5 | Tables: static checks and the drifts the self-test catches | `runner/tests/static-checks.sh` (+ `--self-test`) | Appendix A.3 | The rules cannot drift silently |
 | E6 | Log: setup and teardown tested in a container (checksum refusal, user, modes, idempotence, removal) | `runner/tests/container-test.sh` | Appendix B.11 | The setup is reproducible and refuses a bad download |
 | E7 | JSON: repository settings before and after (token default, PR approval, fork approval policy, registered runners) | `gh api`, `runner/settings.sh` | Appendix A.3; threats to validity | Least privilege (principle V) |
-| E8 | Record: the decommissioning of the old runner (what it was, why, the commands, the result) and the removal of the credential files | `evidence/decommission.md` from the session's command output | Ch. 6 threats to validity (disclosure) | The earlier exposure existed, was closed, and how |
+| E8 | Record: the decommissioning of the old runner (found 2026-12-09, removed 2026-12-10: what it was, the commands, the result) and the removal of the credential files | `evidence/decommission.md` from the session's command output | Ch. 6 threats to validity (disclosure) | The earlier exposure existed, was closed, and how |
 | E9 | Terminal rendering of the runs; environment manifest; CI run | `term_shot.py`, `env_manifest.py`, `collect-ci-run.sh` | Appendix B | Reproducibility |
 
 ## Technical Context
