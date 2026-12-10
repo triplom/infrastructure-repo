@@ -83,7 +83,7 @@ def main(d):
             rows.append([f"`{b['repo']}`", b["default_workflow_permissions"], a.get("default_workflow_permissions", "n/a"), b["can_approve_pull_request_reviews"], a.get("can_approve_pull_request_reviews", "n/a")])
         add("Workflow token defaults before (2026-12-09) and after (2026-12-10) the owner's approval.", table(["Repository", "Default token before", "after", "Workflows may approve PRs before", "after"], rows), "`token-defaults-before.jsonl`, `token-defaults-after.jsonl`")
 
-    for f in sorted(d.glob("settings-*.json")):
+    for f in sorted(d.glob("settings-*.json"), key=lambda x: (x.stem.endswith("-after"), x.stem)):  # before, then after
         s = json.loads(f.read_text())
         fp = s.get("fork_pr_contributor_approval", {})
         wp = s.get("workflow_permissions", {})

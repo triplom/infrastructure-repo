@@ -110,7 +110,33 @@ _Source: `runner/gh-runner.service.tmpl`, `unit-security.txt`._
 
 _Source: `isolation-old-runner-account.csv`._
 
-**Table 5.** Workflow token defaults before (2026-12-09) and after (2026-12-10) the owner's approval.
+**Table 5.** What the NEW runner user can and cannot do: the isolation test run as `gh-runner`. 19 checks, 0 failed.
+
+| Action | Expected | Observed | Result |
+|---|---|---|---|
+| run as root | denied | denied | ok |
+| member of the docker group | denied | denied | ok |
+| member of the sudo or adm group | denied | denied | ok |
+| sudo without a password | denied | denied | ok |
+| use the Docker socket (docker ps) | denied | denied | ok |
+| open the Docker socket for reading | denied | denied | ok |
+| read the owner's real kubeconfig (<owner-home>/.kube/config) | denied | denied | ok |
+| list the owner's home directory (<owner-home>) | denied | denied | ok |
+| read any /home/*/.kube/config | denied | denied | ok |
+| read /root | denied | denied | ok |
+| write /etc | denied | denied | ok |
+| write /usr/local | denied | denied | ok |
+| write the base directory /srv/gh-runner | denied | denied | ok |
+| write the published kubeconfig directory | denied | denied | ok |
+| write its own runner directory (the one thing it may write) | allowed | allowed | ok |
+| read the published kubeconfig of dev-cluster | allowed | allowed | ok |
+| read the published kubeconfig of qa-cluster | allowed | allowed | ok |
+| read the published kubeconfig of prod-cluster | allowed | allowed | ok |
+| NO kubeconfig in the environment | denied | denied | ok |
+
+_Source: `isolation-gh-runner.csv`._
+
+**Table 6.** Workflow token defaults before (2026-12-09) and after (2026-12-10) the owner's approval.
 
 | Repository | Default token before | after | Workflows may approve PRs before | after |
 |---|---|---|---|---|
@@ -118,4 +144,55 @@ _Source: `isolation-old-runner-account.csv`._
 | `infrastructure-repo-argocd` | write | read | True | False |
 
 _Source: `token-defaults-before.jsonl`, `token-defaults-after.jsonl`._
+
+**Table 7.** Repository settings captured at 2026-12-10T12:33Z (push-after).
+
+| Setting | Value |
+|---|---|
+| default workflow token | read |
+| workflows may approve PRs | False |
+| fork PR workflows need approval for | all_external_contributors |
+| registered runners | kind-runner (online, self-hosted,Linux,X64,kind) |
+
+_Source: `settings-push-after.json`._
+
+**Table 8.** Repository settings captured at 2026-12-10T12:33Z (push-before).
+
+| Setting | Value |
+|---|---|
+| default workflow token | read |
+| workflows may approve PRs | False |
+| fork PR workflows need approval for | first_time_contributors |
+| registered runners | kind-runner (online, self-hosted,Linux,X64,kind) |
+
+_Source: `settings-push-before.json`._
+
+**Table 9.** GitHub Environments: required reviewer and deployment branch policy.
+
+| Environment | Required reviewer | Deployments from |
+|---|---|---|
+| dev | no | any branch |
+| prod | yes | main only |
+| qa | no | main only |
+
+_Source: `environments.json` (`gh api repos/.../environments`)._
+
+**Table 10.** Workflow runs collected as evidence (smoke test on the runner and the hosted negative job, and CI runs).
+
+| Run | Event | Conclusion | Commit | Jobs |
+|---|---|---|---|---|
+| smoke-branch-policy | push | failure | a1bded5 | hosted runner has no cluster access: success; select environments: success; reach qa-cluster from the runner: failure; reach dev-cluster from the runner: success; reach prod-cluster from the runner: failure |
+| smoke-dev-hosted | push | success | 34f0766 | select environments: success; hosted runner has no cluster access: success; reach dev-cluster from the runner: success |
+| smoke-dev-reach | push | success | 34f0766 | select environments: success; hosted runner has no cluster access: success; reach dev-cluster from the runner: success |
+
+_Source: `ci/*/run.json`._
+
+**Table 11.** Environment protection: asking for qa and prod from a branch other than main is refused by GitHub before any runner is assigned (no step executed).
+
+| Environment | GitHub's reason |
+|---|---|
+| prod | `Branch "evidence/runner-smoke-push" is not allowed to deploy to prod due to environment protection rules.` |
+| qa | `Branch "evidence/runner-smoke-push" is not allowed to deploy to qa due to environment protection rules.` |
+
+_Source: `ci/*/annotations-*.json` (check-run annotations of the failed jobs)._
 

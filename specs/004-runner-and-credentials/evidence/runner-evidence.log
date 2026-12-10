@@ -1,4 +1,4 @@
-== runner evidence run (56a8c7e, 2026-12-10T08:55Z)
+== runner evidence run (b23ee98, 2026-12-10T12:41Z)
 -- 1. static checks of the runner and credential model
 ok   runner/versions.env exists
 ok   versions.env defines RUNNER_VERSION
