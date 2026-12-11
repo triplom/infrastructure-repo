@@ -45,6 +45,11 @@ jobs:
           scripts/images/static-checks.sh
           scripts/images/static-checks.sh --self-test
 
+      - name: Unit tests of the shared promotion script (pull spec 007) and proof that they fail when the script is defective
+        run: |
+          python3 scripts/promote/tests/test_promote.py
+          python3 scripts/promote/tests/test_promote.py --self-test
+
       - name: Upload report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

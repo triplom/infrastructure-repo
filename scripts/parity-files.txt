@@ -46,3 +46,7 @@ docs/images.md
 
 # spec 003b: automated dependency updates
 .github/dependabot.yml
+
+# spec 007: promotion (the push scenario promotes the same way; only what happens after the merge differs)
+scripts/promote/promote.py
+scripts/promote/tests/
