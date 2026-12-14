@@ -1,0 +1,3 @@
+step,exit,origin_head_moved,qa_cluster_tag,tag_in_git,note
+promote with a kubeconfig that cannot reach the cluster,1,yes,sha-9422a87,sha-2b010fa,Git ahead of the cluster
+re-run with the good kubeconfig,0,no,sha-2b010fa,sha-2b010fa,nothing to promote, apply converges

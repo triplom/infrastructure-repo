@@ -1,0 +1,42 @@
+ok   self-test: the unmodified copy passes
+ok   self-test: 'deploy has a pull_request trigger' is caught
+ok   self-test: 'promote has an automatic trigger' is caught
+ok   self-test: 'apply job on a hosted runner' is caught
+ok   self-test: 'apply job without an environment' is caught
+ok   self-test: 'apply applies a commit other than the one with the tags' is caught
+ok   self-test: 'tag job with wider permissions' is caught
+ok   self-test: 'apply job may write' is caught
+ok   self-test: 'deploy without a timeout' is caught
+ok   self-test: 'deploy without a concurrency group' is caught
+ok   self-test: 'deploy masks a failure' is caught
+ok   self-test: 'deploy in simulation mode' is caught
+ok   self-test: 'deploy uses use-context' is caught
+ok   self-test: 'deploy with a kubeconfig secret' is caught
+ok   self-test: 'deploy puts an output in a script' is caught
+ok   self-test: 'deploy action unpinned' is caught
+ok   self-test: 'deploy applies from a branch other than main' is caught
+ok   self-test: 'promote with a personal token' is caught
+ok   self-test: 'promote carries [skip ci]' is caught
+ok   self-test: 'promote without the registry check' is caught
+ok   self-test: 'promote puts an input in a script' is caught
+ok   self-test: 'promote splits approval from the apply' is caught
+ok   self-test: 'promote with the wrong target environment' is caught
+ok   self-test: 'promote may write more' is caught
+ok   self-test: 'promote without a concurrency group' is caught
+ok   self-test: 'apply-env masks a failure' is caught
+ok   self-test: 'apply-env switches the context' is caught
+ok   self-test: 'apply-env calls kubectl without kc' is caught
+ok   self-test: 'apply-env uses the KUBECONFIG variable' is caught
+ok   self-test: 'apply-env prunes' is caught
+ok   self-test: 'apply-env without the published-state check' is caught
+ok   self-test: 'apply-env without the server dry run' is caught
+ok   self-test: 'promote-apply forces the push' is caught
+ok   self-test: 'promote-apply stages everything' is caught
+ok   self-test: 'promote-apply puts the token in an argument' is caught
+ok   self-test: 'legacy deploy-apps back in the runner list' is caught
+ok   self-test: 'acceptance does not install the Gateway API CRDs' is caught
+ok   self-test: 'real-runs does not install the Gateway API CRDs' is caught
+ok   self-test: 'real-runs approves the production job' is caught
+ok   self-test: 'real-runs runs without --github' is caught
+ok   self-test: 'docs without the failure model' is caught
+ok   self-test: 'CI without the acceptance test' is caught

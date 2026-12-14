@@ -1,0 +1,29 @@
+ok   self-test: the unmodified copy passes
+ok   self-test: caught: an Ingress comes back
+ok   self-test: caught: the kustomization lists ingress.yaml
+ok   self-test: caught: a route is missing from a kustomization
+ok   self-test: caught: the route attaches to another Gateway
+ok   self-test: caught: the route attaches to another namespace
+ok   self-test: caught: the route attaches to the plain listener
+ok   self-test: caught: a hostname outside gitops.local
+ok   self-test: caught: a hostname of another environment
+ok   self-test: caught: a second backend
+ok   self-test: caught: a wrong backend port
+ok   self-test: caught: a filter on the rule
+ok   self-test: caught: a cert-manager annotation on a route
+ok   self-test: caught: a namespace on a route
+ok   self-test: caught: the route is a v1beta1 object
+ok   self-test: caught: the pinned version is not a release
+ok   self-test: caught: the URL does not use the pinned version
+ok   self-test: caught: the checksum is truncated
+ok   self-test: caught: docs/versions.md forgets the bundle
+ok   self-test: caught: the script loses set -euo pipefail
+ok   self-test: caught: the script masks a failure
+ok   self-test: caught: the script switches the context
+ok   self-test: caught: the script applies client-side
+ok   self-test: caught: the script is not executable
+ok   self-test: caught: the contract forgets the Gateway
+ok   self-test: caught: the parity list forgets the scripts
+ok   self-test: caught: the quality gates do not run the checks
+== self-test: 26 drifts, 0 not caught
+exit 0

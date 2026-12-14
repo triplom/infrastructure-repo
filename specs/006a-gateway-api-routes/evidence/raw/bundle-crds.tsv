@@ -1,0 +1,11 @@
+name	group	kind	versions	bundle_version	channel
+backendtlspolicies.gateway.networking.k8s.io	gateway.networking.k8s.io	BackendTLSPolicy	v1,v1alpha3 (not served)	v1.6.3	standard
+gatewayclasses.gateway.networking.k8s.io	gateway.networking.k8s.io	GatewayClass	v1,v1beta1	v1.6.3	standard
+gateways.gateway.networking.k8s.io	gateway.networking.k8s.io	Gateway	v1,v1beta1	v1.6.3	standard
+grpcroutes.gateway.networking.k8s.io	gateway.networking.k8s.io	GRPCRoute	v1	v1.6.3	standard
+httproutes.gateway.networking.k8s.io	gateway.networking.k8s.io	HTTPRoute	v1,v1beta1	v1.6.3	standard
+listenersets.gateway.networking.k8s.io	gateway.networking.k8s.io	ListenerSet	v1	v1.6.3	standard
+referencegrants.gateway.networking.k8s.io	gateway.networking.k8s.io	ReferenceGrant	v1,v1beta1	v1.6.3	standard
+tcproutes.gateway.networking.k8s.io	gateway.networking.k8s.io	TCPRoute	v1,v1alpha2 (not served)	v1.6.3	standard
+tlsroutes.gateway.networking.k8s.io	gateway.networking.k8s.io	TLSRoute	v1,v1alpha2 (not served),v1alpha3 (not served)	v1.6.3	standard
+udproutes.gateway.networking.k8s.io	gateway.networking.k8s.io	UDPRoute	v1,v1alpha2 (not served)	v1.6.3	standard

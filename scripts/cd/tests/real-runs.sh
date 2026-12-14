@@ -201,12 +201,13 @@ if [ "${PHASE}" = prepare ]; then
   trap 'rc=$?; if [ "${rc}" -ne 0 ] || [ "${FAILED}" -ne 0 ]; then echo "the run failed: restoring main, unpublishing the kubeconfigs, removing the clusters" >&2; REAL_RUNS_CHILD=1 bash "${BASH_SOURCE[0]}" --github --evidence "${EVID}" --phase abort; fi; exit "${rc}"' EXIT
   trap 'exit 1' INT TERM HUP PIPE
 
-  step "1. three throw-away clusters (spec 002) with the stub of the ServiceMonitor CRD"
+  step "1. three throw-away clusters (spec 002) with the pinned Gateway API CRDs (spec 006a) and the stub of the ServiceMonitor CRD"
   for e in dev qa prod; do
     rc=0
     (cd "${REPO}" && KIND_KUBECONFIG_DIR="${WORKROOT}/kube" kind/setup-kind.sh --timeout 420 "${e}") >"${WORKROOT}/setup-${e}.log" 2>&1 || rc=$?
     check "${e}: kind/setup-kind.sh creates the cluster (exit 0)" same "${rc}" 0
     kk "${e}" apply -f "${HERE}/fixtures/servicemonitor-crd.yaml" >/dev/null
+    bash "${REPO}/scripts/platform/gateway-api-crds.sh" --apply "$(kcfg "${e}")" >"${WORKROOT}/gateway-api-crds-${e}.log" 2>&1
   done
 
   step "2. the baseline: main gets a commit that puts qa and prod on an older real release of app2 (${OLD_TAG}); the experimenter applies the three environments from main"

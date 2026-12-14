@@ -189,6 +189,15 @@ def check_real_runs(root, res):
     res.check(p.returncode == 2 and "REFUSING" in p.stderr and not os.path.exists("/nonexistent-evidence-dir"), f"{rel} refuses to run without --github, before it creates anything (exit 2)", f"{rel} must refuse without --github with exit 2 (exit {p.returncode}: {p.stderr.strip()[:100]!r})")
 
 
+def check_crds_in_tests(root, res):
+    # the applications render HTTPRoutes (spec 006a): a cluster without the Gateway API CRDs rejects them, so every test that applies applications installs the pinned bundle
+    for rel in ("scripts/cd/tests/acceptance.sh", "scripts/cd/tests/real-runs.sh"):
+        if not exists(root, rel):
+            continue
+        res.check(re.search(r"scripts/platform/gateway-api-crds\.sh\"\s+--apply", read(root, rel)) is not None, f"{rel} installs the pinned Gateway API CRDs on every cluster",
+                  f"{rel} must run scripts/platform/gateway-api-crds.sh --apply on every cluster before the applications are applied (spec 006a)")
+
+
 def check_rest(root, res):
     lg = read(root, "runner/tests/static_checks.py") if exists(root, "runner/tests/static_checks.py") else ""
     m = re.search(r"LEGACY_HOSTED_KUBECONFIG = \(([^)]*)\)", lg)
@@ -208,6 +217,7 @@ def run_checks(root):
     check_promote(root, res)
     check_scripts(root, res)
     check_real_runs(root, res)
+    check_crds_in_tests(root, res)
     check_rest(root, res)
     return res
 
@@ -282,6 +292,8 @@ def self_test():
             ("promote-apply stages everything", sub(PA, r"git add -- ", "git add -A ")),
             ("promote-apply puts the token in an argument", sub(PA, r'GIT_CONFIG_VALUE_0="\$\{auth\}"; git push -q origin "HEAD:refs/heads/\$\{BRANCH\}"\)', 'GIT_CONFIG_VALUE_0="${auth}"; git push -q "https://x:${GH_TOKEN}@github.com/x/y" "HEAD:refs/heads/${BRANCH}")')),
             ("legacy deploy-apps back in the runner list", sub("runner/tests/static_checks.py", r'LEGACY_HOSTED_KUBECONFIG = \(', 'LEGACY_HOSTED_KUBECONFIG = ("deploy-apps.yaml", ')),
+            ("acceptance does not install the Gateway API CRDs", sub("scripts/cd/tests/acceptance.sh", r'gateway-api-crds\.sh" --apply', 'gateway-api-crds.sh" --check')),
+            ("real-runs does not install the Gateway API CRDs", sub("scripts/cd/tests/real-runs.sh", r'gateway-api-crds\.sh" --apply', 'gateway-api-crds.sh" --check')),
             ("real-runs approves the production job", append("scripts/cd/tests/real-runs.sh", "\ngh api -X POST repos/x/y/actions/runs/1/pending_deployments\n")),
             ("real-runs runs without --github", sub("scripts/cd/tests/real-runs.sh", r'\[ "\$\{GITHUB\}" = 1 \] \|\| \{ echo "REFUSING', '[ "${GITHUB}" = 1 ] || [ 1 = 1 ] || { echo "REFUSING')),
             ("docs without the failure model", sub("docs/cd.md", r"Git is ahead", "Git leads", count=0)),

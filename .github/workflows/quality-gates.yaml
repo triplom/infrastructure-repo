@@ -45,6 +45,13 @@ jobs:
           scripts/images/static-checks.sh
           scripts/images/static-checks.sh --self-test
 
+      - name: Platform contract (spec 006a), shared by both scenarios - the pinned Gateway API bundle, the route of every overlay, and the script that installs the CRDs, each with a self-test
+        run: |
+          scripts/platform/tests/static-checks.sh
+          scripts/platform/tests/static-checks.sh --self-test
+          scripts/platform/tests/crds_test.sh
+          scripts/platform/tests/crds_test.sh --self-test
+
       - name: Unit tests of the shared promotion script (pull spec 007) and proof that they fail when the script is defective
         run: |
           python3 scripts/promote/tests/test_promote.py

@@ -1,0 +1,3 @@
+DIFF scripts/platform/tests/routes-evidence.sh content differs
+parity: 1 difference(s)
+exit 1

@@ -1,0 +1,9 @@
+ok   self-test: caught: the checksum is not compared
+ok   self-test: caught: the bundle-version is not compared
+ok   self-test: caught: a cached file is trusted without verification
+ok   self-test: caught: a non-loopback API server is accepted
+ok   self-test: caught: the apply is client-side
+ok   self-test: caught: the apply does not name the kubeconfig
+ok   self-test: caught: the wait for Established is skipped
+== self-test: 7 defects, 0 not caught
+exit 0

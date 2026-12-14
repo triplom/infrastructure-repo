@@ -1,0 +1,48 @@
+step	check	result
+1. three throw-away clusters (spec 002), the pinned Gateway API CRDs (spec 006a), the stub of the ServiceMonitor CRD, a local origin with a baseline: dev runs the current tags, qa and prod an older real release of app2 (sha-9422a87)	dev: kind/setup-kind.sh creates the cluster (exit 0)	ok
+1. three throw-away clusters (spec 002), the pinned Gateway API CRDs (spec 006a), the stub of the ServiceMonitor CRD, a local origin with a baseline: dev runs the current tags, qa and prod an older real release of app2 (sha-9422a87)	dev: scripts/platform/gateway-api-crds.sh --apply installs the pinned, verified Gateway API bundle (exit 0)	ok
+1. three throw-away clusters (spec 002), the pinned Gateway API CRDs (spec 006a), the stub of the ServiceMonitor CRD, a local origin with a baseline: dev runs the current tags, qa and prod an older real release of app2 (sha-9422a87)	qa: kind/setup-kind.sh creates the cluster (exit 0)	ok
+1. three throw-away clusters (spec 002), the pinned Gateway API CRDs (spec 006a), the stub of the ServiceMonitor CRD, a local origin with a baseline: dev runs the current tags, qa and prod an older real release of app2 (sha-9422a87)	qa: scripts/platform/gateway-api-crds.sh --apply installs the pinned, verified Gateway API bundle (exit 0)	ok
+1. three throw-away clusters (spec 002), the pinned Gateway API CRDs (spec 006a), the stub of the ServiceMonitor CRD, a local origin with a baseline: dev runs the current tags, qa and prod an older real release of app2 (sha-9422a87)	prod: kind/setup-kind.sh creates the cluster (exit 0)	ok
+1. three throw-away clusters (spec 002), the pinned Gateway API CRDs (spec 006a), the stub of the ServiceMonitor CRD, a local origin with a baseline: dev runs the current tags, qa and prod an older real release of app2 (sha-9422a87)	prod: scripts/platform/gateway-api-crds.sh --apply installs the pinned, verified Gateway API bundle (exit 0)	ok
+1. three throw-away clusters (spec 002), the pinned Gateway API CRDs (spec 006a), the stub of the ServiceMonitor CRD, a local origin with a baseline: dev runs the current tags, qa and prod an older real release of app2 (sha-9422a87)	the current tag of app2 in dev (sha-2b010fa) is an immutable tag and differs from the baseline sha-9422a87	ok
+2. apply dev from the published commit: rollout finished, every running image is the registry's digest of the tag Git says	dev: apply-env.sh exits 0 and prints the commit it applied	ok
+2. apply dev from the published commit: rollout finished, every running image is the registry's digest of the tag Git says	qa: apply-env.sh exits 0 and prints the commit it applied	ok
+2. apply dev from the published commit: rollout finished, every running image is the registry's digest of the tag Git says	prod: apply-env.sh exits 0 and prints the commit it applied	ok
+2. apply dev from the published commit: rollout finished, every running image is the registry's digest of the tag Git says	baseline dev/app1: the running digest is the registry digest of app1:sha-9d2ac38	ok
+2. apply dev from the published commit: rollout finished, every running image is the registry's digest of the tag Git says	baseline dev/app2: the running digest is the registry digest of app2:sha-2b010fa	ok
+2. apply dev from the published commit: rollout finished, every running image is the registry's digest of the tag Git says	baseline qa/app1: the running digest is the registry digest of app1:sha-9d2ac38	ok
+2. apply dev from the published commit: rollout finished, every running image is the registry's digest of the tag Git says	baseline qa/app2: the running digest is the registry digest of app2:sha-9422a87	ok
+2. apply dev from the published commit: rollout finished, every running image is the registry's digest of the tag Git says	baseline prod/app1: the running digest is the registry digest of app1:sha-9d2ac38	ok
+2. apply dev from the published commit: rollout finished, every running image is the registry's digest of the tag Git says	baseline prod/app2: the running digest is the registry digest of app2:sha-9422a87	ok
+3. idempotence: a second apply changes no specification and still succeeds	dev: the repeat exits 0 and the specification fingerprint is unchanged	ok
+3. idempotence: a second apply changes no specification and still succeeds	qa: the repeat exits 0 and the specification fingerprint is unchanged	ok
+3. idempotence: a second apply changes no specification and still succeeds	prod: the repeat exits 0 and the specification fingerprint is unchanged	ok
+4. negative tests on dev: each fails with its exit code and leaves the cluster specification unchanged	an invalid manifest fails before anything is applied: exit 1 (expected 1) and the cluster specification is unchanged	ok
+4. negative tests on dev: each fails with its exit code and leaves the cluster specification unchanged	a mutable tag (latest) is refused before any cluster call: exit 2 (expected 2) and the cluster specification is unchanged	ok
+4. negative tests on dev: each fails with its exit code and leaves the cluster specification unchanged	a tag that is not in the registry is refused (--verify-registry) before anything is applied: exit 1 (expected 1) and the cluster specification is unchanged	ok
+4. negative tests on dev: each fails with its exit code and leaves the cluster specification unchanged	the kubeconfig of dev used for qa is refused: exit 2 (expected 2) and the cluster specification is unchanged	ok
+4. negative tests on dev: each fails with its exit code and leaves the cluster specification unchanged	a kubeconfig whose certificate does not match the cluster (a re-created cluster) fails loudly: exit 1 (expected 1) and the cluster specification is unchanged	ok
+4. negative tests on dev: each fails with its exit code and leaves the cluster specification unchanged	a dirty working tree is refused: exit 2 (expected 2) and the cluster specification is unchanged	ok
+4. negative tests on dev: each fails with its exit code and leaves the cluster specification unchanged	a commit that is not on origin/main is refused: exit 2 (expected 2) and the cluster specification is unchanged	ok
+4. negative tests on dev: each fails with its exit code and leaves the cluster specification unchanged	a nonexistent tag: the rollout times out and the job fails (exit 1, expected 1); the Deployment spec did change, the pods cannot start	ok
+4. negative tests on dev: each fails with its exit code and leaves the cluster specification unchanged	the next apply of the good commit recovers the environment (exit 0, app1 ready)	ok
+5. promote dev to qa: commit the tags of dev to origin/main, push, apply the qa overlays of THAT commit; only qa moves	promote-apply.sh exits 0 and prints PUSHED before the COMMIT it applies	ok
+5. promote dev to qa: commit the tags of dev to origin/main, push, apply the qa overlays of THAT commit; only qa moves	the promotion commit changes exactly the qa overlay of app2, one line, without [skip ci]	ok
+5. promote dev to qa: commit the tags of dev to origin/main, push, apply the qa overlays of THAT commit; only qa moves	qa runs the registry digest of app2:sha-2b010fa	ok
+5. promote dev to qa: commit the tags of dev to origin/main, push, apply the qa overlays of THAT commit; only qa moves	dev and prod did not move	ok
+6. promote qa to prod, then the repeat: nothing to promote, still applies	promote-apply.sh exits 0 and the commit changes exactly the prod overlay of app2	ok
+6. promote qa to prod, then the repeat: nothing to promote, still applies	prod runs the registry digest of app2:sha-2b010fa	ok
+6. promote qa to prod, then the repeat: nothing to promote, still applies	after both promotions the three overlays and the three running digests of app2 agree	ok
+6. promote qa to prod, then the repeat: nothing to promote, still applies	a second dev to qa: exit 0, no new commit, nothing to promote, the apply still ran, the specification is unchanged	ok
+7. refused promotions change nothing	dev straight to prod: exit 2	ok
+7. refused promotions change nothing	a mutable tag in the source overlay: exit 2, no commit, qa unchanged	ok
+7. refused promotions change nothing	the kubeconfig of prod used for a promotion to qa: exit 2 before any commit	ok
+8. Git ahead of the cluster: the commit is pushed, the apply cannot reach the cluster, a re-run converges	qa runs sha-9422a87 again (baseline of the recovery test)	ok
+8. Git ahead of the cluster: the commit is pushed, the apply cannot reach the cluster, a re-run converges	the apply fails (exit 1), the promotion commit is already on origin/main, qa still runs sha-9422a87, and the job says Git is ahead of the cluster	ok
+8. Git ahead of the cluster: the commit is pushed, the apply cannot reach the cluster, a re-run converges	the re-run finds nothing to promote, makes no commit, applies origin/main and qa runs sha-2b010fa again	ok
+8b. the HTTPRoutes of the applications (spec 006a) are in the clusters; no Gateway exists yet, so no controller has accepted them (spec 006 provides it)	every cluster holds the three HTTPRoutes of the applications (app1, app2, php-web-app): 9 in all	ok
+8b. the HTTPRoutes of the applications (spec 006a) are in the clusters; no Gateway exists yet, so no controller has accepted them (spec 006 provides it)	every route attaches to traefik/gitops-gateway:https and no controller has reported a status yet	ok
+9. nothing left behind	the clusters created by the test are removed	ok
+9. nothing left behind	the sandbox kubeconfig is byte-identical	ok
+9. nothing left behind	the user's real ~/.kube/config is byte-identical	ok

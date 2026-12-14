@@ -1,0 +1,97 @@
+ok   deploy-apps.yaml: no simulation mode
+ok   deploy-apps.yaml: no masked failure
+ok   deploy-apps.yaml: no context switch
+ok   deploy-apps.yaml: no kubeconfig secret
+ok   deploy-apps.yaml: no personal token
+ok   deploy-apps.yaml: no mutable image reference
+ok   deploy-apps.yaml: no the ArgoCD CLI
+ok   deploy-apps.yaml: no secret other than the workflow token
+ok   deploy-apps.yaml: actions pinned by commit SHA
+ok   deploy-apps.yaml: no expression inside a run script (inputs and outputs reach scripts through the environment)
+ok   deploy-apps.yaml: the workflow calls scripts only, never kubectl or kustomize build itself
+ok   deploy-apps.yaml: top-level permissions contents: read
+ok   deploy-apps.yaml: no pull-request, workflow_run or schedule trigger
+ok   deploy-apps.yaml job tag: explicit timeout-minutes
+ok   deploy-apps.yaml job tag: a hosted job never mentions a kubeconfig
+ok   deploy-apps.yaml job tag: a hosted job needs no Environment
+ok   deploy-apps.yaml job apply: explicit timeout-minutes
+ok   deploy-apps.yaml job apply: self-hosted and in an Environment
+ok   .github/workflows/deploy-apps.yaml: triggered by a push to main and by hand only
+ok   .github/workflows/deploy-apps.yaml: jobs build, tag, apply
+ok   .github/workflows/deploy-apps.yaml: build is the shared image workflow
+ok   .github/workflows/deploy-apps.yaml: tag runs hosted after build with contents: write only
+ok   .github/workflows/deploy-apps.yaml: apply needs tag, runs on the runner in Environment dev with contents: read only
+ok   .github/workflows/deploy-apps.yaml: apply checks out the commit that holds the tags (the tag job's output), without persisting credentials
+ok   .github/workflows/deploy-apps.yaml: apply calls scripts/cd/apply-env.sh for dev
+ok   .github/workflows/deploy-apps.yaml: tag and apply run only from main
+ok   .github/workflows/deploy-apps.yaml: one deploy per environment at a time, never cancelled
+ok   promote-apps.yaml: no simulation mode
+ok   promote-apps.yaml: no masked failure
+ok   promote-apps.yaml: no context switch
+ok   promote-apps.yaml: no kubeconfig secret
+ok   promote-apps.yaml: no personal token
+ok   promote-apps.yaml: no mutable image reference
+ok   promote-apps.yaml: no the ArgoCD CLI
+ok   promote-apps.yaml: no secret other than the workflow token
+ok   promote-apps.yaml: actions pinned by commit SHA
+ok   promote-apps.yaml: no expression inside a run script (inputs and outputs reach scripts through the environment)
+ok   promote-apps.yaml: the workflow calls scripts only, never kubectl or kustomize build itself
+ok   promote-apps.yaml: top-level permissions contents: read
+ok   promote-apps.yaml: no pull-request, workflow_run or schedule trigger
+ok   promote-apps.yaml job promote: explicit timeout-minutes
+ok   promote-apps.yaml job promote: self-hosted and in an Environment
+ok   .github/workflows/promote-apps.yaml: only workflow_dispatch triggers it (a promotion is a deliberate act)
+ok   .github/workflows/promote-apps.yaml: inputs source (dev, qa), target (qa, prod), applications
+ok   .github/workflows/promote-apps.yaml: one job, so that approval, commit and apply cannot be separated
+ok   .github/workflows/promote-apps.yaml: the job runs on the runner in the Environment of the target (the approval gate)
+ok   .github/workflows/promote-apps.yaml: the job has contents: write only (it commits the promotion)
+ok   .github/workflows/promote-apps.yaml: the workflow token and the inputs reach the script through the environment
+ok   .github/workflows/promote-apps.yaml: checks out main without persisting credentials
+ok   .github/workflows/promote-apps.yaml: calls scripts/cd/promote-apply.sh with --verify-registry
+ok   .github/workflows/promote-apps.yaml: no [skip ci]
+ok   .github/workflows/promote-apps.yaml: one promotion per target at a time, never cancelled
+ok   scripts/cd/lib.sh: no masked failure
+ok   scripts/cd/lib.sh: no context switch
+ok   scripts/cd/lib.sh: no kubeconfig secret
+ok   scripts/cd/lib.sh: no mutable image reference
+ok   scripts/cd/lib.sh: never pushes with force and never stages everything
+ok   scripts/cd/lib.sh: never reads or sets the KUBECONFIG variable
+ok   scripts/cd/lib.sh: every kubectl call goes through kc() (an explicit kubeconfig file)
+ok   scripts/cd/apply-env.sh: set -euo pipefail
+ok   scripts/cd/apply-env.sh: no masked failure
+ok   scripts/cd/apply-env.sh: no context switch
+ok   scripts/cd/apply-env.sh: no kubeconfig secret
+ok   scripts/cd/apply-env.sh: no mutable image reference
+ok   scripts/cd/apply-env.sh: never pushes with force and never stages everything
+ok   scripts/cd/apply-env.sh: never reads or sets the KUBECONFIG variable
+ok   scripts/cd/apply-env.sh: every kubectl call goes through kc() (an explicit kubeconfig file)
+ok   scripts/cd/promote-apply.sh: set -euo pipefail
+ok   scripts/cd/promote-apply.sh: no masked failure
+ok   scripts/cd/promote-apply.sh: no context switch
+ok   scripts/cd/promote-apply.sh: no kubeconfig secret
+ok   scripts/cd/promote-apply.sh: no mutable image reference
+ok   scripts/cd/promote-apply.sh: never pushes with force and never stages everything
+ok   scripts/cd/promote-apply.sh: never reads or sets the KUBECONFIG variable
+ok   scripts/cd/promote-apply.sh: every kubectl call goes through kc() (an explicit kubeconfig file)
+ok   scripts/cd/lib.sh: kc() names the kubeconfig file
+ok   scripts/cd/promote-apply.sh: pushes HEAD to the branch only, the token is never in the push command line
+ok   scripts/cd/promote-apply.sh: the token is used only to build the environment of one git process
+ok   scripts/cd/apply-env.sh: refuses a state that is not committed and published
+ok   scripts/cd/apply-env.sh: checks the identity of the cluster
+ok   scripts/cd/apply-env.sh: validates on the server before it applies
+ok   scripts/cd/apply-env.sh: waits for the rollouts with a timeout
+ok   scripts/cd/apply-env.sh: applies server side
+ok   scripts/cd/apply-env.sh: nothing is pruned (decision D-2)
+ok   scripts/cd/tests/real-runs.sh: set -euo pipefail
+ok   scripts/cd/tests/real-runs.sh: no masked failure
+ok   scripts/cd/tests/real-runs.sh: no context switch
+ok   scripts/cd/tests/real-runs.sh: no kubeconfig secret
+ok   scripts/cd/tests/real-runs.sh: never approves anything (the owner approves the production job in the UI)
+ok   scripts/cd/tests/real-runs.sh refuses to run without --github, before it creates anything (exit 2)
+ok   scripts/cd/tests/acceptance.sh installs the pinned Gateway API CRDs on every cluster
+ok   scripts/cd/tests/real-runs.sh installs the pinned Gateway API CRDs on every cluster
+ok   the legacy list of the runner checks no longer holds deploy-apps and promote-apps
+ok   the tests, the CI workflow and the documents exist
+ok   cd-checks.yaml runs the static checks, the stub test with their self-tests and the acceptance test
+ok   docs/cd.md covers the scripts, the failure model, the limits (no pruning, no reconciliation) and the CRD prerequisite
+cd static checks: all passed

@@ -1,0 +1,9 @@
+case,expected_exit,exit,message,cluster_spec_unchanged
+an invalid manifest fails before anything is applied,1,1,"ERROR: app1: the cluster rejects the manifests (server dry run): Error from server: failed to create typed patch object (app1-dev/app1; apps/v1, Kind=Deployment): .spec.replicas: expected numeric (int",yes
+a mutable tag (latest) is refused before any cluster call,2,2,"ERROR: app1: the image 'ghcr.io/triplom/app1:latest' is not ghcr.io/triplom/<image>:sha-<7 hex>: mutable and foreign images are never applied",yes
+a tag that is not in the registry is refused (--verify-registry) before anything is applied,1,1,"ERROR: the image app1:sha-0000000 does not exist in the registry or cannot be checked (registry-exists exit 1: 1 = no such tag, 2 = registry not reachable, 3 = denied)",yes
+the kubeconfig of dev used for qa is refused,2,2,"ERROR: the kubeconfig dev-cluster.kubeconfig names the cluster 'kind-dev-cluster', not kind-qa-cluster: refusing to apply qa to another cluster",yes
+a kubeconfig whose certificate does not match the cluster (a re-created cluster) fails loudly,1,1,"ERROR: the cluster kind-dev-cluster does not answer: Unable to connect to the server: tls: failed to verify certificate: x509: certificate signed by unknown authority (possibly because of 'crypto/rsa:",yes
+a dirty working tree is refused,2,2,"ERROR: the checkout is not clean: nothing is applied that is not committed",yes
+a commit that is not on origin/main is refused,2,2,"ERROR: HEAD 0185542 is not on origin/main: nothing is applied that is not published",yes
+a nonexistent tag without the registry check ends in ImagePullBackOff: the rollout times out and the job fails,1,1,"ERROR: app1: deployment/app1 in app1-dev did not finish its rollout within 30s",no (the Deployment was applied and never became ready)

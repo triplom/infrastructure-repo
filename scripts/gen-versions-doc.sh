@@ -84,13 +84,21 @@ $(images_table)
 
 Test registry image of the build-flow test: \`${TEST_REGISTRY_IMAGE}\`.
 
+## Platform (owner: spec 006a; the charts follow in spec 006)
+
+| Component | Version | Notes |
+|---|---|---|
+| Gateway API CRDs | ${GATEWAY_CRDS_VERSION} | standard channel bundle, SHA-256 \`${GATEWAY_CRDS_SHA256:0:12}\`; \`scripts/platform/gateway-api-crds.sh\` verifies it, it is not vendored |
+
+The controller that serves the routes (spec 006) is chosen for this bundle version. ingress-nginx is not used: it was retired in March 2026 (finding P-26).
+
 ## Not pinned yet (owned by later specs)
 
 | Component | Owner |
 |---|---|
 | Self-hosted runner | spec 004 |
 | ArgoCD (pull repository only) | pull specs 004 and 005 |
-| ingress-nginx, cert-manager, metrics-server | spec 006 (push), pull spec 008 |
+| cert-manager, Traefik (Gateway API controller), metrics-server | spec 006 (push; metrics-server spec 007), pull spec 008 |
 | kube-prometheus-stack, Grafana | spec 007 (push), pull spec 008 |
 EOF
 }

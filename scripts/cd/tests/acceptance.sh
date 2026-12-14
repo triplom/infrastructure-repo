@@ -199,7 +199,7 @@ trap cleanup EXIT
 OLD_TAG="sha-9422a87"
 echo "== push CD acceptance test (${ENVS[*]}), ArgoCD-free, $(git -C "${REPO}" rev-parse --short HEAD) ($(date -u +%Y-%m-%dT%H:%MZ))"
 
-step "1. three throw-away clusters (spec 002), the stub of the ServiceMonitor CRD, a local origin with a baseline: dev runs the current tags, qa and prod an older real release of app2 (${OLD_TAG})"
+step "1. three throw-away clusters (spec 002), the pinned Gateway API CRDs (spec 006a), the stub of the ServiceMonitor CRD, a local origin with a baseline: dev runs the current tags, qa and prod an older real release of app2 (${OLD_TAG})"
 for e in "${ENVS[@]}"; do
   if cluster_exists "${e}-cluster"; then
     if [ "${USE_EXISTING}" = 0 ]; then echo "ERROR: ${e}-cluster already exists; use --use-existing or kind/teardown-kind.sh ${e}" >&2; exit 2; fi
@@ -212,6 +212,9 @@ for e in "${ENVS[@]}"; do
     OWNED+=("${e}")
   fi
   kk "${e}" apply -f "${HERE}/fixtures/servicemonitor-crd.yaml" >/dev/null
+  RC=0
+  bash "${REPO}/scripts/platform/gateway-api-crds.sh" --apply "$(kcfg "${e}")" >"${TMP}/gateway-api-crds-${e}.log" 2>&1 || RC=$?
+  check "${e}: scripts/platform/gateway-api-crds.sh --apply installs the pinned, verified Gateway API bundle (exit 0)" same "${RC}" 0
 done
 git init -q --bare -b main "${ORIGIN}"
 mkdir -p "${CLONE}"
@@ -389,6 +392,14 @@ PYEOF
   check "the re-run finds nothing to promote, makes no commit, applies origin/main and qa runs ${CURRENT_TAG} again" bash -c "[ '${RC}' = 0 ] && grep -q 'nothing to promote' '${OUT}' && [ \"\$(git -C '${ORIGIN}' rev-parse main)\" = '${ORIGIN_BEFORE}' ] && [ '$(dep_tag qa app2)' = '${CURRENT_TAG}' ] && [ '$(run_digest qa app2)' = '$(registry_digest app2 "${CURRENT_TAG}")' ]"
   : "${RECOVERY_BASE}"
 fi
+
+step "8b. the HTTPRoutes of the applications (spec 006a) are in the clusters; no Gateway exists yet, so no controller has accepted them (spec 006 provides it)"
+echo 'environment,namespace,route,hostname,parent,backend,parent_statuses' >"${DATA}/routes.csv"
+for e in "${ENVS[@]}"; do
+  kk "${e}" get httproute -A -o json | jq -r --arg e "${e}" '.items[] | [$e, .metadata.namespace, .metadata.name, (.spec.hostnames | join(" ")), (.spec.parentRefs[0] | "\(.namespace)/\(.name):\(.sectionName)"), (.spec.rules[0].backendRefs[0] | "\(.name):\(.port)"), ((.status.parents // []) | length)] | @csv' >>"${DATA}/routes.csv"
+done
+check "every cluster holds the three HTTPRoutes of the applications (app1, app2, php-web-app): $((3 * ${#ENVS[@]})) in all" bash -c "[ \"\$(tail -n +2 '${DATA}/routes.csv' | wc -l)\" = $((3 * ${#ENVS[@]})) ]"
+check "every route attaches to traefik/gitops-gateway:https and no controller has reported a status yet" bash -c "! tail -n +2 '${DATA}/routes.csv' | grep -v '\"traefik/gitops-gateway:https\",\"[a-z0-9-]*:80\",0\$'"
 
 step "9. nothing left behind"
 if [ "${KEEP}" = 0 ]; then

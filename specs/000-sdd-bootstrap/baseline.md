@@ -54,6 +54,7 @@ _Findings P-15 to P-20 were added by spec 001 (first run of the quality gates on
 | P-23 | **The two repositories build different programs called `app1` and `app2`**: push = Flask under gunicorn on port 8000 with `ENV`, `/metrics` as JSON; pull = Flask development server on 8080 with a metrics server on 9090 and `ENVIRONMENT`; Dockerfiles, dependency pins (Flask/Werkzeug/gunicorn/requests versus Flask/Werkzeug/prometheus_client) and manifests (ports, probes) differ. "Same applications, images" (constitution II) does not hold | II | 003 |
 | P-24 | The thesis' PHP app (`triplom/k8s-web-app-php`) is Sylius 1.7.0 RC on PHP ^7.3 (end of life) with MySQL and 151 Composer packages; its php-fpm and nginx images contain no application code (the source is mounted from a volume), so it cannot be deployed as an immutable image pair; neither scenario repository contains a PHP app source | II, I | 003 (stand-in, owner to confirm) |
 | P-25 | Overlays of the standard apps have no `images:` entry (push: the deploy `sed -i s/newTag:.../` is a silent no-op) or placeholder and stale tags (`ghcr.io/triplom/app1:pipeline-test` as match key, `main-dcdaf90` in prod); base deployments use `:latest` (push) or `:pipeline-test` (pull) | I, III | 003 |
+| P-26 | **ingress-nginx is retired** (observed 2026-12-14): the Kubernetes SIG Network and the Security Response Committee retired it in March 2026 (repository archived on 24 Mar 2026; last chart 4.15.1 = controller 1.15.1; no further releases or security fixes; a CVE published in Nov 2026 will not be fixed). The thesis v13 and both repositories use it (push: unpinned `deploy.sh`; pull: chart 4.15.1). The application `Ingress` objects name a ClusterIssuer `selfsigned-issuer` that is defined nowhere. **Owner decision (2026-12-14): the Kubernetes Gateway API**: the platform is a Gateway API controller (spec 006), the applications attach `HTTPRoute`s (spec 006a) | I, II, VI | 006a, 006 |
 
 _Finding P-21 was added by spec 002 (2026-12-08); P-22 was observed in the first CI run of spec 002; P-23 to P-25 were added by spec 003 (2026-12-09)._
 
@@ -70,7 +71,8 @@ _Finding P-21 was added by spec 002 (2026-12-08); P-22 was observed in the first
 | #5 | 003 GHCR image pipeline (sha tags, single build workflow, pull secrets) |
 | #6 | 004 Self-hosted runner and per-environment credentials |
 | #7 | 005 Push CD workflows (commit-then-apply, fail loudly, promotion, external-app trigger) |
-| #8 | 006 Platform components (ingress-nginx, cert-manager) pinned and declarative |
+| #8 | 006 Platform components: Gateway API (Traefik) and cert-manager, pinned and declarative |
+| #41 | 006a Gateway API routes for the applications and a pinned Gateway API CRD bundle |
 | #9 | 007 Monitoring stack (kube-prometheus-stack pinned, credentials via Secret) |
 | #10 | 008 Push instrumentation (timing events in the shared schema) |
 

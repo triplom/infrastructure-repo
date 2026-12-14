@@ -57,3 +57,6 @@ scripts/promote/tests/
 ~apps/app2/
 ~apps/php-web-app/
 docs/parity.md
+
+# spec 006a: the platform contract (Gateway API bundle pin, application routes): script, checks and tests are shared; the pin is in versions.env (listed above)
+scripts/platform/

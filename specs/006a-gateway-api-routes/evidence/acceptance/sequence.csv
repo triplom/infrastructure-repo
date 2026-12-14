@@ -1,0 +1,13 @@
+operation,environment,exit,seconds
+apply-baseline,dev,0,34.9
+apply-baseline,qa,0,50.0
+apply-baseline,prod,0,52.9
+apply-repeat,dev,0,5.7
+apply-repeat,qa,0,5.9
+apply-repeat,prod,0,5.6
+apply-bad-tag,dev,1,32.2
+apply-recover,dev,0,2.3
+promote-dev-to-qa,qa,0,39.5
+promote-qa-to-prod,prod,0,53.2
+promote-repeat,qa,0,6.3
+recovery-rerun,qa,0,30.4

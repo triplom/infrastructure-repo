@@ -1,0 +1,10 @@
+overlay	exit	error
+apps/app1/overlays/dev	0	
+apps/app1/overlays/prod	0	
+apps/app1/overlays/qa	0	
+apps/app2/overlays/dev	0	
+apps/app2/overlays/prod	0	
+apps/app2/overlays/qa	0	
+apps/php-web-app/overlays/dev	0	
+apps/php-web-app/overlays/prod	0	
+apps/php-web-app/overlays/qa	0	
