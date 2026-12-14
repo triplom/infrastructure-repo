@@ -1,0 +1,26 @@
+[
+ {
+  "workflow": "Deploy Apps",
+  "run": 49315366833,
+  "environment": "dev",
+  "conclusion": "success",
+  "job": "Apply to dev",
+  "seconds": 25
+ },
+ {
+  "workflow": "Promote Apps",
+  "run": 49316126158,
+  "environment": "qa",
+  "conclusion": "success",
+  "job": "Promote all dev to qa",
+  "seconds": 53
+ },
+ {
+  "workflow": "Promote Apps",
+  "run": 49316517861,
+  "environment": "prod",
+  "conclusion": "success",
+  "job": "Promote all qa to prod",
+  "seconds": 67
+ }
+]

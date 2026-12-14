@@ -71,7 +71,7 @@ def main(d):
             s = by.setdefault(r["step"], [0, 0])
             s[0] += 1
             s[1] += r["result"] == "ok"
-        add("Checks of the acceptance test per step.", table(["Step", "Checks", "Passed", "Failed"], [[k, v[0], v[1], v[0] - v[1]] for k, v in by.items()]), "`checks.tsv`")
+        add("Checks of the real-runner run per step." if (d / "runs.json").exists() else "Checks of the acceptance test per step.", table(["Step", "Checks", "Passed", "Failed"], [[k, v[0], v[1], v[0] - v[1]] for k, v in by.items()]), "`checks.tsv`")
 
     seq = read_csv(d / "sequence.csv")
     if seq:

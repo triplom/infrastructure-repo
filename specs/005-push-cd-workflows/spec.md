@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-14
 
-**Status**: Draft (awaiting owner review)
+**Status**: Implemented and merged (PR #39); the real-workflow evidence is in `evidence/real/` (evidence PR)
 
 **Input**: Issue triplom/infrastructure-repo#7 (rewritten 2026-12-14); baseline findings P-04, P-05, P-07, P-19, P-20 for the two application workflows; constitution III (the pipeline commits the tag to Git BEFORE applying it; promotion is a Git change), IV (fail loudly), V (self-hosted runner and Environments; hosted jobs never see a cluster), IX (explicit kubeconfig files, loopback only); owner decisions of 2026-12-14: **D-1** a promotion is committed directly to `main` by an Environment-approved job, then applied; **D-2** no pruning; owner rule: every deployment, test and metric needs evidence (`docs/evidence.md`), planned before implementing.
 
