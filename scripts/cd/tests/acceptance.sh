@@ -194,10 +194,10 @@ probe() { # ENV APP: HTTPS through the Gateway (name resolved to loopback, certi
     fi
     sleep 2
   done
-  issuer="$(sed -n 's/^\*  issuer: //p' "${TMP}/curl-err" | head -1)"
+  issuer="$(sed -n 's/^\*[[:space:]]*issuer:[[:space:]]*//p' "${TMP}/curl-err" | head -1)"
   read -r rcode rloc <<<"$(curl -s --max-time 10 --resolve "${host}:${hp}:127.0.0.1" -o /dev/null -w '%{http_code} %{redirect_url}' "http://${host}:${hp}/")"
   printf '%s,%s,%s,%s,%s,%s,%s,%s,%s\n' "${e}" "${a}" "${host}" "${sp}" "${code}" "${verify}" "${issuer:-none}" "${rcode}" "${rloc}" >>"${DATA}/https.csv"
-  check "${e}/${a}: https://${host}:${sp}/health answers 200 'ok', the certificate verifies against the CA of the cluster (issuer ${issuer:-none}); http://${host}:${hp}/ answers 301 to https" \
+  check "${e}/${a}: https://${host}:${sp}/health answers 200 'ok', the certificate verifies against the CA of the cluster (status ${code}, verify result ${verify}, issuer ${issuer:-none}); http://${host}:${hp}/ answers 301 to https (status ${rcode})" \
     bash -c "[ '${code}' = 200 ] && [ '${verify}' = 0 ] && [ '${issuer}' = 'CN=gitops-local-ca' ] && grep -q ok '${TMP}/body-${e}-${a}' && [ '${rcode}' = 301 ] && [ '${rloc}' = 'https://${host}:${sp}/' ]"
 }
 echo 'phase,environment,app,overlay_tag,deployment_tag,running_digest,registry_digest,ready' >"${DATA}/running.csv"
