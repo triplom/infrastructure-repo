@@ -25,7 +25,7 @@ As the experimenter I want the CRD bundle pinned by version and checksum and fet
 **Independent Test**: `scripts/platform/gateway-api-crds.sh` prints the path of the verified bundle; with a wrong checksum it exits 1 and leaves no file; with `--apply <kubeconfig>` the CRDs are applied server-side and the script waits until they are `Established`.
 
 **Acceptance Scenarios**:
-1. **Given** `versions.env`, **When** the script runs, **Then** the file is downloaded once into `.tools/cache`, its SHA-256 equals `GATEWAY_API_SHA256`, its `bundle-version` annotation equals `GATEWAY_API_VERSION`, and the path is printed.
+1. **Given** `versions.env`, **When** the script runs, **Then** the file is downloaded once into `.tools/cache`, its SHA-256 equals `GATEWAY_CRDS_SHA256`, its `bundle-version` annotation equals `GATEWAY_CRDS_VERSION`, and the path is printed.
 2. **When** the checksum or the version does not match, **Then** exit 1 naming both values and the file is removed (nothing is applied).
 3. **When** `--apply` runs against a cluster, **Then** it refuses a kubeconfig that is not loopback (principle IX), applies server-side (the bundle is larger than the client-side annotation limit), waits for `gateways`, `gatewayclasses`, `httproutes` and the other CRDs to be `Established`, and a second run changes nothing.
 
@@ -56,7 +56,7 @@ Tables and screenshots of the pin and its refusals, the rendered objects per ove
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
-- **FR-001**: `versions.env` MUST pin `GATEWAY_API_VERSION`, `GATEWAY_API_URL` and `GATEWAY_API_SHA256` (standard channel); `docs/versions.md` is regenerated from it.
+- **FR-001**: `versions.env` MUST pin `GATEWAY_CRDS_VERSION`, `GATEWAY_CRDS_URL` and `GATEWAY_CRDS_SHA256` (standard channel); `docs/versions.md` is regenerated from it.
 - **FR-002**: `scripts/platform/gateway-api-crds.sh` MUST download, verify (SHA-256 and `bundle-version`), cache and print the bundle; with `--apply <kubeconfig>` apply it server-side to a loopback cluster and wait for `Established`; every failure is a non-zero exit with no `|| true`.
 - **FR-003**: `apps/app1`, `apps/app2` and `apps/php-web-app`: `ingress.yaml` is replaced by `httproute.yaml` in every overlay (nine files), the kustomizations are adapted, and the files are byte-identical in both repositories (the existing `~apps/` parity entries).
 - **FR-004**: A static check (self-tested with deliberate defects) MUST verify FR-001 to FR-003 and the contract of `docs/app-contract.md`, and run in `quality-gates.yaml` of both repositories.
