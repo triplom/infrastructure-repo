@@ -1,157 +1,68 @@
 name: Promote Apps
 
-# Chapter 5 (Push-based): Promote apps from dev → qa → prod
-# Triggered manually (gate) or automatically after deploy-apps on main.
-# In push-based CD, promotion means the pipeline updates and deploys to next env.
+# Spec 005 (push scenario, decision D-1): a promotion is APPROVED, COMMITTED and APPLIED by one job. The Environment of the target is the gate (qa and prod run from
+# `main` only; prod waits for the owner); after it the job copies the image tags of the source overlays to the target overlays with the shared scripts/promote/promote.py
+# (only dev to qa and qa to prod, only immutable tags, checked in GHCR), commits exactly the target overlays to `main` (no skip-ci marker, no PAT: the workflow token reaches
+# git through the environment), and applies the overlays of THAT commit to the target cluster on the self-hosted runner. If the apply fails after the commit, Git is ahead of
+# the cluster: the job is red and re-running it applies origin/main. There is no automatic trigger: a promotion is a deliberate act. Logic: scripts/cd/promote-apply.sh.
+# Docs: docs/cd.md.
 on:
   workflow_dispatch:
     inputs:
-      source_environment:
+      source:
         description: 'Promote FROM'
         required: true
-        default: 'dev'
+        default: dev
         type: choice
         options: [dev, qa]
-      target_environment:
-        description: 'Promote TO'
+      target:
+        description: 'Promote TO (prod needs the approval of the owner)'
         required: true
-        default: 'qa'
+        default: qa
         type: choice
         options: [qa, prod]
-      application:
-        description: 'Application to promote'
+      applications:
+        description: 'all, or application names separated by commas (app1,app2,php-web-app)'
         required: true
-        default: 'all'
-        type: choice
-        options: [all, app1, app2]
-      image_tag:
-        description: 'Image tag to promote (leave blank for latest)'
-        required: false
-        default: 'latest'
-
-  # Auto-promote dev→qa after a successful deploy-apps run on main
-  workflow_run:
-    workflows: ['Deploy Apps']
-    types: [completed]
-    branches: [main]
+        default: all
+        type: string
 
 permissions:
-  contents: write
+  contents: read
 
-env:
-  IMAGE_PREFIX: triplom
-  SRC_ENV: ${{ github.event.inputs.source_environment || 'dev' }}
-  TGT_ENV: ${{ github.event.inputs.target_environment || 'qa' }}
+concurrency:
+  group: promote-${{ inputs.target }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
   promote:
-    name: Promote ${{ github.event.inputs.application || 'all' }} — ${{ github.event.inputs.source_environment || 'dev' }} → ${{ github.event.inputs.target_environment || 'qa' }}
-    runs-on: ubuntu-latest
-    # Only run auto-promotion when the triggering workflow succeeded
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
-    environment: ${{ github.event.inputs.target_environment || 'qa' }}
-
+    name: Promote ${{ inputs.applications }} ${{ inputs.source }} to ${{ inputs.target }}
+    runs-on: [self-hosted, linux, kind]
+    environment: ${{ inputs.target }}
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      SOURCE: ${{ inputs.source }}
+      TARGET: ${{ inputs.target }}
+      APPLICATIONS: ${{ inputs.applications }}
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          token: ${{ secrets.PAT || secrets.GITHUB_TOKEN }}
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
 
-      - name: Setup kubectl
-        uses: azure/setup-kubectl@v3
-
-      - name: Setup Kustomize
-        uses: imranismail/setup-kustomize@v2
-        with:
-          kustomize-version: '5.3.0'
-
-      - name: Resolve image tag to promote
-        id: resolve_tag
+      - name: Install pinned kubectl and kustomize (SHA-256 verified)
         run: |
-          TAG="${{ github.event.inputs.image_tag }}"
-          if [ -z "$TAG" ] || [ "$TAG" = "latest" ]; then
-            TAG="sha-$(git rev-parse --short HEAD)"
-          fi
-          echo "tag=$TAG" >> $GITHUB_OUTPUT
-          echo "Promoting tag: $TAG from ${{ env.SRC_ENV }} → ${{ env.TGT_ENV }}"
+          scripts/ci/install-tools.sh smoke
+          echo "${PWD}/.tools/bin" >> "${GITHUB_PATH}"
 
-      - name: Update image tags for target environment
-        env:
-          TAG: ${{ steps.resolve_tag.outputs.tag }}
-        run: |
-          APP_INPUT="${{ github.event.inputs.application || 'all' }}"
-          APPS=()
-          if [ "$APP_INPUT" = "all" ]; then
-            APPS=(app1 app2)
-          else
-            APPS=("$APP_INPUT")
-          fi
-
-          CHANGED=false
-          for APP in "${APPS[@]}"; do
-            KFILE="apps/${APP}/overlays/${{ env.TGT_ENV }}/kustomization.yaml"
-            if [ -f "$KFILE" ]; then
-              sed -i "s/newTag: .*/newTag: \"${TAG}\"/" "$KFILE"
-              echo "Promoted $APP to tag ${TAG} in ${{ env.TGT_ENV }}"
-              CHANGED=true
-            else
-              echo "kustomization not found: $KFILE — skipping"
-            fi
-          done
-
-          if $CHANGED; then
-            git config user.name "github-actions[bot]"
-            git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add apps/
-            git diff --staged --quiet && echo "No changes" && exit 0
-            git commit -m "promote: ${APP_INPUT} → ${{ env.TGT_ENV }} @ ${TAG} [skip ci]"
-            git push
-          fi
-
-      - name: Configure kubeconfig for target cluster
-        run: |
-          KUBECONFIG_SECRET="${{ secrets.KUBECONFIG }}"
-          if [ -z "$KUBECONFIG_SECRET" ]; then
-            echo "KUBECONFIG secret not set — simulation mode"
-            echo "Push-based promotion: CI deploys directly to target cluster"
-            exit 0
-          fi
-          mkdir -p ~/.kube
-          echo "$KUBECONFIG_SECRET" | base64 -d > ~/.kube/config
-          chmod 600 ~/.kube/config
-          kubectl config use-context kind-${{ env.TGT_ENV }}-cluster
-
-      - name: Deploy promoted apps to ${{ env.TGT_ENV }} (push-based)
-        env:
-          TAG: ${{ steps.resolve_tag.outputs.tag }}
-        run: |
-          APP_INPUT="${{ github.event.inputs.application || 'all' }}"
-          APPS=()
-          if [ "$APP_INPUT" = "all" ]; then
-            APPS=(app1 app2)
-          else
-            APPS=("$APP_INPUT")
-          fi
-
-          for APP in "${APPS[@]}"; do
-            OVERLAY="apps/${APP}/overlays/${{ env.TGT_ENV }}"
-            if [ -d "$OVERLAY" ]; then
-              echo "=== Push-based promote: ${APP} → ${{ env.TGT_ENV }} @ ${TAG} ==="
-              kustomize build "$OVERLAY" | kubectl apply --server-side -f -
-              kubectl rollout status deployment/${APP} \
-                -n ${APP}-${{ env.TGT_ENV }} --timeout=120s || true
-            else
-              echo "Overlay not found: $OVERLAY — skipping"
-            fi
-          done
-
-      - name: Promotion summary
-        env:
-          TAG: ${{ steps.resolve_tag.outputs.tag }}
-        run: |
-          echo "=== Promotion complete (push-based CD) ==="
-          echo "Source: ${{ env.SRC_ENV }}"
-          echo "Target: ${{ env.TGT_ENV }}"
-          echo "Tag:    ${TAG}"
-          echo "Method: Push-based — pipeline applies directly to target cluster"
-          kubectl get pods --all-namespaces 2>/dev/null | grep -E 'app1|app2' || true
+      - name: Promote, commit to main, push, apply the target overlays and wait for the rollouts
+        run: scripts/cd/promote-apply.sh --from "${SOURCE}" --to "${TARGET}" --applications "${APPLICATIONS}" --rollout-timeout 300 --verify-registry

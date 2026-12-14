@@ -1,0 +1,397 @@
+#!/usr/bin/env bash
+# Acceptance test of the push CD scripts (spec 005) on REAL KIND clusters, GHCR images and a LOCAL bare repository as `origin` (no GitHub, no runner).
+#
+#   scripts/cd/tests/acceptance.sh [--all] [--evidence DIR] [--keep] [--use-existing] [--other DIR]
+#
+# Default: ONE throw-away cluster (dev): baseline apply, idempotence, the negative tests (what CI runs on a hosted runner). --all: three clusters (dev, qa, prod): also
+# the promotions dev -> qa -> prod (commit, push, apply), the refused promotions and the Git-ahead recovery. --evidence DIR writes checks.tsv, sequence.csv,
+# running.csv, negative.csv, recovery.csv, raw/, tables.md, screenshots and SHA256SUMS from a clean committed tree (docs/evidence.md).
+# What it proves: each target cluster runs the registry digest of the tag Git says; a repeat changes nothing; every negative test fails with the documented exit code
+# and leaves the specification of the cluster unchanged; a promotion commit that could not be applied is recovered by a re-run.
+# Safety (principle IX): sandbox HOME with a seeded fake kubeconfig, KUBECONFIG unset, explicit kubeconfig files in a temporary directory; the user's real
+# ~/.kube/config must be byte-identical afterwards. The clusters are created for the test and removed (unless --keep).
+set -euo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO="$(cd "${HERE}/../../.." && pwd)"
+# shellcheck source=/dev/null
+. "${REPO}/versions.env"
+export PATH="${REPO}/.tools/bin:${PATH}"
+CD="${REPO}/scripts/cd"
+
+ALL=0 EVID="" KEEP=0 USE_EXISTING=0 OTHER=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --all) ALL=1; shift ;;
+    --evidence) [ -n "${2:-}" ] || { echo "usage: --evidence DIR" >&2; exit 2; }; mkdir -p "$2"; EVID="$(cd "$2" && pwd)"; shift 2 ;;
+    --keep) KEEP=1; shift ;;
+    --use-existing) USE_EXISTING=1; shift ;;
+    --other) [ -d "${2:-}" ] || { echo "usage: --other DIR (a directory)" >&2; exit 2; }; OTHER="$(cd "$2" && pwd)"; shift 2 ;;
+    *) echo "usage: $0 [--all] [--evidence DIR] [--keep] [--use-existing] [--other DIR]" >&2; exit 2 ;;
+  esac
+done
+ENVS=(dev)
+if [ "${ALL}" = 1 ]; then ENVS=(dev qa prod); fi
+
+if [ -n "${EVID}" ] && [ -z "${CD_ACCEPTANCE_CHILD:-}" ]; then
+  [ "${ALL}" = 1 ] || { echo "REFUSING to write evidence without --all (the evidence run uses the three clusters)" >&2; exit 2; }
+  if [ -n "$(git -C "${REPO}" status --porcelain --untracked-files=no)" ]; then
+    echo "REFUSING to write evidence: tracked files are modified. Commit first (docs/evidence.md, rule 2)." >&2
+    exit 2
+  fi
+  manifest_args=(--out "${EVID}/env-manifest.json")
+  if [ -n "${OTHER}" ]; then manifest_args+=(--other "${OTHER}"); fi
+  python3 "${REPO}/scripts/evidence/env_manifest.py" "${manifest_args[@]}"
+  rm -rf "${EVID}"/{acceptance.log,checks.tsv,sequence.csv,running.csv,negative.csv,recovery.csv,tables.md,SHA256SUMS,raw}
+  rm -f "${EVID}"/screenshots/acceptance-*.png
+  mkdir -p "${EVID}/raw"
+  python3 "${HERE}/stub_test.py" --report "${EVID}/raw/stub-report.json" >"${EVID}/raw/stub-test.log" 2>&1 || { echo "REFUSING to continue: the stub test failed (raw/stub-test.log)" >&2; exit 2; }
+  python3 "${HERE}/stub_test.py" --self-test >"${EVID}/raw/stub-selftest.log" 2>&1 || { echo "REFUSING to continue: the self-test of the stub test failed (raw/stub-selftest.log)" >&2; exit 2; }
+  bash "${HERE}/static-checks.sh" >"${EVID}/raw/static-checks.log" 2>&1 || { echo "REFUSING to continue: the static checks fail (raw/static-checks.log)" >&2; exit 2; }
+  bash "${HERE}/static-checks.sh" --self-test >"${EVID}/raw/static-selftest.log" 2>&1 || { echo "REFUSING to continue: the self-test of the static checks fails (raw/static-selftest.log)" >&2; exit 2; }
+  args=(--all --evidence "${EVID}")
+  if [ "${KEEP}" = 1 ]; then args+=(--keep); fi
+  if [ "${USE_EXISTING}" = 1 ]; then args+=(--use-existing); fi
+  if [ -n "${OTHER}" ]; then args+=(--other "${OTHER}"); fi
+  rc=0
+  set +e
+  CD_ACCEPTANCE_CHILD=1 bash "${BASH_SOURCE[0]}" "${args[@]}" 2>&1 | tee "${EVID}/acceptance.log"
+  rc="${PIPESTATUS[0]}"
+  set -e
+  python3 "${HERE}/evidence_tables.py" "${EVID}"
+  if python3 -c 'import PIL' 2>/dev/null; then
+    mkdir -p "${EVID}/screenshots"
+    python3 "${REPO}/scripts/evidence/term_shot.py" "${EVID}/acceptance.log" "${EVID}/screenshots/acceptance" --title "scripts/cd/tests/acceptance.sh (${REPO##*/}, ${ENVS[*]})"
+  else
+    echo "WARNING: Pillow is not installed; terminal screenshots were not rendered (the log is the evidence)" >&2
+  fi
+  (cd "${EVID}" && find . -type f ! -name SHA256SUMS | LC_ALL=C sort | xargs sha256sum >SHA256SUMS)
+  exit "${rc}"
+fi
+
+for t in kind kubectl kustomize docker python3 curl git; do
+  command -v "${t}" >/dev/null || { echo "ERROR: ${t} not found (scripts/ci/install-tools.sh all)" >&2; exit 2; }
+done
+mkdir -p "${REPO}/.tools"
+TMP="$(mktemp -d "${REPO}/.tools/cd-acceptance.XXXXXX")"
+export KIND_KUBECONFIG_DIR="${TMP}/kube"
+mkdir -p "${KIND_KUBECONFIG_DIR}"
+DATA="${EVID:-${TMP}/data}"
+mkdir -p "${DATA}/raw"
+CHECKS=0
+FAILED=0
+STEP=""
+OWNED=()
+REAL_KUBECONFIG="${HOME}/.kube/config"
+real_sha() { if [ -f "${REAL_KUBECONFIG}" ]; then sha256sum "${REAL_KUBECONFIG}" | cut -d' ' -f1; else echo absent; fi; }
+REAL_SHA_BEFORE="$(real_sha)"
+export DOCKER_CONFIG="${DOCKER_CONFIG:-${HOME}/.docker}"
+REAL_HOME="${HOME}"
+export HOME="${TMP}/home"
+unset KUBECONFIG
+mkdir -p "${HOME}/.kube"
+cat >"${HOME}/.kube/config" <<'KCEOF'
+apiVersion: v1
+kind: Config
+current-context: fake-aks-prod
+clusters:
+- name: fake-aks-prod
+  cluster:
+    server: https://fake-aks-prod.invalid:443
+contexts:
+- name: fake-aks-prod
+  context:
+    cluster: fake-aks-prod
+    user: fake-user
+users:
+- name: fake-user
+  user: {}
+KCEOF
+chmod 600 "${HOME}/.kube/config"
+SANDBOX_SHA_BEFORE="$(sha256sum "${HOME}/.kube/config" | cut -d' ' -f1)"
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+
+step() { STEP="$1"; echo "-- $1"; }
+check() {
+  local desc="$1" result=ok; shift
+  CHECKS=$((CHECKS + 1))
+  if "$@" >/dev/null 2>&1; then echo "ok   ${desc}"; else result=FAIL; echo "FAIL ${desc}"; FAILED=$((FAILED + 1)); fi
+  printf '%s\t%s\t%s\n' "${STEP}" "${desc}" "${result}" >>"${DATA}/checks.tsv"
+}
+same() { [ "$1" = "$2" ]; }
+kcfg() { printf '%s/%s-cluster.kubeconfig' "${KIND_KUBECONFIG_DIR}" "$1"; }
+kk() { local e="$1"; shift; kubectl --kubeconfig "$(kcfg "${e}")" "$@"; }
+cluster_exists() { local list; list="$(kind get clusters 2>/dev/null)" || list=""; grep -qx "$1" <<<"${list}"; }
+now_ms() { date +%s%3N; }
+RC=0
+OUT=""
+SECS=0
+RUNN=0
+timed() { # CMD...: runs in the clone; sets RC, OUT (a file) and SECS (seconds, one decimal)
+  local t0
+  RUNN=$((RUNN + 1))
+  OUT="${TMP}/run-${RUNN}.log"
+  t0="$(now_ms)"
+  RC=0
+  env -C "${CLONE}" "$@" >"${OUT}" 2>&1 </dev/null || RC=$?
+  SECS="$(awk -v a="$(now_ms)" -v b="${t0}" 'BEGIN {printf "%.1f", (a - b) / 1000}')"
+}
+first_line() { grep -m1 -E '^(ERROR|FAIL)' "${OUT}" | cut -c1-200 || sed -n '1p' "${OUT}" | cut -c1-200; }
+CLONE="${TMP}/clone"
+ORIGIN="${TMP}/origin.git"
+gc() { git -C "${CLONE}" "$@"; }
+overlay_tag() { # ENV APP: the tag of the app in the overlay on origin/main
+  gc fetch -q origin main
+  gc show "origin/main:apps/$2/overlays/$1/kustomization.yaml" | sed -n 's/^ *newTag: *"\{0,1\}\([^" #]*\).*/\1/p' | head -1
+}
+dep_tag() { kk "$1" -n "$2-$1" get deployment "$2" -o jsonpath='{.spec.template.spec.containers[0].image}' | sed 's/.*://'; }
+run_digest() { kk "$1" -n "$2-$1" get pods -l "app=$2" -o jsonpath='{range .items[?(@.status.phase=="Running")]}{.status.containerStatuses[0].imageID}{"\n"}{end}' | sed 's/.*@//' | sort -u | paste -sd, -; }
+ready_of() { echo "$(kk "$1" -n "$2-$1" get deployment "$2" -o jsonpath='{.status.readyReplicas}')/$(kk "$1" -n "$2-$1" get deployment "$2" -o jsonpath='{.spec.replicas}')"; }
+registry_digest() { bash "${REPO}/scripts/images/registry-exists.sh" "$1" "$2" 2>/dev/null; }
+spec_fp() { # ENV: the specification of every deployment of the environment (generation and images): changes only when a spec changes
+  local e="$1" a
+  for a in app1 app2 php-web-app; do kk "${e}" -n "${a}-${e}" get deployment -o jsonpath='{range .items[*]}{.metadata.name}={.metadata.generation}:{.spec.template.spec.containers[*].image}{"\n"}{end}' 2>/dev/null; done | sort | sha256sum | cut -c1-16
+}
+echo 'phase,environment,app,overlay_tag,deployment_tag,running_digest,registry_digest,ready' >"${DATA}/running.csv"
+echo 'operation,environment,exit,seconds' >"${DATA}/sequence.csv"
+echo 'case,expected_exit,exit,message,cluster_spec_unchanged' >"${DATA}/negative.csv"
+echo 'step,exit,origin_head_moved,qa_cluster_tag,tag_in_git,note' >"${DATA}/recovery.csv"
+printf 'step\tcheck\tresult\n' >"${DATA}/checks.tsv"
+record() { # PHASE: running.csv rows
+  local e a
+  for e in "${ENVS[@]}"; do
+    for a in app1 app2; do
+      printf '%s,%s,%s,%s,%s,%s,%s,%s\n' "$1" "${e}" "${a}" "$(overlay_tag "${e}" "${a}")" "$(dep_tag "${e}" "${a}")" "$(run_digest "${e}" "${a}" | cut -c1-19)" "$(registry_digest "${a}" "$(dep_tag "${e}" "${a}")" | cut -c1-19)" "$(ready_of "${e}" "${a}")" >>"${DATA}/running.csv"
+    done
+  done
+}
+seq_row() { printf '%s,%s,%s,%s\n' "$1" "$2" "${RC}" "${SECS}" >>"${DATA}/sequence.csv"; }
+negative() { # CASE EXPECTED_EXIT ENV BEFORE_FP: the last timed command is the negative test
+  local unchanged=yes
+  [ "$(spec_fp "$3")" = "$4" ] || unchanged=no
+  printf '%s,%s,%s,"%s",%s\n' "$1" "$2" "${RC}" "$(first_line | tr '"' "'")" "${unchanged}" >>"${DATA}/negative.csv"
+  check "$1: exit ${RC} (expected $2) and the cluster specification is $([ "${unchanged}" = yes ] && echo unchanged || echo CHANGED)" bash -c "[ '${RC}' = '$2' ] && [ '${unchanged}' = yes ]"
+}
+commit_push() { gc add -A && gc -c user.name=acceptance -c user.email=acceptance@users.noreply.github.com commit -q -m "$1" && gc push -q origin main && gc fetch -q origin main; }
+reset_to() { gc reset -q --hard "$1" && gc push -q -f origin main && gc fetch -q origin main; }
+set_tag() { # APP ENV TAG
+  sed -i "s/^\( *newTag: *\)\"\{0,1\}[^\" #]*\"\{0,1\}/\1$3/" "${CLONE}/apps/$1/overlays/$2/kustomization.yaml"
+}
+
+cleanup() {
+  local rc=$? e
+  if [ "${KEEP}" = 0 ] && [ "${#OWNED[@]}" -gt 0 ]; then
+    for e in "${OWNED[@]}"; do bash "${REPO}/kind/teardown-kind.sh" "${e}" >/dev/null 2>&1 || echo "WARNING: could not remove ${e}-cluster" >&2; done
+  fi
+  if [ "${rc}" -eq 0 ] && [ "${FAILED}" -eq 0 ]; then rm -rf "${TMP}"; else echo "logs kept in ${TMP#"${REPO}"/}" >&2; fi
+  exit "${rc}"
+}
+trap cleanup EXIT
+
+OLD_TAG="sha-9422a87"
+echo "== push CD acceptance test (${ENVS[*]}), ArgoCD-free, $(git -C "${REPO}" rev-parse --short HEAD) ($(date -u +%Y-%m-%dT%H:%MZ))"
+
+step "1. three throw-away clusters (spec 002), the stub of the ServiceMonitor CRD, a local origin with a baseline: dev runs the current tags, qa and prod an older real release of app2 (${OLD_TAG})"
+for e in "${ENVS[@]}"; do
+  if cluster_exists "${e}-cluster"; then
+    if [ "${USE_EXISTING}" = 0 ]; then echo "ERROR: ${e}-cluster already exists; use --use-existing or kind/teardown-kind.sh ${e}" >&2; exit 2; fi
+    kind get kubeconfig --name "${e}-cluster" >"$(kcfg "${e}")"
+    chmod 600 "$(kcfg "${e}")"
+  else
+    RC=0
+    (cd "${REPO}" && kind/setup-kind.sh --timeout 420 "${e}") >"${TMP}/setup-${e}.log" 2>&1 || RC=$?
+    check "${e}: kind/setup-kind.sh creates the cluster (exit 0)" same "${RC}" 0
+    OWNED+=("${e}")
+  fi
+  kk "${e}" apply -f "${HERE}/fixtures/servicemonitor-crd.yaml" >/dev/null
+done
+git init -q --bare -b main "${ORIGIN}"
+mkdir -p "${CLONE}"
+(cd "${REPO}" && git archive HEAD apps scripts/images/images.tsv scripts/promote) | tar -x -C "${CLONE}"
+git -C "${CLONE}" init -q -b main
+gc remote add origin "${ORIGIN}"
+gc add -A
+gc -c user.name=acceptance -c user.email=acceptance@users.noreply.github.com commit -q -m "baseline: the manifests of main"
+gc push -q origin main
+gc fetch -q origin main
+CURRENT_TAG="$(overlay_tag dev app2)"
+check "the current tag of app2 in dev (${CURRENT_TAG}) is an immutable tag and differs from the baseline ${OLD_TAG}" bash -c "[[ '${CURRENT_TAG}' =~ ^sha-[0-9a-f]{7}\$ ]] && [ '${CURRENT_TAG}' != '${OLD_TAG}' ]"
+if [ "${ALL}" = 1 ]; then
+  for e in qa prod; do set_tag app2 "${e}" "${OLD_TAG}"; done
+  commit_push "test baseline: qa and prod run an older real release of app2"
+fi
+BASE_SHA="$(gc rev-parse HEAD)"
+
+step "2. apply dev from the published commit: rollout finished, every running image is the registry's digest of the tag Git says"
+for e in "${ENVS[@]}"; do
+  timed bash "${CD}/apply-env.sh" --env "${e}" --all --kubeconfig "$(kcfg "${e}")" --rollout-timeout 240 --verify-registry
+  seq_row "apply-baseline" "${e}"
+  cp "${OUT}" "${DATA}/raw/apply-baseline-${e}.log"
+  check "${e}: apply-env.sh exits 0 and prints the commit it applied" bash -c "[ '${RC}' = 0 ] && grep -q '^COMMIT ${BASE_SHA}' '${OUT}' && grep -q '^RESULT ok env=${e}' '${OUT}'"
+done
+record baseline
+for e in "${ENVS[@]}"; do
+  for a in app1 app2; do
+    check "baseline ${e}/${a}: the running digest is the registry digest of ${a}:$(overlay_tag "${e}" "${a}")" bash -c "[ -n '$(registry_digest "${a}" "$(overlay_tag "${e}" "${a}")")' ] && [ '$(run_digest "${e}" "${a}")' = '$(registry_digest "${a}" "$(overlay_tag "${e}" "${a}")")' ]"
+  done
+done
+
+step "3. idempotence: a second apply changes no specification and still succeeds"
+for e in "${ENVS[@]}"; do
+  FP="$(spec_fp "${e}")"
+  timed bash "${CD}/apply-env.sh" --env "${e}" --all --kubeconfig "$(kcfg "${e}")" --rollout-timeout 120
+  seq_row "apply-repeat" "${e}"
+  check "${e}: the repeat exits 0 and the specification fingerprint is unchanged" bash -c "[ '${RC}' = 0 ] && [ '$(spec_fp "${e}")' = '${FP}' ]"
+done
+
+step "4. negative tests on dev: each fails with its exit code and leaves the cluster specification unchanged"
+FP="$(spec_fp dev)"
+DK="$(kcfg dev)"
+# invalid manifest: a field the API server rejects (published, so only the manifest is at fault)
+sed -i 's/^\( *replicas:\).*/\1 "many"/' "${CLONE}/apps/app1/overlays/dev/patches.yaml"
+grep -q 'replicas: "many"' "${CLONE}/apps/app1/overlays/dev/patches.yaml" || { echo "test setup: the patch has no replicas line" >&2; exit 2; }
+commit_push "test: invalid manifest"
+timed bash "${CD}/apply-env.sh" --env dev --all --kubeconfig "${DK}" --rollout-timeout 60
+negative "an invalid manifest fails before anything is applied" 1 dev "${FP}"
+reset_to "${BASE_SHA}"
+set_tag app1 dev latest
+commit_push "test: mutable tag"
+timed bash "${CD}/apply-env.sh" --env dev --all --kubeconfig "${DK}" --rollout-timeout 60
+negative "a mutable tag (latest) is refused before any cluster call" 2 dev "${FP}"
+reset_to "${BASE_SHA}"
+set_tag app1 dev sha-0000000
+commit_push "test: a tag that does not exist"
+timed bash "${CD}/apply-env.sh" --env dev --all --kubeconfig "${DK}" --rollout-timeout 60 --verify-registry
+negative "a tag that is not in the registry is refused (--verify-registry) before anything is applied" 1 dev "${FP}"
+reset_to "${BASE_SHA}"
+timed bash "${CD}/apply-env.sh" --env qa --all --kubeconfig "${DK}" --rollout-timeout 60
+negative "the kubeconfig of dev used for qa is refused" 2 dev "${FP}"
+if [ "${ALL}" = 1 ]; then
+  python3 - "${DK}" "$(kcfg qa)" "${TMP}/stale.kubeconfig" <<'PYEOF'
+import re, sys
+dev, qa, out = sys.argv[1:4]
+ca = re.search(r"certificate-authority-data: (\S+)", open(qa).read()).group(1)
+open(out, "w").write(re.sub(r"certificate-authority-data: \S+", "certificate-authority-data: " + ca, open(dev).read()))
+PYEOF
+else
+  python3 - "${DK}" "${TMP}/stale.kubeconfig" <<'PYEOF'
+import re, sys
+t = open(sys.argv[1]).read()
+open(sys.argv[2], "w").write(re.sub(r"certificate-authority-data: \S+", "certificate-authority-data: " + "A" * 8, t))
+PYEOF
+fi
+timed bash "${CD}/apply-env.sh" --env dev --all --kubeconfig "${TMP}/stale.kubeconfig" --rollout-timeout 60
+negative "a kubeconfig whose certificate does not match the cluster (a re-created cluster) fails loudly" 1 dev "${FP}"
+echo "# dirty" >>"${CLONE}/apps/app1/base/service.yaml"
+timed bash "${CD}/apply-env.sh" --env dev --all --kubeconfig "${DK}" --rollout-timeout 60
+negative "a dirty working tree is refused" 2 dev "${FP}"
+gc checkout -q -- apps/app1/base/service.yaml
+set_tag app1 dev sha-1234567
+gc -c user.name=acceptance -c user.email=acceptance@users.noreply.github.com commit -q -am "test: unpublished"
+timed bash "${CD}/apply-env.sh" --env dev --all --kubeconfig "${DK}" --rollout-timeout 60
+negative "a commit that is not on origin/main is refused" 2 dev "${FP}"
+reset_to "${BASE_SHA}"
+# a nonexistent tag without the registry check: the API accepts it, the pods cannot start, the rollout times out and the job fails
+FP2="$(spec_fp dev)"
+set_tag app1 dev sha-0000000
+commit_push "test: nonexistent tag, no registry check"
+timed bash "${CD}/apply-env.sh" --env dev --app app1 --kubeconfig "${DK}" --rollout-timeout 30
+seq_row "apply-bad-tag" dev
+cp "${OUT}" "${DATA}/raw/apply-bad-tag.log"
+printf '%s,%s,%s,"%s",%s\n' "a nonexistent tag without the registry check ends in ImagePullBackOff: the rollout times out and the job fails" 1 "${RC}" "$(first_line | tr '"' "'")" "no (the Deployment was applied and never became ready)" >>"${DATA}/negative.csv"
+check "a nonexistent tag: the rollout times out and the job fails (exit ${RC}, expected 1); the Deployment spec did change, the pods cannot start" bash -c "[ '${RC}' = 1 ] && [ '$(spec_fp dev)' != '${FP2}' ] && grep -q 'did not finish its rollout' '${OUT}'"
+reset_to "${BASE_SHA}"
+timed bash "${CD}/apply-env.sh" --env dev --app app1 --kubeconfig "${DK}" --rollout-timeout 120
+seq_row "apply-recover" dev
+check "the next apply of the good commit recovers the environment (exit 0, app1 ready)" bash -c "[ '${RC}' = 0 ] && [ '$(ready_of dev app1)' = '1/1' ]"
+
+if [ "${ALL}" = 1 ]; then
+  step "5. promote dev to qa: commit the tags of dev to origin/main, push, apply the qa overlays of THAT commit; only qa moves"
+  ORIGIN_BEFORE="$(git -C "${ORIGIN}" rev-parse main)"
+  FP_DEV="$(spec_fp dev)"
+  FP_PROD="$(spec_fp prod)"
+  timed bash "${CD}/promote-apply.sh" --from dev --to qa --all --kubeconfig "$(kcfg qa)" --rollout-timeout 240 --verify-registry
+  seq_row "promote-dev-to-qa" qa
+  cp "${OUT}" "${DATA}/raw/promote-dev-to-qa.log"
+  ORIGIN_AFTER="$(git -C "${ORIGIN}" rev-parse main)"
+  check "promote-apply.sh exits 0 and prints PUSHED before the COMMIT it applies" bash -c "[ '${RC}' = 0 ] && grep -q '^PUSHED ${ORIGIN_AFTER}' '${OUT}' && grep -q '^COMMIT ${ORIGIN_AFTER}' '${OUT}'"
+  check "the promotion commit changes exactly the qa overlay of app2, one line, without [skip ci]" bash -c "[ \"\$(git -C '${ORIGIN}' diff --name-only ${ORIGIN_BEFORE} ${ORIGIN_AFTER})\" = 'apps/app2/overlays/qa/kustomization.yaml' ] && [ \"\$(git -C '${ORIGIN}' diff -U0 ${ORIGIN_BEFORE} ${ORIGIN_AFTER} | grep -c '^[-+] ')\" = 2 ] && ! git -C '${ORIGIN}' log -1 --format=%B ${ORIGIN_AFTER} | grep -q 'skip ci'"
+  record after-dev-to-qa
+  check "qa runs the registry digest of app2:${CURRENT_TAG}" bash -c "[ '$(run_digest qa app2)' = '$(registry_digest app2 "${CURRENT_TAG}")' ]"
+  check "dev and prod did not move" bash -c "[ '$(spec_fp dev)' = '${FP_DEV}' ] && [ '$(spec_fp prod)' = '${FP_PROD}' ]"
+  gc fetch -q origin main && gc merge -q --ff-only origin/main
+
+  step "6. promote qa to prod, then the repeat: nothing to promote, still applies"
+  ORIGIN_BEFORE="$(git -C "${ORIGIN}" rev-parse main)"
+  timed bash "${CD}/promote-apply.sh" --from qa --to prod --all --kubeconfig "$(kcfg prod)" --rollout-timeout 240 --verify-registry
+  seq_row "promote-qa-to-prod" prod
+  cp "${OUT}" "${DATA}/raw/promote-qa-to-prod.log"
+  ORIGIN_AFTER="$(git -C "${ORIGIN}" rev-parse main)"
+  check "promote-apply.sh exits 0 and the commit changes exactly the prod overlay of app2" bash -c "[ '${RC}' = 0 ] && [ \"\$(git -C '${ORIGIN}' diff --name-only ${ORIGIN_BEFORE} ${ORIGIN_AFTER})\" = 'apps/app2/overlays/prod/kustomization.yaml' ]"
+  record after-qa-to-prod
+  check "prod runs the registry digest of app2:${CURRENT_TAG}" bash -c "[ '$(run_digest prod app2)' = '$(registry_digest app2 "${CURRENT_TAG}")' ]"
+  check "after both promotions the three overlays and the three running digests of app2 agree" bash -c "[ '$(overlay_tag dev app2)' = '$(overlay_tag qa app2)' ] && [ '$(overlay_tag qa app2)' = '$(overlay_tag prod app2)' ] && [ '$(run_digest dev app2)' = '$(run_digest qa app2)' ] && [ '$(run_digest qa app2)' = '$(run_digest prod app2)' ]"
+  gc fetch -q origin main && gc merge -q --ff-only origin/main
+  ORIGIN_BEFORE="$(git -C "${ORIGIN}" rev-parse main)"
+  FP_QA="$(spec_fp qa)"
+  timed bash "${CD}/promote-apply.sh" --from dev --to qa --all --kubeconfig "$(kcfg qa)" --rollout-timeout 120
+  seq_row "promote-repeat" qa
+  check "a second dev to qa: exit 0, no new commit, nothing to promote, the apply still ran, the specification is unchanged" bash -c "[ '${RC}' = 0 ] && [ \"\$(git -C '${ORIGIN}' rev-parse main)\" = '${ORIGIN_BEFORE}' ] && grep -q 'nothing to promote' '${OUT}' && grep -q '^RESULT ok env=qa' '${OUT}' && [ '$(spec_fp qa)' = '${FP_QA}' ]"
+
+  step "7. refused promotions change nothing"
+  timed bash "${CD}/promote-apply.sh" --from dev --to prod --all --kubeconfig "$(kcfg prod)"
+  check "dev straight to prod: exit 2" bash -c "[ '${RC}' = 2 ] && grep -q 'not allowed' '${OUT}'"
+  GOOD_SHA="$(git -C "${ORIGIN}" rev-parse main)"
+  set_tag app1 dev latest
+  commit_push "test: mutable tag in dev"
+  ORIGIN_BEFORE="$(git -C "${ORIGIN}" rev-parse main)"
+  FP_QA="$(spec_fp qa)"
+  timed bash "${CD}/promote-apply.sh" --from dev --to qa --all --kubeconfig "$(kcfg qa)"
+  check "a mutable tag in the source overlay: exit 2, no commit, qa unchanged" bash -c "[ '${RC}' = 2 ] && [ \"\$(git -C '${ORIGIN}' rev-parse main)\" = '${ORIGIN_BEFORE}' ] && [ '$(spec_fp qa)' = '${FP_QA}' ]"
+  reset_to "${GOOD_SHA}"
+  ORIGIN_BEFORE="${GOOD_SHA}"
+  timed bash "${CD}/promote-apply.sh" --from dev --to qa --all --kubeconfig "$(kcfg prod)"
+  check "the kubeconfig of prod used for a promotion to qa: exit 2 before any commit" bash -c "[ '${RC}' = 2 ] && [ \"\$(git -C '${ORIGIN}' rev-parse main)\" = '${ORIGIN_BEFORE}' ]"
+
+  step "8. Git ahead of the cluster: the commit is pushed, the apply cannot reach the cluster, a re-run converges"
+  RECOVERY_BASE="$(gc rev-parse HEAD)"
+  set_tag app2 qa "${OLD_TAG}"
+  commit_push "test baseline: qa back to an older release of app2"
+  timed bash "${CD}/apply-env.sh" --env qa --app app2 --kubeconfig "$(kcfg qa)" --rollout-timeout 240
+  check "qa runs ${OLD_TAG} again (baseline of the recovery test)" bash -c "[ '${RC}' = 0 ] && [ '$(dep_tag qa app2)' = '${OLD_TAG}' ]"
+  python3 - "$(kcfg qa)" "$(kcfg prod)" "${TMP}/stale-qa.kubeconfig" <<'PYEOF'
+import re, sys
+qa, prod, out = sys.argv[1:4]
+ca = re.search(r"certificate-authority-data: (\S+)", open(prod).read()).group(1)
+open(out, "w").write(re.sub(r"certificate-authority-data: \S+", "certificate-authority-data: " + ca, open(qa).read()))
+PYEOF
+  ORIGIN_BEFORE="$(git -C "${ORIGIN}" rev-parse main)"
+  timed bash "${CD}/promote-apply.sh" --from dev --to qa --all --kubeconfig "${TMP}/stale-qa.kubeconfig" --rollout-timeout 60
+  cp "${OUT}" "${DATA}/raw/recovery-failed-apply.log"
+  MOVED=no
+  [ "$(git -C "${ORIGIN}" rev-parse main)" = "${ORIGIN_BEFORE}" ] || MOVED=yes
+  printf '%s,%s,%s,%s,%s,%s\n' "promote with a kubeconfig that cannot reach the cluster" "${RC}" "${MOVED}" "$(dep_tag qa app2)" "$(git -C "${ORIGIN}" show main:apps/app2/overlays/qa/kustomization.yaml | sed -n 's/^ *newTag: *\([^ #]*\).*/\1/p' | head -1)" "Git ahead of the cluster" >>"${DATA}/recovery.csv"
+  check "the apply fails (exit 1), the promotion commit is already on origin/main, qa still runs ${OLD_TAG}, and the job says Git is ahead of the cluster" bash -c "[ '${RC}' = 1 ] && [ '${MOVED}' = yes ] && [ '$(dep_tag qa app2)' = '${OLD_TAG}' ] && grep -q 'Git is ahead of the cluster' '${OUT}'"
+  gc fetch -q origin main && gc reset -q --hard origin/main
+  ORIGIN_BEFORE="$(git -C "${ORIGIN}" rev-parse main)"
+  timed bash "${CD}/promote-apply.sh" --from dev --to qa --all --kubeconfig "$(kcfg qa)" --rollout-timeout 240
+  seq_row "recovery-rerun" qa
+  cp "${OUT}" "${DATA}/raw/recovery-rerun.log"
+  printf '%s,%s,%s,%s,%s,%s\n' "re-run with the good kubeconfig" "${RC}" "$([ "$(git -C "${ORIGIN}" rev-parse main)" = "${ORIGIN_BEFORE}" ] && echo no || echo yes)" "$(dep_tag qa app2)" "$(overlay_tag qa app2)" "nothing to promote, apply converges" >>"${DATA}/recovery.csv"
+  check "the re-run finds nothing to promote, makes no commit, applies origin/main and qa runs ${CURRENT_TAG} again" bash -c "[ '${RC}' = 0 ] && grep -q 'nothing to promote' '${OUT}' && [ \"\$(git -C '${ORIGIN}' rev-parse main)\" = '${ORIGIN_BEFORE}' ] && [ '$(dep_tag qa app2)' = '${CURRENT_TAG}' ] && [ '$(run_digest qa app2)' = '$(registry_digest app2 "${CURRENT_TAG}")' ]"
+  : "${RECOVERY_BASE}"
+fi
+
+step "9. nothing left behind"
+if [ "${KEEP}" = 0 ]; then
+  for e in "${OWNED[@]}"; do
+    if ! bash "${REPO}/kind/teardown-kind.sh" "${e}" >/dev/null 2>&1; then echo "WARNING: could not remove ${e}-cluster" >&2; fi
+  done
+  none_left() { local e; for e in "${OWNED[@]}"; do if cluster_exists "${e}-cluster"; then return 1; fi; done; return 0; }
+  check "the clusters created by the test are removed" none_left
+  OWNED=()
+fi
+check "the sandbox kubeconfig is byte-identical" same "$(sha256sum "${HOME}/.kube/config" | cut -d' ' -f1)" "${SANDBOX_SHA_BEFORE}"
+check "the user's real ~/.kube/config is byte-identical" same "$(HOME="${REAL_HOME}" bash -c 'if [ -f "${HOME}/.kube/config" ]; then sha256sum "${HOME}/.kube/config" | cut -d" " -f1; else echo absent; fi')" "${REAL_SHA_BEFORE}"
+echo "== push CD acceptance test: ${CHECKS} checks, ${FAILED} failed"
+[ "${FAILED}" -eq 0 ]

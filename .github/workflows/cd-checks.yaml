@@ -1,0 +1,61 @@
+name: CD checks
+
+# Spec 005 (push scenario). No self-hosted runner and no real cluster of the owner: static checks of the two workflows and the scripts with their deliberate-drift
+# self-test, the stub test of apply-env.sh and promote-apply.sh (fake kubectl, local bare repository) with its self-test, and the acceptance test on ONE throw-away KIND
+# cluster of a hosted runner (apply, idempotence, the negative tests). The promotions on three clusters run on the host: scripts/cd/tests/acceptance.sh --all.
+on:
+  pull_request:
+    paths:
+      - 'scripts/cd/**'
+      - 'scripts/promote/**'
+      - 'scripts/images/**'
+      - 'apps/**'
+      - 'runner/tests/**'
+      - 'docs/cd.md'
+      - '.github/workflows/deploy-apps.yaml'
+      - '.github/workflows/promote-apps.yaml'
+      - '.github/workflows/cd-checks.yaml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/cd/**'
+      - 'apps/**'
+      - '.github/workflows/deploy-apps.yaml'
+      - '.github/workflows/promote-apps.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cd-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  cd-checks:
+    name: cd-checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install pinned tools (SHA-256 verified)
+        run: scripts/ci/install-tools.sh all
+
+      - name: Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift
+        run: |
+          scripts/cd/tests/static-checks.sh
+          scripts/cd/tests/static-checks.sh --self-test
+
+      - name: Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective
+        run: |
+          python3 scripts/cd/tests/stub_test.py
+          python3 scripts/cd/tests/stub_test.py --self-test
+
+      - name: Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)
+        run: scripts/cd/tests/acceptance.sh
