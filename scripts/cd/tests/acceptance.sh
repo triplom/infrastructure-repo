@@ -398,7 +398,7 @@ echo 'environment,namespace,route,hostname,parent,backend,parent_statuses' >"${D
 for e in "${ENVS[@]}"; do
   kk "${e}" get httproute -A -o json | jq -r --arg e "${e}" '.items[] | [$e, .metadata.namespace, .metadata.name, (.spec.hostnames | join(" ")), (.spec.parentRefs[0] | "\(.namespace)/\(.name):\(.sectionName)"), (.spec.rules[0].backendRefs[0] | "\(.name):\(.port)"), ((.status.parents // []) | length)] | @csv' >>"${DATA}/routes.csv"
 done
-check "every cluster holds the three HTTPRoutes of the applications (app1, app2, php-web-app): nine in all" bash -c "[ \"\$(tail -n +2 '${DATA}/routes.csv' | wc -l)\" = 9 ]"
+check "every cluster holds the three HTTPRoutes of the applications (app1, app2, php-web-app): $((3 * ${#ENVS[@]})) in all" bash -c "[ \"\$(tail -n +2 '${DATA}/routes.csv' | wc -l)\" = $((3 * ${#ENVS[@]})) ]"
 check "every route attaches to traefik/gitops-gateway:https and no controller has reported a status yet" bash -c "! tail -n +2 '${DATA}/routes.csv' | grep -v '\"traefik/gitops-gateway:https\",\"[a-z0-9-]*:80\",0\$'"
 
 step "9. nothing left behind"
