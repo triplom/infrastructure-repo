@@ -82,6 +82,10 @@ def main(d):
         rows = [[r["phase"], r["environment"], r["app"], r["overlay_tag"], r["deployment_tag"], r["running_digest"], r["registry_digest"], "yes" if r["running_digest"] == r["registry_digest"] and r["running_digest"] else "NO", r["ready"]] for r in run]
         add("What each cluster runs at each phase: the tag in the overlay on `origin/main`, the tag of the Deployment, the digest of the running image, the digest the registry holds for that tag, whether they are equal, and the ready replicas.",
             table(["Phase", "Environment", "App", "Overlay tag", "Deployment tag", "Running digest", "Registry digest", "Equal", "Ready"], rows), "`running.csv`")
+    routes = read_csv(d / "routes.csv")
+    if routes:
+        add("The `HTTPRoute` of every application as the clusters hold them (spec 006a): host, the Gateway and listener it attaches to, the backend Service, and how many controllers have reported a status for it (none until the platform of spec 006 provides the Gateway).",
+            table(["Environment", "Namespace", "Route", "Hostname", "Parent", "Backend", "Parent statuses"], [[r["environment"], r["namespace"], r["route"], r["hostname"], r["parent"], r["backend"], r["parent_statuses"]] for r in routes]), "`routes.csv`")
     neg = read_csv(d / "negative.csv")
     if neg:
         add("Negative tests: the exit code against the documented one, the first line of the message, and whether the specification of the cluster stayed unchanged.",

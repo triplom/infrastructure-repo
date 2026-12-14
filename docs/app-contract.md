@@ -56,6 +56,22 @@ Probes: nginx readiness `httpGet /health` (needs php-fpm), liveness `httpGet /he
 `app1`, `app2`: 50m / 100Mi requests, 250m / 128Mi limits. `php-web-app-fpm`: 50m / 64Mi requests, 250m / 128Mi limits. `php-web-app-nginx`: 25m / 16Mi requests, 100m / 64Mi limits.
 These are starting points for the manifests (specs 005 and 007); the measured footprint is in the spec 003 evidence.
 
+## Exposure: the Gateway contract (spec 006a; the platform side is spec 006)
+
+An application is reached through the Kubernetes **Gateway API**, never through an `Ingress` (the community ingress-nginx was retired in March 2026: finding P-26). Each
+overlay of `app1`, `app2` and `php-web-app` carries exactly one `HTTPRoute` (`httproute.yaml`) and nothing else about the network.
+
+| Item | Value |
+|---|---|
+| Gateway | `gitops-gateway` in namespace `traefik`, one per cluster, provided by the platform (spec 006) |
+| Listener | `https` (`sectionName`), TLS terminated at the Gateway with a wildcard certificate for `*.gitops.local` |
+| Hostname | `<app>-dev.gitops.local`, `<app>-qa.gitops.local`, `<app>.gitops.local` (prod): one label under `gitops.local`, one hostname per route |
+| Backend | the application's Service on port 80 (`app1`, `app2`: Service `<app>`; `php-web-app`: `nginx-service`) |
+| Not in the application | issuer, certificate, secret, annotation of a controller, ports: they belong to the platform |
+
+`scripts/platform/tests/static-checks.sh` checks every overlay against this table. The Gateway API CRDs are pinned by `GATEWAY_CRDS_*` in `versions.env` and installed
+by `scripts/platform/gateway-api-crds.sh`; a cluster without them rejects the routes at the server-side dry run, naming the kind.
+
 ## Rules for changing an app
 
 A change under a `src/<dir>` changes the tree hash and therefore creates a new tag; an existing tag is never rebuilt. The contract, the Dockerfile and the
