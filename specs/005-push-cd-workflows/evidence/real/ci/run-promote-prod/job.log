@@ -1,0 +1,202 @@
+Promote all qa to prod	Set up job	﻿2026-12-14T15:09:24.8312260Z Current runner version: '2.338.2'
+Promote all qa to prod	Set up job	2026-12-14T15:09:24.8320595Z Runner name: '<redacted>'
+Promote all qa to prod	Set up job	2026-12-14T15:09:24.8321410Z Runner group name: 'Default'
+Promote all qa to prod	Set up job	2026-12-14T15:09:24.8322172Z Machine name: '<redacted>'
+Promote all qa to prod	Set up job	2026-12-14T15:09:24.8324492Z ##[group]GITHUB_TOKEN Permissions
+Promote all qa to prod	Set up job	2026-12-14T15:09:24.8327019Z Contents: write
+Promote all qa to prod	Set up job	2026-12-14T15:09:24.8327520Z Metadata: read
+Promote all qa to prod	Set up job	2026-12-14T15:09:24.8327957Z ##[endgroup]
+Promote all qa to prod	Set up job	2026-12-14T15:09:24.8330693Z Secret source: Actions
+Promote all qa to prod	Set up job	2026-12-14T15:09:24.8331459Z Cache mode: write
+Promote all qa to prod	Set up job	2026-12-14T15:09:24.8332357Z Prepare workflow directory
+Promote all qa to prod	Set up job	2026-12-14T15:09:24.9096486Z Prepare all required actions
+Promote all qa to prod	Set up job	2026-12-14T15:09:24.9151633Z Getting action download info
+Promote all qa to prod	Set up job	2026-12-14T15:09:25.7340401Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Promote all qa to prod	Set up job	2026-12-14T15:09:26.5568365Z Complete job name: Promote all qa to prod
+Promote all qa to prod	Checkout main	﻿2026-12-14T15:09:26.6870609Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.6875004Z with:
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.6876320Z   ref: main
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.6877437Z   fetch-depth: 0
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.6878651Z   persist-credentials: false
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.6880226Z   repository: triplom/infrastructure-repo
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.6890482Z   token: ***
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.6891447Z   ssh-strict: true
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.6892270Z   ssh-user: git
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.6893047Z   clean: true
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.6893884Z   sparse-checkout-cone-mode: true
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.6895055Z   fetch-tags: false
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.6895916Z   show-progress: true
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.6896811Z   lfs: false
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.6897603Z   submodules: false
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.6898717Z   set-safe-directory: true
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.6899738Z   allow-unsafe-pr-checkout: false
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.6902662Z env:
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.6904084Z   SOURCE: qa
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.6905654Z   TARGET: prod
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.6907046Z   APPLICATIONS: all
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.6921624Z   GH_TOKEN: ***
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.6931058Z ##[endgroup]
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.8302276Z Syncing repository: triplom/infrastructure-repo
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.8306876Z ##[group]Getting Git version info
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.8309023Z Working directory is '/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo'
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.8312297Z [command]/usr/bin/git version
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.8313635Z git version 2.48.1
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.8316975Z ##[endgroup]
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.8324152Z Temporarily overriding HOME='/srv/gh-runner/runner/_work/_temp/4a7fc1ef-993b-4eae-9b6c-694e3acf4797' before making global git config changes
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.8327946Z Adding repository directory to the temporary git global config as a safe directory
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.8330226Z [command]/usr/bin/git config --global --add safe.directory /srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.8367876Z [command]/usr/bin/git config --local --get remote.origin.url
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.8397008Z https://github.com/triplom/infrastructure-repo
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.8417280Z ##[group]Removing previously created refs, to avoid conflicts
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.8425941Z [command]/usr/bin/git rev-parse --symbolic-full-name --verify --quiet HEAD
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.8459792Z refs/heads/main
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.8469006Z [command]/usr/bin/git checkout --detach
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.8533865Z HEAD is now at ab93a55 promote(all): dev -> qa (sha-2b010fa)
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.8573663Z [command]/usr/bin/git branch --delete --force main
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.8621174Z Deleted branch main (was ab93a55).
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.8670755Z ##[endgroup]
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.8671994Z [command]/usr/bin/git submodule status
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.8982110Z ##[group]Cleaning the repository
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.8986256Z [command]/usr/bin/git clean -ffdx
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.9088251Z Removing .tools/
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.9095374Z [command]/usr/bin/git reset --hard HEAD
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.9169886Z HEAD is now at ab93a55 promote(all): dev -> qa (sha-2b010fa)
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.9175457Z ##[endgroup]
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.9177818Z ##[group]Disabling automatic garbage collection
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.9180646Z [command]/usr/bin/git config --local gc.auto 0
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.9226694Z ##[endgroup]
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.9228321Z ##[group]Setting up auth
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.9229742Z Removing SSH command configuration
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.9231403Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.9276386Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.9568761Z Removing HTTP extra header
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.9570617Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.9634378Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.9856547Z Removing includeIf entries pointing to credentials config files
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.9859778Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Promote all qa to prod	Checkout main	2026-12-14T15:09:26.9894448Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Promote all qa to prod	Checkout main	2026-12-14T15:09:27.0140714Z [command]/usr/bin/git config --file /srv/gh-runner/runner/_work/_temp/git-credentials-a450645d-73e6-4a36-9052-20e98c1c6bd2.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Promote all qa to prod	Checkout main	2026-12-14T15:09:27.0175695Z [command]/usr/bin/git config --local includeIf.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git.path /srv/gh-runner/runner/_work/_temp/git-credentials-a450645d-73e6-4a36-9052-20e98c1c6bd2.config
+Promote all qa to prod	Checkout main	2026-12-14T15:09:27.0203583Z [command]/usr/bin/git config --local includeIf.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path /srv/gh-runner/runner/_work/_temp/git-credentials-a450645d-73e6-4a36-9052-20e98c1c6bd2.config
+Promote all qa to prod	Checkout main	2026-12-14T15:09:27.0234416Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-a450645d-73e6-4a36-9052-20e98c1c6bd2.config
+Promote all qa to prod	Checkout main	2026-12-14T15:09:27.0278000Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-a450645d-73e6-4a36-9052-20e98c1c6bd2.config
+Promote all qa to prod	Checkout main	2026-12-14T15:09:27.0306384Z ##[endgroup]
+Promote all qa to prod	Checkout main	2026-12-14T15:09:27.0308156Z ##[group]Fetching the repository
+Promote all qa to prod	Checkout main	2026-12-14T15:09:27.0313342Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+Promote all qa to prod	Checkout main	2026-12-14T15:09:27.8893074Z ##[endgroup]
+Promote all qa to prod	Checkout main	2026-12-14T15:09:27.8894955Z ##[group]Determining the checkout info
+Promote all qa to prod	Checkout main	2026-12-14T15:09:27.8896267Z [command]/usr/bin/git branch --list --remote origin/main
+Promote all qa to prod	Checkout main	2026-12-14T15:09:27.8897683Z   origin/main
+Promote all qa to prod	Checkout main	2026-12-14T15:09:27.8901368Z ##[endgroup]
+Promote all qa to prod	Checkout main	2026-12-14T15:09:27.8902612Z [command]/usr/bin/git sparse-checkout disable
+Promote all qa to prod	Checkout main	2026-12-14T15:09:27.9059873Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Promote all qa to prod	Checkout main	2026-12-14T15:09:27.9096769Z ##[group]Checking out the ref
+Promote all qa to prod	Checkout main	2026-12-14T15:09:27.9103341Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Promote all qa to prod	Checkout main	2026-12-14T15:09:27.9186997Z Switched to a new branch 'main'
+Promote all qa to prod	Checkout main	2026-12-14T15:09:27.9219191Z branch 'main' set up to track 'origin/main'.
+Promote all qa to prod	Checkout main	2026-12-14T15:09:27.9223395Z ##[endgroup]
+Promote all qa to prod	Checkout main	2026-12-14T15:09:27.9277869Z [command]/usr/bin/git log -1 --format=%H
+Promote all qa to prod	Checkout main	2026-12-14T15:09:27.9340989Z ab93a55507a1f97fd6e25fc8b88b5a16129a4c6c
+Promote all qa to prod	Checkout main	2026-12-14T15:09:27.9359201Z ##[group]Removing auth
+Promote all qa to prod	Checkout main	2026-12-14T15:09:27.9360212Z Removing SSH command configuration
+Promote all qa to prod	Checkout main	2026-12-14T15:09:27.9361501Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Promote all qa to prod	Checkout main	2026-12-14T15:09:27.9409231Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Promote all qa to prod	Checkout main	2026-12-14T15:09:27.9738202Z Removing HTTP extra header
+Promote all qa to prod	Checkout main	2026-12-14T15:09:27.9741234Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Promote all qa to prod	Checkout main	2026-12-14T15:09:27.9808482Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Promote all qa to prod	Checkout main	2026-12-14T15:09:28.0218342Z Removing includeIf entries pointing to credentials config files
+Promote all qa to prod	Checkout main	2026-12-14T15:09:28.0221230Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Promote all qa to prod	Checkout main	2026-12-14T15:09:28.0261191Z includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git.path
+Promote all qa to prod	Checkout main	2026-12-14T15:09:28.0275527Z includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path
+Promote all qa to prod	Checkout main	2026-12-14T15:09:28.0278431Z includeif.gitdir:/github/workspace/.git.path
+Promote all qa to prod	Checkout main	2026-12-14T15:09:28.0280042Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Promote all qa to prod	Checkout main	2026-12-14T15:09:28.0285013Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git.path
+Promote all qa to prod	Checkout main	2026-12-14T15:09:28.0329128Z /srv/gh-runner/runner/_work/_temp/git-credentials-a450645d-73e6-4a36-9052-20e98c1c6bd2.config
+Promote all qa to prod	Checkout main	2026-12-14T15:09:28.0340981Z [command]/usr/bin/git config --local --unset includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git.path \/srv\/gh\-runner\/runner\/_work\/_temp\/git\-credentials\-a450645d\-73e6\-4a36\-9052\-20e98c1c6bd2\.config
+Promote all qa to prod	Checkout main	2026-12-14T15:09:28.0399317Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path
+Promote all qa to prod	Checkout main	2026-12-14T15:09:28.0454434Z /srv/gh-runner/runner/_work/_temp/git-credentials-a450645d-73e6-4a36-9052-20e98c1c6bd2.config
+Promote all qa to prod	Checkout main	2026-12-14T15:09:28.0490007Z [command]/usr/bin/git config --local --unset includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path \/srv\/gh\-runner\/runner\/_work\/_temp\/git\-credentials\-a450645d\-73e6\-4a36\-9052\-20e98c1c6bd2\.config
+Promote all qa to prod	Checkout main	2026-12-14T15:09:28.0572300Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+Promote all qa to prod	Checkout main	2026-12-14T15:09:28.0611392Z /github/runner_temp/git-credentials-a450645d-73e6-4a36-9052-20e98c1c6bd2.config
+Promote all qa to prod	Checkout main	2026-12-14T15:09:28.0623920Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-a450645d\-73e6\-4a36\-9052\-20e98c1c6bd2\.config
+Promote all qa to prod	Checkout main	2026-12-14T15:09:28.0658579Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Promote all qa to prod	Checkout main	2026-12-14T15:09:28.0694578Z /github/runner_temp/git-credentials-a450645d-73e6-4a36-9052-20e98c1c6bd2.config
+Promote all qa to prod	Checkout main	2026-12-14T15:09:28.0700791Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-a450645d\-73e6\-4a36\-9052\-20e98c1c6bd2\.config
+Promote all qa to prod	Checkout main	2026-12-14T15:09:28.0785656Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Promote all qa to prod	Checkout main	2026-12-14T15:09:28.1038718Z Removing credentials config '/srv/gh-runner/runner/_work/_temp/git-credentials-a450645d-73e6-4a36-9052-20e98c1c6bd2.config'
+Promote all qa to prod	Checkout main	2026-12-14T15:09:28.1040288Z ##[endgroup]
+Promote all qa to prod	Install pinned kubectl and kustomize (SHA-256 verified)	﻿2026-12-14T15:09:28.1233935Z ##[group]Run scripts/ci/install-tools.sh smoke
+Promote all qa to prod	Install pinned kubectl and kustomize (SHA-256 verified)	2026-12-14T15:09:28.1234457Z [36;1mscripts/ci/install-tools.sh smoke[0m
+Promote all qa to prod	Install pinned kubectl and kustomize (SHA-256 verified)	2026-12-14T15:09:28.1234810Z [36;1mecho "${PWD}/.tools/bin" >> "${GITHUB_PATH}"[0m
+Promote all qa to prod	Install pinned kubectl and kustomize (SHA-256 verified)	2026-12-14T15:09:28.1274628Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+Promote all qa to prod	Install pinned kubectl and kustomize (SHA-256 verified)	2026-12-14T15:09:28.1275127Z env:
+Promote all qa to prod	Install pinned kubectl and kustomize (SHA-256 verified)	2026-12-14T15:09:28.1275346Z   SOURCE: qa
+Promote all qa to prod	Install pinned kubectl and kustomize (SHA-256 verified)	2026-12-14T15:09:28.1275567Z   TARGET: prod
+Promote all qa to prod	Install pinned kubectl and kustomize (SHA-256 verified)	2026-12-14T15:09:28.1276145Z   APPLICATIONS: all
+Promote all qa to prod	Install pinned kubectl and kustomize (SHA-256 verified)	2026-12-14T15:09:28.1286079Z   GH_TOKEN: ***
+Promote all qa to prod	Install pinned kubectl and kustomize (SHA-256 verified)	2026-12-14T15:09:28.1287427Z ##[endgroup]
+Promote all qa to prod	Install pinned kubectl and kustomize (SHA-256 verified)	2026-12-14T15:09:33.7592444Z installed kubectl 1.32.13 (sha256 verified)
+Promote all qa to prod	Install pinned kubectl and kustomize (SHA-256 verified)	2026-12-14T15:09:34.2509492Z installed kind 0.27.0 (sha256 verified)
+Promote all qa to prod	Install pinned kubectl and kustomize (SHA-256 verified)	2026-12-14T15:09:35.5609492Z installed kustomize 5.8.3 (sha256 verified)
+Promote all qa to prod	Install pinned kubectl and kustomize (SHA-256 verified)	2026-12-14T15:09:35.5611889Z tools directory: /srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.tools/bin
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	﻿2026-12-14T15:09:35.6051171Z ##[group]Run scripts/cd/promote-apply.sh --from "${SOURCE}" --to "${TARGET}" --applications "${APPLICATIONS}" --rollout-timeout 300 --verify-registry
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:09:35.6053149Z [36;1mscripts/cd/promote-apply.sh --from "${SOURCE}" --to "${TARGET}" --applications "${APPLICATIONS}" --rollout-timeout 300 --verify-registry[0m
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:09:35.6112299Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:09:35.6113093Z env:
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:09:35.6115845Z   SOURCE: qa
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:09:35.6116627Z   TARGET: prod
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:09:35.6117075Z   APPLICATIONS: all
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:09:35.6122210Z   GH_TOKEN: ***
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:09:35.6122698Z ##[endgroup]
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:09:38.7750655Z CHANGE app2 ghcr.io/triplom/app2 sha-9422a87 -> sha-2b010fa
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:09:38.7753130Z RESULT promoted=1 from=qa to=prod apps=app1,app2,php-web-app
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:09:40.7855486Z PUSHED a379770113d2cdc392f77e3d118ce194d75368f0 origin/main qa->prod sha-2b010fa
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:09:41.6188169Z COMMIT a379770113d2cdc392f77e3d118ce194d75368f0
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:09:41.6223257Z TARGET prod kind-prod-cluster kubeconfig=prod-cluster.kubeconfig
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:09:43.7499535Z APPLIED app1 configmap/app1-config serverside-applied
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:09:43.7504868Z APPLIED app1 service/app1 serverside-applied
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:09:43.7505593Z APPLIED app1 deployment.apps/app1 serverside-applied
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:09:43.7506027Z APPLIED app1 servicemonitor.monitoring.coreos.com/app1 serverside-applied
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:09:43.7506538Z APPLIED app1 ingress.networking.k8s.io/app1 serverside-applied
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:09:43.9419164Z APPLIED app2 configmap/app2-config serverside-applied
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:09:43.9422643Z APPLIED app2 service/app2 serverside-applied
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:09:43.9424920Z APPLIED app2 deployment.apps/app2 serverside-applied
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:09:43.9425698Z APPLIED app2 servicemonitor.monitoring.coreos.com/app2 serverside-applied
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:09:43.9426415Z APPLIED app2 ingress.networking.k8s.io/app2 serverside-applied
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:09:44.1738290Z APPLIED php-web-app service/nginx-service serverside-applied
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:09:44.1741377Z APPLIED php-web-app service/php-fpm-service serverside-applied
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:09:44.1742599Z APPLIED php-web-app deployment.apps/nginx-deployment serverside-applied
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:09:44.1743637Z APPLIED php-web-app deployment.apps/php-fpm-deployment serverside-applied
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:09:44.2971579Z deployment "app1" successfully rolled out
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:09:44.3054293Z ROLLOUT ok deployment/app1 app1-prod 0s
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:09:44.3887582Z Waiting for deployment "app2" rollout to finish: 1 out of 3 new replicas have been updated...
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:10:00.3114143Z Waiting for deployment "app2" rollout to finish: 1 out of 3 new replicas have been updated...
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:10:00.3974618Z Waiting for deployment "app2" rollout to finish: 2 out of 3 new replicas have been updated...
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:10:00.4051428Z Waiting for deployment "app2" rollout to finish: 2 out of 3 new replicas have been updated...
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:10:14.8454613Z Waiting for deployment "app2" rollout to finish: 2 out of 3 new replicas have been updated...
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:10:14.9159539Z Waiting for deployment "app2" rollout to finish: 2 out of 3 new replicas have been updated...
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:10:14.9855842Z Waiting for deployment "app2" rollout to finish: 1 old replicas are pending termination...
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:10:26.7825223Z Waiting for deployment "app2" rollout to finish: 1 old replicas are pending termination...
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:10:26.8357866Z deployment "app2" successfully rolled out
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:10:26.8420427Z ROLLOUT ok deployment/app2 app2-prod 42s
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:10:26.9465298Z deployment "nginx-deployment" successfully rolled out
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:10:26.9542076Z ROLLOUT ok deployment/nginx-deployment php-web-app-prod 0s
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:10:27.0597538Z deployment "php-fpm-deployment" successfully rolled out
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:10:27.0695349Z ROLLOUT ok deployment/php-fpm-deployment php-web-app-prod 1s
+Promote all qa to prod	Promote, commit to main, push, apply the target overlays and wait for the rollouts	2026-12-14T15:10:27.0706252Z RESULT ok env=prod commit=a379770113d2cdc392f77e3d118ce194d75368f0 apps=app1,app2,php-web-app
+Promote all qa to prod	Post Checkout main	﻿2026-12-14T15:10:27.0940936Z Post job cleanup.
+Promote all qa to prod	Post Checkout main	2026-12-14T15:10:27.2608435Z [command]/usr/bin/git version
+Promote all qa to prod	Post Checkout main	2026-12-14T15:10:27.2729190Z git version 2.48.1
+Promote all qa to prod	Post Checkout main	2026-12-14T15:10:27.2883999Z Temporarily overriding HOME='/srv/gh-runner/runner/_work/_temp/f9d3dfeb-b6e3-463d-abdf-a3281898d0d6' before making global git config changes
+Promote all qa to prod	Post Checkout main	2026-12-14T15:10:27.2885724Z Adding repository directory to the temporary git global config as a safe directory
+Promote all qa to prod	Post Checkout main	2026-12-14T15:10:27.2912172Z [command]/usr/bin/git config --global --add safe.directory /srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo
+Promote all qa to prod	Post Checkout main	2026-12-14T15:10:27.2968350Z Removing SSH command configuration
+Promote all qa to prod	Post Checkout main	2026-12-14T15:10:27.2980344Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Promote all qa to prod	Post Checkout main	2026-12-14T15:10:27.3128876Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Promote all qa to prod	Post Checkout main	2026-12-14T15:10:27.3574003Z Removing HTTP extra header
+Promote all qa to prod	Post Checkout main	2026-12-14T15:10:27.3579275Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Promote all qa to prod	Post Checkout main	2026-12-14T15:10:27.3622311Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Promote all qa to prod	Post Checkout main	2026-12-14T15:10:27.3962315Z Removing includeIf entries pointing to credentials config files
+Promote all qa to prod	Post Checkout main	2026-12-14T15:10:27.3969803Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Promote all qa to prod	Post Checkout main	2026-12-14T15:10:27.4010172Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Promote all qa to prod	Complete job	﻿2026-12-14T15:10:27.4611456Z Cleaning up orphan processes

@@ -1,0 +1,20 @@
+-- 0. pre-flight: the runner is online and idle, the Environments are as spec 004 made them, nothing of ours exists yet
+ok   a self-hosted runner with the label kind is online
+ok   the runner is idle
+ok   the Environments dev, qa and prod exist; prod has a required reviewer; qa and prod accept custom branches only
+ok   no kubeconfig is published for the runner yet
+ok   no KIND cluster dev-cluster, qa-cluster or prod-cluster exists
+ok   both workflows are active on main
+-- 1. three throw-away clusters (spec 002) with the stub of the ServiceMonitor CRD
+ok   dev: kind/setup-kind.sh creates the cluster (exit 0)
+ok   qa: kind/setup-kind.sh creates the cluster (exit 0)
+ok   prod: kind/setup-kind.sh creates the cluster (exit 0)
+-- 2. the baseline: main gets a commit that puts qa and prod on an older real release of app2 (sha-9422a87); the experimenter applies the three environments from main
+ok   dev: apply-env.sh of the baseline commit exits 0
+ok   qa: apply-env.sh of the baseline commit exits 0
+ok   prod: apply-env.sh of the baseline commit exits 0
+ok   the baseline differs from the current release: dev sha-2b010fa, qa and prod sha-9422a87 (overlays on main and running)
+-- 3. the kubeconfigs are published to the runner (runner/publish-kubeconfigs.sh: loopback only, 0640, group of the runner)
+ok   runner/publish-kubeconfigs.sh exits 0
+ok   three files, mode 640
+== prepare: 15 checks, 0 failed

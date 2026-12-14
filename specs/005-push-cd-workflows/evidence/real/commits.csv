@@ -1,0 +1,3 @@
+commit,author,files,lines_changed,message
+ab93a55,github-actions[bot],apps/app2/overlays/qa/kustomization.yaml,2,promote(all): dev -> qa (sha-2b010fa)
+a379770,github-actions[bot],apps/app2/overlays/prod/kustomization.yaml,2,promote(all): qa -> prod (sha-2b010fa)

@@ -1,0 +1,16 @@
+-- 4. deploy-apps from main: build (hosted), the dev tag commit (hosted; nothing to commit), apply dev on the runner in the Environment dev
+ok   the run ended with the conclusion success
+ok   the job Apply to dev ran on the self-hosted runner
+ok   the log of the apply job shows the commit it applied, a finished rollout of every workload and the digest check
+ok   main did not move (the tags were already committed: nothing to commit)
+-- 5. promote-apps dev to qa: Environment qa (from main), commit by the workflow token, apply qa on the runner
+ok   the run ended with the conclusion success
+ok   the promotion job ran on the self-hosted runner
+ok   main gained one commit by the workflow token that changes exactly the qa overlay of app2 (two lines) and carries no skip-ci marker
+ok   the log shows PUSHED before the COMMIT the apply used, and the rollouts finished
+ok   qa runs the registry digest of app2:sha-2b010fa; dev and prod did not move
+-- 6. promote-apps qa to prod: Environment prod waits for the owner's approval in the Actions UI
+ok   the production run is waiting (for the review of the Environment prod): nothing was committed or applied yet
+== run phase: 10 checks, 0 failed
+AWAITING THE OWNER: approve the production deployment in the GitHub UI: https://github.com/triplom/infrastructure-repo/actions/runs/49316517861
+then run: scripts/cd/tests/real-runs.sh --github --evidence specs/005-push-cd-workflows/evidence/real --phase finish

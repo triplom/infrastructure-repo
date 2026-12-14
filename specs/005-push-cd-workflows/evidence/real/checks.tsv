@@ -1,0 +1,36 @@
+step	check	result
+0. pre-flight: the runner is online and idle, the Environments are as spec 004 made them, nothing of ours exists yet	a self-hosted runner with the label kind is online	ok
+0. pre-flight: the runner is online and idle, the Environments are as spec 004 made them, nothing of ours exists yet	the runner is idle	ok
+0. pre-flight: the runner is online and idle, the Environments are as spec 004 made them, nothing of ours exists yet	the Environments dev, qa and prod exist; prod has a required reviewer; qa and prod accept custom branches only	ok
+0. pre-flight: the runner is online and idle, the Environments are as spec 004 made them, nothing of ours exists yet	no kubeconfig is published for the runner yet	ok
+0. pre-flight: the runner is online and idle, the Environments are as spec 004 made them, nothing of ours exists yet	no KIND cluster dev-cluster, qa-cluster or prod-cluster exists	ok
+0. pre-flight: the runner is online and idle, the Environments are as spec 004 made them, nothing of ours exists yet	both workflows are active on main	ok
+1. three throw-away clusters (spec 002) with the stub of the ServiceMonitor CRD	dev: kind/setup-kind.sh creates the cluster (exit 0)	ok
+1. three throw-away clusters (spec 002) with the stub of the ServiceMonitor CRD	qa: kind/setup-kind.sh creates the cluster (exit 0)	ok
+1. three throw-away clusters (spec 002) with the stub of the ServiceMonitor CRD	prod: kind/setup-kind.sh creates the cluster (exit 0)	ok
+2. the baseline: main gets a commit that puts qa and prod on an older real release of app2 (sha-9422a87); the experimenter applies the three environments from main	dev: apply-env.sh of the baseline commit exits 0	ok
+2. the baseline: main gets a commit that puts qa and prod on an older real release of app2 (sha-9422a87); the experimenter applies the three environments from main	qa: apply-env.sh of the baseline commit exits 0	ok
+2. the baseline: main gets a commit that puts qa and prod on an older real release of app2 (sha-9422a87); the experimenter applies the three environments from main	prod: apply-env.sh of the baseline commit exits 0	ok
+2. the baseline: main gets a commit that puts qa and prod on an older real release of app2 (sha-9422a87); the experimenter applies the three environments from main	the baseline differs from the current release: dev sha-2b010fa, qa and prod sha-9422a87 (overlays on main and running)	ok
+3. the kubeconfigs are published to the runner (runner/publish-kubeconfigs.sh: loopback only, 0640, group of the runner)	runner/publish-kubeconfigs.sh exits 0	ok
+3. the kubeconfigs are published to the runner (runner/publish-kubeconfigs.sh: loopback only, 0640, group of the runner)	three files, mode 640	ok
+4. deploy-apps from main: build (hosted), the dev tag commit (hosted; nothing to commit), apply dev on the runner in the Environment dev	the run ended with the conclusion success	ok
+4. deploy-apps from main: build (hosted), the dev tag commit (hosted; nothing to commit), apply dev on the runner in the Environment dev	the job Apply to dev ran on the self-hosted runner	ok
+4. deploy-apps from main: build (hosted), the dev tag commit (hosted; nothing to commit), apply dev on the runner in the Environment dev	the log of the apply job shows the commit it applied, a finished rollout of every workload and the digest check	ok
+4. deploy-apps from main: build (hosted), the dev tag commit (hosted; nothing to commit), apply dev on the runner in the Environment dev	main did not move (the tags were already committed: nothing to commit)	ok
+5. promote-apps dev to qa: Environment qa (from main), commit by the workflow token, apply qa on the runner	the run ended with the conclusion success	ok
+5. promote-apps dev to qa: Environment qa (from main), commit by the workflow token, apply qa on the runner	the promotion job ran on the self-hosted runner	ok
+5. promote-apps dev to qa: Environment qa (from main), commit by the workflow token, apply qa on the runner	main gained one commit by the workflow token that changes exactly the qa overlay of app2 (two lines) and carries no skip-ci marker	ok
+5. promote-apps dev to qa: Environment qa (from main), commit by the workflow token, apply qa on the runner	the log shows PUSHED before the COMMIT the apply used, and the rollouts finished	ok
+5. promote-apps dev to qa: Environment qa (from main), commit by the workflow token, apply qa on the runner	qa runs the registry digest of app2:sha-2b010fa; dev and prod did not move	ok
+6. promote-apps qa to prod: Environment prod waits for the owner's approval in the Actions UI	the production run is waiting (for the review of the Environment prod): nothing was committed or applied yet	ok
+7. the owner approved: the production job commits, pushes and applies	the run ended with the conclusion success	ok
+7. the owner approved: the production job commits, pushes and applies	the production job ran on the self-hosted runner after an approval of the Environment prod (the approval record names no person here)	ok
+7. the owner approved: the production job commits, pushes and applies	main gained one more commit by the workflow token that changes exactly the prod overlay of app2	ok
+7. the owner approved: the production job commits, pushes and applies	the log shows PUSHED before the COMMIT the apply used, and the rollouts finished	ok
+7. the owner approved: the production job commits, pushes and applies	prod runs the registry digest of app2:sha-2b010fa; after both promotions the three overlays and the three running digests of app2 agree	ok
+7. the owner approved: the production job commits, pushes and applies	the overlays of main are the ones it had before the baseline (the promotions restored them: three commits, no net change)	ok
+8. everything the run created on the host is removed; the settings are unchanged	the kubeconfigs are no longer published	ok
+8. everything the run created on the host is removed; the settings are unchanged	no KIND cluster dev-cluster, qa-cluster or prod-cluster is left	ok
+8. everything the run created on the host is removed; the settings are unchanged	the Environments are exactly as before the run	ok
+8. everything the run created on the host is removed; the settings are unchanged	the user's real ~/.kube/config is byte-identical (the clusters used their own kubeconfig files)	ok
