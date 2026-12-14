@@ -1,20 +1,12 @@
 # Known failures (ratchet). gate<TAB>target<TAB>rule<TAB>finding<TAB>note
 # A target listed here that passes makes the run FAIL ('stale'): remove the line when you fix the defect.
 # Finding IDs refer to specs/000-sdd-bootstrap/baseline.md. 'UNTRIAGED' is not accepted.
-actionlint	.github/workflows/deploy-apps.yaml	-	P-19	shellcheck info in workflow run step (SC2086)
-actionlint	.github/workflows/promote-apps.yaml	-	P-19	shellcheck info in workflow run step (SC2086)
-constitution-lint	.github/workflows/deploy-apps.yaml	IV-masked-failure	P-05	failure masked with || true / continue-on-error
-constitution-lint	.github/workflows/deploy-apps.yaml	IV-simulation	P-04	simulation mode on missing KUBECONFIG
-constitution-lint	.github/workflows/deploy-apps.yaml	IX-use-context	P-20	changes the current kubectl context
 constitution-lint	.github/workflows/deploy-infrastructure.yaml	IV-masked-failure	P-05	failure masked with || true / continue-on-error
 constitution-lint	.github/workflows/deploy-infrastructure.yaml	IV-simulation	P-04	simulation mode on missing KUBECONFIG
 constitution-lint	.github/workflows/deploy-infrastructure.yaml	IX-use-context	P-20	changes the current kubectl context
 constitution-lint	.github/workflows/deploy-monitoring.yaml	IV-masked-failure	P-05	failure masked with || true / continue-on-error
 constitution-lint	.github/workflows/deploy-monitoring.yaml	IV-simulation	P-04	simulation mode on missing KUBECONFIG
 constitution-lint	.github/workflows/deploy-monitoring.yaml	IX-use-context	P-20	changes the current kubectl context
-constitution-lint	.github/workflows/promote-apps.yaml	IV-masked-failure	P-05	failure masked with || true / continue-on-error
-constitution-lint	.github/workflows/promote-apps.yaml	IV-simulation	P-04	simulation mode on missing KUBECONFIG
-constitution-lint	.github/workflows/promote-apps.yaml	IX-use-context	P-20	changes the current kubectl context
 constitution-lint	Makefile	IX-use-context	P-20	changes the current kubectl context
 constitution-lint	infrastructure/github-registry/github-setup.sh	IV-masked-failure	P-05	failure masked with || true / continue-on-error
 constitution-lint	infrastructure/github-registry/setup-registry.sh	I-mutable-reference	P-08	mutable reference (:latest, releases/latest, stable)

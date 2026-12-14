@@ -1,44 +1,32 @@
 name: Deploy Apps
 
-# Chapter 5 (Push-based): shared image workflow (spec 003) -> kubectl apply to cluster.
-# This is the CI+CD pipeline, no GitOps operator: the pipeline itself pushes to the cluster.
-# The build job is the same workflow the pull repository uses; its output carries the tags (P-02 fixed).
-# What the deploy job does to the cluster is reworked by spec 005.
+# Spec 005 (push scenario): build -> COMMIT the new tags to the dev overlays -> APPLY them to the dev cluster from that commit. Git is the source of truth: the tag is
+# committed and published before anything is applied. The apply runs on the self-hosted runner of spec 004 (the clusters listen on loopback of the host) inside the
+# Environment `dev`; a hosted job never sees a cluster. There is no `pull_request` trigger here (a self-hosted job must never run for a pull request): pull requests are
+# built by build-images.yaml itself and checked by the quality gates and the KIND smoke test. Every step fails the job: no simulation mode, no `|| true`.
+# Promotion to qa and prod is promote-apps.yaml. Logic: scripts/cd/apply-env.sh. Docs: docs/cd.md.
 on:
   push:
     branches: [main]
     paths:
-      - 'apps/**'
       - 'src/**'
       - 'scripts/images/**'
       - '.github/workflows/deploy-apps.yaml'
-  pull_request:
-    branches: [main]
-    paths:
-      - 'apps/**'
+      - '.github/workflows/build-images.yaml'
   workflow_dispatch:
-    inputs:
-      environment:
-        description: 'Target environment'
-        required: true
-        default: 'dev'
-        type: choice
-        options: [dev, qa, prod]
-      application:
-        description: 'Application to deploy'
-        required: true
-        default: 'all'
-        type: choice
-        options: [all, app1, app2]
 
 permissions:
   contents: read
 
-env:
-  ENV: ${{ github.event.inputs.environment || 'dev' }}
+concurrency:
+  group: deploy-apps-dev
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
-  # ── Job 1: build, test and publish the images (shared workflow) ───────────
   build:
     name: Build images
     uses: ./.github/workflows/build-images.yaml
@@ -46,18 +34,55 @@ jobs:
       contents: read
       packages: write
 
-  # ── Job 2: Push-based deploy to cluster ───────────────────────────────────
-  deploy:
-    name: Deploy (push-based) — ${{ github.event.inputs.environment || 'dev' }}
-    runs-on: ubuntu-latest
+  tag:
+    name: Commit the dev tags
     needs: build
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-    environment: ${{ github.event.inputs.environment || 'dev' }}
-
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    # One writer to main at a time: later runs wait instead of racing.
+    concurrency:
+      group: dev-overlay-commit
+      cancel-in-progress: false
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
     steps:
-      - name: Checkout
+      - name: Checkout main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Install pinned kustomize (SHA-256 verified)
+        run: scripts/ci/install-tools.sh smoke
+
+      - name: Commit the dev tags (dev overlays only, serialised)
+        id: commit
+        env:
+          IMAGES: ${{ needs.build.outputs.images }}
+        run: |
+          [ -n "${IMAGES}" ] || { echo "the build workflow returned no images" >&2; exit 1; }
+          printf '%s' "${IMAGES}" > images.json
+          scripts/images/update-dev-overlay.sh images.json --push
+          echo "sha=$(git rev-parse HEAD)" >> "${GITHUB_OUTPUT}"
+
+  apply:
+    name: Apply to dev
+    needs: [build, tag]
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, linux, kind]
+    environment: dev
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout the commit that holds the tags
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.tag.outputs.sha }}
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Install pinned kubectl and kustomize (SHA-256 verified)
@@ -65,58 +90,9 @@ jobs:
           scripts/ci/install-tools.sh smoke
           echo "${PWD}/.tools/bin" >> "${GITHUB_PATH}"
 
-      - name: Configure kubeconfig
-        run: |
-          KUBECONFIG_SECRET="${{ secrets.KUBECONFIG }}"
-          if [ -z "$KUBECONFIG_SECRET" ]; then
-            echo "KUBECONFIG secret not set — simulation mode"
-            echo "Push-based: in production, CI applies directly to cluster"
-            exit 0
-          fi
-          mkdir -p ~/.kube
-          echo "$KUBECONFIG_SECRET" | base64 -d > ~/.kube/config
-          chmod 600 ~/.kube/config
-          kubectl config use-context kind-${{ env.ENV }}-cluster
-
-      - name: Set the image tags of this environment from the build output
+      - name: Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)
         env:
           IMAGES: ${{ needs.build.outputs.images }}
         run: |
-          # The tag is the one the build workflow reported: no tag is computed here.
-          # (Committing it to Git before applying is the scope of spec 005.)
-          for APP in app1 app2; do
-            TAG="$(jq -r --arg n "${APP}" '.[] | select(.name == $n) | .tag' <<<"${IMAGES}")"
-            [ -n "${TAG}" ] || { echo "no tag for ${APP} in the build output" >&2; exit 1; }
-            scripts/images/set-overlay-tag.sh "${APP}" "${TAG}" "${ENV}"
-          done
-
-      - name: Deploy apps to ${{ env.ENV }} (push-based)
-        run: |
-          APP_INPUT="${{ github.event.inputs.application || 'all' }}"
-          DEPLOY_APPS=()
-
-          if [ "$APP_INPUT" = "all" ]; then
-            DEPLOY_APPS=(app1 app2)
-          else
-            DEPLOY_APPS=("$APP_INPUT")
-          fi
-
-          for APP in "${DEPLOY_APPS[@]}"; do
-            OVERLAY="apps/${APP}/overlays/${{ env.ENV }}"
-            if [ -d "$OVERLAY" ]; then
-              echo "=== Push-based deploy: ${APP} → ${{ env.ENV }} ==="
-              kustomize build "$OVERLAY" | kubectl apply --server-side -f -
-              kubectl rollout status deployment/${APP} \
-                -n ${APP}-${{ env.ENV }} --timeout=120s || true
-            else
-              echo "Overlay not found: $OVERLAY — skipping"
-            fi
-          done
-
-      - name: Deployment summary
-        run: |
-          echo "=== Push-based deployment complete ==="
-          kubectl get pods -l app=app1 --all-namespaces 2>/dev/null || true
-          kubectl get pods -l app=app2 --all-namespaces 2>/dev/null || true
-          echo "Environment: ${{ env.ENV }}"
-          echo "Method: Push-based CD (CI pipeline applies directly to cluster)"
+          printf '%s' "${IMAGES}" > images.json
+          scripts/cd/apply-env.sh --env dev --all --rollout-timeout 300 --images images.json --verify-registry

@@ -24,8 +24,8 @@ UNIT_REQUIRED = ("User=gh-runner", "NoNewPrivileges=yes", "ProtectHome=yes", "Pr
                  "ProtectKernelModules=yes", "ProtectControlGroups=yes", "RestrictSUIDSGID=yes", "CapabilityBoundingSet=", "LockPersonality=yes")
 UNIT_FORBIDDEN = (r"^User=(?!gh-runner\b)", r"^SupplementaryGroups=.*\bdocker\b", r"^Group=(docker|root|sudo)\b", r"^AmbientCapabilities=\S", r"^CapabilityBoundingSet=\S", r"^PermissionsStartOnly")
 KEYS = ("RUNNER_VERSION", "RUNNER_URL", "RUNNER_SHA256", "RUNNER_USER", "RUNNER_BASE_DIR", "RUNNER_EXTRA_LABELS", "RUNNER_REPO")
-# Legacy workflows (replaced by spec 005) that still use a kubeconfig on a hosted runner; the list only shrinks and a stale entry fails.
-LEGACY_HOSTED_KUBECONFIG = ("deploy-apps.yaml", "deploy-infrastructure.yaml", "deploy-monitoring.yaml", "promote-apps.yaml")
+# Legacy workflows (replaced by specs 006 and 007; deploy-apps and promote-apps by spec 005) that still use a kubeconfig on a hosted runner; the list only shrinks and a stale entry fails.
+LEGACY_HOSTED_KUBECONFIG = ("deploy-infrastructure.yaml", "deploy-monitoring.yaml")
 SELF_HOSTED_LABELS = ["self-hosted", "linux", "kind"]
 
 

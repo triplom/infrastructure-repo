@@ -1,4 +1,4 @@
-.PHONY: setup setup-monitoring deploy clean gates test help kind-up kind-down kind-verify kind-test kind-evidence images-plan images-build images-test images-evidence deps-evidence
+.PHONY: setup setup-monitoring deploy clean gates test help kind-up kind-down kind-verify kind-test kind-evidence images-plan images-build images-test images-evidence deps-evidence cd-test cd-acceptance cd-evidence
 
 # KIND clusters (spec 002): pinned versions, idempotent, one kubeconfig per cluster under .kube/, ~/.kube/config untouched
 kind-up:
@@ -59,6 +59,23 @@ images-evidence:
 	./scripts/ci/install-tools.sh all
 	bash scripts/images/tests/images-evidence.sh --evidence $(EVIDENCE_DIR) $(if $(OTHER),--other $(OTHER),)
 
+# Push CD of the applications (spec 005). See docs/cd.md.
+cd-test:
+	./scripts/ci/install-tools.sh all
+	scripts/cd/tests/static-checks.sh
+	scripts/cd/tests/static-checks.sh --self-test
+	python3 scripts/cd/tests/stub_test.py
+	python3 scripts/cd/tests/stub_test.py --self-test
+
+cd-acceptance:
+	./scripts/ci/install-tools.sh all
+	scripts/cd/tests/acceptance.sh $(if $(ALL),--all,)
+
+CD_EVIDENCE_DIR ?= specs/005-push-cd-workflows/evidence
+cd-evidence:
+	./scripts/ci/install-tools.sh all
+	scripts/cd/tests/acceptance.sh --all --evidence $(CD_EVIDENCE_DIR) $(if $(OTHER),--other $(OTHER),)
+
 DEPS_EVIDENCE_DIR ?= specs/003b-dependency-updates/evidence
 deps-evidence:
 	./scripts/ci/install-tools.sh all
@@ -90,6 +107,9 @@ help:
 	@echo "  images-build    - Build and smoke-test the missing images locally (no publish)"
 	@echo "  images-test     - Static checks, self-test and build-flow test of the image pipeline"
 	@echo "  images-evidence - Thesis evidence of the image pipeline (docs/evidence.md)"
+	@echo "  cd-test         Static checks, stub test and their self-tests of the push CD (no cluster, no GitHub)"
+	@echo "  cd-acceptance   Acceptance test of the push CD on a throw-away KIND cluster (ALL=1: three clusters, the promotions)"
+	@echo "  cd-evidence     The same on three clusters, writing the thesis evidence (docs/evidence.md)"
 	@echo "  deps-evidence   - Thesis evidence of the automated dependency updates (spec 003b)"
 	@echo "  setup-monitoring- Setup simple monitoring"
 	@echo "  deploy          - Deploy apps to dev"

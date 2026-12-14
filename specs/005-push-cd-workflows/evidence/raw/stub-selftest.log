@@ -1,0 +1,9 @@
+ok   self-test: 'a dirty tree is applied' is caught
+ok   self-test: 'a commit that is not published is applied' is caught
+ok   self-test: 'a mutable tag is accepted' is caught
+ok   self-test: 'an application is applied before the others are validated' is caught
+ok   self-test: 'the rollout failure is swallowed' is caught
+ok   self-test: 'the cluster identity is not checked' is caught
+ok   self-test: 'the registry is not asked' is caught
+ok   self-test: 'the promotion commit is not pushed' is caught
+ok   self-test: 'a promotion commit carries [skip ci]' is caught

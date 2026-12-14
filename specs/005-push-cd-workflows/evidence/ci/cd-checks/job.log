@@ -1,0 +1,386 @@
+cd-checks	Set up job	﻿2026-12-14T11:50:54.5839071Z Current runner version: '2.338.2'
+cd-checks	Set up job	2026-12-14T11:50:54.5870497Z ##[group]Runner Image Provisioner
+cd-checks	Set up job	2026-12-14T11:50:54.5871613Z Hosted Compute Agent
+cd-checks	Set up job	2026-12-14T11:50:54.5872363Z Version: 20261111.635
+cd-checks	Set up job	2026-12-14T11:50:54.5873209Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+cd-checks	Set up job	2026-12-14T11:50:54.5874181Z Build Date: 2026-11-11T01:49:01Z
+cd-checks	Set up job	2026-12-14T11:50:54.5875091Z Worker ID: {3b1b58fc-e574-48bc-95f2-43c1b0e54564}
+cd-checks	Set up job	2026-12-14T11:50:54.5875989Z Region: eastus
+cd-checks	Set up job	2026-12-14T11:50:54.5876775Z Cloud: Azure
+cd-checks	Set up job	2026-12-14T11:50:54.5877641Z ##[endgroup]
+cd-checks	Set up job	2026-12-14T11:50:54.5879813Z ##[group]Operating System
+cd-checks	Set up job	2026-12-14T11:50:54.5880679Z Ubuntu
+cd-checks	Set up job	2026-12-14T11:50:54.5881417Z 26.04.1
+cd-checks	Set up job	2026-12-14T11:50:54.5882074Z LTS
+cd-checks	Set up job	2026-12-14T11:50:54.5882691Z ##[endgroup]
+cd-checks	Set up job	2026-12-14T11:50:54.5883458Z ##[group]Runner Image
+cd-checks	Set up job	2026-12-14T11:50:54.5884333Z Image: ubuntu-26.04
+cd-checks	Set up job	2026-12-14T11:50:54.5885058Z Version: 20261129.15.1
+cd-checks	Set up job	2026-12-14T11:50:54.5886436Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+cd-checks	Set up job	2026-12-14T11:50:54.5889104Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+cd-checks	Set up job	2026-12-14T11:50:54.5890455Z ##[endgroup]
+cd-checks	Set up job	2026-12-14T11:50:54.5891914Z ##[group]GITHUB_TOKEN Permissions
+cd-checks	Set up job	2026-12-14T11:50:54.5894471Z Contents: read
+cd-checks	Set up job	2026-12-14T11:50:54.5895242Z Metadata: read
+cd-checks	Set up job	2026-12-14T11:50:54.5895986Z ##[endgroup]
+cd-checks	Set up job	2026-12-14T11:50:54.5898800Z Secret source: Actions
+cd-checks	Set up job	2026-12-14T11:50:54.5900191Z Cache mode: write
+cd-checks	Set up job	2026-12-14T11:50:54.5901321Z Prepare workflow directory
+cd-checks	Set up job	2026-12-14T11:50:54.6377967Z Prepare all required actions
+cd-checks	Set up job	2026-12-14T11:50:54.6421279Z Getting action download info
+cd-checks	Set up job	2026-12-14T11:50:54.8791092Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+cd-checks	Set up job	2026-12-14T11:50:55.0378772Z Complete job name: cd-checks
+cd-checks	Checkout	﻿2026-12-14T11:50:55.1215792Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+cd-checks	Checkout	2026-12-14T11:50:55.1216707Z with:
+cd-checks	Checkout	2026-12-14T11:50:55.1217163Z   repository: triplom/infrastructure-repo
+cd-checks	Checkout	2026-12-14T11:50:55.1220618Z   token: ***
+cd-checks	Checkout	2026-12-14T11:50:55.1221036Z   ssh-strict: true
+cd-checks	Checkout	2026-12-14T11:50:55.1221434Z   ssh-user: git
+cd-checks	Checkout	2026-12-14T11:50:55.1221842Z   persist-credentials: true
+cd-checks	Checkout	2026-12-14T11:50:55.1222274Z   clean: true
+cd-checks	Checkout	2026-12-14T11:50:55.1222676Z   sparse-checkout-cone-mode: true
+cd-checks	Checkout	2026-12-14T11:50:55.1223140Z   fetch-depth: 1
+cd-checks	Checkout	2026-12-14T11:50:55.1223534Z   fetch-tags: false
+cd-checks	Checkout	2026-12-14T11:50:55.1223931Z   show-progress: true
+cd-checks	Checkout	2026-12-14T11:50:55.1224331Z   lfs: false
+cd-checks	Checkout	2026-12-14T11:50:55.1224702Z   submodules: false
+cd-checks	Checkout	2026-12-14T11:50:55.1225103Z   set-safe-directory: true
+cd-checks	Checkout	2026-12-14T11:50:55.1225549Z   allow-unsafe-pr-checkout: false
+cd-checks	Checkout	2026-12-14T11:50:55.1226180Z ##[endgroup]
+cd-checks	Checkout	2026-12-14T11:50:55.3626257Z Syncing repository: triplom/infrastructure-repo
+cd-checks	Checkout	2026-12-14T11:50:55.3629823Z ##[group]Getting Git version info
+cd-checks	Checkout	2026-12-14T11:50:55.3631721Z Working directory is '/home/runner/work/infrastructure-repo/infrastructure-repo'
+cd-checks	Checkout	2026-12-14T11:50:55.3634281Z [command]/usr/bin/git version
+cd-checks	Checkout	2026-12-14T11:50:55.3635535Z git version 2.56.1
+cd-checks	Checkout	2026-12-14T11:50:55.3652105Z ##[endgroup]
+cd-checks	Checkout	2026-12-14T11:50:55.3663677Z Temporarily overriding HOME='/home/runner/work/_temp/b8328cce-f0e7-445d-9a99-19ad2fcc10f6' before making global git config changes
+cd-checks	Checkout	2026-12-14T11:50:55.3667548Z Adding repository directory to the temporary git global config as a safe directory
+cd-checks	Checkout	2026-12-14T11:50:55.3670814Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo/infrastructure-repo
+cd-checks	Checkout	2026-12-14T11:50:55.3723094Z Deleting the contents of '/home/runner/work/infrastructure-repo/infrastructure-repo'
+cd-checks	Checkout	2026-12-14T11:50:55.3726915Z ##[group]Determining repository object format
+cd-checks	Checkout	2026-12-14T11:50:55.3730092Z ##[endgroup]
+cd-checks	Checkout	2026-12-14T11:50:55.3732713Z ##[group]Initializing the repository
+cd-checks	Checkout	2026-12-14T11:50:55.3735266Z [command]/usr/bin/git init /home/runner/work/infrastructure-repo/infrastructure-repo
+cd-checks	Checkout	2026-12-14T11:50:55.3811841Z hint: Using 'master' as the name for the initial branch. This default branch name
+cd-checks	Checkout	2026-12-14T11:50:55.3814169Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+cd-checks	Checkout	2026-12-14T11:50:55.3816044Z hint: to use in all of your new repositories, which will suppress this warning,
+cd-checks	Checkout	2026-12-14T11:50:55.3817752Z hint: call:
+cd-checks	Checkout	2026-12-14T11:50:55.3818558Z hint:
+cd-checks	Checkout	2026-12-14T11:50:55.3819533Z hint: 	git config --global init.defaultBranch <name>
+cd-checks	Checkout	2026-12-14T11:50:55.3820766Z hint:
+cd-checks	Checkout	2026-12-14T11:50:55.3821929Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+cd-checks	Checkout	2026-12-14T11:50:55.3823835Z hint: 'development'. The just-created branch can be renamed via this command:
+cd-checks	Checkout	2026-12-14T11:50:55.3825386Z hint:
+cd-checks	Checkout	2026-12-14T11:50:55.3826175Z hint: 	git branch -m <name>
+cd-checks	Checkout	2026-12-14T11:50:55.3827126Z hint:
+cd-checks	Checkout	2026-12-14T11:50:55.3828494Z hint: Disable this message with "git config set advice.defaultBranchName false"
+cd-checks	Checkout	2026-12-14T11:50:55.3838702Z Initialized empty Git repository in /home/runner/work/infrastructure-repo/infrastructure-repo/.git/
+cd-checks	Checkout	2026-12-14T11:50:55.3849179Z [command]/usr/bin/git remote add origin https://github.com/triplom/infrastructure-repo
+cd-checks	Checkout	2026-12-14T11:50:55.3901638Z ##[endgroup]
+cd-checks	Checkout	2026-12-14T11:50:55.3903151Z ##[group]Disabling automatic garbage collection
+cd-checks	Checkout	2026-12-14T11:50:55.3912952Z [command]/usr/bin/git config --local gc.auto 0
+cd-checks	Checkout	2026-12-14T11:50:55.3947578Z ##[endgroup]
+cd-checks	Checkout	2026-12-14T11:50:55.3949615Z ##[group]Setting up auth
+cd-checks	Checkout	2026-12-14T11:50:55.3950975Z Removing SSH command configuration
+cd-checks	Checkout	2026-12-14T11:50:55.3963579Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+cd-checks	Checkout	2026-12-14T11:50:55.3998897Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+cd-checks	Checkout	2026-12-14T11:50:55.4393004Z Removing HTTP extra header
+cd-checks	Checkout	2026-12-14T11:50:55.4396482Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+cd-checks	Checkout	2026-12-14T11:50:55.4429930Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+cd-checks	Checkout	2026-12-14T11:50:55.4678835Z Removing includeIf entries pointing to credentials config files
+cd-checks	Checkout	2026-12-14T11:50:55.4682918Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+cd-checks	Checkout	2026-12-14T11:50:55.4716617Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+cd-checks	Checkout	2026-12-14T11:50:55.4964480Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-eddfb8d6-0a5a-486c-b47c-4403006d77a0.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+cd-checks	Checkout	2026-12-14T11:50:55.4999607Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git.path /home/runner/work/_temp/git-credentials-eddfb8d6-0a5a-486c-b47c-4403006d77a0.config
+cd-checks	Checkout	2026-12-14T11:50:55.5027730Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-eddfb8d6-0a5a-486c-b47c-4403006d77a0.config
+cd-checks	Checkout	2026-12-14T11:50:55.5058576Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-eddfb8d6-0a5a-486c-b47c-4403006d77a0.config
+cd-checks	Checkout	2026-12-14T11:50:55.5086745Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-eddfb8d6-0a5a-486c-b47c-4403006d77a0.config
+cd-checks	Checkout	2026-12-14T11:50:55.5112862Z ##[endgroup]
+cd-checks	Checkout	2026-12-14T11:50:55.5117650Z ##[group]Fetching the repository
+cd-checks	Checkout	2026-12-14T11:50:55.5120171Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +a3e70a349617dfbc1a8ac50d73f2814530c7c8be:refs/remotes/pull/39/merge
+cd-checks	Checkout	2026-12-14T11:50:56.1037805Z From https://github.com/triplom/infrastructure-repo
+cd-checks	Checkout	2026-12-14T11:50:56.1039955Z  * [new ref]         a3e70a349617dfbc1a8ac50d73f2814530c7c8be -> pull/39/merge
+cd-checks	Checkout	2026-12-14T11:50:56.1042594Z ##[endgroup]
+cd-checks	Checkout	2026-12-14T11:50:56.1043390Z ##[group]Determining the checkout info
+cd-checks	Checkout	2026-12-14T11:50:56.1044189Z ##[endgroup]
+cd-checks	Checkout	2026-12-14T11:50:56.1048114Z [command]/usr/bin/git sparse-checkout disable
+cd-checks	Checkout	2026-12-14T11:50:56.1098732Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+cd-checks	Checkout	2026-12-14T11:50:56.1127815Z ##[group]Checking out the ref
+cd-checks	Checkout	2026-12-14T11:50:56.1131306Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/39/merge
+cd-checks	Checkout	2026-12-14T11:50:56.1653830Z Note: switching to 'refs/remotes/pull/39/merge'.
+cd-checks	Checkout	2026-12-14T11:50:56.1654419Z 
+cd-checks	Checkout	2026-12-14T11:50:56.1654685Z You are in 'detached HEAD' state. You can look around, make experimental
+cd-checks	Checkout	2026-12-14T11:50:56.1655242Z changes and commit them, and you can discard any commits you make in this
+cd-checks	Checkout	2026-12-14T11:50:56.1655846Z state without impacting any branches by switching back to a branch.
+cd-checks	Checkout	2026-12-14T11:50:56.1656164Z 
+cd-checks	Checkout	2026-12-14T11:50:56.1656500Z If you want to create a new branch to retain commits you create, you may
+cd-checks	Checkout	2026-12-14T11:50:56.1657016Z do so (now or later) by using -c with the switch command. Example:
+cd-checks	Checkout	2026-12-14T11:50:56.1657486Z 
+cd-checks	Checkout	2026-12-14T11:50:56.1657712Z   git switch -c <new-branch-name>
+cd-checks	Checkout	2026-12-14T11:50:56.1658024Z 
+cd-checks	Checkout	2026-12-14T11:50:56.1658293Z Or undo this operation with:
+cd-checks	Checkout	2026-12-14T11:50:56.1658692Z 
+cd-checks	Checkout	2026-12-14T11:50:56.1658961Z   git switch -
+cd-checks	Checkout	2026-12-14T11:50:56.1659314Z 
+cd-checks	Checkout	2026-12-14T11:50:56.1659682Z Turn off this advice by setting config variable advice.detachedHead to false
+cd-checks	Checkout	2026-12-14T11:50:56.1660087Z 
+cd-checks	Checkout	2026-12-14T11:50:56.1660534Z HEAD is now at a3e70a3 Merge 3dc1975abe7a09d7ed14314369b694d5dcbf1672 into 933f977f111c15fb6a13cfca07512fdd9b209a03
+cd-checks	Checkout	2026-12-14T11:50:56.1665672Z ##[endgroup]
+cd-checks	Checkout	2026-12-14T11:50:56.1714686Z [command]/usr/bin/git log -1 --format=%H
+cd-checks	Checkout	2026-12-14T11:50:56.1739724Z a3e70a349617dfbc1a8ac50d73f2814530c7c8be
+cd-checks	Install pinned tools (SHA-256 verified)	﻿2026-12-14T11:50:56.2050230Z ##[group]Run scripts/ci/install-tools.sh all
+cd-checks	Install pinned tools (SHA-256 verified)	2026-12-14T11:50:56.2050863Z [36;1mscripts/ci/install-tools.sh all[0m
+cd-checks	Install pinned tools (SHA-256 verified)	2026-12-14T11:50:56.2088076Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+cd-checks	Install pinned tools (SHA-256 verified)	2026-12-14T11:50:56.2088607Z ##[endgroup]
+cd-checks	Install pinned tools (SHA-256 verified)	2026-12-14T11:50:56.3937975Z installed shellcheck 0.12.0 (sha256 verified)
+cd-checks	Install pinned tools (SHA-256 verified)	2026-12-14T11:50:56.4960043Z installed actionlint 1.7.12 (sha256 verified)
+cd-checks	Install pinned tools (SHA-256 verified)	2026-12-14T11:50:56.6451714Z installed kustomize 5.8.3 (sha256 verified)
+cd-checks	Install pinned tools (SHA-256 verified)	2026-12-14T11:50:56.7830096Z installed kubeconform 0.8.0 (sha256 verified)
+cd-checks	Install pinned tools (SHA-256 verified)	2026-12-14T11:50:56.9550366Z installed gitleaks 8.30.1 (sha256 verified)
+cd-checks	Install pinned tools (SHA-256 verified)	2026-12-14T11:50:57.2609074Z installed helm 3.22.2 (sha256 verified)
+cd-checks	Install pinned tools (SHA-256 verified)	2026-12-14T11:51:00.4762047Z installed yamllint 1.38.0 (pip, version pinned)
+cd-checks	Install pinned tools (SHA-256 verified)	2026-12-14T11:51:00.7931983Z installed kubectl 1.32.13 (sha256 verified)
+cd-checks	Install pinned tools (SHA-256 verified)	2026-12-14T11:51:00.8975141Z installed kind 0.27.0 (sha256 verified)
+cd-checks	Install pinned tools (SHA-256 verified)	2026-12-14T11:51:00.8976273Z tools directory: /home/runner/work/infrastructure-repo/infrastructure-repo/.tools/bin
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	﻿2026-12-14T11:51:00.9465433Z ##[group]Run scripts/cd/tests/static-checks.sh
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:00.9465962Z [36;1mscripts/cd/tests/static-checks.sh[0m
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:00.9466407Z [36;1mscripts/cd/tests/static-checks.sh --self-test[0m
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:00.9501948Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:00.9502268Z ##[endgroup]
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0170264Z ok   deploy-apps.yaml: no simulation mode
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0170954Z ok   deploy-apps.yaml: no masked failure
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0171351Z ok   deploy-apps.yaml: no context switch
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0171699Z ok   deploy-apps.yaml: no kubeconfig secret
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0171981Z ok   deploy-apps.yaml: no personal token
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0172266Z ok   deploy-apps.yaml: no mutable image reference
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0172560Z ok   deploy-apps.yaml: no the ArgoCD CLI
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0172860Z ok   deploy-apps.yaml: no secret other than the workflow token
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0173199Z ok   deploy-apps.yaml: actions pinned by commit SHA
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0174137Z ok   deploy-apps.yaml: no expression inside a run script (inputs and outputs reach scripts through the environment)
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0174719Z ok   deploy-apps.yaml: the workflow calls scripts only, never kubectl or kustomize build itself
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0175146Z ok   deploy-apps.yaml: top-level permissions contents: read
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0175515Z ok   deploy-apps.yaml: no pull-request, workflow_run or schedule trigger
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0175889Z ok   deploy-apps.yaml job tag: explicit timeout-minutes
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0176282Z ok   deploy-apps.yaml job tag: a hosted job never mentions a kubeconfig
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0176687Z ok   deploy-apps.yaml job tag: a hosted job needs no Environment
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0177042Z ok   deploy-apps.yaml job apply: explicit timeout-minutes
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0177625Z ok   deploy-apps.yaml job apply: self-hosted and in an Environment
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0178117Z ok   .github/workflows/deploy-apps.yaml: triggered by a push to main and by hand only
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0178550Z ok   .github/workflows/deploy-apps.yaml: jobs build, tag, apply
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0178952Z ok   .github/workflows/deploy-apps.yaml: build is the shared image workflow
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0179448Z ok   .github/workflows/deploy-apps.yaml: tag runs hosted after build with contents: write only
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0180032Z ok   .github/workflows/deploy-apps.yaml: apply needs tag, runs on the runner in Environment dev with contents: read only
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0180783Z ok   .github/workflows/deploy-apps.yaml: apply checks out the commit that holds the tags (the tag job's output), without persisting credentials
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0181405Z ok   .github/workflows/deploy-apps.yaml: apply calls scripts/cd/apply-env.sh for dev
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0181849Z ok   .github/workflows/deploy-apps.yaml: tag and apply run only from main
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0182306Z ok   .github/workflows/deploy-apps.yaml: one deploy per environment at a time, never cancelled
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0182700Z ok   promote-apps.yaml: no simulation mode
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0182966Z ok   promote-apps.yaml: no masked failure
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0183212Z ok   promote-apps.yaml: no context switch
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0183464Z ok   promote-apps.yaml: no kubeconfig secret
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0183736Z ok   promote-apps.yaml: no personal token
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0184005Z ok   promote-apps.yaml: no mutable image reference
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0184277Z ok   promote-apps.yaml: no the ArgoCD CLI
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0184569Z ok   promote-apps.yaml: no secret other than the workflow token
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0184900Z ok   promote-apps.yaml: actions pinned by commit SHA
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0185372Z ok   promote-apps.yaml: no expression inside a run script (inputs and outputs reach scripts through the environment)
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0185962Z ok   promote-apps.yaml: the workflow calls scripts only, never kubectl or kustomize build itself
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0186408Z ok   promote-apps.yaml: top-level permissions contents: read
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0187027Z ok   promote-apps.yaml: no pull-request, workflow_run or schedule trigger
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0187596Z ok   promote-apps.yaml job promote: explicit timeout-minutes
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0187975Z ok   promote-apps.yaml job promote: self-hosted and in an Environment
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0188498Z ok   .github/workflows/promote-apps.yaml: only workflow_dispatch triggers it (a promotion is a deliberate act)
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0189095Z ok   .github/workflows/promote-apps.yaml: inputs source (dev, qa), target (qa, prod), applications
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0189659Z ok   .github/workflows/promote-apps.yaml: one job, so that approval, commit and apply cannot be separated
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0190277Z ok   .github/workflows/promote-apps.yaml: the job runs on the runner in the Environment of the target (the approval gate)
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0190880Z ok   .github/workflows/promote-apps.yaml: the job has contents: write only (it commits the promotion)
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0191484Z ok   .github/workflows/promote-apps.yaml: the workflow token and the inputs reach the script through the environment
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0192202Z ok   .github/workflows/promote-apps.yaml: checks out main without persisting credentials
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0192741Z ok   .github/workflows/promote-apps.yaml: calls scripts/cd/promote-apply.sh with --verify-registry
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0193189Z ok   .github/workflows/promote-apps.yaml: no [skip ci]
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0193609Z ok   .github/workflows/promote-apps.yaml: one promotion per target at a time, never cancelled
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0194008Z ok   scripts/cd/lib.sh: no masked failure
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0194257Z ok   scripts/cd/lib.sh: no context switch
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0194518Z ok   scripts/cd/lib.sh: no kubeconfig secret
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0194807Z ok   scripts/cd/lib.sh: no mutable image reference
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0195159Z ok   scripts/cd/lib.sh: never pushes with force and never stages everything
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0195546Z ok   scripts/cd/lib.sh: never reads or sets the KUBECONFIG variable
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0195995Z ok   scripts/cd/lib.sh: every kubectl call goes through kc() (an explicit kubeconfig file)
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0196439Z ok   scripts/cd/apply-env.sh: set -euo pipefail
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0196717Z ok   scripts/cd/apply-env.sh: no masked failure
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0196986Z ok   scripts/cd/apply-env.sh: no context switch
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0197259Z ok   scripts/cd/apply-env.sh: no kubeconfig secret
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0197683Z ok   scripts/cd/apply-env.sh: no mutable image reference
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0198062Z ok   scripts/cd/apply-env.sh: never pushes with force and never stages everything
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0198478Z ok   scripts/cd/apply-env.sh: never reads or sets the KUBECONFIG variable
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0198928Z ok   scripts/cd/apply-env.sh: every kubectl call goes through kc() (an explicit kubeconfig file)
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0199340Z ok   scripts/cd/promote-apply.sh: set -euo pipefail
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0199635Z ok   scripts/cd/promote-apply.sh: no masked failure
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0199924Z ok   scripts/cd/promote-apply.sh: no context switch
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0200222Z ok   scripts/cd/promote-apply.sh: no kubeconfig secret
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0200548Z ok   scripts/cd/promote-apply.sh: no mutable image reference
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0200949Z ok   scripts/cd/promote-apply.sh: never pushes with force and never stages everything
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0201407Z ok   scripts/cd/promote-apply.sh: never reads or sets the KUBECONFIG variable
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0201890Z ok   scripts/cd/promote-apply.sh: every kubectl call goes through kc() (an explicit kubeconfig file)
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0202311Z ok   scripts/cd/lib.sh: kc() names the kubeconfig file
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0202748Z ok   scripts/cd/promote-apply.sh: pushes HEAD to the branch only, the token is never in the push command line
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0203307Z ok   scripts/cd/promote-apply.sh: the token is used only to build the environment of one git process
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0203798Z ok   scripts/cd/apply-env.sh: refuses a state that is not committed and published
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0204363Z ok   scripts/cd/apply-env.sh: checks the identity of the cluster
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0204742Z ok   scripts/cd/apply-env.sh: validates on the server before it applies
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0205125Z ok   scripts/cd/apply-env.sh: waits for the rollouts with a timeout
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0205453Z ok   scripts/cd/apply-env.sh: applies server side
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0205767Z ok   scripts/cd/apply-env.sh: nothing is pruned (decision D-2)
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0206164Z ok   the legacy list of the runner checks no longer holds deploy-apps and promote-apps
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0206553Z ok   the tests, the CI workflow and the documents exist
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0206986Z ok   cd-checks.yaml runs the static checks, the stub test with their self-tests and the acceptance test
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0207688Z ok   docs/cd.md covers the scripts, the failure model, the limits (no pruning, no reconciliation) and the CRD prerequisite
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.0208269Z cd static checks: all passed
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7290242Z ok   self-test: the unmodified copy passes
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7290914Z ok   self-test: 'deploy has a pull_request trigger' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7291454Z ok   self-test: 'promote has an automatic trigger' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7291929Z ok   self-test: 'apply job on a hosted runner' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7292388Z ok   self-test: 'apply job without an environment' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7292927Z ok   self-test: 'apply applies a commit other than the one with the tags' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7293508Z ok   self-test: 'tag job with wider permissions' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7293990Z ok   self-test: 'apply job may write' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7294399Z ok   self-test: 'deploy without a timeout' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7294877Z ok   self-test: 'deploy without a concurrency group' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7295342Z ok   self-test: 'deploy masks a failure' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7295825Z ok   self-test: 'deploy in simulation mode' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7296252Z ok   self-test: 'deploy uses use-context' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7296708Z ok   self-test: 'deploy with a kubeconfig secret' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7297190Z ok   self-test: 'deploy puts an output in a script' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7297827Z ok   self-test: 'deploy action unpinned' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7298325Z ok   self-test: 'deploy applies from a branch other than main' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7298851Z ok   self-test: 'promote with a personal token' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7299312Z ok   self-test: 'promote carries [skip ci]' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7299763Z ok   self-test: 'promote without the registry check' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7300261Z ok   self-test: 'promote puts an input in a script' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7300784Z ok   self-test: 'promote splits approval from the apply' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7301332Z ok   self-test: 'promote with the wrong target environment' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7301820Z ok   self-test: 'promote may write more' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7302270Z ok   self-test: 'promote without a concurrency group' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7302733Z ok   self-test: 'apply-env masks a failure' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7303195Z ok   self-test: 'apply-env switches the context' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7303700Z ok   self-test: 'apply-env calls kubectl without kc' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7304206Z ok   self-test: 'apply-env uses the KUBECONFIG variable' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7304666Z ok   self-test: 'apply-env prunes' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7305129Z ok   self-test: 'apply-env without the published-state check' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7305672Z ok   self-test: 'apply-env without the server dry run' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7306188Z ok   self-test: 'promote-apply forces the push' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7306683Z ok   self-test: 'promote-apply stages everything' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7307692Z ok   self-test: 'promote-apply puts the token in an argument' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7308272Z ok   self-test: 'legacy deploy-apps back in the runner list' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7308794Z ok   self-test: 'docs without the failure model' is caught
+cd-checks	Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift	2026-12-14T11:51:01.7309251Z ok   self-test: 'CI without the acceptance test' is caught
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	﻿2026-12-14T11:51:01.7416041Z ##[group]Run python3 scripts/cd/tests/stub_test.py
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:01.7416420Z [36;1mpython3 scripts/cd/tests/stub_test.py[0m
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:01.7416740Z [36;1mpython3 scripts/cd/tests/stub_test.py --self-test[0m
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:01.7449089Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:01.7449415Z ##[endgroup]
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:02.5561134Z test_every_call_names_the_kubeconfig_file (__main__.Apply.test_every_call_names_the_kubeconfig_file) ... ok
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:03.2686992Z test_namespaces_are_created_only_when_missing (__main__.Apply.test_namespaces_are_created_only_when_missing) ... ok
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:03.7698500Z test_nothing_is_applied_before_every_application_is_validated (__main__.Apply.test_nothing_is_applied_before_every_application_is_validated) ... ok
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:04.1521521Z test_one_application_only (__main__.Apply.test_one_application_only) ... ok
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:04.8260867Z test_the_digest_of_the_running_image_is_checked (__main__.Apply.test_the_digest_of_the_running_image_is_checked) ... ok
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:05.5291948Z test_the_order_of_the_calls (__main__.Apply.test_the_order_of_the_calls) ... ok
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:05.8275592Z test_a_missing_crd_names_the_kind (__main__.Failures.test_a_missing_crd_names_the_kind) ... ok
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:06.3166361Z test_a_rejected_manifest_fails_the_server_dry_run (__main__.Failures.test_a_rejected_manifest_fails_the_server_dry_run) ... ok
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:06.9333440Z test_a_rollout_that_does_not_finish_fails_the_job (__main__.Failures.test_a_rollout_that_does_not_finish_fails_the_job) ... ok
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:07.1939699Z test_a_tag_that_is_not_in_the_registry (__main__.Failures.test_a_tag_that_is_not_in_the_registry) ... ok
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:07.8131432Z test_an_invalid_manifest_fails_the_client_dry_run (__main__.Failures.test_an_invalid_manifest_fails_the_client_dry_run) ... ok
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:08.0990662Z test_an_unreachable_or_stale_cluster (__main__.Failures.test_an_unreachable_or_stale_cluster) ... ok
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:09.1461376Z test_a_commit_that_landed_on_main_meanwhile_is_rebased_over (__main__.Promote.test_a_commit_that_landed_on_main_meanwhile_is_rebased_over) ... ok
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:10.6426396Z test_a_failed_apply_after_the_push_leaves_git_ahead_and_a_rerun_converges (__main__.Promote.test_a_failed_apply_after_the_push_leaves_git_ahead_and_a_rerun_converges) ... ok
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:10.8958719Z test_a_refused_promotion_changes_nothing (__main__.Promote.test_a_refused_promotion_changes_nothing) ... ok
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:11.8816522Z test_commit_then_push_then_apply (__main__.Promote.test_commit_then_push_then_apply) ... ok
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:12.7060836Z test_nothing_to_promote_still_applies (__main__.Promote.test_nothing_to_promote_still_applies) ... ok
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:13.4743850Z test_the_applications_option_of_the_workflow (__main__.Promote.test_the_applications_option_of_the_workflow) ... ok
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:14.4762682Z test_the_applied_manifests_are_those_of_the_commit (__main__.Promote.test_the_applied_manifests_are_those_of_the_commit) ... ok
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:14.6916808Z test_the_target_cluster_is_checked_after_the_commit_is_not_made_for_the_wrong_one (__main__.Promote.test_the_target_cluster_is_checked_after_the_commit_is_not_made_for_the_wrong_one) ... ok
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:14.7928200Z test_a_branch_that_does_not_exist (__main__.Refusals.test_a_branch_that_does_not_exist) ... ok
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:15.0945480Z test_a_commit_that_is_not_published (__main__.Refusals.test_a_commit_that_is_not_published) ... ok
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:15.2193590Z test_a_dirty_tree (__main__.Refusals.test_a_dirty_tree) ... ok
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:15.5614138Z test_a_kubeconfig_that_is_not_readable (__main__.Refusals.test_a_kubeconfig_that_is_not_readable) ... ok
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:15.6979321Z test_a_server_that_is_not_loopback (__main__.Refusals.test_a_server_that_is_not_loopback) ... ok
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:15.9171987Z test_an_image_that_is_not_in_the_list (__main__.Refusals.test_an_image_that_is_not_in_the_list) ... ok
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:16.6642703Z test_mutable_tags_are_refused_before_any_cluster_call (__main__.Refusals.test_mutable_tags_are_refused_before_any_cluster_call) ... ok
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:16.7846533Z test_the_kubeconfig_of_another_environment (__main__.Refusals.test_the_kubeconfig_of_another_environment) ... ok
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:16.9456025Z test_usage (__main__.Refusals.test_usage) ... ok
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:16.9456434Z 
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:16.9456626Z ----------------------------------------------------------------------
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:16.9457148Z Ran 29 tests in 15.129s
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:16.9457497Z 
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:51:16.9457603Z OK
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:53:28.8911108Z ok   self-test: 'a dirty tree is applied' is caught
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:53:28.8913154Z ok   self-test: 'a commit that is not published is applied' is caught
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:53:28.8914018Z ok   self-test: 'a mutable tag is accepted' is caught
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:53:28.8914487Z ok   self-test: 'an application is applied before the others are validated' is caught
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:53:28.8914969Z ok   self-test: 'the rollout failure is swallowed' is caught
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:53:28.8915387Z ok   self-test: 'the cluster identity is not checked' is caught
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:53:28.8915749Z ok   self-test: 'the registry is not asked' is caught
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:53:28.8916106Z ok   self-test: 'the promotion commit is not pushed' is caught
+cd-checks	Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective	2026-12-14T11:53:28.8916501Z ok   self-test: 'a promotion commit carries [skip ci]' is caught
+cd-checks	Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)	﻿2026-12-14T11:53:28.9031340Z ##[group]Run scripts/cd/tests/acceptance.sh
+cd-checks	Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)	2026-12-14T11:53:28.9031669Z [36;1mscripts/cd/tests/acceptance.sh[0m
+cd-checks	Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)	2026-12-14T11:53:28.9063534Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+cd-checks	Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)	2026-12-14T11:53:28.9063863Z ##[endgroup]
+cd-checks	Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)	2026-12-14T11:53:28.9450834Z == push CD acceptance test (dev), ArgoCD-free, a3e70a3 (2026-12-14T11:53Z)
+cd-checks	Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)	2026-12-14T11:53:28.9451661Z -- 1. three throw-away clusters (spec 002), the stub of the ServiceMonitor CRD, a local origin with a baseline: dev runs the current tags, qa and prod an older real release of app2 (sha-9422a87)
+cd-checks	Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)	2026-12-14T11:54:23.3346701Z ok   dev: kind/setup-kind.sh creates the cluster (exit 0)
+cd-checks	Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)	2026-12-14T11:54:23.6976620Z ok   the current tag of app2 in dev (sha-2b010fa) is an immutable tag and differs from the baseline sha-9422a87
+cd-checks	Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)	2026-12-14T11:54:23.6993851Z -- 2. apply dev from the published commit: rollout finished, every running image is the registry's digest of the tag Git says
+cd-checks	Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)	2026-12-14T11:54:44.3155898Z ok   dev: apply-env.sh exits 0 and prints the commit it applied
+cd-checks	Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)	2026-12-14T11:54:46.1644716Z ok   baseline dev/app1: the running digest is the registry digest of app1:sha-9d2ac38
+cd-checks	Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)	2026-12-14T11:54:46.8607245Z ok   baseline dev/app2: the running digest is the registry digest of app2:sha-2b010fa
+cd-checks	Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)	2026-12-14T11:54:46.8608049Z -- 3. idempotence: a second apply changes no specification and still succeeds
+cd-checks	Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)	2026-12-14T11:54:48.9989118Z ok   dev: the repeat exits 0 and the specification fingerprint is unchanged
+cd-checks	Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)	2026-12-14T11:54:48.9990330Z -- 4. negative tests on dev: each fails with its exit code and leaves the cluster specification unchanged
+cd-checks	Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)	2026-12-14T11:54:50.2647049Z ok   an invalid manifest fails before anything is applied: exit 1 (expected 1) and the cluster specification is unchanged
+cd-checks	Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)	2026-12-14T11:54:50.6170278Z ok   a mutable tag (latest) is refused before any cluster call: exit 2 (expected 2) and the cluster specification is unchanged
+cd-checks	Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)	2026-12-14T11:54:51.2958233Z ok   a tag that is not in the registry is refused (--verify-registry) before anything is applied: exit 1 (expected 1) and the cluster specification is unchanged
+cd-checks	Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)	2026-12-14T11:54:51.5386928Z ok   the kubeconfig of dev used for qa is refused: exit 2 (expected 2) and the cluster specification is unchanged
+cd-checks	Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)	2026-12-14T11:54:51.9671114Z ok   a kubeconfig whose certificate does not match the cluster (a re-created cluster) fails loudly: exit 1 (expected 1) and the cluster specification is unchanged
+cd-checks	Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)	2026-12-14T11:54:52.1407434Z ok   a dirty working tree is refused: exit 2 (expected 2) and the cluster specification is unchanged
+cd-checks	Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)	2026-12-14T11:54:52.3352398Z ok   a commit that is not on origin/main is refused: exit 2 (expected 2) and the cluster specification is unchanged
+cd-checks	Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)	2026-12-14T11:55:23.4206077Z ok   a nonexistent tag: the rollout times out and the job fails (exit 1, expected 1); the Deployment spec did change, the pods cannot start
+cd-checks	Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)	2026-12-14T11:55:24.3046939Z ok   the next apply of the good commit recovers the environment (exit 0, app1 ready)
+cd-checks	Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)	2026-12-14T11:55:24.3049926Z -- 9. nothing left behind
+cd-checks	Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)	2026-12-14T11:55:28.8068182Z ok   the clusters created by the test are removed
+cd-checks	Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)	2026-12-14T11:55:28.8110011Z ok   the sandbox kubeconfig is byte-identical
+cd-checks	Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)	2026-12-14T11:55:28.8129273Z ok   the user's real ~/.kube/config is byte-identical
+cd-checks	Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)	2026-12-14T11:55:28.8131201Z == push CD acceptance test: 18 checks, 0 failed
+cd-checks	Post Checkout	﻿2026-12-14T11:55:28.8758915Z Post job cleanup.
+cd-checks	Post Checkout	2026-12-14T11:55:28.9548328Z [command]/usr/bin/git version
+cd-checks	Post Checkout	2026-12-14T11:55:28.9595301Z git version 2.56.1
+cd-checks	Post Checkout	2026-12-14T11:55:28.9629392Z Temporarily overriding HOME='/home/runner/work/_temp/9ae45992-8de7-4f21-b0ab-1e5a4cc6350f' before making global git config changes
+cd-checks	Post Checkout	2026-12-14T11:55:28.9630580Z Adding repository directory to the temporary git global config as a safe directory
+cd-checks	Post Checkout	2026-12-14T11:55:28.9632363Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo/infrastructure-repo
+cd-checks	Post Checkout	2026-12-14T11:55:28.9665708Z Removing SSH command configuration
+cd-checks	Post Checkout	2026-12-14T11:55:28.9671167Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+cd-checks	Post Checkout	2026-12-14T11:55:28.9704453Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+cd-checks	Post Checkout	2026-12-14T11:55:28.9968992Z Removing HTTP extra header
+cd-checks	Post Checkout	2026-12-14T11:55:28.9973908Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+cd-checks	Post Checkout	2026-12-14T11:55:29.0017947Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+cd-checks	Post Checkout	2026-12-14T11:55:29.0313461Z Removing includeIf entries pointing to credentials config files
+cd-checks	Post Checkout	2026-12-14T11:55:29.0326438Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+cd-checks	Post Checkout	2026-12-14T11:55:29.0357271Z includeif.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git.path
+cd-checks	Post Checkout	2026-12-14T11:55:29.0358732Z includeif.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path
+cd-checks	Post Checkout	2026-12-14T11:55:29.0359709Z includeif.gitdir:/github/workspace/.git.path
+cd-checks	Post Checkout	2026-12-14T11:55:29.0360502Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+cd-checks	Post Checkout	2026-12-14T11:55:29.0365815Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git.path
+cd-checks	Post Checkout	2026-12-14T11:55:29.0393770Z /home/runner/work/_temp/git-credentials-eddfb8d6-0a5a-486c-b47c-4403006d77a0.config
+cd-checks	Post Checkout	2026-12-14T11:55:29.0403659Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-eddfb8d6\-0a5a\-486c\-b47c\-4403006d77a0\.config
+cd-checks	Post Checkout	2026-12-14T11:55:29.0449984Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path
+cd-checks	Post Checkout	2026-12-14T11:55:29.0473501Z /home/runner/work/_temp/git-credentials-eddfb8d6-0a5a-486c-b47c-4403006d77a0.config
+cd-checks	Post Checkout	2026-12-14T11:55:29.0482064Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-eddfb8d6\-0a5a\-486c\-b47c\-4403006d77a0\.config
+cd-checks	Post Checkout	2026-12-14T11:55:29.0513875Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+cd-checks	Post Checkout	2026-12-14T11:55:29.0536334Z /github/runner_temp/git-credentials-eddfb8d6-0a5a-486c-b47c-4403006d77a0.config
+cd-checks	Post Checkout	2026-12-14T11:55:29.0543746Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-eddfb8d6\-0a5a\-486c\-b47c\-4403006d77a0\.config
+cd-checks	Post Checkout	2026-12-14T11:55:29.0578909Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+cd-checks	Post Checkout	2026-12-14T11:55:29.0604768Z /github/runner_temp/git-credentials-eddfb8d6-0a5a-486c-b47c-4403006d77a0.config
+cd-checks	Post Checkout	2026-12-14T11:55:29.0622259Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-eddfb8d6\-0a5a\-486c\-b47c\-4403006d77a0\.config
+cd-checks	Post Checkout	2026-12-14T11:55:29.0664622Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+cd-checks	Post Checkout	2026-12-14T11:55:29.0994536Z Removing credentials config '/home/runner/work/_temp/git-credentials-eddfb8d6-0a5a-486c-b47c-4403006d77a0.config'
+cd-checks	Complete job	﻿2026-12-14T11:55:29.1155335Z Cleaning up orphan processes

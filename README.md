@@ -40,8 +40,9 @@ infrastructure-repo/
 │       ├── deploy-infrastructure.yaml   # Provision cert-manager + ingress-nginx
 │       ├── deploy-monitoring.yaml       # Prometheus + Grafana + Alertmanager
 │       ├── build-images.yaml            # Shared image workflow: build, smoke-test, publish to GHCR (spec 003)
-│       ├── deploy-apps.yaml             # Calls build-images, then kubectl apply
-│       └── promote-apps.yaml            # Promote image tag dev → qa → prod
+│       ├── deploy-apps.yaml             # Build → commit the dev tags → apply to dev from that commit (spec 005)
+│       ├── promote-apps.yaml            # Approve (Environment) → commit the promotion → apply to the target (spec 005)
+│       └── cd-checks.yaml               # Static checks, stub test and acceptance test of the push CD
 ├── src/                                 # Application sources and Dockerfiles: app1, app2, php-web-app/{fpm,nginx} (spec 003)
 ├── apps/
 │   ├── app1/                            # Manifests of app1 (base + dev/qa/prod overlays)
@@ -70,7 +71,7 @@ infrastructure-repo/
 
 ## CI/CD Workflows
 
-Image publishing uses only the built-in `GITHUB_TOKEN` (no Docker Hub, no PAT). For cluster access, set a `KUBECONFIG` secret (base64-encoded kubeconfig). Without `KUBECONFIG` the workflows run in simulation mode and skip `kubectl` steps.
+Image publishing and the tag and promotion commits use only the built-in `GITHUB_TOKEN` (no Docker Hub, no PAT). The workflows that reach a cluster run on the self-hosted runner with a kubeconfig *file* of the environment (`docs/runner.md`); there is no `KUBECONFIG` secret and no simulation mode in `deploy-apps` and `promote-apps` (spec 005). The infrastructure and monitoring workflows below are still the legacy ones and are replaced by specs 006 and 007.
 
 ### 1. Deploy Infrastructure (`deploy-infrastructure.yaml`)
 
@@ -92,25 +93,27 @@ Installs the `kube-prometheus-stack` (Prometheus + Grafana + Alertmanager) via H
 validate → create monitoring namespace → helm upgrade --install kube-prometheus-stack
 ```
 
-### 3. Deploy Apps (`deploy-apps.yaml`)
+### 3. Deploy Apps (`deploy-apps.yaml`, spec 005)
 
-Calls `build-images.yaml` (images are built from `src/`, tested and published to GHCR with content-addressed tags), then applies the Kustomize overlay for the target environment directly to the cluster.
+Builds the images (shared `build-images.yaml`, hosted), **commits the new tags to the dev overlays on `main`** (hosted, `contents: write`), then **applies the dev overlays of that commit** on the self-hosted runner in the Environment `dev` and waits for the rollouts; the running image digests must be the built ones. Git is the source of truth: the tag is committed and published before anything is applied.
 
-**Triggers:** push to `main` affecting `apps/**`, `src/**` or `scripts/images/**`; pull requests (manifests); manual dispatch.
-
-```
-build (matrix: app1, app2) → deploy to cluster (kubectl apply -k overlays/<env>)
-```
-
-### 4. Promote Apps (`promote-apps.yaml`)
-
-Updates the image tag in the target environment's `kustomization.yaml`, commits the change, then applies it directly to the target cluster.
-
-**Triggers:** manual dispatch (choose source/target env and image tag); auto-triggered after `deploy-apps` succeeds.
+**Triggers:** push to `main` affecting `src/**`, `scripts/images/**` or the workflows; manual dispatch. No `pull_request` trigger (a self-hosted job must never run for a pull request).
 
 ```
-resolve tag → update kustomization → commit → kubectl apply to target cluster
+build (hosted) → commit dev tags to main (hosted) → apply-env.sh --env dev (self-hosted, Environment dev) → rollout status, digest check
 ```
+
+### 4. Promote Apps (`promote-apps.yaml`, spec 005)
+
+After the **Environment gate** (qa from `main`; prod needs the owner), one job copies the image tags of the source overlays to the target overlays (`scripts/promote/promote.py`, shared with the pull repository), **commits** exactly the target overlays to `main`, **pushes**, and **applies the overlays of that commit** to the target cluster. If the apply fails after the push, Git is ahead of the cluster and the job is red; re-running it converges.
+
+**Triggers:** manual dispatch only (source `dev` or `qa`, target `qa` or `prod`, applications). Nothing promotes automatically.
+
+```
+Environment gate → promote.py → commit → push to origin/main → apply-env.sh from that commit → rollout status
+```
+
+What push CD guarantees, and what it does not (no reconciliation, no pruning): [docs/cd.md](docs/cd.md).
 
 ---
 
@@ -192,39 +195,26 @@ Three environments are supported: **dev**, **qa**, **prod**. Each has:
 **Promotion flow (push-based):**
 
 ```
-dev cluster ──(promote-apps)──▶ qa cluster ──(promote-apps)──▶ prod cluster
+dev cluster ──(promote-apps)──▶ qa cluster ──(promote-apps, owner approves)──▶ prod cluster
 ```
 
-Each promotion step:
-1. Updates `newTag` in the target overlay's `kustomization.yaml`
-2. Commits the change to Git
-3. Runs `kubectl apply` against the target cluster directly
+Each promotion step: the Environment of the target approves; `promote.py` copies the tags of the source overlays to the target overlays; the change is committed and pushed to `main`; the pipeline applies that commit to the target cluster; the rollouts must finish.
 
 ---
 
-## Secrets Required
+## Credentials
 
-| Secret | Value | Used by |
-|---|---|---|
-| `KUBECONFIG` | base64-encoded kubeconfig | All deploy workflows |
-| `PAT` | GitHub PAT (for cross-repo commits) | `promote-apps.yaml` |
-
-Generate the kubeconfig secret:
-```bash
-cat ~/.kube/config | base64 -w0 | gh secret set KUBECONFIG --repo triplom/infrastructure-repo
-```
-
----
+No cluster credential is stored in GitHub. The kubeconfigs of the throw-away KIND clusters are files readable only by the dedicated user of the self-hosted runner (`/srv/gh-runner/kubeconfig`, published by the owner after each cluster creation: `docs/runner.md`); GitHub Environments carry the approval gate and the branch policy. The pipelines use only the built-in `GITHUB_TOKEN` (images, tag and promotion commits). Never put `~/.kube/config` into a secret.
 
 ## Comparison with Pull-Based GitOps
 
 | Aspect | Push-Based (this repo) | Pull-Based ([infrastructure-repo-argocd](https://github.com/triplom/infrastructure-repo-argocd)) |
 |---|---|---|
 | Who applies manifests | CI pipeline (`kubectl apply`) | ArgoCD operator (pull from Git) |
-| Cluster credentials in CI | Required (`KUBECONFIG` secret) | Not required after bootstrap |
+| Cluster credentials in CI | A kubeconfig *file* on the self-hosted runner, loopback clusters only (no stored secret) | Not required after bootstrap |
 | Drift correction | None — manual re-run needed | Automatic (ArgoCD self-heals) |
 | Deployment trigger | Pipeline run | Git commit detected by ArgoCD |
-| Promotion mechanism | CI applies to next cluster | CI commits to Git; ArgoCD syncs |
+| Promotion mechanism | An Environment-approved job commits to `main` and applies to the next cluster | A pull request changes the overlay; ArgoCD syncs after the merge |
 | Audit trail | GitHub Actions logs | Git history + ArgoCD UI |
 | Setup complexity | Low (no operator) | Higher (ArgoCD bootstrap) |
 
