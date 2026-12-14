@@ -198,6 +198,8 @@ def check_all(h, root, res, common):
     res.check(all(s in lines for s in SHARED), "scripts/parity-files.txt shares the values, issuers and Gateway with the pull repository", f"scripts/parity-files.txt must list {list(SHARED)}")
     ck = h.read(root, ".github/workflows/cd-checks.yaml") if h.exists(root, ".github/workflows/cd-checks.yaml") else ""
     res.check("platform_stub_test.py" in ck and ck.count("--self-test") >= 3, "cd-checks.yaml runs the platform stub test and its self-test", "cd-checks.yaml must run scripts/cd/tests/platform_stub_test.py with its --self-test")
+    ac = h.read(root, "scripts/cd/tests/acceptance.sh") if h.exists(root, "scripts/cd/tests/acceptance.sh") else ""
+    res.check(all(w in ac for w in ("apply-platform.sh", "https.csv", "plat_fp", "gitops-local-ca")), "the acceptance test installs the platform, probes every application over HTTPS and tests the refusals", "scripts/cd/tests/acceptance.sh must run apply-platform.sh, probe HTTPS (https.csv) and check the platform fingerprint after a refusal")
     for rel in ("docs/platform.md", "docs/decisions/006-gateway-api.md"):
         res.check(h.exists(root, rel), f"{rel} exists", f"{rel} is missing (spec 006 FR-008)")
 
@@ -259,4 +261,5 @@ def mutations(sub, append, create, remove):
         ("the parity list forgets the Gateway", sub("scripts/parity-files.txt", r"^infrastructure/gateway/\n", "")),
         ("cd-checks forgets the platform stub test", sub(".github/workflows/cd-checks.yaml", r"platform_stub_test\.py", "other.py", count=0)),
         ("the platform document is missing", remove("docs/platform.md")),
+        ("the acceptance test does not probe HTTPS", sub("scripts/cd/tests/acceptance.sh", r"https\.csv", "x.csv", count=0)),
     ]
