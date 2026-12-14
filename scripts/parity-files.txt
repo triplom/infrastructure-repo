@@ -60,3 +60,11 @@ docs/parity.md
 
 # spec 006a: the platform contract (Gateway API bundle pin, application routes): script, checks and tests are shared; the pin is in versions.env (listed above)
 scripts/platform/
+
+# spec 006: the platform values, the local CA issuers and the Gateway are the same in both scenarios (the push script and ArgoCD install them); the chart pins are in versions.env.
+# Listed per file or directory because the pull repository still carries legacy directories next to them (pull spec 008 removes those).
+infrastructure/cert-manager/values.yaml
+infrastructure/cert-manager/issuers/
+infrastructure/cert-manager/examples/
+infrastructure/traefik/
+infrastructure/gateway/

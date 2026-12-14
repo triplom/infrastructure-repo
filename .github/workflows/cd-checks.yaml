@@ -1,8 +1,8 @@
 name: CD checks
 
-# Spec 005 (push scenario). No self-hosted runner and no real cluster of the owner: static checks of the two workflows and the scripts with their deliberate-drift
-# self-test, the stub test of apply-env.sh and promote-apply.sh (fake kubectl, local bare repository) with its self-test, and the acceptance test on ONE throw-away KIND
-# cluster of a hosted runner (apply, idempotence, the negative tests). The promotions on three clusters run on the host: scripts/cd/tests/acceptance.sh --all.
+# Specs 005 and 006 (push scenario). No self-hosted runner and no real cluster of the owner: static checks of the workflows, the scripts and the platform files with their
+# deliberate-drift self-test, the stub tests of apply-env.sh, promote-apply.sh and apply-platform.sh (fake kubectl and helm, local bare repository) with their self-tests, and
+# the acceptance test on ONE throw-away KIND cluster of a hosted runner (the platform, the applications, HTTPS through the Gateway, idempotence, the negative tests). The promotions on three clusters run on the host: scripts/cd/tests/acceptance.sh --all.
 on:
   pull_request:
     paths:
@@ -14,14 +14,22 @@ on:
       - 'docs/cd.md'
       - '.github/workflows/deploy-apps.yaml'
       - '.github/workflows/promote-apps.yaml'
+      - '.github/workflows/deploy-infrastructure.yaml'
       - '.github/workflows/cd-checks.yaml'
+      - 'infrastructure/**'
+      - 'scripts/platform/**'
+      - 'versions.env'
+      - 'docs/platform.md'
   push:
     branches: [main]
     paths:
       - 'scripts/cd/**'
       - 'apps/**'
+      - 'infrastructure/**'
+      - 'scripts/platform/**'
       - '.github/workflows/deploy-apps.yaml'
       - '.github/workflows/promote-apps.yaml'
+      - '.github/workflows/deploy-infrastructure.yaml'
   workflow_dispatch:
 
 permissions:
@@ -56,6 +64,11 @@ jobs:
         run: |
           python3 scripts/cd/tests/stub_test.py
           python3 scripts/cd/tests/stub_test.py --self-test
+
+      - name: Stub test of apply-platform.sh (spec 006), and proof that it fails when the script is defective
+        run: |
+          python3 scripts/cd/tests/platform_stub_test.py
+          python3 scripts/cd/tests/platform_stub_test.py --self-test
 
       - name: Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)
         run: scripts/cd/tests/acceptance.sh

@@ -8,14 +8,14 @@ use the same definition; only the delivery mechanism differs. Versions are in [v
 Each cluster has one control-plane node and two worker nodes (nine nodes for three clusters). Everything is published on
 `127.0.0.1` only. `kind/tests/static-checks.sh` compares this table with `kind/clusters/*-cluster-config.yaml`.
 
-| Environment | Cluster | Context | API server | NodePorts | Ingress HTTP | Ingress HTTPS |
+| Environment | Cluster | Context | API server | NodePorts | Gateway HTTP | Gateway HTTPS |
 |---|---|---|---|---|---|---|
 | dev | `dev-cluster` | `kind-dev-cluster` | `127.0.0.1:6443` | 30000-30002 | 8080 | 8443 |
 | qa | `qa-cluster` | `kind-qa-cluster` | `127.0.0.1:6444` | 31000-31002 | 9080 | 9443 |
 | prod | `prod-cluster` | `kind-prod-cluster` | `127.0.0.1:6445` | 32000-32002 | 10080 | 10443 |
 
 - A NodePort `N` of the cluster is reachable on the host as `127.0.0.1:N`.
-- The ingress columns are the host ports mapped to node ports 80 and 443; the ingress controller itself is installed by the platform spec.
+- The Gateway columns are the host ports mapped to ports 80 and 443 of the control-plane node. The Gateway API controller (Traefik, [platform.md](platform.md)) binds them with `hostPort`; the applications are served there over HTTPS.
 - The names and contexts are cited by the thesis and do not change (constitution principle VIII).
 
 ## Create, verify, delete
