@@ -1,12 +1,8 @@
+# File: apps/app2/base/kustomization.yaml
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-
 resources:
 - deployment.yaml
 - service.yaml
-
-namespace: app2
-
-commonLabels:
-  app: app2
-  component: web
+- configmap.yaml
+- service-monitor.yaml

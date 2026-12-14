@@ -1,19 +1,14 @@
-# infrastructure-repo/apps/app2/overlays/dev/ingress.yaml
+# File: apps/app2/overlays/dev/ingress.yaml
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: app2
   annotations:
-    kubernetes.io/ingress.class: "nginx"
-    cert-manager.io/cluster-issuer: "letsencrypt-staging" # Use staging for testing, then switch to prod
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    kubernetes.io/ingress.class: nginx
+    cert-manager.io/cluster-issuer: selfsigned-issuer
 spec:
-  tls:
-  - hosts:
-    - app2-dev.gitops.local
-    secretName: app2-dev-tls
   rules:
-  - host: app2-dev.gitops.local
+  - host: app2-dev.example.com
     http:
       paths:
       - path: /
@@ -23,3 +18,7 @@ spec:
             name: app2
             port:
               number: 80
+  tls:
+  - hosts:
+    - app2-dev.example.com
+    secretName: app2-dev-tls

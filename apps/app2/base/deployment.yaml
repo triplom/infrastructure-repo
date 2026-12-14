@@ -1,7 +1,10 @@
+# File: apps/app2/base/deployment.yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: app2
+  labels:
+    app: app2
 spec:
   replicas: 2
   selector:
@@ -14,28 +17,33 @@ spec:
     spec:
       containers:
       - name: app2
+        # Use GHCR image path with proper authentication
         image: ghcr.io/triplom/app2
         ports:
         - containerPort: 8080
+          name: http
+        resources:
+          limits:
+            cpu: "200m"
+            memory: "256Mi"
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
         env:
         - name: ENVIRONMENT
-          value: "dev"
-        resources:
-          requests:
-            memory: "64Mi"
-            cpu: "50m"
-          limits:
-            memory: "128Mi"
-            cpu: "100m"
-        livenessProbe:
-          httpGet:
-            path: /health
-            port: 8080
-          initialDelaySeconds: 30
-          periodSeconds: 10
+          valueFrom:
+            configMapKeyRef:
+              name: app2-config
+              key: ENVIRONMENT
         readinessProbe:
           httpGet:
             path: /health
             port: 8080
           initialDelaySeconds: 5
-          periodSeconds: 5
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 15
+          periodSeconds: 20

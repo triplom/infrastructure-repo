@@ -6,12 +6,12 @@ resources:
 
 namespace: app1-dev
 
-configMapGenerator:
-- behavior: merge
-  literals:
-  - ENVIRONMENT=dev
-  - LOG_LEVEL=DEBUG
-  name: app1-config
+# Environment-specific patches
+patches:
+- path: patches.yaml
+  target:
+    kind: Deployment
+    name: app1
 images:
 - name: ghcr.io/triplom/app1
   newTag: sha-9d2ac38
