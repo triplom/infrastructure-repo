@@ -64,8 +64,9 @@ fi
 render "${REPO}" "${OUT}/raw/render-after.tsv" "${OUT}/raw/rendered-after"
 
 # the bundle: verified by the real script (network once, then the cache), its CRDs listed from the verified file
-BUNDLE="$("${REPO}/scripts/platform/gateway-api-crds.sh" 2>"${OUT}/raw/bundle-verify.log")"
-sed -i "s#${REPO}#<repo>#g" "${OUT}/raw/bundle-verify.log"
+# a fresh cache directory: the evidence shows a real download that matched the pin, not a cached file
+BUNDLE="$("${REPO}/scripts/platform/gateway-api-crds.sh" --cache "${TMP}/cache" 2>"${OUT}/raw/bundle-verify.log")"
+sed -i "s#${TMP}#<tmp>#g; s#${REPO}#<repo>#g" "${OUT}/raw/bundle-verify.log"
 python3 - "${BUNDLE}" "${OUT}/raw/bundle-crds.tsv" <<'PYEOF'
 import re, sys
 text = open(sys.argv[1], encoding="utf-8").read()
@@ -106,5 +107,16 @@ rc=0
 echo "exit ${rc}" >>"${OUT}/raw/parity-after.txt"
 
 python3 "${HERE}/evidence_tables.py" "${OUT}"
+if python3 -c 'import PIL' 2>/dev/null; then
+  mkdir -p "${OUT}/screenshots"
+  rm -f "${OUT}"/screenshots/routes-*.png
+  {
+    echo "== bundle (fresh download, verified against the pin)"; cat "${OUT}/raw/bundle-verify.log"
+    echo "== scripts/platform/tests/crds_test.sh"; cat "${OUT}/raw/crds-test.log"
+    echo "== scripts/platform/tests/crds_test.sh --self-test"; cat "${OUT}/raw/crds-selftest.log"
+    echo "== scripts/platform/tests/static-checks.sh --self-test"; cat "${OUT}/raw/static-selftest.log"
+  } >"${TMP}/summary.log"
+  python3 "${REPO}/scripts/evidence/term_shot.py" "${TMP}/summary.log" "${OUT}/screenshots/routes" --title "spec 006a: the pinned bundle and its tests (${REPO##*/})"
+fi
 (cd "${OUT}" && find . -type f ! -name SHA256SUMS | LC_ALL=C sort | xargs sha256sum >SHA256SUMS)
 echo "evidence written to ${OUT#"${REPO}/"}"
