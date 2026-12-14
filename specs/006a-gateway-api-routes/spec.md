@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-14
 
-**Status**: Draft (awaiting owner review)
+**Status**: Implemented (PR pending owner review); evidence in `evidence/`
 
 **Input**: Issue triplom/infrastructure-repo#41 (parent #8); baseline finding **P-26** (ingress-nginx is retired); owner decision of 2026-12-14: switch from `Ingress` to the Kubernetes **Gateway API**.
 

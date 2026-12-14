@@ -1,0 +1,69 @@
+ok   versions.env pins the Gateway API version (v1.6.3)
+ok   the bundle URL is the standard-install.yaml of the pinned release
+ok   the bundle SHA-256 is a full digest
+ok   docs/versions.md names the pinned bundle
+ok   scripts/platform/gateway-api-crds.sh: set -euo pipefail
+ok   scripts/platform/gateway-api-crds.sh: no masked failure
+ok   scripts/platform/gateway-api-crds.sh: never switches the context
+ok   scripts/platform/gateway-api-crds.sh: server-side apply, checksum and bundle-version checks
+ok   scripts/platform/gateway-api-crds.sh is executable
+ok   no application file is an Ingress or mentions cert-manager or an ingress class
+ok   apps/app1/overlays/dev: the kustomization lists httproute.yaml (no ingress.yaml)
+ok   apps/app1/overlays/dev: an HTTPRoute (gateway.networking.k8s.io/v1) named app1
+ok   apps/app1/overlays/dev: attaches to traefik/gitops-gateway listener https only
+ok   apps/app1/overlays/dev: hostname app1-dev.gitops.local
+ok   apps/app1/overlays/dev: one rule, one backend app1:80
+ok   apps/app1/overlays/dev: no annotations, labels or namespace on the route
+ok   apps/app1/overlays/qa: the kustomization lists httproute.yaml (no ingress.yaml)
+ok   apps/app1/overlays/qa: an HTTPRoute (gateway.networking.k8s.io/v1) named app1
+ok   apps/app1/overlays/qa: attaches to traefik/gitops-gateway listener https only
+ok   apps/app1/overlays/qa: hostname app1-qa.gitops.local
+ok   apps/app1/overlays/qa: one rule, one backend app1:80
+ok   apps/app1/overlays/qa: no annotations, labels or namespace on the route
+ok   apps/app1/overlays/prod: the kustomization lists httproute.yaml (no ingress.yaml)
+ok   apps/app1/overlays/prod: an HTTPRoute (gateway.networking.k8s.io/v1) named app1
+ok   apps/app1/overlays/prod: attaches to traefik/gitops-gateway listener https only
+ok   apps/app1/overlays/prod: hostname app1.gitops.local
+ok   apps/app1/overlays/prod: one rule, one backend app1:80
+ok   apps/app1/overlays/prod: no annotations, labels or namespace on the route
+ok   apps/app2/overlays/dev: the kustomization lists httproute.yaml (no ingress.yaml)
+ok   apps/app2/overlays/dev: an HTTPRoute (gateway.networking.k8s.io/v1) named app2
+ok   apps/app2/overlays/dev: attaches to traefik/gitops-gateway listener https only
+ok   apps/app2/overlays/dev: hostname app2-dev.gitops.local
+ok   apps/app2/overlays/dev: one rule, one backend app2:80
+ok   apps/app2/overlays/dev: no annotations, labels or namespace on the route
+ok   apps/app2/overlays/qa: the kustomization lists httproute.yaml (no ingress.yaml)
+ok   apps/app2/overlays/qa: an HTTPRoute (gateway.networking.k8s.io/v1) named app2
+ok   apps/app2/overlays/qa: attaches to traefik/gitops-gateway listener https only
+ok   apps/app2/overlays/qa: hostname app2-qa.gitops.local
+ok   apps/app2/overlays/qa: one rule, one backend app2:80
+ok   apps/app2/overlays/qa: no annotations, labels or namespace on the route
+ok   apps/app2/overlays/prod: the kustomization lists httproute.yaml (no ingress.yaml)
+ok   apps/app2/overlays/prod: an HTTPRoute (gateway.networking.k8s.io/v1) named app2
+ok   apps/app2/overlays/prod: attaches to traefik/gitops-gateway listener https only
+ok   apps/app2/overlays/prod: hostname app2.gitops.local
+ok   apps/app2/overlays/prod: one rule, one backend app2:80
+ok   apps/app2/overlays/prod: no annotations, labels or namespace on the route
+ok   apps/php-web-app/overlays/dev: the kustomization lists httproute.yaml (no ingress.yaml)
+ok   apps/php-web-app/overlays/dev: an HTTPRoute (gateway.networking.k8s.io/v1) named php-web-app
+ok   apps/php-web-app/overlays/dev: attaches to traefik/gitops-gateway listener https only
+ok   apps/php-web-app/overlays/dev: hostname php-web-app-dev.gitops.local
+ok   apps/php-web-app/overlays/dev: one rule, one backend nginx-service:80
+ok   apps/php-web-app/overlays/dev: no annotations, labels or namespace on the route
+ok   apps/php-web-app/overlays/qa: the kustomization lists httproute.yaml (no ingress.yaml)
+ok   apps/php-web-app/overlays/qa: an HTTPRoute (gateway.networking.k8s.io/v1) named php-web-app
+ok   apps/php-web-app/overlays/qa: attaches to traefik/gitops-gateway listener https only
+ok   apps/php-web-app/overlays/qa: hostname php-web-app-qa.gitops.local
+ok   apps/php-web-app/overlays/qa: one rule, one backend nginx-service:80
+ok   apps/php-web-app/overlays/qa: no annotations, labels or namespace on the route
+ok   apps/php-web-app/overlays/prod: the kustomization lists httproute.yaml (no ingress.yaml)
+ok   apps/php-web-app/overlays/prod: an HTTPRoute (gateway.networking.k8s.io/v1) named php-web-app
+ok   apps/php-web-app/overlays/prod: attaches to traefik/gitops-gateway listener https only
+ok   apps/php-web-app/overlays/prod: hostname php-web-app.gitops.local
+ok   apps/php-web-app/overlays/prod: one rule, one backend nginx-service:80
+ok   apps/php-web-app/overlays/prod: no annotations, labels or namespace on the route
+ok   docs/app-contract.md states the Gateway contract
+ok   scripts/parity-files.txt shares scripts/platform/
+ok   .github/workflows/quality-gates.yaml runs these checks and their self-tests
+platform static checks: all passed
+exit 0

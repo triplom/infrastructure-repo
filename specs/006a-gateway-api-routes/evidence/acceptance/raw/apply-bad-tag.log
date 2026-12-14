@@ -1,0 +1,10 @@
+COMMIT a727ac28fd78b7d76af7c38c6b7222aa5e08ef93
+TARGET dev kind-dev-cluster kubeconfig=dev-cluster.kubeconfig
+APPLIED app1 configmap/app1-config serverside-applied
+APPLIED app1 service/app1 serverside-applied
+APPLIED app1 deployment.apps/app1 serverside-applied
+APPLIED app1 httproute.gateway.networking.k8s.io/app1 serverside-applied
+APPLIED app1 servicemonitor.monitoring.coreos.com/app1 serverside-applied
+Waiting for deployment "app1" rollout to finish: 1 old replicas are pending termination...
+error: timed out waiting for the condition
+ERROR: app1: deployment/app1 in app1-dev did not finish its rollout within 30s

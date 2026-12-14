@@ -1,0 +1,14 @@
+ok   a bundle with the pinned checksum and version is cached and its path printed (exit 0)
+ok   a second run uses the cache (the source is gone: no download) (exit 0)
+ok   a cached file that no longer matches the checksum is replaced by a fresh download (exit 0)
+ok   a download whose SHA-256 differs from the pin is refused and removed (exit 1)
+ok   a bundle of another version than the pin is refused and removed (checksum right, annotation wrong) (exit 1)
+ok   a download that fails is an error, not a silent skip (exit 1)
+ok   a versions file without the pins is a usage error (exit 2)
+ok   an unknown option is a usage error (exit 2)
+ok   --apply with a kubeconfig that does not exist is refused before any cluster call (exit 2)
+ok   --apply to an API server that is not loopback is refused before the apply (principle IX) (exit 2)
+ok   --apply to a loopback cluster applies server-side with an explicit kubeconfig and waits for Established (exit 0)
+ok   --apply fails (exit 1) when the CRDs do not become Established (exit 1)
+== 12 cases, 0 failed
+exit 0
