@@ -1,7 +1,0 @@
-name traefik
-version 42.4.3
-appVersion v3.7.20
-kubeVersion >=1.30.0-0
-created 2026-11-24
-digest 894ea5b9c52315d1515b12787c2535d035f12cffdf702899f2d95bd1efd4b9ae
-url https://traefik.github.io/charts/traefik/traefik-42.4.3.tgz

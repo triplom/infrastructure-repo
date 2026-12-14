@@ -23,6 +23,6 @@ test_bad_arguments_are_refused (__main__.Refusals.test_bad_arguments_are_refused
 test_the_kubeconfig_of_another_cluster_is_refused (__main__.Refusals.test_the_kubeconfig_of_another_cluster_is_refused) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 13.062s
+Ran 23 tests in 13.644s
 
 OK

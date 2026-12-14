@@ -1,4 +1,4 @@
-COMMIT 6ba2d9e44b6d2f90deea021961f5271cce7f673b
+COMMIT 520fa1e838089ac335f9f598c276bc0955830d31
 TARGET dev kind-dev-cluster kubeconfig=dev-cluster.kubeconfig
 APPLIED app1 configmap/app1-config serverside-applied
 APPLIED app1 service/app1 serverside-applied

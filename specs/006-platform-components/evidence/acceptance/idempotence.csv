@@ -1,4 +1,4 @@
 environment,state_before,state_after,seconds
-dev,6838a7426ea3,6838a7426ea3,15.3
-qa,15d1be5ee4c0,15d1be5ee4c0,12.1
-prod,10490d388f55,10490d388f55,12.5
+dev,9f1d1f05964a,9f1d1f05964a,11.8
+qa,196bb14ce645,196bb14ce645,11.9
+prod,d768bb28314c,d768bb28314c,11.6

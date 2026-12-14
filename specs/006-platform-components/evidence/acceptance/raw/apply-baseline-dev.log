@@ -1,4 +1,4 @@
-COMMIT 67dccf9d76c04dfe7c5bde6341d80eee7d4580b2
+COMMIT 7292615dcbe0bd0bdfafe4bd97b176127dc6aba3
 TARGET dev kind-dev-cluster kubeconfig=dev-cluster.kubeconfig
 APPLIED app1 configmap/app1-config serverside-applied
 APPLIED app1 service/app1 serverside-applied
@@ -17,12 +17,11 @@ APPLIED php-web-app deployment.apps/php-fpm-deployment serverside-applied
 APPLIED php-web-app httproute.gateway.networking.k8s.io/php-web-app serverside-applied
 Waiting for deployment "app1" rollout to finish: 0 of 1 updated replicas are available...
 deployment "app1" successfully rolled out
-ROLLOUT ok deployment/app1 app1-dev 20s
-Waiting for deployment "app2" rollout to finish: 0 of 1 updated replicas are available...
+ROLLOUT ok deployment/app1 app1-dev 34s
 deployment "app2" successfully rolled out
-ROLLOUT ok deployment/app2 app2-dev 4s
+ROLLOUT ok deployment/app2 app2-dev 0s
 deployment "nginx-deployment" successfully rolled out
-ROLLOUT ok deployment/nginx-deployment php-web-app-dev 1s
+ROLLOUT ok deployment/nginx-deployment php-web-app-dev 0s
 deployment "php-fpm-deployment" successfully rolled out
-ROLLOUT ok deployment/php-fpm-deployment php-web-app-dev 0s
-RESULT ok env=dev commit=67dccf9d76c04dfe7c5bde6341d80eee7d4580b2 apps=app1,app2,php-web-app
+ROLLOUT ok deployment/php-fpm-deployment php-web-app-dev 1s
+RESULT ok env=dev commit=7292615dcbe0bd0bdfafe4bd97b176127dc6aba3 apps=app1,app2,php-web-app

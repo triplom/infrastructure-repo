@@ -1,4 +1,4 @@
-COMMIT 67dccf9d76c04dfe7c5bde6341d80eee7d4580b2
+COMMIT 7292615dcbe0bd0bdfafe4bd97b176127dc6aba3
 TARGET qa kind-qa-cluster kubeconfig=qa-cluster.kubeconfig
 APPLIED app1 configmap/app1-config serverside-applied
 APPLIED app1 service/app1 serverside-applied
@@ -18,13 +18,13 @@ APPLIED php-web-app httproute.gateway.networking.k8s.io/php-web-app serverside-a
 Waiting for deployment "app1" rollout to finish: 0 of 2 updated replicas are available...
 Waiting for deployment "app1" rollout to finish: 1 of 2 updated replicas are available...
 deployment "app1" successfully rolled out
-ROLLOUT ok deployment/app1 app1-qa 19s
+ROLLOUT ok deployment/app1 app1-qa 20s
 Waiting for deployment "app2" rollout to finish: 0 of 2 updated replicas are available...
 Waiting for deployment "app2" rollout to finish: 1 of 2 updated replicas are available...
 deployment "app2" successfully rolled out
-ROLLOUT ok deployment/app2 app2-qa 18s
+ROLLOUT ok deployment/app2 app2-qa 15s
 deployment "nginx-deployment" successfully rolled out
 ROLLOUT ok deployment/nginx-deployment php-web-app-qa 1s
 deployment "php-fpm-deployment" successfully rolled out
 ROLLOUT ok deployment/php-fpm-deployment php-web-app-qa 0s
-RESULT ok env=qa commit=67dccf9d76c04dfe7c5bde6341d80eee7d4580b2 apps=app1,app2,php-web-app
+RESULT ok env=qa commit=7292615dcbe0bd0bdfafe4bd97b176127dc6aba3 apps=app1,app2,php-web-app

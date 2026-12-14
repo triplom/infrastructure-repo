@@ -1,5 +1,5 @@
 nothing to promote: qa already has the tags of dev; the apply still runs (re-run convergence)
-COMMIT 4ee3cbe593771d198956a7ac664f83a5658d5225
+COMMIT 031d78acc414f22e42adb4e3b82356d2a714f6ea
 TARGET qa kind-qa-cluster kubeconfig=qa-cluster.kubeconfig
 APPLIED app1 configmap/app1-config serverside-applied
 APPLIED app1 service/app1 serverside-applied
@@ -24,9 +24,9 @@ Waiting for deployment "app2" rollout to finish: 1 out of 2 new replicas have be
 Waiting for deployment "app2" rollout to finish: 1 old replicas are pending termination...
 Waiting for deployment "app2" rollout to finish: 1 old replicas are pending termination...
 deployment "app2" successfully rolled out
-ROLLOUT ok deployment/app2 app2-qa 27s
+ROLLOUT ok deployment/app2 app2-qa 24s
 deployment "nginx-deployment" successfully rolled out
 ROLLOUT ok deployment/nginx-deployment php-web-app-qa 0s
 deployment "php-fpm-deployment" successfully rolled out
 ROLLOUT ok deployment/php-fpm-deployment php-web-app-qa 0s
-RESULT ok env=qa commit=4ee3cbe593771d198956a7ac664f83a5658d5225 apps=app1,app2,php-web-app
+RESULT ok env=qa commit=031d78acc414f22e42adb4e3b82356d2a714f6ea apps=app1,app2,php-web-app

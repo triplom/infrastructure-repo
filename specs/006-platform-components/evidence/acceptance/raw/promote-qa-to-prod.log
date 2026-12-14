@@ -1,7 +1,7 @@
 CHANGE app2 ghcr.io/triplom/app2 sha-9422a87 -> sha-2b010fa
 RESULT promoted=1 from=qa to=prod apps=app1,app2,php-web-app
-PUSHED eeb5d3cb68d3f379973c30237bff69ed5fcd5d54 origin/main qa->prod sha-2b010fa
-COMMIT eeb5d3cb68d3f379973c30237bff69ed5fcd5d54
+PUSHED 6ca1b61cb133c9d0b81935097439cf726e176fdc origin/main qa->prod sha-2b010fa
+COMMIT 6ca1b61cb133c9d0b81935097439cf726e176fdc
 TARGET prod kind-prod-cluster kubeconfig=prod-cluster.kubeconfig
 APPLIED app1 configmap/app1-config serverside-applied
 APPLIED app1 service/app1 serverside-applied
@@ -19,7 +19,7 @@ APPLIED php-web-app deployment.apps/nginx-deployment serverside-applied
 APPLIED php-web-app deployment.apps/php-fpm-deployment serverside-applied
 APPLIED php-web-app httproute.gateway.networking.k8s.io/php-web-app serverside-applied
 deployment "app1" successfully rolled out
-ROLLOUT ok deployment/app1 app1-prod 0s
+ROLLOUT ok deployment/app1 app1-prod 1s
 Waiting for deployment "app2" rollout to finish: 1 out of 3 new replicas have been updated...
 Waiting for deployment "app2" rollout to finish: 1 out of 3 new replicas have been updated...
 Waiting for deployment "app2" rollout to finish: 1 out of 3 new replicas have been updated...
@@ -29,9 +29,9 @@ Waiting for deployment "app2" rollout to finish: 2 out of 3 new replicas have be
 Waiting for deployment "app2" rollout to finish: 1 old replicas are pending termination...
 Waiting for deployment "app2" rollout to finish: 1 old replicas are pending termination...
 deployment "app2" successfully rolled out
-ROLLOUT ok deployment/app2 app2-prod 45s
+ROLLOUT ok deployment/app2 app2-prod 44s
 deployment "nginx-deployment" successfully rolled out
 ROLLOUT ok deployment/nginx-deployment php-web-app-prod 0s
 deployment "php-fpm-deployment" successfully rolled out
 ROLLOUT ok deployment/php-fpm-deployment php-web-app-prod 0s
-RESULT ok env=prod commit=eeb5d3cb68d3f379973c30237bff69ed5fcd5d54 apps=app1,app2,php-web-app
+RESULT ok env=prod commit=6ca1b61cb133c9d0b81935097439cf726e176fdc apps=app1,app2,php-web-app

@@ -1,7 +1,0 @@
-name cert-manager
-version v1.20.5
-appVersion v1.20.5
-kubeVersion >= 1.22.0-0
-created 2026-10-28
-digest 1cd093ea8b069bd136acfdc8d20002096e880ce0944854e78b4448cfb7aa8a15
-url charts/cert-manager-v1.20.5.tgz

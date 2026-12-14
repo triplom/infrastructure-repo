@@ -1,4 +1,4 @@
-COMMIT 67dccf9d76c04dfe7c5bde6341d80eee7d4580b2
+COMMIT 7292615dcbe0bd0bdfafe4bd97b176127dc6aba3
 TARGET prod kind-prod-cluster kubeconfig=prod-cluster.kubeconfig
 APPLIED app1 configmap/app1-config serverside-applied
 APPLIED app1 service/app1 serverside-applied
@@ -19,15 +19,12 @@ Waiting for deployment "app1" rollout to finish: 0 of 3 updated replicas are ava
 Waiting for deployment "app1" rollout to finish: 1 of 3 updated replicas are available...
 Waiting for deployment "app1" rollout to finish: 2 of 3 updated replicas are available...
 deployment "app1" successfully rolled out
-ROLLOUT ok deployment/app1 app1-prod 17s
-Waiting for deployment "app2" rollout to finish: 0 of 3 updated replicas are available...
-Waiting for deployment "app2" rollout to finish: 1 of 3 updated replicas are available...
-Waiting for deployment "app2" rollout to finish: 2 of 3 updated replicas are available...
+ROLLOUT ok deployment/app1 app1-prod 33s
 deployment "app2" successfully rolled out
-ROLLOUT ok deployment/app2 app2-prod 17s
-Waiting for deployment "nginx-deployment" rollout to finish: 1 of 2 updated replicas are available...
+ROLLOUT ok deployment/app2 app2-prod 1s
 deployment "nginx-deployment" successfully rolled out
-ROLLOUT ok deployment/nginx-deployment php-web-app-prod 5s
+ROLLOUT ok deployment/nginx-deployment php-web-app-prod 0s
+Waiting for deployment "php-fpm-deployment" rollout to finish: 1 of 2 updated replicas are available...
 deployment "php-fpm-deployment" successfully rolled out
-ROLLOUT ok deployment/php-fpm-deployment php-web-app-prod 1s
-RESULT ok env=prod commit=67dccf9d76c04dfe7c5bde6341d80eee7d4580b2 apps=app1,app2,php-web-app
+ROLLOUT ok deployment/php-fpm-deployment php-web-app-prod 2s
+RESULT ok env=prod commit=7292615dcbe0bd0bdfafe4bd97b176127dc6aba3 apps=app1,app2,php-web-app

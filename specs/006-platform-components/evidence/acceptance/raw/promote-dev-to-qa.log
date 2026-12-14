@@ -1,7 +1,7 @@
 CHANGE app2 ghcr.io/triplom/app2 sha-9422a87 -> sha-2b010fa
 RESULT promoted=1 from=dev to=qa apps=app1,app2,php-web-app
-PUSHED 006a23c22df24ee2265bdd4b9c257d100d4b011a origin/main dev->qa sha-2b010fa
-COMMIT 006a23c22df24ee2265bdd4b9c257d100d4b011a
+PUSHED 269ac912bd4c21314477cb281c2eaa0cd5cf4a8e origin/main dev->qa sha-2b010fa
+COMMIT 269ac912bd4c21314477cb281c2eaa0cd5cf4a8e
 TARGET qa kind-qa-cluster kubeconfig=qa-cluster.kubeconfig
 APPLIED app1 configmap/app1-config serverside-applied
 APPLIED app1 service/app1 serverside-applied
@@ -19,16 +19,16 @@ APPLIED php-web-app deployment.apps/nginx-deployment serverside-applied
 APPLIED php-web-app deployment.apps/php-fpm-deployment serverside-applied
 APPLIED php-web-app httproute.gateway.networking.k8s.io/php-web-app serverside-applied
 deployment "app1" successfully rolled out
-ROLLOUT ok deployment/app1 app1-qa 1s
+ROLLOUT ok deployment/app1 app1-qa 0s
 Waiting for deployment "app2" rollout to finish: 1 out of 2 new replicas have been updated...
 Waiting for deployment "app2" rollout to finish: 1 out of 2 new replicas have been updated...
 Waiting for deployment "app2" rollout to finish: 1 out of 2 new replicas have been updated...
 Waiting for deployment "app2" rollout to finish: 1 old replicas are pending termination...
 Waiting for deployment "app2" rollout to finish: 1 old replicas are pending termination...
 deployment "app2" successfully rolled out
-ROLLOUT ok deployment/app2 app2-qa 30s
+ROLLOUT ok deployment/app2 app2-qa 33s
 deployment "nginx-deployment" successfully rolled out
 ROLLOUT ok deployment/nginx-deployment php-web-app-qa 0s
 deployment "php-fpm-deployment" successfully rolled out
 ROLLOUT ok deployment/php-fpm-deployment php-web-app-qa 0s
-RESULT ok env=qa commit=006a23c22df24ee2265bdd4b9c257d100d4b011a apps=app1,app2,php-web-app
+RESULT ok env=qa commit=269ac912bd4c21314477cb281c2eaa0cd5cf4a8e apps=app1,app2,php-web-app

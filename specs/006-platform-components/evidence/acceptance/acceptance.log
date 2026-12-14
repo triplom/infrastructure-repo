@@ -1,4 +1,4 @@
-== push CD acceptance test (dev qa prod), ArgoCD-free, ebf8892 (2026-12-14T22:41Z)
+== push CD acceptance test (dev qa prod), ArgoCD-free, 6e281f3 (2026-12-14T23:18Z)
 -- 1. three throw-away clusters (spec 002), the pinned Gateway API CRDs (spec 006a), the stub of the ServiceMonitor CRD, a local origin with a baseline: dev runs the current tags, qa and prod an older real release of app2 (sha-9422a87)
 ok   dev: kind/setup-kind.sh creates the cluster (exit 0)
 ok   dev: scripts/platform/gateway-api-crds.sh --apply installs the pinned, verified Gateway API bundle (exit 0)
@@ -36,17 +36,17 @@ ok   dev: the repeat exits 0 and the pods of cert-manager and Traefik and the CA
 ok   qa: the repeat exits 0 and the pods of cert-manager and Traefik and the CA secret are the same objects
 ok   prod: the repeat exits 0 and the pods of cert-manager and Traefik and the CA secret are the same objects
 -- 3c. HTTPS through the Gateway (spec 006): every application, name resolved to loopback, certificate verified against the CA of the cluster; the plain port redirects; an unknown host is a 404; every route is accepted by the controller
-ok   dev/app1: https://app1-dev.gitops.local:8443/health answers 200 'ok', the certificate verifies against the CA of the cluster (issuer CN=gitops-local-ca); http://app1-dev.gitops.local:8080/ answers 301 to https
-ok   dev/app2: https://app2-dev.gitops.local:8443/health answers 200 'ok', the certificate verifies against the CA of the cluster (issuer CN=gitops-local-ca); http://app2-dev.gitops.local:8080/ answers 301 to https
-ok   dev/php-web-app: https://php-web-app-dev.gitops.local:8443/health answers 200 'ok', the certificate verifies against the CA of the cluster (issuer CN=gitops-local-ca); http://php-web-app-dev.gitops.local:8080/ answers 301 to https
+ok   dev/app1: https://app1-dev.gitops.local:8443/health answers 200 'ok', the certificate verifies against the CA of the cluster (status 200, verify result 0, issuer CN=gitops-local-ca); http://app1-dev.gitops.local:8080/ answers 301 to https (status 301)
+ok   dev/app2: https://app2-dev.gitops.local:8443/health answers 200 'ok', the certificate verifies against the CA of the cluster (status 200, verify result 0, issuer CN=gitops-local-ca); http://app2-dev.gitops.local:8080/ answers 301 to https (status 301)
+ok   dev/php-web-app: https://php-web-app-dev.gitops.local:8443/health answers 200 'ok', the certificate verifies against the CA of the cluster (status 200, verify result 0, issuer CN=gitops-local-ca); http://php-web-app-dev.gitops.local:8080/ answers 301 to https (status 301)
 ok   dev: a request for an unknown host name is answered 404 (nothing else is exposed)
-ok   qa/app1: https://app1-qa.gitops.local:9443/health answers 200 'ok', the certificate verifies against the CA of the cluster (issuer CN=gitops-local-ca); http://app1-qa.gitops.local:9080/ answers 301 to https
-ok   qa/app2: https://app2-qa.gitops.local:9443/health answers 200 'ok', the certificate verifies against the CA of the cluster (issuer CN=gitops-local-ca); http://app2-qa.gitops.local:9080/ answers 301 to https
-ok   qa/php-web-app: https://php-web-app-qa.gitops.local:9443/health answers 200 'ok', the certificate verifies against the CA of the cluster (issuer CN=gitops-local-ca); http://php-web-app-qa.gitops.local:9080/ answers 301 to https
+ok   qa/app1: https://app1-qa.gitops.local:9443/health answers 200 'ok', the certificate verifies against the CA of the cluster (status 200, verify result 0, issuer CN=gitops-local-ca); http://app1-qa.gitops.local:9080/ answers 301 to https (status 301)
+ok   qa/app2: https://app2-qa.gitops.local:9443/health answers 200 'ok', the certificate verifies against the CA of the cluster (status 200, verify result 0, issuer CN=gitops-local-ca); http://app2-qa.gitops.local:9080/ answers 301 to https (status 301)
+ok   qa/php-web-app: https://php-web-app-qa.gitops.local:9443/health answers 200 'ok', the certificate verifies against the CA of the cluster (status 200, verify result 0, issuer CN=gitops-local-ca); http://php-web-app-qa.gitops.local:9080/ answers 301 to https (status 301)
 ok   qa: a request for an unknown host name is answered 404 (nothing else is exposed)
-ok   prod/app1: https://app1.gitops.local:10443/health answers 200 'ok', the certificate verifies against the CA of the cluster (issuer CN=gitops-local-ca); http://app1.gitops.local:10080/ answers 301 to https
-ok   prod/app2: https://app2.gitops.local:10443/health answers 200 'ok', the certificate verifies against the CA of the cluster (issuer CN=gitops-local-ca); http://app2.gitops.local:10080/ answers 301 to https
-ok   prod/php-web-app: https://php-web-app.gitops.local:10443/health answers 200 'ok', the certificate verifies against the CA of the cluster (issuer CN=gitops-local-ca); http://php-web-app.gitops.local:10080/ answers 301 to https
+ok   prod/app1: https://app1.gitops.local:10443/health answers 200 'ok', the certificate verifies against the CA of the cluster (status 200, verify result 0, issuer CN=gitops-local-ca); http://app1.gitops.local:10080/ answers 301 to https (status 301)
+ok   prod/app2: https://app2.gitops.local:10443/health answers 200 'ok', the certificate verifies against the CA of the cluster (status 200, verify result 0, issuer CN=gitops-local-ca); http://app2.gitops.local:10080/ answers 301 to https (status 301)
+ok   prod/php-web-app: https://php-web-app.gitops.local:10443/health answers 200 'ok', the certificate verifies against the CA of the cluster (status 200, verify result 0, issuer CN=gitops-local-ca); http://php-web-app.gitops.local:10080/ answers 301 to https (status 301)
 ok   prod: a request for an unknown host name is answered 404 (nothing else is exposed)
 ok   every cluster holds the three HTTPRoutes of the applications (app1, app2, php-web-app): 9 in all
 ok   every route attaches to traefik/gitops-gateway:https and is Accepted and ResolvedRefs by the controller (in spec 006a, before the platform, none had a status)

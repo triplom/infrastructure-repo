@@ -1,4 +1,4 @@
-COMMIT 67dccf9d76c04dfe7c5bde6341d80eee7d4580b2
+COMMIT 7292615dcbe0bd0bdfafe4bd97b176127dc6aba3
 TARGET qa kind-qa-cluster kubeconfig=qa-cluster.kubeconfig
 CHART cert-manager v1.20.5 sha256=1cd093ea8b069bd136acfdc8d20002096e880ce0944854e78b4448cfb7aa8a15 (matches the pin)
 CHART traefik 42.4.3 sha256=894ea5b9c52315d1515b12787c2535d035f12cffdf702899f2d95bd1efd4b9ae (matches the pin)
@@ -31,4 +31,4 @@ gateway.gateway.networking.k8s.io/gitops-gateway condition met
 httproute.gateway.networking.k8s.io/https-redirect condition met
 STEP 6/6 the wildcard certificate of the Gateway
 certificate.cert-manager.io/gitops-gateway-tls condition met
-RESULT ok env=qa commit=67dccf9d76c04dfe7c5bde6341d80eee7d4580b2 cert-manager=v1.20.5 traefik-chart=42.4.3 gateway-api=v1.6.3
+RESULT ok env=qa commit=7292615dcbe0bd0bdfafe4bd97b176127dc6aba3 cert-manager=v1.20.5 traefik-chart=42.4.3 gateway-api=v1.6.3

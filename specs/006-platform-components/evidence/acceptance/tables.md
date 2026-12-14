@@ -354,24 +354,24 @@ _Source: `checks.tsv`._
 
 | Operation | Environment | Exit | Seconds |
 |---|---|---|---|
-| platform | dev | 0 | 54.4 |
-| platform | qa | 0 | 52.4 |
-| platform | prod | 0 | 55.5 |
-| apply-baseline | dev | 0 | 34.3 |
-| apply-baseline | qa | 0 | 47.0 |
-| apply-baseline | prod | 0 | 51.8 |
-| apply-repeat | dev | 0 | 5.3 |
-| apply-repeat | qa | 0 | 5.0 |
-| apply-repeat | prod | 0 | 5.3 |
-| platform-repeat | dev | 0 | 15.3 |
-| platform-repeat | qa | 0 | 12.1 |
-| platform-repeat | prod | 0 | 12.5 |
-| apply-bad-tag | dev | 1 | 34.8 |
+| platform | dev | 0 | 48.4 |
+| platform | qa | 0 | 60.4 |
+| platform | prod | 0 | 52.8 |
+| apply-baseline | dev | 0 | 43.9 |
+| apply-baseline | qa | 0 | 44.3 |
+| apply-baseline | prod | 0 | 48.9 |
+| apply-repeat | dev | 0 | 7.5 |
+| apply-repeat | qa | 0 | 5.2 |
+| apply-repeat | prod | 0 | 5.1 |
+| platform-repeat | dev | 0 | 11.8 |
+| platform-repeat | qa | 0 | 11.9 |
+| platform-repeat | prod | 0 | 11.6 |
+| apply-bad-tag | dev | 1 | 34.4 |
 | apply-recover | dev | 0 | 2.1 |
-| promote-dev-to-qa | qa | 0 | 39.9 |
-| promote-qa-to-prod | prod | 0 | 51.8 |
-| promote-repeat | qa | 0 | 5.6 |
-| recovery-rerun | qa | 0 | 32.1 |
+| promote-dev-to-qa | qa | 0 | 40.3 |
+| promote-qa-to-prod | prod | 0 | 51.5 |
+| promote-repeat | qa | 0 | 5.7 |
+| recovery-rerun | qa | 0 | 29.6 |
 
 _Source: `sequence.csv`._
 
@@ -426,9 +426,9 @@ _Source: `platform.csv`._
 
 | Environment | State before | State after | Same | Seconds |
 |---|---|---|---|---|
-| dev | 6838a7426ea3 | 6838a7426ea3 | yes | 15.3 |
-| qa | 15d1be5ee4c0 | 15d1be5ee4c0 | yes | 12.1 |
-| prod | 10490d388f55 | 10490d388f55 | yes | 12.5 |
+| dev | 9f1d1f05964a | 9f1d1f05964a | yes | 11.8 |
+| qa | 196bb14ce645 | 196bb14ce645 | yes | 11.9 |
+| prod | d768bb28314c | d768bb28314c | yes | 11.6 |
 
 _Source: `idempotence.csv`._
 
@@ -477,11 +477,11 @@ _Source: `routes.csv`._
 | the kubeconfig of dev used for qa is refused | 2 | 2 | ERROR: the kubeconfig dev-cluster.kubeconfig names the cluster 'kind-dev-cluster', not kind-qa-cluster: refusing to apply qa to another cluster | yes |
 | a kubeconfig whose certificate does not match the cluster (a re-created cluster) fails loudly | 1 | 1 | ERROR: the cluster kind-dev-cluster does not answer: Unable to connect to the server: tls: failed to verify certificate: x509: certificate signed by unknown authority (possibly because of 'crypto/rsa: | yes |
 | a dirty working tree is refused | 2 | 2 | ERROR: the checkout is not clean: nothing is applied that is not committed | yes |
-| a commit that is not on origin/main is refused | 2 | 2 | ERROR: HEAD 4d5e24b is not on origin/main: nothing is applied that is not published | yes |
+| a commit that is not on origin/main is refused | 2 | 2 | ERROR: HEAD 8a8c3fc is not on origin/main: nothing is applied that is not published | yes |
 | a nonexistent tag without the registry check ends in ImagePullBackOff: the rollout times out and the job fails | 1 | 1 | ERROR: app1: deployment/app1 in app1-dev did not finish its rollout within 30s | no (the Deployment was applied and never became ready) |
 | a chart whose SHA-256 differs from the pin is refused and nothing is installed | 1 | 1 | ERROR: the chart traefik 42.4.3 downloaded from https://traefik.github.io/charts has SHA-256 894ea5b9c52315d1515b12787c2535d035f12cffdf702899f2d95bd1efd4b9ae, the pin in versions.env is 00000000000000 | yes |
 | a dirty working tree is refused | 2 | 2 | ERROR: the checkout is not clean: nothing is applied that is not committed | yes |
-| a commit that is not on origin/main is refused | 2 | 2 | ERROR: HEAD 8983b65 is not on origin/main: nothing is applied that is not published | yes |
+| a commit that is not on origin/main is refused | 2 | 2 | ERROR: HEAD 659fab0 is not on origin/main: nothing is applied that is not published | yes |
 | the kubeconfig of dev used for qa is refused | 2 | 2 | ERROR: the kubeconfig dev-cluster.kubeconfig names the cluster 'kind-dev-cluster', not kind-qa-cluster: refusing to apply qa to another cluster | yes |
 
 _Source: `negative.csv`._
