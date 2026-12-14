@@ -9,7 +9,7 @@ Thesis locations are proposals confirmed when v14 is written (`ws:thesis` issues
 | `tables.md` table 2 (render); `raw/render-{before,after}.tsv`, `raw/rendered-after/` | E2 | Ch. 5 §5.3; Appendix A | None of the six app1/app2 overlays built before; all nine overlays build now and reference only listed `ghcr.io/triplom/<image>:sha-<7 hex>` images |
 | `tables.md` baseline table; `raw/known-failures-{before,after}.txt` | E3 | Ch. 6 methodology (quality gates) | The 12 P-16 failures and 10 P-17 failures are gone and no new one was added (the ratchet only deletes) |
 | `tables.md` self-test and mutation tables; `raw/parity-selftest.txt`, `raw/parity-mutations.txt` | E4 | Appendix B | The tag mask hides nothing but the value of a tag (a different namespace, patch or extra file is a difference); three deliberate defects of the mask are caught |
-| `ci/` and `screenshots/` (collected after the pull requests ran) | E5 | Appendix B | The gates, the KIND smoke and the parity self-test pass on a GitHub-hosted runner |
+| `ci/quality-gates/` (`run.json`, `job.log`), `screenshots/ci-quality-gates-01.png` | E5 | Appendix B | The gates (0 unexpected failures, 41 known), the KIND smoke over all manifest directories, the KIND lifecycle and the parity self-test pass on a GitHub-hosted runner |
 | `../../../docs/parity.md` | - | Ch. 3 or Ch. 6 (how parity is enforced) | What may differ between the scenarios (image tags) and how it is checked |
 | `env-manifest.json`, `SHA256SUMS` | E1 | Ch. 4 §4.x environment; Appendix E | Tool versions, pins and the commits of both repositories; integrity of the files |
 

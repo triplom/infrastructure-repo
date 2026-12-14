@@ -1,5 +1,7 @@
+8b4256b15ac372960cb15daa40af4e60b19497b65cd5876096f677262aebdfb6  ./ci/quality-gates/job.log
+fcd5c210c67c2543a419acc556d36e7318f32c30766224aef131773de5b497ad  ./ci/quality-gates/run.json
 4a8dfe9f46f5e6b786c6fb0a23306e2577d82ff4c92d4757f23fa2ab1bf511d4  ./env-manifest.json
-413782dcc2bc13acccfbf125d2bb6f5a0b15dc7428b36db8d264bb4a1d00b054  ./figure-map.md
+369662a366c958c11d80ac2846c6229786660e803590a38ae93ff87204c66f19  ./figure-map.md
 7ffe8d880ab3f2818eedc7fcdc697689b72b980ed527ef7ac3b4265c1ad2c120  ./raw/known-failures-after.txt
 689fca91f56bf35d0133f60f113cde8cffc3ba9fb0be12720ca475d7d0b3c01b  ./raw/known-failures-before.txt
 1c5f9b41dda286951e758ad5e405c910fc2ec3e510d4233d53a18a8fd9af36c6  ./raw/parity-after.txt
@@ -17,4 +19,6 @@ b85aaef2934363aac30ed3071af46059f2436540878f0f1e7ab6fd7f41c53f64  ./raw/rendered
 31aab4600d211ebb0c3451bcc65f4140ca850b8b50d6d8d4b73911dfd64efe6a  ./raw/rendered-after/apps_php-web-app_overlays_dev.yaml
 73d827d44a9de8b2e823f2a79c418fd958adf5dd601c55157f2bf9ae59e1aa49  ./raw/rendered-after/apps_php-web-app_overlays_prod.yaml
 fb1faf98a06a2cd6b1758cbce5d3a251f1293918d85307d024814cbf19f252f2  ./raw/rendered-after/apps_php-web-app_overlays_qa.yaml
+49cb524372cd02a683ea92a115606b5104f9fdb77ab23b48d36aef36530123eb  ./screenshots/README.md
+79295db42ddd8ce6b9545f943d9a45895019e8b476278d03bf4aee7b5271991b  ./screenshots/ci-quality-gates-01.png
 96fbdede6f11f382b0b7ec4406bf7b3caef1d602f0b7f3f6ea7a7b3ce49e520d  ./tables.md
