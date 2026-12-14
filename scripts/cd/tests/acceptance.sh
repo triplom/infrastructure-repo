@@ -55,7 +55,7 @@ if [ -n "${EVID}" ] && [ -z "${CD_ACCEPTANCE_CHILD:-}" ]; then
   if [ -n "${OTHER}" ]; then args+=(--other "${OTHER}"); fi
   rc=0
   set +e
-  CD_ACCEPTANCE_CHILD=1 bash "${BASH_SOURCE[0]}" "${args[@]}" 2>&1 | tee "${EVID}/acceptance.log"
+  CD_ACCEPTANCE_CHILD=1 bash "${BASH_SOURCE[0]}" "${args[@]}" 2>&1 | sed -e "s#${REPO}#<repo>#g" -e "s#${HOME}#~#g" | tee "${EVID}/acceptance.log"
   rc="${PIPESTATUS[0]}"
   set -e
   python3 "${HERE}/evidence_tables.py" "${EVID}"
@@ -136,7 +136,15 @@ timed() { # CMD...: runs in the clone; sets RC, OUT (a file) and SECS (seconds, 
   env -C "${CLONE}" "$@" >"${OUT}" 2>&1 </dev/null || RC=$?
   SECS="$(awk -v a="$(now_ms)" -v b="${t0}" 'BEGIN {printf "%.1f", (a - b) / 1000}')"
 }
-first_line() { grep -m1 -E '^(ERROR|FAIL)' "${OUT}" | cut -c1-200 || sed -n '1p' "${OUT}" | cut -c1-200; }
+# evidence never carries a home path or a host name (docs/evidence.md, rule 3): everything that is kept goes through redact
+redact() { sed -e "s#${REPO}#<repo>#g" -e "s#${REAL_HOME}#~#g" -e "s#${TMP}#<tmp>#g"; }
+keep() { redact <"${OUT}" >"$1"; } # keep FILE: the output of the last timed command, redacted
+first_line() { # the first error line of the last timed command (or its first line), redacted, 200 characters at most
+  local text line
+  text="$(redact <"${OUT}")"
+  line="$(grep -m1 -E '^(ERROR|FAIL)' <<<"${text}")" || line="$(sed -n '1p' <<<"${text}")"
+  printf '%s' "${line:0:200}"
+}
 CLONE="${TMP}/clone"
 ORIGIN="${TMP}/origin.git"
 gc() { git -C "${CLONE}" "$@"; }
@@ -226,7 +234,7 @@ step "2. apply dev from the published commit: rollout finished, every running im
 for e in "${ENVS[@]}"; do
   timed bash "${CD}/apply-env.sh" --env "${e}" --all --kubeconfig "$(kcfg "${e}")" --rollout-timeout 240 --verify-registry
   seq_row "apply-baseline" "${e}"
-  cp "${OUT}" "${DATA}/raw/apply-baseline-${e}.log"
+  keep "${DATA}/raw/apply-baseline-${e}.log"
   check "${e}: apply-env.sh exits 0 and prints the commit it applied" bash -c "[ '${RC}' = 0 ] && grep -q '^COMMIT ${BASE_SHA}' '${OUT}' && grep -q '^RESULT ok env=${e}' '${OUT}'"
 done
 record baseline
@@ -297,7 +305,7 @@ set_tag app1 dev sha-0000000
 commit_push "test: nonexistent tag, no registry check"
 timed bash "${CD}/apply-env.sh" --env dev --app app1 --kubeconfig "${DK}" --rollout-timeout 30
 seq_row "apply-bad-tag" dev
-cp "${OUT}" "${DATA}/raw/apply-bad-tag.log"
+keep "${DATA}/raw/apply-bad-tag.log"
 printf '%s,%s,%s,"%s",%s\n' "a nonexistent tag without the registry check ends in ImagePullBackOff: the rollout times out and the job fails" 1 "${RC}" "$(first_line | tr '"' "'")" "no (the Deployment was applied and never became ready)" >>"${DATA}/negative.csv"
 check "a nonexistent tag: the rollout times out and the job fails (exit ${RC}, expected 1); the Deployment spec did change, the pods cannot start" bash -c "[ '${RC}' = 1 ] && [ '$(spec_fp dev)' != '${FP2}' ] && grep -q 'did not finish its rollout' '${OUT}'"
 reset_to "${BASE_SHA}"
@@ -312,7 +320,7 @@ if [ "${ALL}" = 1 ]; then
   FP_PROD="$(spec_fp prod)"
   timed bash "${CD}/promote-apply.sh" --from dev --to qa --all --kubeconfig "$(kcfg qa)" --rollout-timeout 240 --verify-registry
   seq_row "promote-dev-to-qa" qa
-  cp "${OUT}" "${DATA}/raw/promote-dev-to-qa.log"
+  keep "${DATA}/raw/promote-dev-to-qa.log"
   ORIGIN_AFTER="$(git -C "${ORIGIN}" rev-parse main)"
   check "promote-apply.sh exits 0 and prints PUSHED before the COMMIT it applies" bash -c "[ '${RC}' = 0 ] && grep -q '^PUSHED ${ORIGIN_AFTER}' '${OUT}' && grep -q '^COMMIT ${ORIGIN_AFTER}' '${OUT}'"
   check "the promotion commit changes exactly the qa overlay of app2, one line, without [skip ci]" bash -c "[ \"\$(git -C '${ORIGIN}' diff --name-only ${ORIGIN_BEFORE} ${ORIGIN_AFTER})\" = 'apps/app2/overlays/qa/kustomization.yaml' ] && [ \"\$(git -C '${ORIGIN}' diff -U0 ${ORIGIN_BEFORE} ${ORIGIN_AFTER} | grep -c '^[-+] ')\" = 2 ] && ! git -C '${ORIGIN}' log -1 --format=%B ${ORIGIN_AFTER} | grep -q 'skip ci'"
@@ -325,7 +333,7 @@ if [ "${ALL}" = 1 ]; then
   ORIGIN_BEFORE="$(git -C "${ORIGIN}" rev-parse main)"
   timed bash "${CD}/promote-apply.sh" --from qa --to prod --all --kubeconfig "$(kcfg prod)" --rollout-timeout 240 --verify-registry
   seq_row "promote-qa-to-prod" prod
-  cp "${OUT}" "${DATA}/raw/promote-qa-to-prod.log"
+  keep "${DATA}/raw/promote-qa-to-prod.log"
   ORIGIN_AFTER="$(git -C "${ORIGIN}" rev-parse main)"
   check "promote-apply.sh exits 0 and the commit changes exactly the prod overlay of app2" bash -c "[ '${RC}' = 0 ] && [ \"\$(git -C '${ORIGIN}' diff --name-only ${ORIGIN_BEFORE} ${ORIGIN_AFTER})\" = 'apps/app2/overlays/prod/kustomization.yaml' ]"
   record after-qa-to-prod
@@ -367,7 +375,7 @@ open(out, "w").write(re.sub(r"certificate-authority-data: \S+", "certificate-aut
 PYEOF
   ORIGIN_BEFORE="$(git -C "${ORIGIN}" rev-parse main)"
   timed bash "${CD}/promote-apply.sh" --from dev --to qa --all --kubeconfig "${TMP}/stale-qa.kubeconfig" --rollout-timeout 60
-  cp "${OUT}" "${DATA}/raw/recovery-failed-apply.log"
+  keep "${DATA}/raw/recovery-failed-apply.log"
   MOVED=no
   [ "$(git -C "${ORIGIN}" rev-parse main)" = "${ORIGIN_BEFORE}" ] || MOVED=yes
   printf '%s,%s,%s,%s,%s,%s\n' "promote with a kubeconfig that cannot reach the cluster" "${RC}" "${MOVED}" "$(dep_tag qa app2)" "$(git -C "${ORIGIN}" show main:apps/app2/overlays/qa/kustomization.yaml | sed -n 's/^ *newTag: *\([^ #]*\).*/\1/p' | head -1)" "Git ahead of the cluster" >>"${DATA}/recovery.csv"
@@ -376,7 +384,7 @@ PYEOF
   ORIGIN_BEFORE="$(git -C "${ORIGIN}" rev-parse main)"
   timed bash "${CD}/promote-apply.sh" --from dev --to qa --all --kubeconfig "$(kcfg qa)" --rollout-timeout 240
   seq_row "recovery-rerun" qa
-  cp "${OUT}" "${DATA}/raw/recovery-rerun.log"
+  keep "${DATA}/raw/recovery-rerun.log"
   printf '%s,%s,%s,%s,%s,%s\n' "re-run with the good kubeconfig" "${RC}" "$([ "$(git -C "${ORIGIN}" rev-parse main)" = "${ORIGIN_BEFORE}" ] && echo no || echo yes)" "$(dep_tag qa app2)" "$(overlay_tag qa app2)" "nothing to promote, apply converges" >>"${DATA}/recovery.csv"
   check "the re-run finds nothing to promote, makes no commit, applies origin/main and qa runs ${CURRENT_TAG} again" bash -c "[ '${RC}' = 0 ] && grep -q 'nothing to promote' '${OUT}' && [ \"\$(git -C '${ORIGIN}' rev-parse main)\" = '${ORIGIN_BEFORE}' ] && [ '$(dep_tag qa app2)' = '${CURRENT_TAG}' ] && [ '$(run_digest qa app2)' = '$(registry_digest app2 "${CURRENT_TAG}")' ]"
   : "${RECOVERY_BASE}"

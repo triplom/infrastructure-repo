@@ -89,7 +89,7 @@ done
 if [ "${VERIFY}" = 1 ]; then
   while read -r ref; do
     rc=0
-    "${REGISTRY_EXISTS}" "${ref%%:*}" "${ref##*:}" >/dev/null 2>"${WORK}/registry.err" || rc=$?
+    "${REGISTRY_EXISTS}" "${ref%%:*}" "${ref##*:}" >"${WORK}/registry.err" 2>&1 || rc=$?
     [ "${rc}" = 0 ] || die 1 "the image ${ref} does not exist in the registry (registry-exists exit ${rc}: $(head -1 "${WORK}/registry.err"))"
   done < <(printf '%s\n' "${REFS[@]}" | sort -u | sed "s#^${REGISTRY}/##")
 fi

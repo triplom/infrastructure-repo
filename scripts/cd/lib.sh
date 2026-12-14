@@ -22,11 +22,11 @@ check_kubeconfig() {
   [ -r "${file}" ] || die 2 "the kubeconfig ${file} is not readable (the owner publishes it after every cluster (re-)creation: runner/publish-kubeconfigs.sh)"
   KUBECONFIG_FILE="${file}"
   CLUSTER_NAME="$(kc config view --minify -o jsonpath='{.clusters[0].name}')" || die 2 "the kubeconfig ${file} cannot be read by kubectl"
-  [ "${CLUSTER_NAME}" = "kind-${ENV_NAME}-cluster" ] || die 2 "the kubeconfig ${file} names the cluster '${CLUSTER_NAME}', not kind-${ENV_NAME}-cluster: refusing to apply ${ENV_NAME} to another cluster"
+  [ "${CLUSTER_NAME}" = "kind-${ENV_NAME}-cluster" ] || die 2 "the kubeconfig $(basename "${file}") names the cluster '${CLUSTER_NAME}', not kind-${ENV_NAME}-cluster: refusing to apply ${ENV_NAME} to another cluster"
   server="$(kc config view --minify -o jsonpath='{.clusters[0].cluster.server}')" || die 2 "the kubeconfig ${file} has no API server"
   case "${server}" in
     https://127.0.0.1:* | https://localhost:* | https://\[::1\]:*) ;;
-    *) die 2 "the API server '${server}' of ${file} is not loopback (the experiment clusters listen on loopback only)" ;;
+    *) die 2 "the API server '${server}' of $(basename "${file}") is not loopback (the experiment clusters listen on loopback only)" ;;
   esac
 }
 
