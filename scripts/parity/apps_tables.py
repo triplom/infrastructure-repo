@@ -21,6 +21,11 @@ def table(headers, rows):
     return "\n".join(out)
 
 
+def clean(error):
+    """The first line of a kustomize error without the pointer values that change on every run."""
+    return re.sub(r"&\{[^}]*\}", "&{...}", error)[:90]
+
+
 def read_tsv(p):
     p = pathlib.Path(p)
     if not p.exists():
@@ -89,7 +94,7 @@ def main(d):
                     for c in (((doc.get("spec") or {}).get("template") or {}).get("spec") or {}).get("containers", []):
                         images.append(c["image"])
             b = old.get(r["overlay"])
-            rows.append([r["overlay"], ("builds" if b["exit"] == "0" else "FAILS: " + b["error"][:70]) if b else "did not exist", "builds" if r["exit"] == "0" else "FAILS: " + r["error"][:70],
+            rows.append([r["overlay"], ("builds" if b["exit"] == "0" else "FAILS: " + clean(b["error"])) if b else "did not exist", "builds" if r["exit"] == "0" else "FAILS: " + clean(r["error"]),
                          ", ".join(f"{k} {v}" for k, v in sorted(kinds.items())), "; ".join(sorted(images))])
         add("`kustomize build` of every application overlay before and after the change, and what the new overlays render (objects and container images).",
             table(["Overlay", "Before", "After", "Objects", "Images"], rows), "`raw/render-before.tsv`, `raw/render-after.tsv`, `raw/rendered-after/`")

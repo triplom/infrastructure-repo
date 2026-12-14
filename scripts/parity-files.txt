@@ -56,3 +56,4 @@ scripts/promote/tests/
 ~apps/app1/
 ~apps/app2/
 ~apps/php-web-app/
+docs/parity.md
