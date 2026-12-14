@@ -76,7 +76,7 @@ def main(d):
         add("Files under `apps/` that differ from the pull repository, before the change (by kind of difference) and after it, by `scripts/parity-check.sh` (the values of `newTag:` lines are masked by the new rule in both columns).",
             table(["Application", "Before: content differs", "Before: missing here", "Before: missing in the other", "Before: total", "After: total"], rows), "`raw/parity-before.txt`, `raw/parity-after.txt`")
         if before[1] or after[1]:
-            add("Other files that differ (the shared parity files themselves, until the pull repository carries the same version).",
+            add("Other shared files that differ: before the change the new shared parity script, list and document did not exist (or differed) in the compared trees.",
                 table(["When", "File"], [["before", x] for x in before[1]] + [["after", x] for x in after[1]]), "`raw/parity-*.txt`")
 
     rb, ra = read_tsv(raw / "render-before.tsv"), read_tsv(raw / "render-after.tsv")

@@ -1,0 +1,2 @@
+parity: all files of scripts/parity-files.txt are identical
+exit 0

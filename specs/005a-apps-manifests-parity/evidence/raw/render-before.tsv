@@ -1,0 +1,7 @@
+overlay	exit	error
+apps/app1/overlays/dev	1	Error: merging from generator &{0x2d47f748c680 <nil>}: id resid.ResId{Gvk:resid.Gvk{Group:"", Version:"v1", Kind:"ConfigMap", isClusterScoped:false}, Name:"app1
+apps/app1/overlays/prod	1	Error: merging from generator &{0x20922a7faf70 <nil>}: id resid.ResId{Gvk:resid.Gvk{Group:"", Version:"v1", Kind:"ConfigMap", isClusterScoped:false}, Name:"app1
+apps/app1/overlays/qa	1	Error: merging from generator &{0x21fafc78af70 <nil>}: id resid.ResId{Gvk:resid.Gvk{Group:"", Version:"v1", Kind:"ConfigMap", isClusterScoped:false}, Name:"app1
+apps/app2/overlays/dev	1	Error: merging from generator &{0x26303329d040 <nil>}: id resid.ResId{Gvk:resid.Gvk{Group:"", Version:"v1", Kind:"ConfigMap", isClusterScoped:false}, Name:"app2
+apps/app2/overlays/prod	1	Error: merging from generator &{0x9dc3d99d040 <nil>}: id resid.ResId{Gvk:resid.Gvk{Group:"", Version:"v1", Kind:"ConfigMap", isClusterScoped:false}, Name:"app2-
+apps/app2/overlays/qa	1	Error: merging from generator &{0x1ccecfb8cf70 <nil>}: id resid.ResId{Gvk:resid.Gvk{Group:"", Version:"v1", Kind:"ConfigMap", isClusterScoped:false}, Name:"app2
