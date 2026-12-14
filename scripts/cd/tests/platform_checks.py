@@ -52,8 +52,8 @@ def check_pins(h, root, res):
 def check_values(h, root, res):
     cm = (docs(h, root, "infrastructure/cert-manager/values.yaml") or [{}])[0]
     res.check(get(cm, "crds.enabled") is True, "cert-manager values: the chart installs its CRDs", "cert-manager values: crds.enabled must be true")
-    res.check(get(cm, "config.gatewayAPI.enabled") is True and "enableGatewayAPI" not in str(cm), "cert-manager values: the Gateway API support is enabled the way cert-manager 1.15+ reads it (config.gatewayAPI.enabled)",
-              "cert-manager values: config.gatewayAPI.enabled must be true (config.enableGatewayAPI is not read by cert-manager 1.15+)")
+    res.check(get(cm, "config.enableGatewayAPI") is True and "gatewayAPI" not in {k for k in (cm.get("config") or {})}, "cert-manager values: the Gateway API support is enabled the way the v1alpha1 configuration of cert-manager 1.20 reads it (config.enableGatewayAPI)",
+              "cert-manager values: config.enableGatewayAPI must be true; the nested gatewayAPI.enabled is an unknown field for cert-manager 1.20 and the controller crash-loops (first real install, 2026-12-14)")
     res.check(get(cm, "resources.limits.memory") and get(cm, "webhook.resources.limits.memory") and get(cm, "cainjector.resources.limits.memory"), "cert-manager values: every component has a memory limit", "cert-manager values: controller, webhook and cainjector need resource limits (the host runs three clusters)")
     tr = (docs(h, root, "infrastructure/traefik/values.yaml") or [{}])[0]
     res.check(get(tr, "providers.kubernetesGateway.enabled") is True and get(tr, "providers.kubernetesIngress.enabled") is False and get(tr, "gateway.enabled") is False,
@@ -212,7 +212,7 @@ def mutations(sub, append, create, remove):
         ("the Traefik digest is missing", sub(V, r"^TRAEFIK_CHART_SHA256=.*$", "TRAEFIK_CHART_SHA256=")),
         ("docs/versions.md forgets the Traefik chart", sub("docs/versions.md", r"\| traefik \| \d+\.\d+\.\d+ \|", "| traefik | x |")),
         ("cert-manager does not install its CRDs", sub(CM, r"enabled: true\nconfig:", "enabled: false\nconfig:")),
-        ("cert-manager uses the old Gateway API switch", sub(CM, r"  gatewayAPI:\n    enabled: true", "  enableGatewayAPI: true")),
+        ("cert-manager uses the nested Gateway API switch of a newer release", sub(CM, r"  enableGatewayAPI: true", "  gatewayAPI:\n    enabled: true")),
         ("cert-manager without resource limits", sub(CM, r"^resources:\n  requests:\n    cpu: 10m\n    memory: 64Mi\n  limits:\n    memory: 192Mi\n", "")),
         ("Traefik serves Ingress objects again", sub(TR, r"kubernetesIngress:\n    enabled: false", "kubernetesIngress:\n    enabled: true")),
         ("Traefik without the Gateway API provider", sub(TR, r"kubernetesGateway:\n    enabled: true", "kubernetesGateway:\n    enabled: false")),

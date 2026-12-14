@@ -58,7 +58,12 @@ export HELM_DATA_HOME="${WORK}/helm/data"
 mkdir -p "${WORK}/charts" "${HELM_CACHE_HOME}" "${HELM_CONFIG_HOME}" "${HELM_DATA_HOME}"
 
 STEP="pre-flight"
-trap 'echo "ERROR: step ${STEP} failed" >&2; exit 1' ERR
+# What a person needs to see after a failed step: the pods of the cluster (a failed install is otherwise only "context deadline exceeded"). Diagnostics never change the exit code.
+diagnose() {
+  echo "--- pods of ${CLUSTER_NAME} after the failure ---" >&2
+  if ! kc get pods -A -o wide >&2; then echo "(the cluster could not be asked)" >&2; fi
+}
+trap 'echo "ERROR: step ${STEP} failed" >&2; diagnose; exit 1' ERR
 
 # verify_chart NAME: download the chart and refuse it unless its SHA-256 equals the pin of versions.env
 verify_chart() {
