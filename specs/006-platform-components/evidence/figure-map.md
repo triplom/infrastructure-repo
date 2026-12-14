@@ -13,4 +13,4 @@ All files are under `acceptance/` unless stated otherwise.
 | `tables.md` (negative tests); `negative.csv` | E6 | Ch. 6 | A chart that does not match its pin (exit 1, nothing installed), a dirty tree, an unpublished commit and the wrong kubeconfig (exit 2) each leave the platform exactly as it was (Helm revisions and pods) |
 | `acceptance.log`, `checks.tsv`, `screenshots/acceptance-*.png` | E4 to E6 | Appendix B | 76 checks, 0 failed, on three real KIND clusters |
 | *evidence PR after the merge*: `real/` | E7 | Ch. 5 §5.9; Ch. 6 | The real `deploy-infrastructure` runs from `main` on the runner (the owner approves prod) |
-| CI runs: `ci/` | E8 | Appendix B | Hosted CI green |
+| CI runs: `ci/`, `screenshots/ci-cd-checks-01.png` | E8 | Appendix B | Hosted CI green (cd-checks includes the platform install, the HTTPS probe and the platform refusals on one hosted KIND cluster) |

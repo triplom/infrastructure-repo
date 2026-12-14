@@ -10,6 +10,10 @@ ca25fa711dbc1f1704d036e1bd9d9047d31e4f4f175a8b048160d64749c4b13e  ./raw/apply-ba
 9a956e6d11ee966c09880ec0e969b509f2431c0d16175402d56a0311ded0bed6  ./raw/apply-baseline-dev.log
 ff046274cb2c127cc2b7580698b06d7978636477e118177a28909500f8761f22  ./raw/apply-baseline-prod.log
 7b55212b767c758e21c48d61271c9cffbcde5ea49d1a84538fca9b7aadbc3c47  ./raw/apply-baseline-qa.log
+51de2a49239a5de7633e4a1101b64d86e5e60b5bf42f5c49c6be96c221e206b8  ./raw/chart-cert-manager.txt
+0730a472978a67ed985624b37dd9be60ed753916ebdd435d2ecc1b96086a1889  ./raw/chart-traefik.txt
+98c4e91d5e808a32dd5ae8d647775bbb61e1a3c0340f7a5ffaadfdc50b0e044f  ./raw/index-cert-manager.txt
+db2f4756c67e6efc92100314d750fe00e64c181c67cf42ae90c1b9aecf193a16  ./raw/index-traefik.txt
 65a2094e0c64fb65efd004b8a8ae01a6f7883160ab11d480f009629d06608b6c  ./raw/platform-dev.log
 bf40f36f3c2b3855c055daaa3b9da629d59db51466d10adac04bdd613987ee31  ./raw/platform-prod.log
 5a738012adcaae844e7e6d8201e4ad5782aafd471d946961878e94a5b91305c0  ./raw/platform-qa.log
