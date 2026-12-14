@@ -1,0 +1,33 @@
+COMMIT 67dccf9d76c04dfe7c5bde6341d80eee7d4580b2
+TARGET prod kind-prod-cluster kubeconfig=prod-cluster.kubeconfig
+APPLIED app1 configmap/app1-config serverside-applied
+APPLIED app1 service/app1 serverside-applied
+APPLIED app1 deployment.apps/app1 serverside-applied
+APPLIED app1 httproute.gateway.networking.k8s.io/app1 serverside-applied
+APPLIED app1 servicemonitor.monitoring.coreos.com/app1 serverside-applied
+APPLIED app2 configmap/app2-config serverside-applied
+APPLIED app2 service/app2 serverside-applied
+APPLIED app2 deployment.apps/app2 serverside-applied
+APPLIED app2 httproute.gateway.networking.k8s.io/app2 serverside-applied
+APPLIED app2 servicemonitor.monitoring.coreos.com/app2 serverside-applied
+APPLIED php-web-app service/nginx-service serverside-applied
+APPLIED php-web-app service/php-fpm-service serverside-applied
+APPLIED php-web-app deployment.apps/nginx-deployment serverside-applied
+APPLIED php-web-app deployment.apps/php-fpm-deployment serverside-applied
+APPLIED php-web-app httproute.gateway.networking.k8s.io/php-web-app serverside-applied
+Waiting for deployment "app1" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "app1" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "app1" rollout to finish: 2 of 3 updated replicas are available...
+deployment "app1" successfully rolled out
+ROLLOUT ok deployment/app1 app1-prod 17s
+Waiting for deployment "app2" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "app2" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "app2" rollout to finish: 2 of 3 updated replicas are available...
+deployment "app2" successfully rolled out
+ROLLOUT ok deployment/app2 app2-prod 17s
+Waiting for deployment "nginx-deployment" rollout to finish: 1 of 2 updated replicas are available...
+deployment "nginx-deployment" successfully rolled out
+ROLLOUT ok deployment/nginx-deployment php-web-app-prod 5s
+deployment "php-fpm-deployment" successfully rolled out
+ROLLOUT ok deployment/php-fpm-deployment php-web-app-prod 1s
+RESULT ok env=prod commit=67dccf9d76c04dfe7c5bde6341d80eee7d4580b2 apps=app1,app2,php-web-app

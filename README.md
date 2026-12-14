@@ -37,7 +37,7 @@ This repository implements the **push-based continuous delivery** scenario used 
 infrastructure-repo/
 ├── .github/
 │   └── workflows/
-│       ├── deploy-infrastructure.yaml   # Provision cert-manager + ingress-nginx
+│       ├── deploy-infrastructure.yaml   # The platform on the runner: Gateway API CRDs, cert-manager, local CA, Traefik, Gateway (spec 006)
 │       ├── deploy-monitoring.yaml       # Prometheus + Grafana + Alertmanager
 │       ├── build-images.yaml            # Shared image workflow: build, smoke-test, publish to GHCR (spec 003)
 │       ├── deploy-apps.yaml             # Build → commit the dev tags → apply to dev from that commit (spec 005)
@@ -48,8 +48,9 @@ infrastructure-repo/
 │   ├── app1/                            # Manifests of app1 (base + dev/qa/prod overlays)
 │   ├── app2/                            # Manifests of app2 (base + dev/qa/prod overlays)
 ├── infrastructure/
-│   ├── cert-manager/                    # cert-manager (base + overlays)
-│   ├── ingress-nginx/                   # NGINX Ingress Controller (base + overlays)
+│   ├── cert-manager/                    # cert-manager values and the local CA issuers (spec 006)
+│   ├── traefik/                         # Traefik values: the Gateway API controller (spec 006)
+│   ├── gateway/                         # The Gateway of a cluster (base + dev/qa/prod overlays; spec 006)
 │   ├── monitoring/                      # kube-prometheus-stack (base + overlays)
 │   └── github-registry/                 # Container registry helpers
 ├── kind/
@@ -73,14 +74,15 @@ infrastructure-repo/
 
 Image publishing and the tag and promotion commits use only the built-in `GITHUB_TOKEN` (no Docker Hub, no PAT). The workflows that reach a cluster run on the self-hosted runner with a kubeconfig *file* of the environment (`docs/runner.md`); there is no `KUBECONFIG` secret and no simulation mode in `deploy-apps` and `promote-apps` (spec 005). The infrastructure and monitoring workflows below are still the legacy ones and are replaced by specs 006 and 007.
 
-### 1. Deploy Infrastructure (`deploy-infrastructure.yaml`)
+### 1. Deploy Infrastructure (`deploy-infrastructure.yaml`, spec 006)
 
-Validates Kustomize manifests and applies cert-manager and ingress-nginx directly to the target cluster.
+Installs the **platform** of an environment on the self-hosted runner: the Gateway API CRDs, cert-manager, a local certificate authority, Traefik (the Gateway API controller) and the Gateway
+with its wildcard certificate. Both charts are refused unless their SHA-256 is the pinned one. See [docs/platform.md](docs/platform.md).
 
-**Triggers:** push to `main` affecting `kind/**` or `infrastructure/cert-manager/**` or `infrastructure/ingress-nginx/**`; manual dispatch.
+**Triggers:** push to `main` affecting the platform files (applies `dev`); manual dispatch for `dev`, `qa` or `prod` (prod waits for the approval of its Environment). No `pull_request` trigger.
 
 ```
-validate → deploy cert-manager → deploy ingress-nginx → verify cluster state
+pin check of both charts → CRDs → cert-manager → local CA → Traefik → Gateway → certificate Ready   (scripts/cd/apply-platform.sh)
 ```
 
 ### 2. Deploy Monitoring (`deploy-monitoring.yaml`)
@@ -152,8 +154,7 @@ make setup
 
 # Or step by step
 export KUBECONFIG="$PWD/.kube/dev-cluster.kubeconfig"   # this shell only
-kustomize build infrastructure/cert-manager/base | kubectl apply -f -
-kustomize build infrastructure/ingress-nginx/overlays/dev | kubectl apply -f -
+scripts/cd/apply-platform.sh --env dev --kubeconfig .kube/dev-cluster.kubeconfig   # the platform (docs/platform.md)
 ```
 
 ### Deploy monitoring
