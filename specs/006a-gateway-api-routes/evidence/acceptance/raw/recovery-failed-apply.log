@@ -1,7 +1,7 @@
 CHANGE app2 ghcr.io/triplom/app2 sha-9422a87 -> sha-2b010fa
 RESULT promoted=1 from=dev to=qa apps=app1,app2,php-web-app
-PUSHED 777676bf4ca2260082d9a6b41a20784ddbfe80c4 origin/main dev->qa sha-2b010fa
-COMMIT 777676bf4ca2260082d9a6b41a20784ddbfe80c4
+PUSHED bec932a96b558a1c531db4f11f7d84194041175b origin/main dev->qa sha-2b010fa
+COMMIT bec932a96b558a1c531db4f11f7d84194041175b
 TARGET qa kind-qa-cluster kubeconfig=stale-qa.kubeconfig
 ERROR: the cluster kind-qa-cluster does not answer: Unable to connect to the server: tls: failed to verify certificate: x509: certificate signed by unknown authority (possibly because of "crypto/rsa: verification error" while trying to verify candidate authority certificate "kubernetes") 
-ERROR: the apply to qa failed. Git is ahead of the cluster: 777676b is on origin/main but qa-cluster does not run it. Re-run this workflow: it finds nothing to promote and applies origin/main.
+ERROR: the apply to qa failed. Git is ahead of the cluster: bec932a is on origin/main but qa-cluster does not run it. Re-run this workflow: it finds nothing to promote and applies origin/main.

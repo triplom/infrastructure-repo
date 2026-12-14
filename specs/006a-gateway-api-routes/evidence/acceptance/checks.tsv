@@ -41,7 +41,7 @@ step	check	result
 8. Git ahead of the cluster: the commit is pushed, the apply cannot reach the cluster, a re-run converges	qa runs sha-9422a87 again (baseline of the recovery test)	ok
 8. Git ahead of the cluster: the commit is pushed, the apply cannot reach the cluster, a re-run converges	the apply fails (exit 1), the promotion commit is already on origin/main, qa still runs sha-9422a87, and the job says Git is ahead of the cluster	ok
 8. Git ahead of the cluster: the commit is pushed, the apply cannot reach the cluster, a re-run converges	the re-run finds nothing to promote, makes no commit, applies origin/main and qa runs sha-2b010fa again	ok
-8b. the HTTPRoutes of the applications (spec 006a) are in the clusters; no Gateway exists yet, so no controller has accepted them (spec 006 provides it)	every cluster holds the three HTTPRoutes of the applications (app1, app2, php-web-app): nine in all	ok
+8b. the HTTPRoutes of the applications (spec 006a) are in the clusters; no Gateway exists yet, so no controller has accepted them (spec 006 provides it)	every cluster holds the three HTTPRoutes of the applications (app1, app2, php-web-app): 9 in all	ok
 8b. the HTTPRoutes of the applications (spec 006a) are in the clusters; no Gateway exists yet, so no controller has accepted them (spec 006 provides it)	every route attaches to traefik/gitops-gateway:https and no controller has reported a status yet	ok
 9. nothing left behind	the clusters created by the test are removed	ok
 9. nothing left behind	the sandbox kubeconfig is byte-identical	ok

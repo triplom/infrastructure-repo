@@ -1,5 +1,5 @@
 nothing to promote: qa already has the tags of dev; the apply still runs (re-run convergence)
-COMMIT 777676bf4ca2260082d9a6b41a20784ddbfe80c4
+COMMIT bec932a96b558a1c531db4f11f7d84194041175b
 TARGET qa kind-qa-cluster kubeconfig=qa-cluster.kubeconfig
 APPLIED app1 configmap/app1-config serverside-applied
 APPLIED app1 service/app1 serverside-applied
@@ -17,16 +17,16 @@ APPLIED php-web-app deployment.apps/nginx-deployment serverside-applied
 APPLIED php-web-app deployment.apps/php-fpm-deployment serverside-applied
 APPLIED php-web-app httproute.gateway.networking.k8s.io/php-web-app serverside-applied
 deployment "app1" successfully rolled out
-ROLLOUT ok deployment/app1 app1-qa 1s
+ROLLOUT ok deployment/app1 app1-qa 0s
 Waiting for deployment "app2" rollout to finish: 1 out of 2 new replicas have been updated...
 Waiting for deployment "app2" rollout to finish: 1 out of 2 new replicas have been updated...
 Waiting for deployment "app2" rollout to finish: 1 out of 2 new replicas have been updated...
 Waiting for deployment "app2" rollout to finish: 1 old replicas are pending termination...
 Waiting for deployment "app2" rollout to finish: 1 old replicas are pending termination...
 deployment "app2" successfully rolled out
-ROLLOUT ok deployment/app2 app2-qa 21s
+ROLLOUT ok deployment/app2 app2-qa 24s
 deployment "nginx-deployment" successfully rolled out
 ROLLOUT ok deployment/nginx-deployment php-web-app-qa 1s
 deployment "php-fpm-deployment" successfully rolled out
 ROLLOUT ok deployment/php-fpm-deployment php-web-app-qa 0s
-RESULT ok env=qa commit=777676bf4ca2260082d9a6b41a20784ddbfe80c4 apps=app1,app2,php-web-app
+RESULT ok env=qa commit=bec932a96b558a1c531db4f11f7d84194041175b apps=app1,app2,php-web-app

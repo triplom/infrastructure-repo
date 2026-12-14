@@ -29,6 +29,6 @@ test_the_kubeconfig_of_another_environment (__main__.Refusals.test_the_kubeconfi
 test_usage (__main__.Refusals.test_usage) ... ok
 
 ----------------------------------------------------------------------
-Ran 29 tests in 20.267s
+Ran 29 tests in 14.522s
 
 OK

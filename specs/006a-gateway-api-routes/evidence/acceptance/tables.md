@@ -193,18 +193,18 @@ _Source: `checks.tsv`._
 
 | Operation | Environment | Exit | Seconds |
 |---|---|---|---|
-| apply-baseline | dev | 0 | 35.6 |
-| apply-baseline | qa | 0 | 47.2 |
-| apply-baseline | prod | 0 | 67.0 |
-| apply-repeat | dev | 0 | 6.2 |
-| apply-repeat | qa | 0 | 6.0 |
-| apply-repeat | prod | 0 | 6.0 |
-| apply-bad-tag | dev | 1 | 30.8 |
-| apply-recover | dev | 0 | 2.6 |
-| promote-dev-to-qa | qa | 0 | 38.1 |
-| promote-qa-to-prod | prod | 0 | 46.5 |
-| promote-repeat | qa | 0 | 4.8 |
-| recovery-rerun | qa | 0 | 28.6 |
+| apply-baseline | dev | 0 | 34.9 |
+| apply-baseline | qa | 0 | 50.0 |
+| apply-baseline | prod | 0 | 52.9 |
+| apply-repeat | dev | 0 | 5.7 |
+| apply-repeat | qa | 0 | 5.9 |
+| apply-repeat | prod | 0 | 5.6 |
+| apply-bad-tag | dev | 1 | 32.2 |
+| apply-recover | dev | 0 | 2.3 |
+| promote-dev-to-qa | qa | 0 | 39.5 |
+| promote-qa-to-prod | prod | 0 | 53.2 |
+| promote-repeat | qa | 0 | 6.3 |
+| recovery-rerun | qa | 0 | 30.4 |
 
 _Source: `sequence.csv`._
 
@@ -259,7 +259,7 @@ _Source: `routes.csv`._
 | the kubeconfig of dev used for qa is refused | 2 | 2 | ERROR: the kubeconfig dev-cluster.kubeconfig names the cluster 'kind-dev-cluster', not kind-qa-cluster: refusing to apply qa to another cluster | yes |
 | a kubeconfig whose certificate does not match the cluster (a re-created cluster) fails loudly | 1 | 1 | ERROR: the cluster kind-dev-cluster does not answer: Unable to connect to the server: tls: failed to verify certificate: x509: certificate signed by unknown authority (possibly because of 'crypto/rsa: | yes |
 | a dirty working tree is refused | 2 | 2 | ERROR: the checkout is not clean: nothing is applied that is not committed | yes |
-| a commit that is not on origin/main is refused | 2 | 2 | ERROR: HEAD ca683b3 is not on origin/main: nothing is applied that is not published | yes |
+| a commit that is not on origin/main is refused | 2 | 2 | ERROR: HEAD 0185542 is not on origin/main: nothing is applied that is not published | yes |
 | a nonexistent tag without the registry check ends in ImagePullBackOff: the rollout times out and the job fails | 1 | 1 | ERROR: app1: deployment/app1 in app1-dev did not finish its rollout within 30s | no (the Deployment was applied and never became ready) |
 
 _Source: `negative.csv`._
