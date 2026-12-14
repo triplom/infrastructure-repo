@@ -13,6 +13,6 @@
 - [x] T007 [P] `docs/cd.md`, decision record, Makefile, AGENTS.md, evidence tables
 ## Phase 3: Verification and delivery
 - [x] T008 Local: static checks and self-test, stub test and self-test, all CI steps, parity (nothing shared changes)
-- [ ] T009 Acceptance test on three clusters from a clean committed tree; evidence run
+- [x] T009 Acceptance test on three clusters from a clean committed tree; evidence run
 - [ ] T010 PR (not merged); owner's go-ahead
 - [ ] T011 After the merge: the real workflows on the runner (deploy, qa, prod approved by the owner), collected as an evidence PR

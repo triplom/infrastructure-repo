@@ -1,0 +1,33 @@
+CHANGE app2 ghcr.io/triplom/app2 sha-9422a87 -> sha-2b010fa
+RESULT promoted=1 from=dev to=qa apps=app1,app2,php-web-app
+PUSHED 6cdeb4785101f04fac5a80e791205795a4c3e1a8 origin/main dev->qa sha-2b010fa
+COMMIT 6cdeb4785101f04fac5a80e791205795a4c3e1a8
+TARGET qa kind-qa-cluster kubeconfig=qa-cluster.kubeconfig
+APPLIED app1 configmap/app1-config serverside-applied
+APPLIED app1 service/app1 serverside-applied
+APPLIED app1 deployment.apps/app1 serverside-applied
+APPLIED app1 servicemonitor.monitoring.coreos.com/app1 serverside-applied
+APPLIED app1 ingress.networking.k8s.io/app1 serverside-applied
+APPLIED app2 configmap/app2-config serverside-applied
+APPLIED app2 service/app2 serverside-applied
+APPLIED app2 deployment.apps/app2 serverside-applied
+APPLIED app2 servicemonitor.monitoring.coreos.com/app2 serverside-applied
+APPLIED app2 ingress.networking.k8s.io/app2 serverside-applied
+APPLIED php-web-app service/nginx-service serverside-applied
+APPLIED php-web-app service/php-fpm-service serverside-applied
+APPLIED php-web-app deployment.apps/nginx-deployment serverside-applied
+APPLIED php-web-app deployment.apps/php-fpm-deployment serverside-applied
+deployment "app1" successfully rolled out
+ROLLOUT ok deployment/app1 app1-qa 0s
+Waiting for deployment "app2" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "app2" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "app2" rollout to finish: 2 old replicas are pending termination...
+Waiting for deployment "app2" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "app2" rollout to finish: 1 old replicas are pending termination...
+deployment "app2" successfully rolled out
+ROLLOUT ok deployment/app2 app2-qa 29s
+deployment "nginx-deployment" successfully rolled out
+ROLLOUT ok deployment/nginx-deployment php-web-app-qa 0s
+deployment "php-fpm-deployment" successfully rolled out
+ROLLOUT ok deployment/php-fpm-deployment php-web-app-qa 1s
+RESULT ok env=qa commit=6cdeb4785101f04fac5a80e791205795a4c3e1a8 apps=app1,app2,php-web-app
