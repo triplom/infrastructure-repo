@@ -24,5 +24,5 @@ Thesis locations are proposals confirmed when v14 is written (`ws:thesis` issues
 git checkout <commit in env-manifest.json>
 scripts/ci/install-tools.sh smoke
 scripts/parity/apps-evidence.sh --other <pull repository, same parity script and list> --before afa7cf8
-sha256sum -c specs/005a-apps-manifests-parity/evidence/SHA256SUMS
+(cd specs/005a-apps-manifests-parity/evidence && sha256sum -c SHA256SUMS)
 ```

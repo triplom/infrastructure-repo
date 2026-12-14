@@ -1,4 +1,5 @@
 4a8dfe9f46f5e6b786c6fb0a23306e2577d82ff4c92d4757f23fa2ab1bf511d4  ./env-manifest.json
+413782dcc2bc13acccfbf125d2bb6f5a0b15dc7428b36db8d264bb4a1d00b054  ./figure-map.md
 7ffe8d880ab3f2818eedc7fcdc697689b72b980ed527ef7ac3b4265c1ad2c120  ./raw/known-failures-after.txt
 689fca91f56bf35d0133f60f113cde8cffc3ba9fb0be12720ca475d7d0b3c01b  ./raw/known-failures-before.txt
 1c5f9b41dda286951e758ad5e405c910fc2ec3e510d4233d53a18a8fd9af36c6  ./raw/parity-after.txt
@@ -16,4 +17,4 @@ b85aaef2934363aac30ed3071af46059f2436540878f0f1e7ab6fd7f41c53f64  ./raw/rendered
 31aab4600d211ebb0c3451bcc65f4140ca850b8b50d6d8d4b73911dfd64efe6a  ./raw/rendered-after/apps_php-web-app_overlays_dev.yaml
 73d827d44a9de8b2e823f2a79c418fd958adf5dd601c55157f2bf9ae59e1aa49  ./raw/rendered-after/apps_php-web-app_overlays_prod.yaml
 fb1faf98a06a2cd6b1758cbce5d3a251f1293918d85307d024814cbf19f252f2  ./raw/rendered-after/apps_php-web-app_overlays_qa.yaml
-28dc164f5ea619b59663c81b39b3bdb24e91a6b875c5ff5c4728c148753b27a8  ./tables.md
+96fbdede6f11f382b0b7ec4406bf7b3caef1d602f0b7f3f6ea7a7b3ce49e520d  ./tables.md
