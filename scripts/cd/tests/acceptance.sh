@@ -42,11 +42,13 @@ if [ -n "${EVID}" ] && [ -z "${CD_ACCEPTANCE_CHILD:-}" ]; then
   manifest_args=(--out "${EVID}/env-manifest.json")
   if [ -n "${OTHER}" ]; then manifest_args+=(--other "${OTHER}"); fi
   python3 "${REPO}/scripts/evidence/env_manifest.py" "${manifest_args[@]}"
-  rm -rf "${EVID}"/{acceptance.log,checks.tsv,sequence.csv,running.csv,negative.csv,recovery.csv,tables.md,SHA256SUMS,raw}
+  rm -rf "${EVID}"/{acceptance.log,checks.tsv,sequence.csv,running.csv,negative.csv,recovery.csv,platform.csv,idempotence.csv,https.csv,routes.csv,tables.md,SHA256SUMS,raw}
   rm -f "${EVID}"/screenshots/acceptance-*.png
   mkdir -p "${EVID}/raw"
   python3 "${HERE}/stub_test.py" --report "${EVID}/raw/stub-report.json" >"${EVID}/raw/stub-test.log" 2>&1 || { echo "REFUSING to continue: the stub test failed (raw/stub-test.log)" >&2; exit 2; }
   python3 "${HERE}/stub_test.py" --self-test >"${EVID}/raw/stub-selftest.log" 2>&1 || { echo "REFUSING to continue: the self-test of the stub test failed (raw/stub-selftest.log)" >&2; exit 2; }
+  python3 "${HERE}/platform_stub_test.py" --report "${EVID}/raw/platform-stub-report.json" >"${EVID}/raw/platform-stub-test.log" 2>&1 || { echo "REFUSING to continue: the platform stub test failed (raw/platform-stub-test.log)" >&2; exit 2; }
+  python3 "${HERE}/platform_stub_test.py" --self-test >"${EVID}/raw/platform-stub-selftest.log" 2>&1 || { echo "REFUSING to continue: the self-test of the platform stub test failed (raw/platform-stub-selftest.log)" >&2; exit 2; }
   bash "${HERE}/static-checks.sh" >"${EVID}/raw/static-checks.log" 2>&1 || { echo "REFUSING to continue: the static checks fail (raw/static-checks.log)" >&2; exit 2; }
   bash "${HERE}/static-checks.sh" --self-test >"${EVID}/raw/static-selftest.log" 2>&1 || { echo "REFUSING to continue: the self-test of the static checks fails (raw/static-selftest.log)" >&2; exit 2; }
   args=(--all --evidence "${EVID}")
@@ -69,7 +71,7 @@ if [ -n "${EVID}" ] && [ -z "${CD_ACCEPTANCE_CHILD:-}" ]; then
   exit "${rc}"
 fi
 
-for t in kind kubectl kustomize docker python3 curl git; do
+for t in kind kubectl kustomize helm docker python3 curl git jq; do
   command -v "${t}" >/dev/null || { echo "ERROR: ${t} not found (scripts/ci/install-tools.sh all)" >&2; exit 2; }
 done
 mkdir -p "${REPO}/.tools"
@@ -160,7 +162,48 @@ spec_fp() { # ENV: the specification of every deployment of the environment (gen
   local e="$1" a
   for a in app1 app2 php-web-app; do kk "${e}" -n "${a}-${e}" get deployment -o jsonpath='{range .items[*]}{.metadata.name}={.metadata.generation}:{.spec.template.spec.containers[*].image}{"\n"}{end}' 2>/dev/null; done | sort | sha256sum | cut -c1-16
 }
+
+# the platform (spec 006): the state a refused or repeated run must not change, and the probes through the Gateway
+plat_state() { # ENV: the pods of cert-manager and Traefik (UIDs) and the CA secret: the same objects after an idempotent run
+  local e="$1" ns
+  { for ns in cert-manager traefik; do kk "${e}" -n "${ns}" get pods -o jsonpath='{range .items[*]}{.metadata.uid}{"\n"}{end}' 2>/dev/null; done
+    kk "${e}" -n cert-manager get secret gitops-local-ca -o jsonpath='{.metadata.uid}' 2>/dev/null; } | sort | sha256sum | cut -d' ' -f1
+}
+plat_fp() { # ENV: plat_state plus the Helm revisions: changes when anything was installed, even to the same version
+  local e="$1"
+  { plat_state "${e}"; helm --kubeconfig "$(kcfg "${e}")" list -A -o json 2>/dev/null | jq -r '.[] | "\(.name)=\(.revision)"'; } | sort | sha256sum | cut -d' ' -f1
+}
+negative_p() { # CASE EXPECTED_EXIT ENV BEFORE_FP: like negative, for the platform
+  local unchanged=yes
+  [ "$(plat_fp "$3")" = "$4" ] || unchanged=no
+  printf '%s,%s,%s,"%s",%s\n' "$1" "$2" "${RC}" "$(first_line | tr '"' "'")" "${unchanged}" >>"${DATA}/negative.csv"
+  check "$1: exit ${RC} (expected $2) and the platform is $([ "${unchanged}" = yes ] && echo unchanged || echo CHANGED)" bash -c "[ '${RC}' = '$2' ] && [ '${unchanged}' = yes ]"
+}
+gw_ports() { case "$1" in dev) echo "8080 8443" ;; qa) echo "9080 9443" ;; prod) echo "10080 10443" ;; esac; } # HTTP and HTTPS host ports (docs/kind-clusters.md)
+app_host() { if [ "$1" = prod ]; then echo "$2.gitops.local"; else echo "$2-$1.gitops.local"; fi; }
+probe() { # ENV APP: HTTPS through the Gateway (name resolved to loopback, certificate verified against the CA of the cluster), the redirect on the plain port; one row of https.csv
+  local e="$1" a="$2" hp sp host ca code="000" verify="-" issuer="-" rcode="000" rloc="-"
+  read -r hp sp <<<"$(gw_ports "${e}")"
+  host="$(app_host "${e}" "${a}")"
+  ca="${TMP}/ca-${e}.crt"
+  kk "${e}" -n traefik get secret gitops-gateway-tls -o jsonpath='{.data.ca\.crt}' | base64 -d >"${ca}"
+  for _ in $(seq 1 30); do
+    if curl -sv --max-time 10 --resolve "${host}:${sp}:127.0.0.1" --cacert "${ca}" -o "${TMP}/body-${e}-${a}" -w '%{http_code} %{ssl_verify_result}\n' "https://${host}:${sp}/health" >"${TMP}/curl-out" 2>"${TMP}/curl-err"; then
+      read -r code verify <"${TMP}/curl-out"
+      [ "${code}" = 200 ] && break
+    fi
+    sleep 2
+  done
+  issuer="$(sed -n 's/^\*  issuer: //p' "${TMP}/curl-err" | head -1)"
+  read -r rcode rloc <<<"$(curl -s --max-time 10 --resolve "${host}:${hp}:127.0.0.1" -o /dev/null -w '%{http_code} %{redirect_url}' "http://${host}:${hp}/")"
+  printf '%s,%s,%s,%s,%s,%s,%s,%s,%s\n' "${e}" "${a}" "${host}" "${sp}" "${code}" "${verify}" "${issuer:-none}" "${rcode}" "${rloc}" >>"${DATA}/https.csv"
+  check "${e}/${a}: https://${host}:${sp}/health answers 200 'ok', the certificate verifies against the CA of the cluster (issuer ${issuer:-none}); http://${host}:${hp}/ answers 301 to https" \
+    bash -c "[ '${code}' = 200 ] && [ '${verify}' = 0 ] && [ '${issuer}' = 'CN=gitops-local-ca' ] && grep -q ok '${TMP}/body-${e}-${a}' && [ '${rcode}' = 301 ] && [ '${rloc}' = 'https://${host}:${sp}/' ]"
+}
 echo 'phase,environment,app,overlay_tag,deployment_tag,running_digest,registry_digest,ready' >"${DATA}/running.csv"
+echo 'environment,release,chart,app_version,status,revision' >"${DATA}/platform.csv"
+echo 'environment,state_before,state_after,seconds' >"${DATA}/idempotence.csv"
+echo 'environment,app,host,https_port,status,tls_verify_result,issuer,redirect_status,redirect_location' >"${DATA}/https.csv"
 echo 'operation,environment,exit,seconds' >"${DATA}/sequence.csv"
 echo 'case,expected_exit,exit,message,cluster_spec_unchanged' >"${DATA}/negative.csv"
 echo 'step,exit,origin_head_moved,qa_cluster_tag,tag_in_git,note' >"${DATA}/recovery.csv"
@@ -218,7 +261,7 @@ for e in "${ENVS[@]}"; do
 done
 git init -q --bare -b main "${ORIGIN}"
 mkdir -p "${CLONE}"
-(cd "${REPO}" && git archive HEAD apps scripts/images/images.tsv scripts/promote) | tar -x -C "${CLONE}"
+(cd "${REPO}" && git archive HEAD apps infrastructure versions.env scripts/images/images.tsv scripts/promote) | tar -x -C "${CLONE}"
 git -C "${CLONE}" init -q -b main
 gc remote add origin "${ORIGIN}"
 gc add -A
@@ -232,6 +275,17 @@ if [ "${ALL}" = 1 ]; then
   commit_push "test baseline: qa and prod run an older real release of app2"
 fi
 BASE_SHA="$(gc rev-parse HEAD)"
+
+step "1b. the platform of every environment (spec 006): scripts/cd/apply-platform.sh from the published commit; both charts are checked against their pins before anything is installed"
+for e in "${ENVS[@]}"; do
+  timed bash "${CD}/apply-platform.sh" --env "${e}" --kubeconfig "$(kcfg "${e}")" --timeout 300
+  seq_row "platform" "${e}"
+  keep "${DATA}/raw/platform-${e}.log"
+  check "${e}: apply-platform.sh exits 0, prints the commit, finds both charts equal to their pins and ends with RESULT ok" bash -c "[ '${RC}' = 0 ] && grep -q '^COMMIT ${BASE_SHA}' '${OUT}' && [ \"\$(grep -c 'matches the pin' '${OUT}')\" = 2 ] && grep -q '^RESULT ok env=${e}' '${OUT}'"
+  helm --kubeconfig "$(kcfg "${e}")" list -A -o json | jq -r --arg e "${e}" '.[] | [$e, .name, .chart, .app_version, .status, .revision] | @csv' >>"${DATA}/platform.csv"
+  check "${e}: Helm reports cert-manager and traefik deployed" bash -c "grep -c 'deployed' <(grep '^\"${e}\"' '${DATA}/platform.csv') | grep -qx 2"
+  check "${e}: the Gateway is Programmed, the wildcard certificate Ready and its issuer the local CA" bash -c "[ \"\$(kubectl --kubeconfig '$(kcfg "${e}")' -n traefik get gateway gitops-gateway -o jsonpath='{.status.conditions[?(@.type==\"Programmed\")].status}')\" = True ] && [ \"\$(kubectl --kubeconfig '$(kcfg "${e}")' -n traefik get certificate gitops-gateway-tls -o jsonpath='{.status.conditions[?(@.type==\"Ready\")].status}')\" = True ] && [ \"\$(kubectl --kubeconfig '$(kcfg "${e}")' -n traefik get certificate gitops-gateway-tls -o jsonpath='{.spec.issuerRef.name}')\" = gitops-local-ca ]"
+done
 
 step "2. apply dev from the published commit: rollout finished, every running image is the registry's digest of the tag Git says"
 for e in "${ENVS[@]}"; do
@@ -254,6 +308,30 @@ for e in "${ENVS[@]}"; do
   seq_row "apply-repeat" "${e}"
   check "${e}: the repeat exits 0 and the specification fingerprint is unchanged" bash -c "[ '${RC}' = 0 ] && [ '$(spec_fp "${e}")' = '${FP}' ]"
 done
+
+step "3b. platform idempotence: a second run succeeds and changes nothing (the same pods, the same CA)"
+for e in "${ENVS[@]}"; do
+  ST="$(plat_state "${e}")"
+  timed bash "${CD}/apply-platform.sh" --env "${e}" --kubeconfig "$(kcfg "${e}")" --timeout 300
+  seq_row "platform-repeat" "${e}"
+  printf '%s,%s,%s,%s\n' "${e}" "${ST:0:12}" "$(plat_state "${e}" | cut -c1-12)" "${SECS}" >>"${DATA}/idempotence.csv"
+  check "${e}: the repeat exits 0 and the pods of cert-manager and Traefik and the CA secret are the same objects" bash -c "[ '${RC}' = 0 ] && [ '$(plat_state "${e}")' = '${ST}' ]"
+done
+
+step "3c. HTTPS through the Gateway (spec 006): every application, name resolved to loopback, certificate verified against the CA of the cluster; the plain port redirects; an unknown host is a 404; every route is accepted by the controller"
+for e in "${ENVS[@]}"; do
+  for a in app1 app2 php-web-app; do probe "${e}" "${a}"; done
+  read -r hp sp <<<"$(gw_ports "${e}")"
+  UNKNOWN="$(curl -sk --max-time 10 --resolve "nope.gitops.local:${sp}:127.0.0.1" -o /dev/null -w '%{http_code}' "https://nope.gitops.local:${sp}/")" || UNKNOWN=000
+  echo "${e},unknown-host,nope.gitops.local,${sp},${UNKNOWN},-,-,-,-" >>"${DATA}/https.csv"
+  check "${e}: a request for an unknown host name is answered 404 (nothing else is exposed)" same "${UNKNOWN}" 404
+done
+echo 'environment,namespace,route,hostname,parent,backend,accepted,resolved_refs' >"${DATA}/routes.csv"
+for e in "${ENVS[@]}"; do
+  kk "${e}" get httproute -A -o json | jq -r --arg e "${e}" '.items[] | select(.metadata.namespace != "traefik") | [$e, .metadata.namespace, .metadata.name, (.spec.hostnames | join(" ")), (.spec.parentRefs[0] | "\(.namespace)/\(.name):\(.sectionName)"), (.spec.rules[0].backendRefs[0] | "\(.name):\(.port)"), ((.status.parents[0].conditions // []) | map(select(.type == "Accepted")) | (.[0].status // "none")), ((.status.parents[0].conditions // []) | map(select(.type == "ResolvedRefs")) | (.[0].status // "none"))] | @csv' >>"${DATA}/routes.csv"
+done
+check "every cluster holds the three HTTPRoutes of the applications (app1, app2, php-web-app): $((3 * ${#ENVS[@]})) in all" bash -c "[ \"\$(tail -n +2 '${DATA}/routes.csv' | wc -l)\" = $((3 * ${#ENVS[@]})) ]"
+check "every route attaches to traefik/gitops-gateway:https and is Accepted and ResolvedRefs by the controller (in spec 006a, before the platform, none had a status)" bash -c "! tail -n +2 '${DATA}/routes.csv' | grep -v '\"traefik/gitops-gateway:https\",\"[a-z0-9-]*:80\",\"True\",\"True\"\$'"
 
 step "4. negative tests on dev: each fails with its exit code and leaves the cluster specification unchanged"
 FP="$(spec_fp dev)"
@@ -315,6 +393,26 @@ reset_to "${BASE_SHA}"
 timed bash "${CD}/apply-env.sh" --env dev --app app1 --kubeconfig "${DK}" --rollout-timeout 120
 seq_row "apply-recover" dev
 check "the next apply of the good commit recovers the environment (exit 0, app1 ready)" bash -c "[ '${RC}' = 0 ] && [ '$(ready_of dev app1)' = '1/1' ]"
+
+step "4b. negative tests of the platform on dev: each fails with its exit code and the platform stays as it was"
+PF="$(plat_fp dev)"
+sed -i 's/^TRAEFIK_CHART_SHA256=.*/TRAEFIK_CHART_SHA256=0000000000000000000000000000000000000000000000000000000000000000/' "${CLONE}/versions.env"
+commit_push "test: a wrong chart pin"
+timed bash "${CD}/apply-platform.sh" --env dev --kubeconfig "${DK}" --timeout 60
+negative_p "a chart whose SHA-256 differs from the pin is refused and nothing is installed" 1 dev "${PF}"
+check "the refusal names the chart, the downloaded digest and the pin" bash -c "grep -q 'traefik' '${OUT}' && grep -q 'the pin in versions.env is 0000' '${OUT}'"
+reset_to "${BASE_SHA}"
+echo "# dirty" >>"${CLONE}/infrastructure/traefik/values.yaml"
+timed bash "${CD}/apply-platform.sh" --env dev --kubeconfig "${DK}" --timeout 60
+negative_p "a dirty working tree is refused" 2 dev "${PF}"
+gc checkout -q -- infrastructure/traefik/values.yaml
+echo "# local" >>"${CLONE}/infrastructure/traefik/values.yaml"
+gc -c user.name=acceptance -c user.email=acceptance@users.noreply.github.com commit -q -am "test: unpublished platform change"
+timed bash "${CD}/apply-platform.sh" --env dev --kubeconfig "${DK}" --timeout 60
+negative_p "a commit that is not on origin/main is refused" 2 dev "${PF}"
+reset_to "${BASE_SHA}"
+timed bash "${CD}/apply-platform.sh" --env qa --kubeconfig "${DK}" --timeout 60
+negative_p "the kubeconfig of dev used for qa is refused" 2 dev "${PF}"
 
 if [ "${ALL}" = 1 ]; then
   step "5. promote dev to qa: commit the tags of dev to origin/main, push, apply the qa overlays of THAT commit; only qa moves"
@@ -392,14 +490,6 @@ PYEOF
   check "the re-run finds nothing to promote, makes no commit, applies origin/main and qa runs ${CURRENT_TAG} again" bash -c "[ '${RC}' = 0 ] && grep -q 'nothing to promote' '${OUT}' && [ \"\$(git -C '${ORIGIN}' rev-parse main)\" = '${ORIGIN_BEFORE}' ] && [ '$(dep_tag qa app2)' = '${CURRENT_TAG}' ] && [ '$(run_digest qa app2)' = '$(registry_digest app2 "${CURRENT_TAG}")' ]"
   : "${RECOVERY_BASE}"
 fi
-
-step "8b. the HTTPRoutes of the applications (spec 006a) are in the clusters; no Gateway exists yet, so no controller has accepted them (spec 006 provides it)"
-echo 'environment,namespace,route,hostname,parent,backend,parent_statuses' >"${DATA}/routes.csv"
-for e in "${ENVS[@]}"; do
-  kk "${e}" get httproute -A -o json | jq -r --arg e "${e}" '.items[] | [$e, .metadata.namespace, .metadata.name, (.spec.hostnames | join(" ")), (.spec.parentRefs[0] | "\(.namespace)/\(.name):\(.sectionName)"), (.spec.rules[0].backendRefs[0] | "\(.name):\(.port)"), ((.status.parents // []) | length)] | @csv' >>"${DATA}/routes.csv"
-done
-check "every cluster holds the three HTTPRoutes of the applications (app1, app2, php-web-app): $((3 * ${#ENVS[@]})) in all" bash -c "[ \"\$(tail -n +2 '${DATA}/routes.csv' | wc -l)\" = $((3 * ${#ENVS[@]})) ]"
-check "every route attaches to traefik/gitops-gateway:https and no controller has reported a status yet" bash -c "! tail -n +2 '${DATA}/routes.csv' | grep -v '\"traefik/gitops-gateway:https\",\"[a-z0-9-]*:80\",0\$'"
 
 step "9. nothing left behind"
 if [ "${KEEP}" = 0 ]; then
