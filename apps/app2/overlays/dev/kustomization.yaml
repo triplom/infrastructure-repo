@@ -1,21 +1,12 @@
+# File: apps/app2/overlays/dev/kustomization.yaml
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-
-namespace: app2-dev
-
 resources:
 - ../../base
 - ingress.yaml
-
 patchesStrategicMerge:
 - patches.yaml
-
-configMapGenerator:
-- behavior: merge
-  literals:
-  - ENVIRONMENT=dev
-  - LOG_LEVEL=DEBUG
-  name: app2-config
+namespace: app2-dev
 images:
 - name: ghcr.io/triplom/app2
   newTag: sha-2b010fa

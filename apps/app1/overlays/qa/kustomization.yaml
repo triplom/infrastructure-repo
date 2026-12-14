@@ -6,11 +6,18 @@ resources:
 
 namespace: app1-qa
 
+patches:
+- path: patches.yaml
+  target:
+    kind: Deployment
+    name: app1
+
+
 configMapGenerator:
 - behavior: merge
   literals:
   - ENVIRONMENT=qa
-  - LOG_LEVEL=DEBUG
+  - LOG_LEVEL=INFO
   name: app1-config
 images:
 - name: ghcr.io/triplom/app1

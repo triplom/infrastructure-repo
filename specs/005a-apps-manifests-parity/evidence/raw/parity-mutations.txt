@@ -1,0 +1,3 @@
+ok   mutation 'the tags are never masked' is caught
+ok   mutation 'every line of kustomization.yaml is masked' is caught
+ok   mutation 'every file is masked, not only kustomization.yaml' is caught

@@ -1,0 +1,470 @@
+quality-gates	Set up job	﻿2026-12-14T10:17:47.6514423Z Current runner version: '2.338.2'
+quality-gates	Set up job	2026-12-14T10:17:47.6536486Z ##[group]Runner Image Provisioner
+quality-gates	Set up job	2026-12-14T10:17:47.6537288Z Hosted Compute Agent
+quality-gates	Set up job	2026-12-14T10:17:47.6537833Z Version: 20261111.635
+quality-gates	Set up job	2026-12-14T10:17:47.6538380Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+quality-gates	Set up job	2026-12-14T10:17:47.6539018Z Build Date: 2026-11-11T01:49:01Z
+quality-gates	Set up job	2026-12-14T10:17:47.6539564Z Worker ID: {320f5ba0-bf08-4a8d-a28d-53253a35827b}
+quality-gates	Set up job	2026-12-14T10:17:47.6540180Z Region: westus2
+quality-gates	Set up job	2026-12-14T10:17:47.6540668Z Cloud: Azure
+quality-gates	Set up job	2026-12-14T10:17:47.6541137Z ##[endgroup]
+quality-gates	Set up job	2026-12-14T10:17:47.6542503Z ##[group]Operating System
+quality-gates	Set up job	2026-12-14T10:17:47.6543030Z Ubuntu
+quality-gates	Set up job	2026-12-14T10:17:47.6543520Z 26.04.1
+quality-gates	Set up job	2026-12-14T10:17:47.6543981Z LTS
+quality-gates	Set up job	2026-12-14T10:17:47.6544395Z ##[endgroup]
+quality-gates	Set up job	2026-12-14T10:17:47.6545038Z ##[group]Runner Image
+quality-gates	Set up job	2026-12-14T10:17:47.6545562Z Image: ubuntu-26.04
+quality-gates	Set up job	2026-12-14T10:17:47.6546175Z Version: 20261129.15.1
+quality-gates	Set up job	2026-12-14T10:17:47.6547035Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+quality-gates	Set up job	2026-12-14T10:17:47.6548477Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+quality-gates	Set up job	2026-12-14T10:17:47.6549241Z ##[endgroup]
+quality-gates	Set up job	2026-12-14T10:17:47.6550195Z ##[group]GITHUB_TOKEN Permissions
+quality-gates	Set up job	2026-12-14T10:17:47.6551745Z Contents: read
+quality-gates	Set up job	2026-12-14T10:17:47.6552314Z Metadata: read
+quality-gates	Set up job	2026-12-14T10:17:47.6552782Z ##[endgroup]
+quality-gates	Set up job	2026-12-14T10:17:47.6554495Z Secret source: Actions
+quality-gates	Set up job	2026-12-14T10:17:47.6555547Z Cache mode: write
+quality-gates	Set up job	2026-12-14T10:17:47.6556124Z Prepare workflow directory
+quality-gates	Set up job	2026-12-14T10:17:47.6819695Z Prepare all required actions
+quality-gates	Set up job	2026-12-14T10:17:47.6858385Z Getting action download info
+quality-gates	Set up job	2026-12-14T10:17:48.1150346Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+quality-gates	Set up job	2026-12-14T10:17:48.1977180Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+quality-gates	Set up job	2026-12-14T10:17:48.4569156Z Complete job name: quality-gates
+quality-gates	Checkout with full history (gitleaks scans it)	﻿2026-12-14T10:17:48.5313052Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:48.5313959Z with:
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:48.5314343Z   fetch-depth: 0
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:48.5314769Z   repository: triplom/infrastructure-repo
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:48.5318234Z   token: ***
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:48.5318631Z   ssh-strict: true
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:48.5319026Z   ssh-user: git
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:48.5319421Z   persist-credentials: true
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:48.5319855Z   clean: true
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:48.5320251Z   sparse-checkout-cone-mode: true
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:48.5320725Z   fetch-tags: false
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:48.5321124Z   show-progress: true
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:48.5321547Z   lfs: false
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:48.5321913Z   submodules: false
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:48.5322316Z   set-safe-directory: true
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:48.5322770Z   allow-unsafe-pr-checkout: false
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:48.5323393Z ##[endgroup]
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.3717383Z Syncing repository: triplom/infrastructure-repo
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.3720413Z ##[group]Getting Git version info
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.3721917Z Working directory is '/home/runner/work/infrastructure-repo/infrastructure-repo'
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.3723949Z [command]/usr/bin/git version
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.3732435Z git version 2.56.1
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.3748402Z ##[endgroup]
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.3756773Z Temporarily overriding HOME='/home/runner/work/_temp/7af117d3-fb9b-4d2c-8a92-8a7edeb29ef6' before making global git config changes
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.3758885Z Adding repository directory to the temporary git global config as a safe directory
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.3761404Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo/infrastructure-repo
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.6037825Z Deleting the contents of '/home/runner/work/infrastructure-repo/infrastructure-repo'
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.6041781Z ##[group]Determining repository object format
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.6049625Z ##[endgroup]
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.6051597Z ##[group]Initializing the repository
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.6053678Z [command]/usr/bin/git init /home/runner/work/infrastructure-repo/infrastructure-repo
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.6111483Z hint: Using 'master' as the name for the initial branch. This default branch name
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.6114167Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.6116876Z hint: to use in all of your new repositories, which will suppress this warning,
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.6118924Z hint: call:
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.6120072Z hint:
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.6121476Z hint: 	git config --global init.defaultBranch <name>
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.6123142Z hint:
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.6124761Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.6127521Z hint: 'development'. The just-created branch can be renamed via this command:
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.6129650Z hint:
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.6130848Z hint: 	git branch -m <name>
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.6132186Z hint:
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.6133932Z hint: Disable this message with "git config set advice.defaultBranchName false"
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.6137562Z Initialized empty Git repository in /home/runner/work/infrastructure-repo/infrastructure-repo/.git/
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.6141601Z [command]/usr/bin/git remote add origin https://github.com/triplom/infrastructure-repo
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.8346077Z ##[endgroup]
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.8347829Z ##[group]Disabling automatic garbage collection
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.8349499Z [command]/usr/bin/git config --local gc.auto 0
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.8387730Z ##[endgroup]
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.8389161Z ##[group]Setting up auth
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.8390195Z Removing SSH command configuration
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.8393912Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.8428685Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.8868536Z Removing HTTP extra header
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.8875292Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.8907140Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.9149969Z Removing includeIf entries pointing to credentials config files
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.9153861Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.9184572Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.9428651Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-83a9508a-8b62-46ab-9998-dad30565d6b3.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.9465017Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git.path /home/runner/work/_temp/git-credentials-83a9508a-8b62-46ab-9998-dad30565d6b3.config
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.9494359Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-83a9508a-8b62-46ab-9998-dad30565d6b3.config
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:49.9526773Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-83a9508a-8b62-46ab-9998-dad30565d6b3.config
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.0756965Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-83a9508a-8b62-46ab-9998-dad30565d6b3.config
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.0788526Z ##[endgroup]
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.0789938Z ##[group]Fetching the repository
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.0795953Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/* +6fb5e7e32d92a8ef055c4ba19d527a2e6734045d:refs/remotes/pull/38/merge
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.6978370Z From https://github.com/triplom/infrastructure-repo
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.6981650Z  * [new branch]      005a-apps-manifests-parity               -> origin/005a-apps-manifests-parity
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.6982413Z  * [new branch]      dependabot/github_actions/github-actions-ec9f4ef640 -> origin/dependabot/github_actions/github-actions-ec9f4ef640
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.6983213Z  * [new branch]      dependabot/pip/apps/external-app2/flask-3.1.3 -> origin/dependabot/pip/apps/external-app2/flask-3.1.3
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.6983921Z  * [new branch]      dependabot/pip/apps/external-app2/gunicorn-22.0.0 -> origin/dependabot/pip/apps/external-app2/gunicorn-22.0.0
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.6984634Z  * [new branch]      dependabot/pip/apps/external-app2/requests-2.33.0 -> origin/dependabot/pip/apps/external-app2/requests-2.33.0
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.6985476Z  * [new branch]      main                                     -> origin/main
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.6986024Z  * [new tag]         thesis-v13-baseline                      -> thesis-v13-baseline
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.6986662Z  * [new tag]         thesis-v14-pre-remediation               -> thesis-v14-pre-remediation
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.6987442Z  * [new ref]         6fb5e7e32d92a8ef055c4ba19d527a2e6734045d -> pull/38/merge
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.6988599Z ##[endgroup]
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.6988992Z ##[group]Determining the checkout info
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.6989408Z ##[endgroup]
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.6989653Z [command]/usr/bin/git sparse-checkout disable
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.7034327Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.7062739Z ##[group]Checking out the ref
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.7066021Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/38/merge
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.7524741Z Note: switching to 'refs/remotes/pull/38/merge'.
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.7525453Z 
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.7525882Z You are in 'detached HEAD' state. You can look around, make experimental
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.7526887Z changes and commit them, and you can discard any commits you make in this
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.7527572Z state without impacting any branches by switching back to a branch.
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.7527916Z 
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.7528222Z If you want to create a new branch to retain commits you create, you may
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.7528877Z do so (now or later) by using -c with the switch command. Example:
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.7529234Z 
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.7529415Z   git switch -c <new-branch-name>
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.7529737Z 
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.7529910Z Or undo this operation with:
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.7530192Z 
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.7530392Z   git switch -
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.7530580Z 
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.7530897Z Turn off this advice by setting config variable advice.detachedHead to false
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.7531370Z 
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.7531838Z HEAD is now at 6fb5e7e Merge e0bbd03785964ad91698a29b7ae8c0f0ac5361da into afa7cf864e04e522905d301fbb58f01040def0ff
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.7537721Z ##[endgroup]
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.7583975Z [command]/usr/bin/git log -1 --format=%H
+quality-gates	Checkout with full history (gitleaks scans it)	2026-12-14T10:17:50.7607281Z 6fb5e7e32d92a8ef055c4ba19d527a2e6734045d
+quality-gates	Install pinned tools (SHA-256 verified)	﻿2026-12-14T10:17:50.7887511Z ##[group]Run scripts/ci/install-tools.sh gates
+quality-gates	Install pinned tools (SHA-256 verified)	2026-12-14T10:17:50.7887987Z [36;1mscripts/ci/install-tools.sh gates[0m
+quality-gates	Install pinned tools (SHA-256 verified)	2026-12-14T10:17:50.7994423Z shell: /usr/bin/bash -e {0}
+quality-gates	Install pinned tools (SHA-256 verified)	2026-12-14T10:17:50.7994826Z ##[endgroup]
+quality-gates	Install pinned tools (SHA-256 verified)	2026-12-14T10:17:50.9904734Z installed shellcheck 0.12.0 (sha256 verified)
+quality-gates	Install pinned tools (SHA-256 verified)	2026-12-14T10:17:51.1059845Z installed actionlint 1.7.12 (sha256 verified)
+quality-gates	Install pinned tools (SHA-256 verified)	2026-12-14T10:17:51.2606120Z installed kustomize 5.8.3 (sha256 verified)
+quality-gates	Install pinned tools (SHA-256 verified)	2026-12-14T10:17:51.4344726Z installed kubeconform 0.8.0 (sha256 verified)
+quality-gates	Install pinned tools (SHA-256 verified)	2026-12-14T10:17:51.6309850Z installed gitleaks 8.30.1 (sha256 verified)
+quality-gates	Install pinned tools (SHA-256 verified)	2026-12-14T10:17:51.9747427Z installed helm 3.22.2 (sha256 verified)
+quality-gates	Install pinned tools (SHA-256 verified)	2026-12-14T10:17:54.5777670Z installed yamllint 1.38.0 (pip, version pinned)
+quality-gates	Install pinned tools (SHA-256 verified)	2026-12-14T10:17:54.5778739Z tools directory: /home/runner/work/infrastructure-repo/infrastructure-repo/.tools/bin
+quality-gates	Self-test (every gate must be able to fail)	﻿2026-12-14T10:17:54.6085288Z ##[group]Run python3 scripts/ci/quality_gates.py --self-test
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:54.6085702Z [36;1mpython3 scripts/ci/quality_gates.py --self-test[0m
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:54.6113874Z shell: /usr/bin/bash -e {0}
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:54.6114104Z ##[endgroup]
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7552378Z [1] ratchet logic
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7552907Z   ok   pass / unknown failure / known failure / fixed-but-listed / vanished-but-listed are classified correctly
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7553359Z   ok   baseline entry without finding ID fails the run
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7553671Z [2] every gate passes on the good fixtures (and has targets)
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7553946Z   ok   no failures on good fixtures
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7554185Z   ok   shellcheck has at least one good target
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7554445Z   ok   actionlint has at least one good target
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7554700Z   ok   yamllint has at least one good target
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7555198Z   ok   kustomize has at least one good target
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7555553Z   ok   kubeconform has at least one good target
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7555981Z   ok   helm has at least one good target
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7556374Z   ok   constitution-lint evaluated every rule on good files
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7556944Z   ok   a chart with required values is linted and rendered with its ci/*-values.yaml
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7557435Z [3] every gate fails on its bad fixture
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7557834Z   ok   actionlint fails on .github/workflows/bad-workflow.yaml
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7558430Z   ok   constitution-lint fails on .github/workflows/bad-masked.yaml [IV-masked-failure]
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7559126Z   ok   constitution-lint fails on .github/workflows/bad-simulation.yaml [IV-simulation]
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7559789Z   ok   constitution-lint fails on manifests/mutable.yaml [I-mutable-reference]
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7560412Z   ok   constitution-lint fails on scripts/bad-usecontext.sh [IX-use-context]
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7561012Z   ok   constitution-lint fails on scripts/bad-validate.sh [IV-validate-false]
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7561342Z   ok   helm fails on charts/bad-chart [lint]
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7561591Z   ok   helm fails on charts/required-no-ci [lint]
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7561851Z   ok   kubeconform fails on kustomize/bad-schema
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7562116Z   ok   kustomize fails on kustomize/missing-resource
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7562376Z   ok   shellcheck fails on scripts/bad.sh
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7562612Z   ok   yamllint fails on broken.yaml
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7562893Z [4] gitleaks: generated secret is detected, clean directory passes
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7563197Z   ok   gitleaks passes on a clean directory
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7563494Z   ok   gitleaks fails on a generated high-entropy secret
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7563770Z [5] installer rejects a tampered artefact
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7564009Z   ok   installer fails on SHA-256 mismatch
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7564252Z   ok   no binary is left behind after a mismatch
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7564455Z 
+quality-gates	Self-test (every gate must be able to fail)	2026-12-14T10:17:57.7564539Z self-test: PASSED
+quality-gates	Run gates	﻿2026-12-14T10:17:57.7773546Z ##[group]Run python3 scripts/ci/quality_gates.py
+quality-gates	Run gates	2026-12-14T10:17:57.7773884Z [36;1mpython3 scripts/ci/quality_gates.py[0m
+quality-gates	Run gates	2026-12-14T10:17:57.7802530Z shell: /usr/bin/bash -e {0}
+quality-gates	Run gates	2026-12-14T10:17:57.7802758Z ##[endgroup]
+quality-gates	Run gates	2026-12-14T10:18:10.7682394Z 
+quality-gates	Run gates	2026-12-14T10:18:10.7683077Z gate               targets  units  pass  known  stale  FAIL
+quality-gates	Run gates	2026-12-14T10:18:10.7683598Z shellcheck              43     43    42      1      0     0
+quality-gates	Run gates	2026-12-14T10:18:10.7684026Z actionlint               8      8     6      2      0     0
+quality-gates	Run gates	2026-12-14T10:18:10.7684416Z yamllint                82     82    63     19      0     0
+quality-gates	Run gates	2026-12-14T10:18:10.7684784Z gitleaks                 1      2     2      0      0     0
+quality-gates	Run gates	2026-12-14T10:18:10.7685293Z kustomize               25     25    25      0      0     0
+quality-gates	Run gates	2026-12-14T10:18:10.7685673Z kubeconform             25     25    25      0      0     0
+quality-gates	Run gates	2026-12-14T10:18:10.7686383Z helm                     0      0     0      0      0     0
+quality-gates	Run gates	2026-12-14T10:18:10.7686782Z constitution-lint      126    756   737     19      0     0
+quality-gates	Run gates	2026-12-14T10:18:10.7687115Z 
+quality-gates	Run gates	2026-12-14T10:18:10.7687705Z OK: 0 unexpected, 41 known failure(s) in the baseline; 13s; report: /home/runner/work/infrastructure-repo/infrastructure-repo/.tools/report/quality-gates.json
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	﻿2026-12-14T10:18:10.7807490Z ##[group]Run kind/tests/static-checks.sh
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:10.7807801Z [36;1mkind/tests/static-checks.sh[0m
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:10.7808052Z [36;1mkind/tests/static-checks.sh --self-test[0m
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:10.7808325Z [36;1mscripts/parity-check.sh --self-test[0m
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:10.7836810Z shell: /usr/bin/bash -e {0}
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:10.7837040Z ##[endgroup]
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:10.7960232Z ok   versions.env defines KIND_VERSION
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:10.7960714Z ok   versions.env defines KIND_NODE_IMAGE
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:10.7961096Z ok   versions.env defines KUBERNETES_VERSION
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:10.7961493Z ok   versions.env defines KUBECTL_VERSION
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:10.7961849Z ok   versions.env defines HELM_VERSION
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:10.7962204Z ok   versions.env defines KUSTOMIZE_VERSION
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:10.7963004Z ok   KIND_NODE_IMAGE is the node image of Kubernetes 1.32.2, pinned by digest
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:11.2880851Z ok   no file names a node image or kind version that differs from versions.env
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:11.3316411Z ok   docs/versions.md is in sync with versions.env
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:11.3647898Z ok   cluster configs match docs/kind-clusters.md (topology, loopback addresses, ports, no image or mounts)
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:11.3859876Z ok   kind/setup-kind.sh: no install, sudo, context switch or masked failure
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:11.4039052Z ok   kind/teardown-kind.sh: no install, sudo, context switch or masked failure
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:11.4205741Z ok   kind/lib/common.sh: no install, sudo, context switch or masked failure
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:11.4449642Z ok   no file of the toolkit is hidden by .gitignore
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:11.4505657Z ok   no kubeconfig file in the repository root
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:11.4518095Z ok   .kube/ is gitignored
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:11.4518724Z static checks: all passed
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:11.8046732Z ok   self-test: the unmodified copy passes
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:12.1390015Z ok   self-test: pin drift is detected (a node image other than the pin in a doc)
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:12.4741355Z ok   self-test: docs drift is detected (versions.env changed without regenerating docs/versions.md)
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:12.8102679Z ok   self-test: port drift is detected (a hostPort changed in a config)
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:13.1417361Z ok   self-test: image in config is detected (image: set on a node)
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:13.4782514Z ok   self-test: script drift is detected (a context switch added to setup-kind.sh)
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:16.2939410Z ok   self-test: identical copies pass
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:17.6262723Z ok   self-test: a changed file is reported
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:19.0076470Z ok   self-test: a missing file is reported
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:20.3525275Z ok   self-test: an extra file in a listed directory is reported
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:21.7317056Z ok   self-test: a different image tag in an overlay is not a difference
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:23.0567248Z ok   self-test: a different namespace in an overlay is a difference (only tags are masked)
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:24.3829470Z ok   self-test: a changed patch is a difference (only kustomization.yaml is masked)
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:25.6995570Z ok   self-test: an extra file in an application is reported
+quality-gates	Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test	2026-12-14T10:18:27.0511659Z ok   self-test: after undoing every defect the copies are identical again
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	﻿2026-12-14T10:18:27.0630235Z ##[group]Run scripts/images/static-checks.sh
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.0630559Z [36;1mscripts/images/static-checks.sh[0m
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.0630831Z [36;1mscripts/images/static-checks.sh --self-test[0m
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.0659433Z shell: /usr/bin/bash -e {0}
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.0659676Z ##[endgroup]
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5006592Z ok   images.tsv lists 4 images
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5007096Z ok   docs/app-contract.md has an image table
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5007826Z ok   app1: every FROM is pinned by digest
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5008069Z ok   app1: no latest reference
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5008318Z ok   app1: runs as a numeric non-root user (10001:10001)
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5008591Z ok   app1: no sudo or pipe-to-shell
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5008813Z ok   app1: has .dockerignore
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5009042Z ok   app1: EXPOSE ['8080'] equals the contract
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5009300Z ok   app1: user equals the contract
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5009527Z ok   app1: 9 dependencies pinned exactly
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5009758Z ok   app2: every FROM is pinned by digest
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5010068Z ok   app2: no latest reference
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5010304Z ok   app2: runs as a numeric non-root user (10001:10001)
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5010561Z ok   app2: no sudo or pipe-to-shell
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5010775Z ok   app2: has .dockerignore
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5010984Z ok   app2: EXPOSE ['8080'] equals the contract
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5011218Z ok   app2: user equals the contract
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5011431Z ok   app2: 9 dependencies pinned exactly
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5011686Z ok   php-web-app-fpm: every FROM is pinned by digest
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5011962Z ok   php-web-app-fpm: no latest reference
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5012252Z ok   php-web-app-fpm: runs as a numeric non-root user (10001:10001)
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5012563Z ok   php-web-app-fpm: no sudo or pipe-to-shell
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5012809Z ok   php-web-app-fpm: has .dockerignore
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5013071Z ok   php-web-app-fpm: EXPOSE ['9000'] equals the contract
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5013369Z ok   php-web-app-fpm: user equals the contract
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5013650Z ok   php-web-app-nginx: every FROM is pinned by digest
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5013922Z ok   php-web-app-nginx: no latest reference
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5014241Z ok   php-web-app-nginx: runs as a numeric non-root user (101)
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5014538Z ok   php-web-app-nginx: no sudo or pipe-to-shell
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5014806Z ok   php-web-app-nginx: has .dockerignore
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5015280Z ok   php-web-app-nginx: EXPOSE ['8080'] equals the contract
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5015563Z ok   php-web-app-nginx: user equals the contract
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5015832Z ok   the contract lists no image that is not in images.tsv
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5016116Z ok   apps/app1/base references app1 without a tag
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5016396Z ok   apps/app1/base has no imagePullSecrets (public images)
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5016662Z ok   apps/app1/base: no Docker Hub or latest
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5016969Z ok   apps/app1/overlays/dev/kustomization.yaml: app1 -> sha-9d2ac38
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5017330Z ok   apps/app1/overlays/qa/kustomization.yaml: app1 -> sha-9d2ac38
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5017675Z ok   apps/app1/overlays/prod/kustomization.yaml: app1 -> sha-9d2ac38
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5017978Z ok   apps/app2/base references app2 without a tag
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5018250Z ok   apps/app2/base has no imagePullSecrets (public images)
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5018512Z ok   apps/app2/base: no Docker Hub or latest
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5018791Z ok   apps/app2/overlays/dev/kustomization.yaml: app2 -> sha-2b010fa
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5019116Z ok   apps/app2/overlays/qa/kustomization.yaml: app2 -> sha-2b010fa
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5019447Z ok   apps/app2/overlays/prod/kustomization.yaml: app2 -> sha-2b010fa
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5019789Z ok   apps/php-web-app/base references php-web-app-fpm without a tag
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5020134Z ok   apps/php-web-app/base references php-web-app-nginx without a tag
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5020469Z ok   apps/php-web-app/base has no imagePullSecrets (public images)
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5021011Z ok   apps/php-web-app/base: no Docker Hub or latest
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5021387Z ok   apps/php-web-app/overlays/dev/kustomization.yaml: php-web-app-fpm -> sha-74e7a95
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5021836Z ok   apps/php-web-app/overlays/dev/kustomization.yaml: php-web-app-nginx -> sha-97e3d6d
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5022275Z ok   apps/php-web-app/overlays/qa/kustomization.yaml: php-web-app-fpm -> sha-74e7a95
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5022814Z ok   apps/php-web-app/overlays/qa/kustomization.yaml: php-web-app-nginx -> sha-97e3d6d
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5023256Z ok   apps/php-web-app/overlays/prod/kustomization.yaml: php-web-app-fpm -> sha-74e7a95
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5023708Z ok   apps/php-web-app/overlays/prod/kustomization.yaml: php-web-app-nginx -> sha-97e3d6d
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5024078Z ok   .github/workflows/build-images.yaml: no Docker Hub
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5024420Z ok   .github/workflows/build-images.yaml: actions/checkout pinned by commit SHA
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5025532Z ok   .github/workflows/build-images.yaml: actions/upload-artifact pinned by commit SHA
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5025992Z ok   .github/workflows/build-images.yaml: actions/checkout pinned by commit SHA
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5026336Z ok   .github/workflows/deploy-apps.yaml: no Docker Hub
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5026672Z ok   .github/workflows/deploy-apps.yaml: actions/checkout pinned by commit SHA
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5027045Z ok   .github/workflows/deploy-infrastructure.yaml: no Docker Hub
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5027375Z ok   .github/workflows/deploy-monitoring.yaml: no Docker Hub
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5027671Z ok   .github/workflows/promote-apps.yaml: no Docker Hub
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5027954Z ok   .github/workflows/quality-gates.yaml: no Docker Hub
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5028396Z ok   .github/workflows/quality-gates.yaml: actions/checkout pinned by commit SHA
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5028827Z ok   .github/workflows/quality-gates.yaml: actions/upload-artifact pinned by commit SHA
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5029251Z ok   .github/workflows/quality-gates.yaml: actions/checkout pinned by commit SHA
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5029658Z ok   .github/workflows/quality-gates.yaml: actions/checkout pinned by commit SHA
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5030057Z ok   .github/workflows/quality-gates.yaml: actions/checkout pinned by commit SHA
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5030396Z ok   .github/workflows/runner-checks.yaml: no Docker Hub
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5030671Z ok   .github/workflows/runner-smoke.yaml: no Docker Hub
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5031087Z ok   build-images.yaml: triggers pull_request, workflow_dispatch, workflow_call (callers own the push trigger)
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5031529Z ok   build-images.yaml: workflow permissions are contents: read
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5031870Z ok   build-images.yaml: packages: write only at job level (build)
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5032195Z ok   build-images.yaml: concurrency group and job timeouts
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5032585Z ok   build-images.yaml: no kubeconfig, argocd, self-hosted runner, login action or secret
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5033072Z ok   build-images.yaml: default shell is bash (pipefail), so a failure before a pipe is not masked
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5033501Z ok   build-images.yaml calls scripts/images/build.sh
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5033869Z ok   .github/workflows/deploy-apps.yaml: job build has no cluster credential or access
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5034226Z ok   app1: image-tag.sh prints sha-9d2ac38
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5034464Z ok   app2: image-tag.sh prints sha-2b010fa
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5034721Z ok   php-web-app-fpm: image-tag.sh prints sha-74e7a95
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5035207Z ok   php-web-app-nginx: image-tag.sh prints sha-97e3d6d
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5035537Z ok   .github/dependabot.yml: version 2, 7 (ecosystem, directory) pairs
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5035859Z ok   dependabot covers docker /src/app1
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5036101Z ok   dependabot covers pip /src/app1
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5036328Z ok   dependabot covers docker /src/app2
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5036553Z ok   dependabot covers pip /src/app2
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5036792Z ok   dependabot covers docker /src/php-web-app/fpm
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5037254Z ok   dependabot covers docker /src/php-web-app/nginx
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5037518Z ok   dependabot covers github-actions /
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5037751Z ok   dependabot: docker /src/app1 exists
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5037983Z ok   dependabot: docker /src/app2 exists
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5038231Z ok   dependabot: docker /src/php-web-app/fpm exists
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5038620Z ok   dependabot: docker /src/php-web-app/nginx exists
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5038889Z ok   dependabot: github-actions uses directory /
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5039138Z ok   dependabot: pip /src/app1 exists
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5039358Z ok   dependabot: pip /src/app2 exists
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5039592Z ok   dependabot docker /src/app1: schedule weekly
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5039850Z ok   dependabot docker /src/app1: label deps
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5040103Z ok   dependabot docker /src/app1: cooldown 7 days
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5040384Z ok   dependabot docker /src/app1: commit prefix chore(deps)
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5040665Z ok   dependabot docker /src/app2: schedule weekly
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5040918Z ok   dependabot docker /src/app2: label deps
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5041159Z ok   dependabot docker /src/app2: cooldown 7 days
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5041427Z ok   dependabot docker /src/app2: commit prefix chore(deps)
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5041727Z ok   dependabot docker /src/php-web-app/fpm: schedule weekly
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5042025Z ok   dependabot docker /src/php-web-app/fpm: label deps
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5042315Z ok   dependabot docker /src/php-web-app/fpm: cooldown 7 days
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5042643Z ok   dependabot docker /src/php-web-app/fpm: commit prefix chore(deps)
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5042981Z ok   dependabot docker /src/php-web-app/nginx: schedule weekly
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5043287Z ok   dependabot docker /src/php-web-app/nginx: label deps
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5043594Z ok   dependabot docker /src/php-web-app/nginx: cooldown 7 days
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5043925Z ok   dependabot docker /src/php-web-app/nginx: commit prefix chore(deps)
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5044248Z ok   dependabot github-actions /: schedule weekly
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5044504Z ok   dependabot github-actions /: label deps
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5044753Z ok   dependabot github-actions /: cooldown 7 days
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5045141Z ok   dependabot github-actions /: commit prefix ci(deps)
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5045418Z ok   dependabot pip /src/app1: schedule weekly
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5045669Z ok   dependabot pip /src/app1: label deps
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5045910Z ok   dependabot pip /src/app1: cooldown 7 days
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5046176Z ok   dependabot pip /src/app1: commit prefix chore(deps)
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5046437Z ok   dependabot pip /src/app2: schedule weekly
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5046670Z ok   dependabot pip /src/app2: label deps
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5046908Z ok   dependabot pip /src/app2: cooldown 7 days
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5047166Z ok   dependabot pip /src/app2: commit prefix chore(deps)
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5047526Z ok   evidence: all 206 files named by the SHA256SUMS of the specs exist and are visible to git
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:27.5047875Z image static checks: all passed
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:29.5951767Z ok   self-test: the unmodified copy passes
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:29.5952315Z ok   self-test: 'FROM without digest' is detected
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:29.5952748Z ok   self-test: 'latest in a Dockerfile' is detected
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:29.5953143Z ok   self-test: 'root user' is detected
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:29.5953563Z ok   self-test: 'contract port drift' is detected
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:29.5953990Z ok   self-test: 'unpinned requirement' is detected
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:29.5954390Z ok   self-test: 'overlay tag main' is detected
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:29.5954714Z ok   self-test: 'Docker Hub in a workflow' is detected
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:29.5955231Z ok   self-test: 'unpinned action' is detected
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:29.5955519Z ok   self-test: 'masked pipe (no pipefail shell)' is detected
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:29.5955851Z ok   self-test: 'new Dockerfile outside dependabot' is detected
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:29.5956210Z ok   self-test: 'new requirements file outside dependabot' is detected
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:29.5956833Z ok   self-test: 'dependabot directory misspelled' is detected
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:29.5957154Z ok   self-test: 'dependabot without github-actions' is detected
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:29.5957471Z ok   self-test: 'dependabot without schedule' is detected
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:29.5957780Z ok   self-test: 'dependabot without label' is detected
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:29.5958212Z ok   self-test: 'dependabot cooldown too short' is detected
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:29.5958528Z ok   self-test: 'evidence file hidden by .gitignore' is detected
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:29.5958824Z ok   self-test: 'evidence file missing' is detected
+quality-gates	Static checks of the images (pins, contract, overlays, build workflow) and their self-test	2026-12-14T10:18:29.5959119Z ok   self-test: 'dependabot without commit prefix' is detected
+quality-gates	Unit tests of the shared promotion script (pull spec 007) and proof that they fail when the script is defective	﻿2026-12-14T10:18:29.6104153Z ##[group]Run python3 scripts/promote/tests/test_promote.py
+quality-gates	Unit tests of the shared promotion script (pull spec 007) and proof that they fail when the script is defective	2026-12-14T10:18:29.6104551Z [36;1mpython3 scripts/promote/tests/test_promote.py[0m
+quality-gates	Unit tests of the shared promotion script (pull spec 007) and proof that they fail when the script is defective	2026-12-14T10:18:29.6105200Z [36;1mpython3 scripts/promote/tests/test_promote.py --self-test[0m
+quality-gates	Unit tests of the shared promotion script (pull spec 007) and proof that they fail when the script is defective	2026-12-14T10:18:29.6133927Z shell: /usr/bin/bash -e {0}
+quality-gates	Unit tests of the shared promotion script (pull spec 007) and proof that they fail when the script is defective	2026-12-14T10:18:29.6134154Z ##[endgroup]
+quality-gates	Unit tests of the shared promotion script (pull spec 007) and proof that they fail when the script is defective	2026-12-14T10:18:33.0612052Z ........................
+quality-gates	Unit tests of the shared promotion script (pull spec 007) and proof that they fail when the script is defective	2026-12-14T10:18:33.0612580Z ----------------------------------------------------------------------
+quality-gates	Unit tests of the shared promotion script (pull spec 007) and proof that they fail when the script is defective	2026-12-14T10:18:33.0613012Z Ran 24 tests in 3.382s
+quality-gates	Unit tests of the shared promotion script (pull spec 007) and proof that they fail when the script is defective	2026-12-14T10:18:33.0613190Z 
+quality-gates	Unit tests of the shared promotion script (pull spec 007) and proof that they fail when the script is defective	2026-12-14T10:18:33.0613309Z OK
+quality-gates	Unit tests of the shared promotion script (pull spec 007) and proof that they fail when the script is defective	2026-12-14T10:19:00.3409129Z ok   self-test: 'a promotion may skip qa' is caught
+quality-gates	Unit tests of the shared promotion script (pull spec 007) and proof that they fail when the script is defective	2026-12-14T10:19:00.3409658Z ok   self-test: 'mutable tags are promoted' is caught
+quality-gates	Unit tests of the shared promotion script (pull spec 007) and proof that they fail when the script is defective	2026-12-14T10:19:00.3409957Z ok   self-test: '--dry-run writes' is caught
+quality-gates	Unit tests of the shared promotion script (pull spec 007) and proof that they fail when the script is defective	2026-12-14T10:19:00.3410238Z ok   self-test: 'quotes and indentation are lost' is caught
+quality-gates	Unit tests of the shared promotion script (pull spec 007) and proof that they fail when the script is defective	2026-12-14T10:19:00.3410573Z ok   self-test: 'an image missing in the target is ignored' is caught
+quality-gates	Unit tests of the shared promotion script (pull spec 007) and proof that they fail when the script is defective	2026-12-14T10:19:00.3410995Z ok   self-test: 'the registry is not asked' is caught
+quality-gates	Unit tests of the shared promotion script (pull spec 007) and proof that they fail when the script is defective	2026-12-14T10:19:00.3411341Z ok   self-test: 'an unreachable registry counts as a pass' is caught
+quality-gates	Unit tests of the shared promotion script (pull spec 007) and proof that they fail when the script is defective	2026-12-14T10:19:00.3411685Z ok   self-test: 'an unchanged tag is reported as a change' is caught
+quality-gates	Upload report	﻿2026-12-14T10:19:00.3570718Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+quality-gates	Upload report	2026-12-14T10:19:00.3571064Z with:
+quality-gates	Upload report	2026-12-14T10:19:00.3571261Z   name: quality-gates-report
+quality-gates	Upload report	2026-12-14T10:19:00.3571493Z   path: .tools/report/quality-gates.json
+quality-gates	Upload report	2026-12-14T10:19:00.3571732Z   if-no-files-found: warn
+quality-gates	Upload report	2026-12-14T10:19:00.3571952Z   compression-level: 6
+quality-gates	Upload report	2026-12-14T10:19:00.3572150Z   overwrite: false
+quality-gates	Upload report	2026-12-14T10:19:00.3572338Z   include-hidden-files: false
+quality-gates	Upload report	2026-12-14T10:19:00.3572545Z   archive: true
+quality-gates	Upload report	2026-12-14T10:19:00.3572725Z ##[endgroup]
+quality-gates	Upload report	2026-12-14T10:19:00.4760383Z With the provided path, there will be 1 file uploaded
+quality-gates	Upload report	2026-12-14T10:19:00.4764827Z Artifact name is valid!
+quality-gates	Upload report	2026-12-14T10:19:00.4765398Z Root directory input is valid!
+quality-gates	Upload report	2026-12-14T10:19:01.0860664Z Uploading artifact: quality-gates-report.zip
+quality-gates	Upload report	2026-12-14T10:19:01.0887518Z Beginning upload of artifact content to blob storage
+quality-gates	Upload report	2026-12-14T10:19:01.3970077Z Uploaded bytes 2363
+quality-gates	Upload report	2026-12-14T10:19:01.4676486Z Finished uploading artifact content to blob storage!
+quality-gates	Upload report	2026-12-14T10:19:01.4677421Z SHA256 digest of uploaded artifact is f5d2530f60183461c6bcb64f4409b536926398c7a9cf0b00923553a57260372e
+quality-gates	Upload report	2026-12-14T10:19:01.4677985Z Finalizing artifact upload
+quality-gates	Upload report	2026-12-14T10:19:02.0082411Z Artifact quality-gates-report successfully finalized. Artifact ID 16739920162
+quality-gates	Upload report	2026-12-14T10:19:02.0083508Z Artifact quality-gates-report has been successfully uploaded! Final size is 2363 bytes. Artifact ID is 16739920162
+quality-gates	Upload report	2026-12-14T10:19:02.0086487Z Artifact download URL: https://github.com/triplom/infrastructure-repo/actions/runs/49263386187/artifacts/16739920162
+quality-gates	Post Checkout with full history (gitleaks scans it)	﻿2026-12-14T10:19:02.0273101Z Post job cleanup.
+quality-gates	Post Checkout with full history (gitleaks scans it)	2026-12-14T10:19:02.1121954Z [command]/usr/bin/git version
+quality-gates	Post Checkout with full history (gitleaks scans it)	2026-12-14T10:19:02.1165448Z git version 2.56.1
+quality-gates	Post Checkout with full history (gitleaks scans it)	2026-12-14T10:19:02.1192869Z Temporarily overriding HOME='/home/runner/work/_temp/b9a1da96-94f2-404b-9d21-be366640a16b' before making global git config changes
+quality-gates	Post Checkout with full history (gitleaks scans it)	2026-12-14T10:19:02.1194045Z Adding repository directory to the temporary git global config as a safe directory
+quality-gates	Post Checkout with full history (gitleaks scans it)	2026-12-14T10:19:02.1196981Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo/infrastructure-repo
+quality-gates	Post Checkout with full history (gitleaks scans it)	2026-12-14T10:19:02.1229198Z Removing SSH command configuration
+quality-gates	Post Checkout with full history (gitleaks scans it)	2026-12-14T10:19:02.1234512Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+quality-gates	Post Checkout with full history (gitleaks scans it)	2026-12-14T10:19:02.1267598Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+quality-gates	Post Checkout with full history (gitleaks scans it)	2026-12-14T10:19:02.1547727Z Removing HTTP extra header
+quality-gates	Post Checkout with full history (gitleaks scans it)	2026-12-14T10:19:02.1552434Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+quality-gates	Post Checkout with full history (gitleaks scans it)	2026-12-14T10:19:02.1604568Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+quality-gates	Post Checkout with full history (gitleaks scans it)	2026-12-14T10:19:02.1900402Z Removing includeIf entries pointing to credentials config files
+quality-gates	Post Checkout with full history (gitleaks scans it)	2026-12-14T10:19:02.1901240Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+quality-gates	Post Checkout with full history (gitleaks scans it)	2026-12-14T10:19:02.1920256Z includeif.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git.path
+quality-gates	Post Checkout with full history (gitleaks scans it)	2026-12-14T10:19:02.1920809Z includeif.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path
+quality-gates	Post Checkout with full history (gitleaks scans it)	2026-12-14T10:19:02.1927192Z includeif.gitdir:/github/workspace/.git.path
+quality-gates	Post Checkout with full history (gitleaks scans it)	2026-12-14T10:19:02.1927608Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+quality-gates	Post Checkout with full history (gitleaks scans it)	2026-12-14T10:19:02.1929988Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git.path
+quality-gates	Post Checkout with full history (gitleaks scans it)	2026-12-14T10:19:02.1951664Z /home/runner/work/_temp/git-credentials-83a9508a-8b62-46ab-9998-dad30565d6b3.config
+quality-gates	Post Checkout with full history (gitleaks scans it)	2026-12-14T10:19:02.1959558Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-83a9508a\-8b62\-46ab\-9998\-dad30565d6b3\.config
+quality-gates	Post Checkout with full history (gitleaks scans it)	2026-12-14T10:19:02.1993406Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path
+quality-gates	Post Checkout with full history (gitleaks scans it)	2026-12-14T10:19:02.2014419Z /home/runner/work/_temp/git-credentials-83a9508a-8b62-46ab-9998-dad30565d6b3.config
+quality-gates	Post Checkout with full history (gitleaks scans it)	2026-12-14T10:19:02.2022268Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-83a9508a\-8b62\-46ab\-9998\-dad30565d6b3\.config
+quality-gates	Post Checkout with full history (gitleaks scans it)	2026-12-14T10:19:02.2052107Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+quality-gates	Post Checkout with full history (gitleaks scans it)	2026-12-14T10:19:02.2072981Z /github/runner_temp/git-credentials-83a9508a-8b62-46ab-9998-dad30565d6b3.config
+quality-gates	Post Checkout with full history (gitleaks scans it)	2026-12-14T10:19:02.2079465Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-83a9508a\-8b62\-46ab\-9998\-dad30565d6b3\.config
+quality-gates	Post Checkout with full history (gitleaks scans it)	2026-12-14T10:19:02.2108845Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+quality-gates	Post Checkout with full history (gitleaks scans it)	2026-12-14T10:19:02.2128387Z /github/runner_temp/git-credentials-83a9508a-8b62-46ab-9998-dad30565d6b3.config
+quality-gates	Post Checkout with full history (gitleaks scans it)	2026-12-14T10:19:02.2135380Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-83a9508a\-8b62\-46ab\-9998\-dad30565d6b3\.config
+quality-gates	Post Checkout with full history (gitleaks scans it)	2026-12-14T10:19:02.2165729Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+quality-gates	Post Checkout with full history (gitleaks scans it)	2026-12-14T10:19:02.2412195Z Removing credentials config '/home/runner/work/_temp/git-credentials-83a9508a-8b62-46ab-9998-dad30565d6b3.config'
+quality-gates	Complete job	﻿2026-12-14T10:19:02.2573009Z Cleaning up orphan processes

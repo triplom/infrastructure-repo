@@ -1,0 +1,9 @@
+ok   self-test: identical copies pass
+ok   self-test: a changed file is reported
+ok   self-test: a missing file is reported
+ok   self-test: an extra file in a listed directory is reported
+ok   self-test: a different image tag in an overlay is not a difference
+ok   self-test: a different namespace in an overlay is a difference (only tags are masked)
+ok   self-test: a changed patch is a difference (only kustomization.yaml is masked)
+ok   self-test: an extra file in an application is reported
+ok   self-test: after undoing every defect the copies are identical again

@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- ../../base
+patches:
+- path: nginx-patch.yaml
+- path: php-patch.yaml
+images:
+- name: ghcr.io/triplom/php-web-app-fpm
+  newTag: sha-74e7a95
+- name: ghcr.io/triplom/php-web-app-nginx
+  newTag: sha-97e3d6d

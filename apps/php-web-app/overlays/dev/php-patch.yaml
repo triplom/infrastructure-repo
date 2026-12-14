@@ -1,0 +1,13 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: php-fpm-deployment
+spec:
+  replicas: 1
+  template:
+    spec:
+      containers:
+      - name: php-fpm
+        env:
+        - name: ENVIRONMENT
+          value: dev

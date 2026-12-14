@@ -1,12 +1,10 @@
-# Simple kustomization for app1
+# config-repo/apps/app1/base/kustomization.yaml
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-
 resources:
 - deployment.yaml
 - service.yaml
+- configmap.yaml
+- service-monitor.yaml
 
 namespace: app1
-
-commonLabels:
-  app: app1

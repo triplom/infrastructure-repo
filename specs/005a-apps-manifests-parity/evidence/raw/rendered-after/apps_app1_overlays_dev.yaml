@@ -1,0 +1,122 @@
+apiVersion: v1
+data:
+  CACHE_HOST: redis.default.svc.cluster.local
+  CACHE_PORT: "6379"
+  app.properties: |
+    logging.level=INFO
+    feature.experimental=false
+    cache.timeout=300
+kind: ConfigMap
+metadata:
+  name: app1-config
+  namespace: app1-dev
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: app1
+  name: app1
+  namespace: app1-dev
+spec:
+  ports:
+  - name: http
+    port: 80
+    targetPort: 8080
+  selector:
+    app: app1
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: app1
+  name: app1
+  namespace: app1-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: app1
+  template:
+    metadata:
+      annotations:
+        prometheus.io/path: /metrics
+        prometheus.io/port: "8080"
+        prometheus.io/scrape: "true"
+      labels:
+        app: app1
+    spec:
+      containers:
+      - env:
+        - name: ENVIRONMENT
+          value: development
+        - name: LOG_LEVEL
+          value: debug
+        image: ghcr.io/triplom/app1:sha-9d2ac38
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        name: app1
+        ports:
+        - containerPort: 8080
+          name: http
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        resources:
+          limits:
+            cpu: 250m
+            memory: 128Mi
+          requests:
+            cpu: 100m
+            memory: 64Mi
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  labels:
+    app: app1
+    release: kube-prometheus-stack
+  name: app1
+  namespace: app1-dev
+spec:
+  endpoints:
+  - interval: 30s
+    path: /metrics
+    port: http
+  selector:
+    matchLabels:
+      app: app1
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    cert-manager.io/cluster-issuer: selfsigned-issuer
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  name: app1
+  namespace: app1-dev
+spec:
+  rules:
+  - host: app1-dev.gitops.local
+    http:
+      paths:
+      - backend:
+          service:
+            name: app1
+            port:
+              number: 80
+        path: /
+        pathType: Prefix
+  tls:
+  - hosts:
+    - app1-dev.gitops.local
+    secretName: app1-dev-tls

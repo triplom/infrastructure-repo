@@ -12,6 +12,7 @@ patches:
     kind: Deployment
     name: app1
 
+
 configMapGenerator:
 - behavior: merge
   literals:

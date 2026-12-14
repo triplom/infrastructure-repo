@@ -50,3 +50,10 @@ docs/images.md
 # spec 007: promotion (the push scenario promotes the same way; only what happens after the merge differs)
 scripts/promote/promote.py
 scripts/promote/tests/
+
+# spec 005a: the applications of the experiment (not the monitoring components, which belong to the monitoring specs). "~" = every file below the directory, byte for byte, except that in kustomization.yaml
+# the VALUE of every newTag: line is masked (a tag is the promoted release of an environment, i.e. state, not definition).
+~apps/app1/
+~apps/app2/
+~apps/php-web-app/
+docs/parity.md
