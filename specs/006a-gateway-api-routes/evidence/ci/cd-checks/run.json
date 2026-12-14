@@ -1,0 +1,70 @@
+{
+    "branch": "006a-gateway-api-routes",
+    "commit": "12b73258ab2f6afd19617fce01ecc3e9560cd717",
+    "conclusion": "success",
+    "created_utc": "2026-12-14T17:31:44Z",
+    "event": "pull_request",
+    "jobs": [
+        {
+            "completed_utc": "2026-12-14T17:36:20Z",
+            "conclusion": "success",
+            "name": "cd-checks",
+            "started_utc": "2026-12-14T17:31:47Z",
+            "steps": [
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Set up job",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Install pinned tools (SHA-256 verified)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Post Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Complete job",
+                    "started_utc": null
+                }
+            ],
+            "url": "https://github.com/triplom/infrastructure-repo/actions/runs/49348807051/job/151864022272"
+        }
+    ],
+    "run_id": 49348807051,
+    "status": "completed",
+    "updated_utc": "2026-12-14T17:36:20Z",
+    "url": "https://github.com/triplom/infrastructure-repo/actions/runs/49348807051"
+}

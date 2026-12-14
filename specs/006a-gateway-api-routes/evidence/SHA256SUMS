@@ -22,6 +22,8 @@ c81965f17bc17958fa14770c5b9d2aaf4ddef169103c2032d9a6b97627c09d24  ./acceptance/s
 77aa3189ddb9da798435bb739753c2a0f0e182d9f062d8d5ba85162ae0a9b912  ./acceptance/screenshots/acceptance-02.png
 b9fc25a071b511701aef913464df6c6d8d7566b0f3abdc3ecd26146bf36b1d49  ./acceptance/sequence.csv
 ff9dce956004c7046e44483eccb1a9a7e86ae71e2d71ea81345f693ac5b36f15  ./acceptance/tables.md
+5c2864791e582f5e34896416b3fe74c47b034e8cdf63e1c101740fd416d50c79  ./ci/cd-checks/run.json
+7b54e9db29ac998bee2186ed31f50609330e0bbcb7b27876d9acdd64b7b15140  ./ci/quality-gates/run.json
 3e94f9fe400b82ab2728affa75eda2b8b0aa6cd52a047c4e01c8176ef911e60d  ./env-manifest.json
 512bd4b4f47ba74f6110bff1131919cc209482221076220126ca8863c17280f4  ./figure-map.md
 63d4e819138f39baf467527afbf5b309dc2ee69cafb42be19d68a056c2dbd61b  ./raw/bundle-crds.tsv
@@ -54,6 +56,8 @@ b85aaef2934363aac30ed3071af46059f2436540878f0f1e7ab6fd7f41c53f64  ./raw/rendered
 fb1faf98a06a2cd6b1758cbce5d3a251f1293918d85307d024814cbf19f252f2  ./raw/rendered-before/apps_php-web-app_overlays_qa.yaml
 47ad9bf1de7c8c40f2cc3faead79045fb4f05d104d7fb1932f72129e031dc05e  ./raw/static-checks.log
 76029c98d833bb4e2facc668f17ac7a513326467d1e270d7b85d20b418843723  ./raw/static-selftest.log
+a2932953178c47cee4440ad772dd9b253cb8759225755c75d3f5342459a7fa63  ./screenshots/README.md
+f7bc45e38dff0c52c636e7ba4fb828688591328aa4da88a0be804acb704c292d  ./screenshots/ci-cd-checks-01.png
 0e07adb0bff6840365a0b4fa6ed880ec2ee824b64298409438472098cf41aa94  ./screenshots/routes-01.png
 ce2ff3a4f33ee5ebe76f00436153fa287c444435a4e567e12aecef750162dd3b  ./screenshots/routes-02.png
 a22e0106dbb25c446b4e75e4f1a9814d25876ddc436599fc213bd12d68408e04  ./tables.md
