@@ -24,13 +24,13 @@ SCRIPTS = ("scripts/cd/lib.sh", "scripts/cd/apply-env.sh", "scripts/cd/promote-a
 SELF_HOSTED = ["self-hosted", "linux", "kind"]
 FORBIDDEN = {
     "simulation mode": r"simulation mode",
-    "a masked failure": r"\|\|\s*true\b|continue-on-error:\s*true",
-    "a context switch": r"use-context|set-context",
-    "a kubeconfig secret": r"secrets\.KUBECONFIG|KUBECONFIG_SECRET|base64 -d",
-    "a personal token": r"secrets\.PAT\b",
-    "a mutable image reference": r":latest\b|newTag:\s*latest",
+    "masked failure": r"\|\|\s*true\b|continue-on-error:\s*true",
+    "context switch": r"use-context|set-context",
+    "kubeconfig secret": r"secrets\.KUBECONFIG|KUBECONFIG_SECRET|base64 -d",
+    "personal token": r"secrets\.PAT\b",
+    "mutable image reference": r":latest\b|newTag:\s*latest",
     "the ArgoCD CLI": r"\bargocd\s+(login|app|proj|cluster|repo|admin|version)\b",
-    "a secret other than the workflow token": r"secrets\.(?!GITHUB_TOKEN\b)\w+",
+    "secret other than the workflow token": r"secrets\.(?!GITHUB_TOKEN\b)\w+",
 }
 
 
@@ -154,8 +154,9 @@ def check_scripts(root, res):
             res.check(False, "", f"{rel} is missing")
             continue
         c = code(read(root, rel))
-        res.check(re.search(r"^set -euo pipefail", c, re.M) is not None or rel.endswith("lib.sh"), f"{rel}: set -euo pipefail", f"{rel}: must start with set -euo pipefail")
-        for what in ("a masked failure", "a context switch", "a kubeconfig secret", "a mutable image reference"):
+        if not rel.endswith("lib.sh"):
+            res.check(re.search(r"^set -euo pipefail", c, re.M) is not None, f"{rel}: set -euo pipefail", f"{rel}: must start with set -euo pipefail")
+        for what in ("masked failure", "context switch", "kubeconfig secret", "mutable image reference"):
             res.check(not re.search(FORBIDDEN[what], c), f"{rel}: no {what}", f"{rel}: contains {what}")
         res.check(not re.search(r"git\s+(?:-c\s+\S+\s+)*push\b[^\n]*(--force|-f\b|--force-with-lease)", c) and not re.search(r"git\s+add\s+(-A|\.|--all)\b", c), f"{rel}: never pushes with force and never stages everything", f"{rel}: contains git push --force or git add -A")
         res.check(not re.search(r"\bKUBECONFIG\b(?!_)", re.sub(r"[\"']?KUBECONFIG[\"']? *\)", "", c)) or rel.endswith("lib.sh"), f"{rel}: never reads or sets the KUBECONFIG variable", f"{rel}: uses the KUBECONFIG variable (every call names its kubeconfig file)")
