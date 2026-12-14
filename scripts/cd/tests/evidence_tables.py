@@ -91,15 +91,19 @@ def main(d):
         add("Git ahead of the cluster: the promotion commit is pushed, the apply cannot reach the cluster, and a re-run converges.",
             table(["Step", "Exit", "origin/main moved", "Tag the qa cluster runs", "Tag Git says", "Note"], [[r["step"], r["exit"], r["origin_head_moved"], r["qa_cluster_tag"], r["tag_in_git"], r["note"]] for r in rec]), "`recovery.csv`")
 
-    real = load(d / "real" / "runs.json")
+    real = load(d / "runs.json")
     if real:
-        add("The real workflows on GitHub, run from `main` on the self-hosted runner.",
-            table(["Workflow", "Run", "Environment", "Conclusion", "Job", "Seconds"], [[r["workflow"], r["run"], r["environment"], r["conclusion"], r["job"], r["seconds"]] for r in real]), "`real/runs.json`")
-    rr = read_csv(d / "real" / "running.csv")
-    if rr:
-        add("What each cluster ran before and after the real promotions (the owner approved the production job in the Actions UI).",
-            table(["Phase", "Environment", "App", "Overlay tag", "Deployment tag", "Running digest", "Registry digest", "Equal", "Ready"],
-                  [[r["phase"], r["environment"], r["app"], r["overlay_tag"], r["deployment_tag"], r["running_digest"], r["registry_digest"], "yes" if r["running_digest"] == r["registry_digest"] and r["running_digest"] else "NO", r["ready"]] for r in rr]), "`real/running.csv`")
+        add("The real workflows on GitHub, dispatched from `main` and run on the self-hosted runner (the job column is the job that reached the cluster; the production job waited for the owner's approval in the Actions UI).",
+            table(["Workflow", "Run", "Environment", "Conclusion", "Job", "Seconds"], [[r["workflow"], r["run"], r["environment"], r["conclusion"], r["job"], r["seconds"]] for r in real]), "`runs.json`")
+    commits = read_csv(d / "commits.csv")
+    if commits:
+        add("The commits that the real promotion jobs made to `main` with the workflow token.",
+            table(["Commit", "Author", "Files", "Lines changed", "Message"], [[r["commit"], r["author"], r["files"], r["lines_changed"], r["message"]] for r in commits]), "`commits.csv`")
+    sb, sa = load(d / "settings-before.json"), load(d / "settings-after.json")
+    if sb is not None and sa is not None:
+        rows = [[e["name"], e["reviewers"], json.dumps(e["branch_policy"]) if e["branch_policy"] else "none", "unchanged" if any(x == e for x in sa) else "CHANGED"] for e in sb]
+        add("The GitHub Environments before the run and whether they are exactly the same after it (reviewers of the Environment, deployment branch policy).",
+            table(["Environment", "Required reviewers", "Deployment branch policy", "After the run"], rows), "`settings-before.json`, `settings-after.json`")
     (d / "tables.md").write_text("\n".join(parts))
     print(f"{n} tables written to {d / 'tables.md'}")
     return 0

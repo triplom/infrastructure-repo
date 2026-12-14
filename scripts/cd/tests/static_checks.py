@@ -175,6 +175,20 @@ def check_scripts(root, res):
     res.check("--prune" not in ae and "prune" not in re.sub(r"#.*", "", ae).replace("Nothing is pruned", ""), "scripts/cd/apply-env.sh: nothing is pruned (decision D-2)", "scripts/cd/apply-env.sh must not prune (decision D-2)")
 
 
+def check_real_runs(root, res):
+    rel = "scripts/cd/tests/real-runs.sh"
+    if not exists(root, rel):
+        res.check(False, "", f"{rel} is missing")
+        return
+    c = code(read(root, rel))
+    res.check(re.search(r"^set -euo pipefail", c, re.M) is not None, f"{rel}: set -euo pipefail", f"{rel}: must start with set -euo pipefail")
+    for what in ("masked failure", "context switch", "kubeconfig secret"):
+        res.check(not re.search(FORBIDDEN[what], c), f"{rel}: no {what}", f"{rel}: contains {what}")
+    res.check(not re.search(r"pending_deployments|--admin\b|gh\s+pr\s+review|--approve", c), f"{rel}: never approves anything (the owner approves the production job in the UI)", f"{rel}: must not approve a deployment or a pull request")
+    p = subprocess.run(["bash", os.path.join(root, rel), "--phase", "prepare", "--evidence", "/nonexistent-evidence-dir"], cwd=root, capture_output=True, text=True, timeout=60)
+    res.check(p.returncode == 2 and "REFUSING" in p.stderr and not os.path.exists("/nonexistent-evidence-dir"), f"{rel} refuses to run without --github, before it creates anything (exit 2)", f"{rel} must refuse without --github with exit 2 (exit {p.returncode}: {p.stderr.strip()[:100]!r})")
+
+
 def check_rest(root, res):
     lg = read(root, "runner/tests/static_checks.py") if exists(root, "runner/tests/static_checks.py") else ""
     m = re.search(r"LEGACY_HOSTED_KUBECONFIG = \(([^)]*)\)", lg)
@@ -193,6 +207,7 @@ def run_checks(root):
     check_deploy(root, res)
     check_promote(root, res)
     check_scripts(root, res)
+    check_real_runs(root, res)
     check_rest(root, res)
     return res
 
@@ -267,6 +282,8 @@ def self_test():
             ("promote-apply stages everything", sub(PA, r"git add -- ", "git add -A ")),
             ("promote-apply puts the token in an argument", sub(PA, r'GIT_CONFIG_VALUE_0="\$\{auth\}"; git push -q origin "HEAD:refs/heads/\$\{BRANCH\}"\)', 'GIT_CONFIG_VALUE_0="${auth}"; git push -q "https://x:${GH_TOKEN}@github.com/x/y" "HEAD:refs/heads/${BRANCH}")')),
             ("legacy deploy-apps back in the runner list", sub("runner/tests/static_checks.py", r'LEGACY_HOSTED_KUBECONFIG = \(', 'LEGACY_HOSTED_KUBECONFIG = ("deploy-apps.yaml", ')),
+            ("real-runs approves the production job", append("scripts/cd/tests/real-runs.sh", "\ngh api -X POST repos/x/y/actions/runs/1/pending_deployments\n")),
+            ("real-runs runs without --github", sub("scripts/cd/tests/real-runs.sh", r'\[ "\$\{GITHUB\}" = 1 \] \|\| \{ echo "REFUSING', '[ "${GITHUB}" = 1 ] || [ 1 = 1 ] || { echo "REFUSING')),
             ("docs without the failure model", sub("docs/cd.md", r"Git is ahead", "Git leads", count=0)),
             ("CI without the acceptance test", sub(CHECKS_WF, r"scripts/cd/tests/acceptance\.sh", "echo skipped", count=0)),
         ]
