@@ -168,9 +168,12 @@ if [ "${PHASE}" = abort ]; then
       fi
     fi
   fi
+  if [ -n "${PROD_RUN:-}" ] && [ "$(ghr run view "${PROD_RUN}" --repo "${GITHUB_REPO}" --json status --jq .status)" != completed ]; then
+    gh run cancel "${PROD_RUN}" --repo "${GITHUB_REPO}" >/dev/null || echo "WARNING: could not cancel the production run ${PROD_RUN}: cancel it in the Actions UI" >&2
+  fi
   cleanup_all
   rm -f "${STATE}"
-  echo "abort: clusters and published kubeconfigs removed, main restored if needed"
+  echo "abort: the waiting production run cancelled, clusters and published kubeconfigs removed, main restored if needed"
   exit 0
 fi
 
@@ -265,7 +268,7 @@ if [ "${PHASE}" = run ]; then
   printf 'QA_COMMIT=%q\n' "${QA_COMMIT}" >>"${STATE}"
   commit_row "${QA_COMMIT}"
   check "main gained one commit by the workflow token that changes exactly the qa overlay of app2 (two lines) and carries no skip-ci marker" bash -c "[ \"\$(git -C '${CLONE}' fetch -q origin main && git -C '${CLONE}' rev-list --count ${MAIN_BEFORE}..origin/main)\" = 1 ] && [ \"\$(gh api repos/${GITHUB_REPO}/commits/${QA_COMMIT} --jq '[.files[].filename] | join(\",\")')\" = 'apps/app2/overlays/qa/kustomization.yaml' ] && [ \"\$(gh api repos/${GITHUB_REPO}/commits/${QA_COMMIT} --jq '.commit.author.name')\" = 'github-actions[bot]' ] && ! gh api repos/${GITHUB_REPO}/commits/${QA_COMMIT} --jq .commit.message | grep -q 'skip ci'"
-  check "the log shows PUSHED before the COMMIT the apply used, and the rollouts" bash -c "grep -q '^PUSHED ${QA_COMMIT}' '${DATA}/ci/run-promote-qa/job.log' && grep -q 'COMMIT ${QA_COMMIT}' '${DATA}/ci/run-promote-qa/job.log' && grep -q 'RESULT ok env=qa' '${DATA}/ci/run-promote-qa/job.log'"
+  check "the log shows PUSHED before the COMMIT the apply used, and the rollouts finished" bash -c "L='${DATA}/ci/run-promote-qa/job.log'; p=\$(grep -n 'PUSHED ${QA_COMMIT}' \"\$L\" | sed -n 1p | cut -d: -f1); c=\$(grep -n 'COMMIT ${QA_COMMIT}' \"\$L\" | sed -n 1p | cut -d: -f1); [ -n \"\$p\" ] && [ -n \"\$c\" ] && [ \"\$p\" -lt \"\$c\" ] && grep -q 'RESULT ok env=qa' \"\$L\""
   record after-promote-qa
   check "qa runs the registry digest of app2:${NEW_TAG}; dev and prod did not move" bash -c "[ '$(run_digest qa app2)' = '$(registry_digest app2 "${NEW_TAG}")' ] && [ '$(dep_tag prod app2)' = '${OLD_TAG}' ]"
 
@@ -305,7 +308,7 @@ check "the production job ran on the self-hosted runner after an approval of the
 PROD_COMMIT="$(git ls-remote "${URL}" refs/heads/main | cut -f1)"
 commit_row "${PROD_COMMIT}"
 check "main gained one more commit by the workflow token that changes exactly the prod overlay of app2" bash -c "[ \"\$(git -C '${CLONE}' fetch -q origin main && git -C '${CLONE}' rev-list --count ${QA_COMMIT}..origin/main)\" = 1 ] && [ \"\$(gh api repos/${GITHUB_REPO}/commits/${PROD_COMMIT} --jq '[.files[].filename] | join(\",\")')\" = 'apps/app2/overlays/prod/kustomization.yaml' ] && [ \"\$(gh api repos/${GITHUB_REPO}/commits/${PROD_COMMIT} --jq '.commit.author.name')\" = 'github-actions[bot]' ]"
-check "the log shows PUSHED, the commit applied and the rollouts" bash -c "grep -q '^PUSHED ${PROD_COMMIT}' '${DATA}/ci/run-promote-prod/job.log' && grep -q 'COMMIT ${PROD_COMMIT}' '${DATA}/ci/run-promote-prod/job.log' && grep -q 'RESULT ok env=prod' '${DATA}/ci/run-promote-prod/job.log'"
+check "the log shows PUSHED before the COMMIT the apply used, and the rollouts finished" bash -c "L='${DATA}/ci/run-promote-prod/job.log'; p=\$(grep -n 'PUSHED ${PROD_COMMIT}' \"\$L\" | sed -n 1p | cut -d: -f1); c=\$(grep -n 'COMMIT ${PROD_COMMIT}' \"\$L\" | sed -n 1p | cut -d: -f1); [ -n \"\$p\" ] && [ -n \"\$c\" ] && [ \"\$p\" -lt \"\$c\" ] && grep -q 'RESULT ok env=prod' \"\$L\""
 record after-promote-prod
 check "prod runs the registry digest of app2:${NEW_TAG}; after both promotions the three overlays and the three running digests of app2 agree" bash -c "[ '$(run_digest prod app2)' = '$(registry_digest app2 "${NEW_TAG}")' ] && [ '$(run_digest dev app2)' = '$(run_digest qa app2)' ] && [ '$(run_digest qa app2)' = '$(run_digest prod app2)' ] && [ '$(clone_overlay_tag dev app2)' = '$(clone_overlay_tag qa app2)' ] && [ '$(clone_overlay_tag qa app2)' = '$(clone_overlay_tag prod app2)' ]"
 check "the overlays of main are the ones it had before the baseline (the promotions restored them: three commits, no net change)" bash -c "git -C '${CLONE}' fetch -q origin main && git -C '${CLONE}' diff --quiet ${PRE_SHA} origin/main -- apps"
