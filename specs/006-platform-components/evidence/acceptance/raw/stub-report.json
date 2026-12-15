@@ -1,0 +1,123 @@
+{
+ "tests": 29,
+ "failures": 0,
+ "errors": 0,
+ "cases": [
+  {
+   "case": "Apply.test_every_call_names_the_kubeconfig_file",
+   "result": "ok"
+  },
+  {
+   "case": "Apply.test_namespaces_are_created_only_when_missing",
+   "result": "ok"
+  },
+  {
+   "case": "Apply.test_nothing_is_applied_before_every_application_is_validated",
+   "result": "ok"
+  },
+  {
+   "case": "Apply.test_one_application_only",
+   "result": "ok"
+  },
+  {
+   "case": "Apply.test_the_digest_of_the_running_image_is_checked",
+   "result": "ok"
+  },
+  {
+   "case": "Apply.test_the_order_of_the_calls",
+   "result": "ok"
+  },
+  {
+   "case": "Failures.test_a_missing_crd_names_the_kind",
+   "result": "ok"
+  },
+  {
+   "case": "Failures.test_a_rejected_manifest_fails_the_server_dry_run",
+   "result": "ok"
+  },
+  {
+   "case": "Failures.test_a_rollout_that_does_not_finish_fails_the_job",
+   "result": "ok"
+  },
+  {
+   "case": "Failures.test_a_tag_that_is_not_in_the_registry",
+   "result": "ok"
+  },
+  {
+   "case": "Failures.test_an_invalid_manifest_fails_the_client_dry_run",
+   "result": "ok"
+  },
+  {
+   "case": "Failures.test_an_unreachable_or_stale_cluster",
+   "result": "ok"
+  },
+  {
+   "case": "Promote.test_a_commit_that_landed_on_main_meanwhile_is_rebased_over",
+   "result": "ok"
+  },
+  {
+   "case": "Promote.test_a_failed_apply_after_the_push_leaves_git_ahead_and_a_rerun_converges",
+   "result": "ok"
+  },
+  {
+   "case": "Promote.test_a_refused_promotion_changes_nothing",
+   "result": "ok"
+  },
+  {
+   "case": "Promote.test_commit_then_push_then_apply",
+   "result": "ok"
+  },
+  {
+   "case": "Promote.test_nothing_to_promote_still_applies",
+   "result": "ok"
+  },
+  {
+   "case": "Promote.test_the_applications_option_of_the_workflow",
+   "result": "ok"
+  },
+  {
+   "case": "Promote.test_the_applied_manifests_are_those_of_the_commit",
+   "result": "ok"
+  },
+  {
+   "case": "Promote.test_the_target_cluster_is_checked_after_the_commit_is_not_made_for_the_wrong_one",
+   "result": "ok"
+  },
+  {
+   "case": "Refusals.test_a_branch_that_does_not_exist",
+   "result": "ok"
+  },
+  {
+   "case": "Refusals.test_a_commit_that_is_not_published",
+   "result": "ok"
+  },
+  {
+   "case": "Refusals.test_a_dirty_tree",
+   "result": "ok"
+  },
+  {
+   "case": "Refusals.test_a_kubeconfig_that_is_not_readable",
+   "result": "ok"
+  },
+  {
+   "case": "Refusals.test_a_server_that_is_not_loopback",
+   "result": "ok"
+  },
+  {
+   "case": "Refusals.test_an_image_that_is_not_in_the_list",
+   "result": "ok"
+  },
+  {
+   "case": "Refusals.test_mutable_tags_are_refused_before_any_cluster_call",
+   "result": "ok"
+  },
+  {
+   "case": "Refusals.test_the_kubeconfig_of_another_environment",
+   "result": "ok"
+  },
+  {
+   "case": "Refusals.test_usage",
+   "result": "ok"
+  }
+ ]
+}

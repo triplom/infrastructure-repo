@@ -52,7 +52,14 @@ def main(d):
             cls, name = c["case"].split(".", 1)
             rows.append([cls, name.replace("test_", "", 1).replace("_", " "), c["result"]])
         add(f"Stub test of `apply-env.sh` and `promote-apply.sh` (the real scripts, the real kustomize and manifests, a local bare repository, a fake `kubectl`): {stub['tests']} cases, {stub['failures']} failures, {stub['errors']} errors.", table(["Group", "Case", "Result"], rows), "`raw/stub-report.json`")
-    for f, cap in (("stub-selftest.log", "Self-test of the stub test: each deliberate defect of the scripts is caught by at least one case."), ("static-selftest.log", "Self-test of the static checks: each deliberate drift of the workflows, scripts and documents is caught.")):
+    pstub = load(raw / "platform-stub-report.json")
+    if pstub:
+        rows = []
+        for c in pstub["cases"]:
+            cls, name = c["case"].split(".", 1)
+            rows.append([cls, name.replace("test_", "", 1).replace("_", " "), c["result"]])
+        add(f"Stub test of `apply-platform.sh` (spec 006: the real script, the real kustomize and manifests, a local bare repository, a fake `kubectl` and a fake `helm`): {pstub['tests']} cases, {pstub['failures']} failures, {pstub['errors']} errors.", table(["Group", "Case", "Result"], rows), "`raw/platform-stub-report.json`")
+    for f, cap in (("platform-stub-selftest.log", "Self-test of the platform stub test: each deliberate defect of `apply-platform.sh` is caught by at least one case."), ("stub-selftest.log", "Self-test of the stub test: each deliberate defect of the scripts is caught by at least one case."), ("static-selftest.log", "Self-test of the static checks: each deliberate drift of the workflows, scripts and documents is caught.")):
         p = raw / f
         if p.exists():
             rows = [[m.group(2), "caught" if m.group(1) == "ok" else "NOT caught"] for m in (re.match(r"^(ok|FAIL)\s+self-test: '?(.*?)'? (?:is caught|was not detected|passes|did not catch.*)$", l) for l in p.read_text().splitlines()) if m and "unmodified" not in m.group(2)]
@@ -60,9 +67,9 @@ def main(d):
                 add(cap, table(["Defect", "Result"], rows), f"`raw/{f}`")
     p = raw / "static-checks.log"
     if p.exists():
-        rows = [[m.group(2), "ok" if m.group(1) == "ok" else "FAIL"] for m in (re.match(r"^(ok|FAIL)\s+(.*)$", l) for l in p.read_text().splitlines()) if m and re.match(r"\.github/workflows/|scripts/cd/|the legacy|the tests|cd-checks|docs/cd", m.group(2))]
+        rows = [[m.group(2), "ok" if m.group(1) == "ok" else "FAIL"] for m in (re.match(r"^(ok|FAIL)\s+(.*)$", l) for l in p.read_text().splitlines()) if m and re.match(r"\.github/workflows/|scripts/cd/|the legacy|the tests|cd-checks|docs/cd|versions\.env|docs/versions|cert-manager values|traefik values|issuers|gateway|Let's|nothing under|the ratchet|the runner checks|scripts/parity|docs/platform|docs/decisions", m.group(2))]
         if rows:
-            add("Static properties of the two workflows, the scripts and the documents.", table(["Property", "Result"], rows), "`raw/static-checks.log`")
+            add("Static properties of the workflows, the scripts, the platform files (pins, values, issuers, Gateway) and the documents.", table(["Property", "Result"], rows), "`raw/static-checks.log`")
 
     checks = read_csv(d / "checks.tsv", "\t")
     if checks:
@@ -82,10 +89,27 @@ def main(d):
         rows = [[r["phase"], r["environment"], r["app"], r["overlay_tag"], r["deployment_tag"], r["running_digest"], r["registry_digest"], "yes" if r["running_digest"] == r["registry_digest"] and r["running_digest"] else "NO", r["ready"]] for r in run]
         add("What each cluster runs at each phase: the tag in the overlay on `origin/main`, the tag of the Deployment, the digest of the running image, the digest the registry holds for that tag, whether they are equal, and the ready replicas.",
             table(["Phase", "Environment", "App", "Overlay tag", "Deployment tag", "Running digest", "Registry digest", "Equal", "Ready"], rows), "`running.csv`")
+    charts = read_csv(d / "charts.tsv", "\t")
+    if charts:
+        add("The pinned charts of the platform (spec 006): the SHA-256 pinned in `versions.env`, the SHA-256 of a fresh download, the digest the chart repository publishes for that version, and whether the three agree; the application version and the Kubernetes constraint the chart declares.",
+            table(["Chart", "Version", "App version", "Kubernetes", "Pinned (first 12)", "Downloaded (first 12)", "Index (first 12)", "Agree"],
+                  [[r["chart"], r["version"], r["app_version"], r["kube_version"], r["pinned_sha256"][:12], r["downloaded_sha256"][:12], r["index_sha256"][:12], "yes" if r["pinned_sha256"] == r["downloaded_sha256"] == r["index_sha256"] else "NO"] for r in charts]), "`charts.tsv`, `raw/index-*.txt`, `raw/chart-*.txt`")
+    plat = read_csv(d / "platform.csv")
+    if plat:
+        add("The platform as Helm reports it in every cluster after `apply-platform.sh` (spec 006): chart, application version, status and revision.",
+            table(["Environment", "Release", "Chart", "App version", "Status", "Revision"], [[r["environment"], r["release"], r["chart"], r["app_version"], r["status"], r["revision"]] for r in plat]), "`platform.csv`")
+    idem = read_csv(d / "idempotence.csv")
+    if idem:
+        add("Idempotence of the platform: a fingerprint of the pods of cert-manager and Traefik (UIDs) and of the CA secret before and after a second run of `apply-platform.sh`, and how long the repeat took.",
+            table(["Environment", "State before", "State after", "Same", "Seconds"], [[r["environment"], r["state_before"], r["state_after"], "yes" if r["state_before"] == r["state_after"] else "NO", r["seconds"]] for r in idem]), "`idempotence.csv`")
+    https = read_csv(d / "https.csv")
+    if https:
+        add("HTTPS through the Gateway (spec 006): for every application the status, the result of the verification of the certificate against the CA of the cluster (0 = verified) and its issuer, and the answer of the plain HTTP port (a 301 to HTTPS); a request for an unknown host name.",
+            table(["Environment", "App", "Host", "HTTPS port", "Status", "Verify result", "Issuer", "HTTP status", "Redirect to"], [[r["environment"], r["app"], r["host"], r["https_port"], r["status"], r["tls_verify_result"], r["issuer"], r["redirect_status"], r["redirect_location"]] for r in https]), "`https.csv`")
     routes = read_csv(d / "routes.csv")
     if routes:
-        add("The `HTTPRoute` of every application as the clusters hold them (spec 006a): host, the Gateway and listener it attaches to, the backend Service, and how many controllers have reported a status for it (none until the platform of spec 006 provides the Gateway).",
-            table(["Environment", "Namespace", "Route", "Hostname", "Parent", "Backend", "Parent statuses"], [[r["environment"], r["namespace"], r["route"], r["hostname"], r["parent"], r["backend"], r["parent_statuses"]] for r in routes]), "`routes.csv`")
+        add("The `HTTPRoute` of every application as the clusters hold them: host, the Gateway and listener it attaches to, the backend Service, and whether the controller has accepted it and resolved its references (before the platform of spec 006, in spec 006a, no route had a status).",
+            table(["Environment", "Namespace", "Route", "Hostname", "Parent", "Backend", "Accepted", "ResolvedRefs"], [[r["environment"], r["namespace"], r["route"], r["hostname"], r["parent"], r["backend"], r["accepted"], r["resolved_refs"]] for r in routes]), "`routes.csv`")
     neg = read_csv(d / "negative.csv")
     if neg:
         add("Negative tests: the exit code against the documented one, the first line of the message, and whether the specification of the cluster stayed unchanged.",

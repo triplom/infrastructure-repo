@@ -168,8 +168,9 @@ infrastructure-repo/
 │       └── overlays/      # Environment-specific overlays
 ├── docs/                  # Documentation
 ├── infrastructure/        # Infrastructure components
-│   ├── cert-manager/      # Certificate management
-│   ├── ingress-nginx/     # Ingress controller
+│   ├── cert-manager/      # cert-manager values and the local CA issuers
+│   ├── traefik/           # Traefik values (the Gateway API controller)
+│   ├── gateway/           # The Gateway of a cluster (base + dev/qa/prod overlays)
 │   ├── monitoring/        # Prometheus stack
 │   └── local-registry/    # Local container registry
 ├── kind/                  # KIND cluster configurations

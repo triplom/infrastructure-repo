@@ -15,6 +15,9 @@ import tempfile
 
 import yaml
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import platform_checks  # noqa: E402  (spec 006: the platform checks live in their own module)
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 DEPLOY = ".github/workflows/deploy-apps.yaml"
@@ -219,6 +222,7 @@ def run_checks(root):
     check_real_runs(root, res)
     check_crds_in_tests(root, res)
     check_rest(root, res)
+    platform_checks.check_all(sys.modules[__name__], root, res, check_workflow_common)
     return res
 
 
@@ -228,10 +232,13 @@ def self_test():
     try:
         base = os.path.join(tmp, "base")
         os.makedirs(base)
-        for p in ("scripts/cd", ".github", "docs", "runner/tests"):
+        for p in ("scripts/cd", ".github", "docs", "runner/tests", "infrastructure", "kind/clusters", ".quality-gates", "scripts/parity-files.txt", "versions.env"):
             s = os.path.join(REPO, p)
-            if os.path.exists(s):
+            if os.path.isdir(s):
                 shutil.copytree(s, os.path.join(base, p), ignore=shutil.ignore_patterns("__pycache__", ".tools"))
+            elif os.path.exists(s):
+                os.makedirs(os.path.dirname(os.path.join(base, p)), exist_ok=True)
+                shutil.copy2(s, os.path.join(base, p))
         res = run_checks(base)
         if res.fails:
             print("FAIL self-test: the unmodified copy must pass")
@@ -253,6 +260,16 @@ def self_test():
                 with open(os.path.join(root, rel), "a", encoding="utf-8") as fh:
                     fh.write(text)
             return f
+
+        def create(rel, text):
+            def f(root):
+                os.makedirs(os.path.dirname(os.path.join(root, rel)), exist_ok=True)
+                with open(os.path.join(root, rel), "w", encoding="utf-8") as fh:
+                    fh.write(text)
+            return f
+
+        def remove(rel):
+            return lambda root: os.remove(os.path.join(root, rel))
 
         D, P = DEPLOY, PROMOTE
         AE, PA = "scripts/cd/apply-env.sh", "scripts/cd/promote-apply.sh"
@@ -299,6 +316,7 @@ def self_test():
             ("docs without the failure model", sub("docs/cd.md", r"Git is ahead", "Git leads", count=0)),
             ("CI without the acceptance test", sub(CHECKS_WF, r"scripts/cd/tests/acceptance\.sh", "echo skipped", count=0)),
         ]
+        muts += platform_checks.mutations(sub, append, create, remove)
         for name, mutate in muts:
             work = os.path.join(tmp, "m")
             if os.path.exists(work):

@@ -47,13 +47,23 @@ Generated from the Dockerfiles and requirement files of `scripts/images/images.t
 
 Test registry image of the build-flow test: `registry:2@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373`.
 
-## Platform (owner: spec 006a; the charts follow in spec 006)
+## Platform (owner: specs 006a and 006)
 
 | Component | Version | Notes |
 |---|---|---|
 | Gateway API CRDs | v1.6.3 | standard channel bundle, SHA-256 `356c2b8e286a`; `scripts/platform/gateway-api-crds.sh` verifies it, it is not vendored |
 
-The controller that serves the routes (spec 006) is chosen for this bundle version. ingress-nginx is not used: it was retired in March 2026 (finding P-26).
+ingress-nginx is not used: it was retired in March 2026 (finding P-26).
+
+## Platform charts (owner: spec 006)
+
+| Chart | Version | Application | Repository | Archive SHA-256 (first 12) |
+|---|---|---|---|---|
+| cert-manager | v1.20.5 | cert-manager v1.20.5 | `https://charts.jetstack.io` | `1cd093ea8b06` |
+| traefik | 42.4.3 | Traefik v3.7.20 (the Gateway API controller) | `https://traefik.github.io/charts` | `894ea5b9c523` |
+
+`scripts/cd/apply-platform.sh` downloads each chart and refuses it unless its SHA-256 equals the pin. cert-manager 1.20 supports Kubernetes 1.32 to 1.35; the Traefik
+chart needs the Gateway API bundle above.
 
 ## Not pinned yet (owned by later specs)
 
@@ -61,5 +71,5 @@ The controller that serves the routes (spec 006) is chosen for this bundle versi
 |---|---|
 | Self-hosted runner | spec 004 |
 | ArgoCD (pull repository only) | pull specs 004 and 005 |
-| cert-manager, Traefik (Gateway API controller), metrics-server | spec 006 (push; metrics-server spec 007), pull spec 008 |
+| metrics-server | spec 007 (push), pull spec 008 |
 | kube-prometheus-stack, Grafana | spec 007 (push), pull spec 008 |

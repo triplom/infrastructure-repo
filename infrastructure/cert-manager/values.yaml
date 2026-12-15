@@ -1,0 +1,32 @@
+# Values of the cert-manager chart (spec 006), the same file in both scenarios (the push script and ArgoCD install it with these values).
+# The Gateway API support is a setting of the controller's configuration file since cert-manager 1.15 (not a feature gate). In the v1alpha1 configuration that
+# cert-manager 1.20 reads it is `enableGatewayAPI: true`: the nested `gatewayAPI.enabled` of the documentation of the newest release is an UNKNOWN FIELD for 1.20 and
+# the controller crash-loops on it (found by the first real install, 2026-12-14). Read the documentation of the pinned version, not of the latest.
+# The Gateway API CRDs must exist before cert-manager starts (scripts/platform/gateway-api-crds.sh, spec 006a): the controller checks for them at startup.
+crds:
+  enabled: true
+config:
+  apiVersion: controller.config.cert-manager.io/v1alpha1
+  kind: ControllerConfiguration
+  enableGatewayAPI: true
+# Sized for the 4 CPU / 16 GB experiment host: three clusters run side by side.
+resources:
+  requests:
+    cpu: 10m
+    memory: 64Mi
+  limits:
+    memory: 192Mi
+webhook:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 96Mi
+cainjector:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 64Mi
+    limits:
+      memory: 192Mi

@@ -1,0 +1,21 @@
+# EXAMPLE ONLY, never applied by any script of this repository (it is not part of any kustomization): the production option of the Gateway API setup.
+# ACME needs a public DNS name that points at the cluster, which a KIND cluster on loopback does not have. To use it: replace the e-mail address, point the Gateway
+# annotation `cert-manager.io/cluster-issuer` at this issuer, and attach the solver to the Gateway.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-production
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    email: admin@example.com
+    privateKeySecretRef:
+      name: letsencrypt-production
+    solvers:
+    - http01:
+        gatewayHTTPRoute:
+          parentRefs:
+          - name: gitops-gateway
+            namespace: traefik
+            kind: Gateway
+            sectionName: http

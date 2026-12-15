@@ -1,0 +1,30 @@
+# The Gateway of a cluster (spec 006), the contract of docs/app-contract.md: applications attach an HTTPRoute to listener `https`.
+# cert-manager watches this Gateway (annotation + `tls.certificateRefs`) and issues the wildcard certificate into the Secret named below, signed by the local CA.
+# The plain listener serves only the redirect route of this namespace; the listener ports are the entry points of Traefik (8000 and 8443 inside the pod, 80 and 443 on the node).
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: gitops-gateway
+  namespace: traefik
+  annotations:
+    cert-manager.io/cluster-issuer: gitops-local-ca
+spec:
+  gatewayClassName: traefik
+  listeners:
+  - name: http
+    port: 8000
+    protocol: HTTP
+    allowedRoutes:
+      namespaces:
+        from: Same
+  - name: https
+    port: 8443
+    protocol: HTTPS
+    hostname: "*.gitops.local"
+    allowedRoutes:
+      namespaces:
+        from: All
+    tls:
+      mode: Terminate
+      certificateRefs:
+      - name: gitops-gateway-tls

@@ -1,0 +1,34 @@
+test_every_call_names_the_kubeconfig_file (__main__.Apply.test_every_call_names_the_kubeconfig_file) ... ok
+test_namespaces_are_created_only_when_missing (__main__.Apply.test_namespaces_are_created_only_when_missing) ... ok
+test_nothing_is_applied_before_every_application_is_validated (__main__.Apply.test_nothing_is_applied_before_every_application_is_validated) ... ok
+test_one_application_only (__main__.Apply.test_one_application_only) ... ok
+test_the_digest_of_the_running_image_is_checked (__main__.Apply.test_the_digest_of_the_running_image_is_checked) ... ok
+test_the_order_of_the_calls (__main__.Apply.test_the_order_of_the_calls) ... ok
+test_a_missing_crd_names_the_kind (__main__.Failures.test_a_missing_crd_names_the_kind) ... ok
+test_a_rejected_manifest_fails_the_server_dry_run (__main__.Failures.test_a_rejected_manifest_fails_the_server_dry_run) ... ok
+test_a_rollout_that_does_not_finish_fails_the_job (__main__.Failures.test_a_rollout_that_does_not_finish_fails_the_job) ... ok
+test_a_tag_that_is_not_in_the_registry (__main__.Failures.test_a_tag_that_is_not_in_the_registry) ... ok
+test_an_invalid_manifest_fails_the_client_dry_run (__main__.Failures.test_an_invalid_manifest_fails_the_client_dry_run) ... ok
+test_an_unreachable_or_stale_cluster (__main__.Failures.test_an_unreachable_or_stale_cluster) ... ok
+test_a_commit_that_landed_on_main_meanwhile_is_rebased_over (__main__.Promote.test_a_commit_that_landed_on_main_meanwhile_is_rebased_over) ... ok
+test_a_failed_apply_after_the_push_leaves_git_ahead_and_a_rerun_converges (__main__.Promote.test_a_failed_apply_after_the_push_leaves_git_ahead_and_a_rerun_converges) ... ok
+test_a_refused_promotion_changes_nothing (__main__.Promote.test_a_refused_promotion_changes_nothing) ... ok
+test_commit_then_push_then_apply (__main__.Promote.test_commit_then_push_then_apply) ... ok
+test_nothing_to_promote_still_applies (__main__.Promote.test_nothing_to_promote_still_applies) ... ok
+test_the_applications_option_of_the_workflow (__main__.Promote.test_the_applications_option_of_the_workflow) ... ok
+test_the_applied_manifests_are_those_of_the_commit (__main__.Promote.test_the_applied_manifests_are_those_of_the_commit) ... ok
+test_the_target_cluster_is_checked_after_the_commit_is_not_made_for_the_wrong_one (__main__.Promote.test_the_target_cluster_is_checked_after_the_commit_is_not_made_for_the_wrong_one) ... ok
+test_a_branch_that_does_not_exist (__main__.Refusals.test_a_branch_that_does_not_exist) ... ok
+test_a_commit_that_is_not_published (__main__.Refusals.test_a_commit_that_is_not_published) ... ok
+test_a_dirty_tree (__main__.Refusals.test_a_dirty_tree) ... ok
+test_a_kubeconfig_that_is_not_readable (__main__.Refusals.test_a_kubeconfig_that_is_not_readable) ... ok
+test_a_server_that_is_not_loopback (__main__.Refusals.test_a_server_that_is_not_loopback) ... ok
+test_an_image_that_is_not_in_the_list (__main__.Refusals.test_an_image_that_is_not_in_the_list) ... ok
+test_mutable_tags_are_refused_before_any_cluster_call (__main__.Refusals.test_mutable_tags_are_refused_before_any_cluster_call) ... ok
+test_the_kubeconfig_of_another_environment (__main__.Refusals.test_the_kubeconfig_of_another_environment) ... ok
+test_usage (__main__.Refusals.test_usage) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 13.106s
+
+OK

@@ -1,0 +1,4 @@
+environment,state_before,state_after,seconds
+dev,9f1d1f05964a,9f1d1f05964a,11.8
+qa,196bb14ce645,196bb14ce645,11.9
+prod,d768bb28314c,d768bb28314c,11.6

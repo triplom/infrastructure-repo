@@ -1,0 +1,13 @@
+environment,app,host,https_port,status,tls_verify_result,issuer,redirect_status,redirect_location
+dev,app1,app1-dev.gitops.local,8443,200,0,CN=gitops-local-ca,301,https://app1-dev.gitops.local:8443/
+dev,app2,app2-dev.gitops.local,8443,200,0,CN=gitops-local-ca,301,https://app2-dev.gitops.local:8443/
+dev,php-web-app,php-web-app-dev.gitops.local,8443,200,0,CN=gitops-local-ca,301,https://php-web-app-dev.gitops.local:8443/
+dev,unknown-host,nope.gitops.local,8443,404,-,-,-,-
+qa,app1,app1-qa.gitops.local,9443,200,0,CN=gitops-local-ca,301,https://app1-qa.gitops.local:9443/
+qa,app2,app2-qa.gitops.local,9443,200,0,CN=gitops-local-ca,301,https://app2-qa.gitops.local:9443/
+qa,php-web-app,php-web-app-qa.gitops.local,9443,200,0,CN=gitops-local-ca,301,https://php-web-app-qa.gitops.local:9443/
+qa,unknown-host,nope.gitops.local,9443,404,-,-,-,-
+prod,app1,app1.gitops.local,10443,200,0,CN=gitops-local-ca,301,https://app1.gitops.local:10443/
+prod,app2,app2.gitops.local,10443,200,0,CN=gitops-local-ca,301,https://app2.gitops.local:10443/
+prod,php-web-app,php-web-app.gitops.local,10443,200,0,CN=gitops-local-ca,301,https://php-web-app.gitops.local:10443/
+prod,unknown-host,nope.gitops.local,10443,404,-,-,-,-
