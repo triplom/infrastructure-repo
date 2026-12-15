@@ -592,7 +592,18 @@ _Source: `sequence.csv`._
 
 _Source: `running.csv`._
 
-**Table 14.** The platform as Helm reports it in every cluster after `apply-platform.sh` (spec 006): chart, application version, status and revision.
+**Table 14.** The pinned charts of the platform and the monitoring (specs 006 and 007): the SHA-256 pinned in `versions.env`, the SHA-256 of a fresh download, the digest the chart repository publishes for that version, and whether the three agree; the application version and the Kubernetes constraint the chart declares.
+
+| Chart | Version | App version | Kubernetes | Pinned (first 12) | Downloaded (first 12) | Index (first 12) | Agree |
+|---|---|---|---|---|---|---|---|
+| cert-manager | v1.20.5 | v1.20.5 | >= 1.22.0-0 | 1cd093ea8b06 | 1cd093ea8b06 | 1cd093ea8b06 | yes |
+| traefik | 42.4.3 | v3.7.20 | >=1.30.0-0 | 894ea5b9c523 | 894ea5b9c523 | 894ea5b9c523 | yes |
+| kube-prometheus-stack | 92.22.0 | v0.94.2 | >=1.25.0-0 | 5969ad38f5b3 | 5969ad38f5b3 | 5969ad38f5b3 | yes |
+| metrics-server | 3.14.0 | 0.9.0 | None | c2ca1185c01e | c2ca1185c01e | c2ca1185c01e | yes |
+
+_Source: `charts.tsv`, `raw/index-*.txt`, `raw/chart-*.txt`._
+
+**Table 15.** The platform as Helm reports it in every cluster after `apply-platform.sh` (spec 006): chart, application version, status and revision.
 
 | Environment | Release | Chart | App version | Status | Revision |
 |---|---|---|---|---|---|
@@ -605,7 +616,7 @@ _Source: `running.csv`._
 
 _Source: `platform.csv`._
 
-**Table 15.** Idempotence: a fingerprint of the pods of the component (UIDs) and of its secret (the CA of the platform, the Grafana Secret of the monitoring) before and after a second run of the script, and how long the repeat took.
+**Table 16.** Idempotence: a fingerprint of the pods of the component (UIDs) and of its secret (the CA of the platform, the Grafana Secret of the monitoring) before and after a second run of the script, and how long the repeat took.
 
 | Component | Environment | State before | State after | Same | Seconds |
 |---|---|---|---|---|---|
@@ -618,7 +629,7 @@ _Source: `platform.csv`._
 
 _Source: `idempotence.csv`._
 
-**Table 16.** The monitoring as Helm reports it in every cluster after `apply-monitoring.sh` (spec 007): chart, application version, status and revision.
+**Table 17.** The monitoring as Helm reports it in every cluster after `apply-monitoring.sh` (spec 007): chart, application version, status and revision.
 
 | Environment | Release | Chart | App version | Status | Revision |
 |---|---|---|---|---|---|
@@ -631,7 +642,7 @@ _Source: `idempotence.csv`._
 
 _Source: `monitoring.csv`._
 
-**Table 17.** The applications observed (spec 007): ServiceMonitor targets wanted (one per replica of `app1` and `app2`) and up, series and requests of the application metrics in Prometheus, healthy rules of the group `gitops-apps`, Grafana through the Gateway (health; login with the password of the Secret and with another), the dashboards Grafana lists, its datasources, and `kubectl top`.
+**Table 18.** The applications observed (spec 007): ServiceMonitor targets wanted (one per replica of `app1` and `app2`) and up, series and requests of the application metrics in Prometheus, healthy rules of the group `gitops-apps`, Grafana through the Gateway (health; login with the password of the Secret and with another), the dashboards Grafana lists, its datasources, and `kubectl top`.
 
 | Environment | Targets wanted | Targets up | App series | Requests counted | Rules ok | Grafana health | Login (Secret) | Login (wrong) | Dashboards | Datasources | kubectl top |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -641,7 +652,7 @@ _Source: `monitoring.csv`._
 
 _Source: `observe.csv`._
 
-**Table 18.** The load on the host during the run, sampled every 15 s (spec 007): memory used and available, swap used and the one-minute load average; three clusters, the platform, the applications and, at most, two monitoring stacks at a time.
+**Table 19.** The load on the host during the run, sampled every 15 s (spec 007): memory used and available, swap used and the one-minute load average; three clusters, the platform, the applications and, at most, two monitoring stacks at a time.
 
 | Samples | Minutes | Memory used first (MiB) | Memory used peak (MiB) | Available lowest (MiB) | Swap used peak (MiB) | Load peak |
 |---|---|---|---|---|---|---|
@@ -649,7 +660,7 @@ _Source: `observe.csv`._
 
 _Source: `host.csv`._
 
-**Table 19.** The footprint of the monitoring stack on the host (spec 007): CPU (millicores) and memory (MiB) of every pod of the namespace `monitoring` as `kubectl top` reports them, and the total per cluster.
+**Table 20.** The footprint of the monitoring stack on the host (spec 007): CPU (millicores) and memory (MiB) of every pod of the namespace `monitoring` as `kubectl top` reports them, and the total per cluster.
 
 | Environment | Pod | CPU (m) | Memory (MiB) |
 |---|---|---|---|
@@ -671,7 +682,7 @@ _Source: `host.csv`._
 
 _Source: `footprint.csv`._
 
-**Table 20.** HTTPS through the Gateway (spec 006): for every application the status, the result of the verification of the certificate against the CA of the cluster (0 = verified) and its issuer, and the answer of the plain HTTP port (a 301 to HTTPS); a request for an unknown host name.
+**Table 21.** HTTPS through the Gateway (spec 006): for every application the status, the result of the verification of the certificate against the CA of the cluster (0 = verified) and its issuer, and the answer of the plain HTTP port (a 301 to HTTPS); a request for an unknown host name.
 
 | Environment | App | Host | HTTPS port | Status | Verify result | Issuer | HTTP status | Redirect to |
 |---|---|---|---|---|---|---|---|---|
@@ -690,7 +701,7 @@ _Source: `footprint.csv`._
 
 _Source: `https.csv`._
 
-**Table 21.** The `HTTPRoute` of every application as the clusters hold them: host, the Gateway and listener it attaches to, the backend Service, and whether the controller has accepted it and resolved its references (before the platform of spec 006, in spec 006a, no route had a status).
+**Table 22.** The `HTTPRoute` of every application as the clusters hold them: host, the Gateway and listener it attaches to, the backend Service, and whether the controller has accepted it and resolved its references (before the platform of spec 006, in spec 006a, no route had a status).
 
 | Environment | Namespace | Route | Hostname | Parent | Backend | Accepted | ResolvedRefs |
 |---|---|---|---|---|---|---|---|
@@ -706,7 +717,7 @@ _Source: `https.csv`._
 
 _Source: `routes.csv`._
 
-**Table 22.** Negative tests: the exit code against the documented one, the first line of the message, and whether the specification of the cluster stayed unchanged.
+**Table 23.** Negative tests: the exit code against the documented one, the first line of the message, and whether the specification of the cluster stayed unchanged.
 
 | Case | Expected exit | Exit | Message | Cluster spec unchanged |
 |---|---|---|---|---|
@@ -729,7 +740,7 @@ _Source: `routes.csv`._
 
 _Source: `negative.csv`._
 
-**Table 23.** Git ahead of the cluster: the promotion commit is pushed, the apply cannot reach the cluster, and a re-run converges.
+**Table 24.** Git ahead of the cluster: the promotion commit is pushed, the apply cannot reach the cluster, and a re-run converges.
 
 | Step | Exit | origin/main moved | Tag the qa cluster runs | Tag Git says | Note |
 |---|---|---|---|---|---|

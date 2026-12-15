@@ -1,4 +1,5 @@
 0b75a1e1fa854c421a41ad8071e9db62905e7ba75f1135f64a507f6ff2463024  ./acceptance.log
+04b06eaebf35a09e009b2040111d9fa81fbb3666d96f6bb72ae3fb7b1da94907  ./charts.tsv
 a69be6ebdf13e4e1354414d976b8760799a8b0b060fee40f709c34d353f3af8c  ./checks.tsv
 19e72cd72fd9bdd67d45a8333f06ff8e93d9b6ec690745873faa7636ea5d45a9  ./env-manifest.json
 f434ea663e8651d6735e94e2fcd1dfcf57892385fad456176b14ffc4812f1ec2  ./footprint.csv
@@ -13,6 +14,14 @@ b6e768df9588c333ea53141f34db4d3bdbca126ab1be75044bf8ac52f4f85504  ./raw/apply-ba
 d5abfd507ade184c32ac2176dcf34bcee72efe14ced3dec9a5d936d20abf56a7  ./raw/apply-baseline-dev.log
 66bb823372afc09592b4427f021454ea284be49977ff4b5f856108eb1cb5d245  ./raw/apply-baseline-prod.log
 83b23368ce409efb3801720f985afad9eb74e4462425aa6b6b3cbcc98293b592  ./raw/apply-baseline-qa.log
+51de2a49239a5de7633e4a1101b64d86e5e60b5bf42f5c49c6be96c221e206b8  ./raw/chart-cert-manager.txt
+b3347d3862f937402c6b0e35ba5843f24bf172becca5528f1aad184e09b9e950  ./raw/chart-kube-prometheus-stack.txt
+a9c817e3e7899856f21f477b40930fbda6ef38305caa2cded43a08a80099e338  ./raw/chart-metrics-server.txt
+0730a472978a67ed985624b37dd9be60ed753916ebdd435d2ecc1b96086a1889  ./raw/chart-traefik.txt
+98c4e91d5e808a32dd5ae8d647775bbb61e1a3c0340f7a5ffaadfdc50b0e044f  ./raw/index-cert-manager.txt
+9787dc26eac6435c15867d33551ea7f060ea0e0aabc9ec38b23a0959bef17bff  ./raw/index-kube-prometheus-stack.txt
+08fe75a5543849c5c6ce0fab1062dcfbb20a6562e4d61b8f29f4f9470a5b09e9  ./raw/index-metrics-server.txt
+db2f4756c67e6efc92100314d750fe00e64c181c67cf42ae90c1b9aecf193a16  ./raw/index-traefik.txt
 f4e2cf551f719da65570744b0b6aacc4e894554de0d9aca0d38df917937be14d  ./raw/monitoring-dev.log
 9ad2646d72675d9f8f29e95af027d0b39c18eea1a26981e08d4339248320a919  ./raw/monitoring-prod.log
 aafa6f997ce8f4b8696af1f2ad9c097526e26004e29083c57296690c259ab5d2  ./raw/monitoring-qa.log
@@ -46,4 +55,4 @@ bcfd24f343596e11c2bd46dcec4dea53811a55ca8f6c1e33071a6168aaa7769c  ./screenshots/
 ef50a3e023d881746e46bc0a612603e8c9c0d052f97ce95d6074b58cd414838e  ./screenshots/acceptance-04.png
 06ea94d5ed45ea4437edf141409e27ca3bb4cf6ac364e67d9ec93598a6006b32  ./screenshots/acceptance-05.png
 9b2ab3fb232bc082a11282f2f9e7e87e42cebd51db85e5c337a072adc5a25b0e  ./sequence.csv
-a6976ae814286a4fc1149fa8a857d1c8d5448b10b7c93040f8506d422b27019c  ./tables.md
+23b0e38ad50ea8cc13012582cd15ab0fb6eacd27d5566312f637efcf16e4b3eb  ./tables.md
