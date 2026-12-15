@@ -33,6 +33,17 @@ done
 ENVS=(dev)
 if [ "${ALL}" = 1 ]; then ENVS=(dev qa prod); fi
 
+# Three clusters, the platform, the applications and a monitoring stack need about 8 GB and the CPUs of the host. On a host that something else is using, the run does not fail in a way that
+# says anything about the scripts (spec 007: swap full, load average 200, etcd timeouts), so it is refused before it creates anything. Override: ACCEPTANCE_ALLOW_BUSY_HOST=1.
+if [ "${ALL}" = 1 ] && [ -z "${ACCEPTANCE_ALLOW_BUSY_HOST:-}" ]; then
+  AVAIL_MIB="$(awk '/^MemAvailable:/ {print int($2 / 1024)}' /proc/meminfo)"
+  LOAD1="$(cut -d' ' -f1 /proc/loadavg)"
+  if [ "${AVAIL_MIB}" -lt 8500 ] || [ "${LOAD1%%.*}" -ge 4 ]; then
+    echo "REFUSING to run on a busy host: ${AVAIL_MIB} MiB available (8500 needed) and a one-minute load of ${LOAD1} (below 4 needed). Stop what else is running (IDE, other agents, containers) and retry." >&2
+    exit 2
+  fi
+fi
+
 if [ -n "${EVID}" ] && [ -z "${CD_ACCEPTANCE_CHILD:-}" ]; then
   [ "${ALL}" = 1 ] || { echo "REFUSING to write evidence without --all (the evidence run uses the three clusters)" >&2; exit 2; }
   if [ -n "$(git -C "${REPO}" status --porcelain --untracked-files=no)" ]; then

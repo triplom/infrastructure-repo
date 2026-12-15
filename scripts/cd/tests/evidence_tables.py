@@ -139,11 +139,11 @@ def main(d):
         used = [int(r["mem_used_mib"]) for r in host]
         avail = [int(r["mem_available_mib"]) for r in host]
         swap = [int(r["swap_used_mib"]) for r in host]
-        load = [float(r["load1"]) for r in host]
+        loads = [float(r["load1"]) for r in host]
         minutes = (int(host[-1]["epoch"]) - int(host[0]["epoch"])) // 60
         add("The load on the host during the run, sampled every 15 s (spec 007): memory used and available, swap used and the one-minute load average; three clusters, the platform, the applications and, at most, two monitoring stacks at a time.",
             table(["Samples", "Minutes", "Memory used first (MiB)", "Memory used peak (MiB)", "Available lowest (MiB)", "Swap used peak (MiB)", "Load peak"],
-                  [[len(host), minutes, used[0], max(used), min(avail), max(swap), max(load)]]), "`host.csv`")
+                  [[len(host), minutes, used[0], max(used), min(avail), max(swap), max(loads)]]), "`host.csv`")
     foot = read_csv(d / "footprint.csv")
     if foot:
         per_env = collections.OrderedDict()
