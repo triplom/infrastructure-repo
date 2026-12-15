@@ -128,6 +128,20 @@ def check_apps(root, res):
                       f"{tag}: no annotations, labels or namespace on the route", f"{tag}/httproute.yaml: only metadata.name is allowed (the overlay sets the namespace)")
 
 
+def check_scrape_contract(root, res):
+    """A ServiceMonitor selects Services by label and scrapes a named port: the Service of the application must carry the labels and the port (spec 007: app2 had no label, and its target was
+    never scraped, until the first real run of the monitoring found it)."""
+    for app in ("app1", "app2"):
+        sm = (load_docs(root, f"apps/{app}/base/service-monitor.yaml") or [{}])[0]
+        svc = (load_docs(root, f"apps/{app}/base/service.yaml") or [{}])[0]
+        want = ((sm.get("spec") or {}).get("selector") or {}).get("matchLabels") or {}
+        have = (svc.get("metadata") or {}).get("labels") or {}
+        ports = [p.get("name") for p in (svc.get("spec") or {}).get("ports") or []]
+        endpoints = (sm.get("spec") or {}).get("endpoints") or []
+        res.check(bool(want) and all(have.get(k) == v for k, v in want.items()), f"apps/{app}: the Service carries the labels its ServiceMonitor selects", f"apps/{app}: the Service must carry the labels {want} that the ServiceMonitor selects (it has {have}): the target would never be scraped")
+        res.check(endpoints and all(e.get("port") in ports for e in endpoints), f"apps/{app}: the ServiceMonitor scrapes a named port of the Service ({ports})", f"apps/{app}: the ServiceMonitor endpoint ports {[e.get('port') for e in endpoints]} must be named ports of the Service ({ports})")
+
+
 def check_docs_and_ci(root, res):
     doc = read(root, "docs/app-contract.md") if exists(root, "docs/app-contract.md") else ""
     res.check(all(w in doc for w in ("gitops-gateway", "traefik", "HTTPRoute", "gitops.local")), "docs/app-contract.md states the Gateway contract", "docs/app-contract.md must state the Gateway name, namespace, the HTTPRoute and the hostname pattern")
@@ -144,6 +158,7 @@ def run_checks(root):
     check_pins(root, res)
     check_script(root, res)
     check_apps(root, res)
+    check_scrape_contract(root, res)
     check_docs_and_ci(root, res)
     return res
 
@@ -220,6 +235,8 @@ def self_test():
             ("the script switches the context", append(CRDS_SCRIPT, "\nkubectl config use-context x\n")),
             ("the script applies client-side", sub(CRDS_SCRIPT, r"--server-side ", "")),
             ("the script is not executable", lambda root: os.chmod(os.path.join(root, CRDS_SCRIPT), 0o644)),
+            ("a Service loses the label its ServiceMonitor selects", sub("apps/app2/base/service.yaml", r"  labels:\n    app: app2\n", "")),
+            ("a ServiceMonitor scrapes a port the Service does not name", sub("apps/app1/base/service-monitor.yaml", r"  - port: http", "  - port: metrics")),
             ("the contract forgets the Gateway", sub("docs/app-contract.md", r"gitops-gateway", "the-gateway", count=0)),
             ("the parity list forgets the scripts", sub("scripts/parity-files.txt", r"^scripts/platform/\n", "")),
             ("the quality gates do not run the checks", sub(QUALITY, r"scripts/platform/tests/static-checks\.sh", "scripts/platform/tests/other.sh", count=0)),
