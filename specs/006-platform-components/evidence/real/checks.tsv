@@ -1,0 +1,40 @@
+step	check	result
+0. pre-flight: the runner is online and idle, the Environments are as spec 004 made them, nothing of ours exists yet	a self-hosted runner with the label kind is online	ok
+0. pre-flight: the runner is online and idle, the Environments are as spec 004 made them, nothing of ours exists yet	the runner is idle	ok
+0. pre-flight: the runner is online and idle, the Environments are as spec 004 made them, nothing of ours exists yet	the Environments dev, qa and prod exist; prod has a required reviewer; qa and prod accept custom branches only	ok
+0. pre-flight: the runner is online and idle, the Environments are as spec 004 made them, nothing of ours exists yet	no kubeconfig is published for the runner yet	ok
+0. pre-flight: the runner is online and idle, the Environments are as spec 004 made them, nothing of ours exists yet	no KIND cluster dev-cluster, qa-cluster or prod-cluster exists	ok
+0. pre-flight: the runner is online and idle, the Environments are as spec 004 made them, nothing of ours exists yet	the workflow is active on main	ok
+1. three throw-away clusters (spec 002); no platform, no application	dev: kind/setup-kind.sh creates the cluster (exit 0)	ok
+1. three throw-away clusters (spec 002); no platform, no application	qa: kind/setup-kind.sh creates the cluster (exit 0)	ok
+1. three throw-away clusters (spec 002); no platform, no application	prod: kind/setup-kind.sh creates the cluster (exit 0)	ok
+1. three throw-away clusters (spec 002); no platform, no application	the clusters have no cert-manager and no Traefik yet	ok
+2. the kubeconfigs are published to the runner (runner/publish-kubeconfigs.sh: loopback only, 0640, group of the runner)	runner/publish-kubeconfigs.sh exits 0	ok
+2. the kubeconfigs are published to the runner (runner/publish-kubeconfigs.sh: loopback only, 0640, group of the runner)	three files, mode 640	ok
+3. the run that the merge started by itself (a push to main), before any cluster existed: it must fail loudly, not simulate	the push-triggered run is red	ok
+3. the run that the merge started by itself (a push to main), before any cluster existed: it must fail loudly, not simulate	its log says why: the kubeconfig of the cluster is not readable (nothing was simulated)	ok
+4. deploy-infrastructure for dev (Environment dev) from main on the runner	dev: the run ended with the conclusion success	ok
+4. deploy-infrastructure for dev (Environment dev) from main on the runner	dev: the job ran on the self-hosted runner	ok
+4. deploy-infrastructure for dev (Environment dev) from main on the runner	dev: the log shows the commit of main, both charts equal to their pins and RESULT ok	ok
+4. deploy-infrastructure for dev (Environment dev) from main on the runner	dev: cert-manager and traefik are deployed, the Gateway is Programmed, the certificate Ready, an unknown host gets 404 over verified TLS, the plain port 301	ok
+5. the same again: nothing changes (the same pods, the same CA)	dev: the run ended with the conclusion success	ok
+5. the same again: nothing changes (the same pods, the same CA)	dev: the job ran on the self-hosted runner	ok
+5. the same again: nothing changes (the same pods, the same CA)	dev: the log shows the commit of main, both charts equal to their pins and RESULT ok	ok
+5. the same again: nothing changes (the same pods, the same CA)	dev: the pods of cert-manager and Traefik and the CA secret are the same objects after the repeat	ok
+6. deploy-infrastructure for qa (Environment qa)	qa: the run ended with the conclusion success	ok
+6. deploy-infrastructure for qa (Environment qa)	qa: the job ran on the self-hosted runner	ok
+6. deploy-infrastructure for qa (Environment qa)	qa: the log shows the commit of main, both charts equal to their pins and RESULT ok	ok
+6. deploy-infrastructure for qa (Environment qa)	qa: cert-manager and traefik are deployed, the Gateway is Programmed, the certificate Ready, an unknown host gets 404 over verified TLS, the plain port 301	ok
+6. deploy-infrastructure for qa (Environment qa)	prod was not touched by the dev and qa runs: no cert-manager namespace in prod-cluster	ok
+7. deploy-infrastructure for prod: the Environment waits for the owner's approval	the production run is waiting for the review of the Environment prod: nothing was installed in prod-cluster	ok
+8. the owner approved: the production job installs the platform	prod: the run ended with the conclusion success	ok
+8. the owner approved: the production job installs the platform	prod: the job ran on the self-hosted runner	ok
+8. the owner approved: the production job installs the platform	prod: the log shows the commit of main, both charts equal to their pins and RESULT ok	ok
+8. the owner approved: the production job installs the platform	the production job ran after an approval of the Environment prod (the approval record names no person here)	ok
+8. the owner approved: the production job installs the platform	prod: cert-manager and traefik are deployed, the Gateway is Programmed, the certificate Ready, an unknown host gets 404 over verified TLS, the plain port 301	ok
+8. the owner approved: the production job installs the platform	three environments, three different CAs (nothing is shared between clusters)	ok
+9. everything the run created on the host is removed; the settings are unchanged	the kubeconfigs are no longer published	ok
+9. everything the run created on the host is removed; the settings are unchanged	no KIND cluster dev-cluster, qa-cluster or prod-cluster is left	ok
+9. everything the run created on the host is removed; the settings are unchanged	the Environments are exactly as before the run	ok
+9. everything the run created on the host is removed; the settings are unchanged	main did not move (no commit was made)	ok
+9. everything the run created on the host is removed; the settings are unchanged	the user's real ~/.kube/config is byte-identical (the clusters used their own kubeconfig files)	ok

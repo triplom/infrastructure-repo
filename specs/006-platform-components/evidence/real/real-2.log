@@ -1,0 +1,24 @@
+-- 3. the run that the merge started by itself (a push to main), before any cluster existed: it must fail loudly, not simulate
+ok   the push-triggered run is red
+ok   its log says why: the kubeconfig of the cluster is not readable (nothing was simulated)
+-- 4. deploy-infrastructure for dev (Environment dev) from main on the runner
+ok   dev: the run ended with the conclusion success
+ok   dev: the job ran on the self-hosted runner
+ok   dev: the log shows the commit of main, both charts equal to their pins and RESULT ok
+ok   dev: cert-manager and traefik are deployed, the Gateway is Programmed, the certificate Ready, an unknown host gets 404 over verified TLS, the plain port 301
+-- 5. the same again: nothing changes (the same pods, the same CA)
+ok   dev: the run ended with the conclusion success
+ok   dev: the job ran on the self-hosted runner
+ok   dev: the log shows the commit of main, both charts equal to their pins and RESULT ok
+ok   dev: the pods of cert-manager and Traefik and the CA secret are the same objects after the repeat
+-- 6. deploy-infrastructure for qa (Environment qa)
+ok   qa: the run ended with the conclusion success
+ok   qa: the job ran on the self-hosted runner
+ok   qa: the log shows the commit of main, both charts equal to their pins and RESULT ok
+ok   qa: cert-manager and traefik are deployed, the Gateway is Programmed, the certificate Ready, an unknown host gets 404 over verified TLS, the plain port 301
+ok   prod was not touched by the dev and qa runs: no cert-manager namespace in prod-cluster
+-- 7. deploy-infrastructure for prod: the Environment waits for the owner's approval
+ok   the production run is waiting for the review of the Environment prod: nothing was installed in prod-cluster
+== run phase: 16 checks, 0 failed
+AWAITING THE OWNER: approve the production deployment in the GitHub UI: https://github.com/triplom/infrastructure-repo/actions/runs/49497110262
+then run: scripts/cd/tests/real-platform-runs.sh --github --evidence specs/006-platform-components/evidence/real --phase finish

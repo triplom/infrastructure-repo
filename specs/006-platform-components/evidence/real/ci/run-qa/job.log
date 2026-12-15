@@ -1,0 +1,194 @@
+Apply the platform (qa)	Set up job	﻿2026-12-15T08:23:29.0499403Z Current runner version: '2.338.2'
+Apply the platform (qa)	Set up job	2026-12-15T08:23:29.0506659Z Runner name: '<redacted>'
+Apply the platform (qa)	Set up job	2026-12-15T08:23:29.0507402Z Runner group name: 'Default'
+Apply the platform (qa)	Set up job	2026-12-15T08:23:29.0508231Z Machine name: '<redacted>'
+Apply the platform (qa)	Set up job	2026-12-15T08:23:29.0510545Z ##[group]GITHUB_TOKEN Permissions
+Apply the platform (qa)	Set up job	2026-12-15T08:23:29.0513010Z Contents: read
+Apply the platform (qa)	Set up job	2026-12-15T08:23:29.0513789Z Metadata: read
+Apply the platform (qa)	Set up job	2026-12-15T08:23:29.0514436Z ##[endgroup]
+Apply the platform (qa)	Set up job	2026-12-15T08:23:29.0516557Z Secret source: Actions
+Apply the platform (qa)	Set up job	2026-12-15T08:23:29.0517275Z Cache mode: write
+Apply the platform (qa)	Set up job	2026-12-15T08:23:29.0517820Z Prepare workflow directory
+Apply the platform (qa)	Set up job	2026-12-15T08:23:29.1617076Z Prepare all required actions
+Apply the platform (qa)	Set up job	2026-12-15T08:23:29.1736439Z Getting action download info
+Apply the platform (qa)	Set up job	2026-12-15T08:23:30.0167119Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Apply the platform (qa)	Set up job	2026-12-15T08:23:30.7935482Z Complete job name: Apply the platform (qa)
+Apply the platform (qa)	Checkout the commit that triggered the run	﻿2026-12-15T08:23:30.8966731Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:30.8968577Z with:
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:30.8969946Z   fetch-depth: 0
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:30.8970541Z   persist-credentials: false
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:30.8971292Z   repository: triplom/infrastructure-repo
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:30.8976006Z   token: ***
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:30.8976881Z   ssh-strict: true
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:30.8977400Z   ssh-user: git
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:30.8977856Z   clean: true
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:30.8978355Z   sparse-checkout-cone-mode: true
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:30.8978932Z   fetch-tags: false
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:30.8979419Z   show-progress: true
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:30.8979909Z   lfs: false
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:30.8980354Z   submodules: false
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:30.8980881Z   set-safe-directory: true
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:30.8981436Z   allow-unsafe-pr-checkout: false
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:30.8982907Z env:
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:30.8983431Z   ENVIRONMENT: qa
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:30.8983926Z ##[endgroup]
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.0517610Z Syncing repository: triplom/infrastructure-repo
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.0521844Z ##[group]Getting Git version info
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.0523920Z Working directory is '/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo'
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.0525473Z [command]/usr/bin/git version
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.0526244Z git version 2.48.1
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.0552638Z ##[endgroup]
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.0578460Z Temporarily overriding HOME='/srv/gh-runner/runner/_work/_temp/0314f41e-1a7d-4a60-8407-64bc6336b643' before making global git config changes
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.0580769Z Adding repository directory to the temporary git global config as a safe directory
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.0582733Z [command]/usr/bin/git config --global --add safe.directory /srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.0630297Z [command]/usr/bin/git config --local --get remote.origin.url
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.0664060Z https://github.com/triplom/infrastructure-repo
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.0681015Z ##[group]Removing previously created refs, to avoid conflicts
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.0697049Z [command]/usr/bin/git rev-parse --symbolic-full-name --verify --quiet HEAD
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.0751915Z refs/heads/main
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.0769932Z [command]/usr/bin/git checkout --detach
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.0864858Z HEAD is now at af1f085 feat(006): platform components - Gateway API controller (Traefik), cert-manager, local CA, pinned charts, deploy-infrastructure rebuilt (P-26) (#43)
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.0943237Z [command]/usr/bin/git branch --delete --force main
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.1011476Z Deleted branch main (was af1f085).
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.1085344Z ##[endgroup]
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.1086690Z [command]/usr/bin/git submodule status
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.1365395Z ##[group]Cleaning the repository
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.1370259Z [command]/usr/bin/git clean -ffdx
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.1510931Z Removing .tools/
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.1518443Z [command]/usr/bin/git reset --hard HEAD
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.1598353Z HEAD is now at af1f085 feat(006): platform components - Gateway API controller (Traefik), cert-manager, local CA, pinned charts, deploy-infrastructure rebuilt (P-26) (#43)
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.1604535Z ##[endgroup]
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.1605492Z ##[group]Disabling automatic garbage collection
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.1606227Z [command]/usr/bin/git config --local gc.auto 0
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.1645214Z ##[endgroup]
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.1646154Z ##[group]Setting up auth
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.1646794Z Removing SSH command configuration
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.1648342Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.1668758Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.2023820Z Removing HTTP extra header
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.2031351Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.2074541Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.2404486Z Removing includeIf entries pointing to credentials config files
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.2408897Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.2446807Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.2742327Z [command]/usr/bin/git config --file /srv/gh-runner/runner/_work/_temp/git-credentials-873795ae-8e4b-4074-a6a3-fc2e268bbe7a.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.2806957Z [command]/usr/bin/git config --local includeIf.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git.path /srv/gh-runner/runner/_work/_temp/git-credentials-873795ae-8e4b-4074-a6a3-fc2e268bbe7a.config
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.2838468Z [command]/usr/bin/git config --local includeIf.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path /srv/gh-runner/runner/_work/_temp/git-credentials-873795ae-8e4b-4074-a6a3-fc2e268bbe7a.config
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.2880778Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-873795ae-8e4b-4074-a6a3-fc2e268bbe7a.config
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.2915192Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-873795ae-8e4b-4074-a6a3-fc2e268bbe7a.config
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.2955724Z ##[endgroup]
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.2958550Z ##[group]Fetching the repository
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:31.2965146Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.0033003Z [command]/usr/bin/git branch --list --remote origin/main
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.0062980Z   origin/main
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.0069001Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.0099544Z af1f0852d678ecf98e982df0ec4aed2633f1b963
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.0107869Z ##[endgroup]
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.0109246Z ##[group]Determining the checkout info
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.0110726Z ##[endgroup]
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.0126247Z [command]/usr/bin/git sparse-checkout disable
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.0191677Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.0232408Z ##[group]Checking out the ref
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.0234254Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.0302580Z Switched to a new branch 'main'
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.0303868Z branch 'main' set up to track 'origin/main'.
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.0312460Z ##[endgroup]
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.0354296Z [command]/usr/bin/git log -1 --format=%H
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.0381643Z af1f0852d678ecf98e982df0ec4aed2633f1b963
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.0389709Z ##[group]Removing auth
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.0391175Z Removing SSH command configuration
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.0392766Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.0420696Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.0634851Z Removing HTTP extra header
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.0637861Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.0692501Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.0919615Z Removing includeIf entries pointing to credentials config files
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.0921861Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.0942896Z includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git.path
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.0946033Z includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.0948375Z includeif.gitdir:/github/workspace/.git.path
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.0949855Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.0954355Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git.path
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.0970387Z /srv/gh-runner/runner/_work/_temp/git-credentials-873795ae-8e4b-4074-a6a3-fc2e268bbe7a.config
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.0978354Z [command]/usr/bin/git config --local --unset includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git.path \/srv\/gh\-runner\/runner\/_work\/_temp\/git\-credentials\-873795ae\-8e4b\-4074\-a6a3\-fc2e268bbe7a\.config
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.1013681Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.1040199Z /srv/gh-runner/runner/_work/_temp/git-credentials-873795ae-8e4b-4074-a6a3-fc2e268bbe7a.config
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.1053103Z [command]/usr/bin/git config --local --unset includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path \/srv\/gh\-runner\/runner\/_work\/_temp\/git\-credentials\-873795ae\-8e4b\-4074\-a6a3\-fc2e268bbe7a\.config
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.1083113Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.1103475Z /github/runner_temp/git-credentials-873795ae-8e4b-4074-a6a3-fc2e268bbe7a.config
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.1124820Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-873795ae\-8e4b\-4074\-a6a3\-fc2e268bbe7a\.config
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.1149080Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.1197656Z /github/runner_temp/git-credentials-873795ae-8e4b-4074-a6a3-fc2e268bbe7a.config
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.1217238Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-873795ae\-8e4b\-4074\-a6a3\-fc2e268bbe7a\.config
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.1315104Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.1560507Z Removing credentials config '/srv/gh-runner/runner/_work/_temp/git-credentials-873795ae-8e4b-4074-a6a3-fc2e268bbe7a.config'
+Apply the platform (qa)	Checkout the commit that triggered the run	2026-12-15T08:23:32.1568107Z ##[endgroup]
+Apply the platform (qa)	Install pinned kubectl, kustomize and Helm (SHA-256 verified)	﻿2026-12-15T08:23:32.1866307Z ##[group]Run scripts/ci/install-tools.sh smoke helm
+Apply the platform (qa)	Install pinned kubectl, kustomize and Helm (SHA-256 verified)	2026-12-15T08:23:32.1867841Z [36;1mscripts/ci/install-tools.sh smoke helm[0m
+Apply the platform (qa)	Install pinned kubectl, kustomize and Helm (SHA-256 verified)	2026-12-15T08:23:32.1869103Z [36;1mecho "${PWD}/.tools/bin" >> "${GITHUB_PATH}"[0m
+Apply the platform (qa)	Install pinned kubectl, kustomize and Helm (SHA-256 verified)	2026-12-15T08:23:32.1897580Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+Apply the platform (qa)	Install pinned kubectl, kustomize and Helm (SHA-256 verified)	2026-12-15T08:23:32.1898834Z env:
+Apply the platform (qa)	Install pinned kubectl, kustomize and Helm (SHA-256 verified)	2026-12-15T08:23:32.1899547Z   ENVIRONMENT: qa
+Apply the platform (qa)	Install pinned kubectl, kustomize and Helm (SHA-256 verified)	2026-12-15T08:23:32.1900318Z ##[endgroup]
+Apply the platform (qa)	Install pinned kubectl, kustomize and Helm (SHA-256 verified)	2026-12-15T08:23:36.6829205Z installed kubectl 1.32.13 (sha256 verified)
+Apply the platform (qa)	Install pinned kubectl, kustomize and Helm (SHA-256 verified)	2026-12-15T08:23:38.0906022Z installed kind 0.27.0 (sha256 verified)
+Apply the platform (qa)	Install pinned kubectl, kustomize and Helm (SHA-256 verified)	2026-12-15T08:23:38.4810118Z installed kustomize 5.8.3 (sha256 verified)
+Apply the platform (qa)	Install pinned kubectl, kustomize and Helm (SHA-256 verified)	2026-12-15T08:23:40.8922141Z installed helm 3.22.2 (sha256 verified)
+Apply the platform (qa)	Install pinned kubectl, kustomize and Helm (SHA-256 verified)	2026-12-15T08:23:40.8938442Z tools directory: /srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.tools/bin
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	﻿2026-12-15T08:23:40.9647266Z ##[group]Run scripts/cd/apply-platform.sh --env "${ENVIRONMENT}" --timeout 300
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:23:40.9648028Z [36;1mscripts/cd/apply-platform.sh --env "${ENVIRONMENT}" --timeout 300[0m
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:23:40.9691286Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:23:40.9692103Z env:
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:23:40.9692620Z   ENVIRONMENT: qa
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:23:40.9693971Z ##[endgroup]
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:23:41.7331623Z COMMIT af1f0852d678ecf98e982df0ec4aed2633f1b963
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:23:41.7345789Z TARGET qa kind-qa-cluster kubeconfig=qa-cluster.kubeconfig
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:23:42.3670068Z CHART cert-manager v1.20.5 sha256=1cd093ea8b069bd136acfdc8d20002096e880ce0944854e78b4448cfb7aa8a15 (matches the pin)
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:23:42.9275292Z CHART traefik 42.4.3 sha256=894ea5b9c52315d1515b12787c2535d035f12cffdf702899f2d95bd1efd4b9ae (matches the pin)
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:23:42.9770926Z STEP 1/6 the Gateway API CRDs v1.6.3 (pinned bundle)
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:23:42.9927730Z gateway api v1.6.3: downloading https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.3/standard-install.yaml
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:23:43.4640107Z gateway api v1.6.3: verified (SHA-256 356c2b8e286a964dc20995435659ad1095386329974793af10bbfe3eff977fe5)
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:23:45.0139801Z customresourcedefinition.apiextensions.k8s.io/backendtlspolicies.gateway.networking.k8s.io condition met
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:23:45.1189615Z customresourcedefinition.apiextensions.k8s.io/gatewayclasses.gateway.networking.k8s.io condition met
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:23:45.2360161Z customresourcedefinition.apiextensions.k8s.io/gateways.gateway.networking.k8s.io condition met
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:23:45.3503189Z customresourcedefinition.apiextensions.k8s.io/grpcroutes.gateway.networking.k8s.io condition met
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:23:45.4748327Z customresourcedefinition.apiextensions.k8s.io/httproutes.gateway.networking.k8s.io condition met
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:23:45.5807623Z customresourcedefinition.apiextensions.k8s.io/listenersets.gateway.networking.k8s.io condition met
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:23:45.6848998Z customresourcedefinition.apiextensions.k8s.io/referencegrants.gateway.networking.k8s.io condition met
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:23:45.7930217Z customresourcedefinition.apiextensions.k8s.io/tcproutes.gateway.networking.k8s.io condition met
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:23:45.9047316Z customresourcedefinition.apiextensions.k8s.io/tlsroutes.gateway.networking.k8s.io condition met
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:23:46.0158726Z customresourcedefinition.apiextensions.k8s.io/udproutes.gateway.networking.k8s.io condition met
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:23:46.0200844Z gateway api v1.6.3: 10 CRDs applied and Established
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:23:46.0202287Z STEP 2/6 cert-manager v1.20.5
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:24:18.4411397Z deployment "cert-manager" successfully rolled out
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:24:18.5064656Z deployment "cert-manager-cainjector" successfully rolled out
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:24:18.5764325Z deployment "cert-manager-webhook" successfully rolled out
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:24:18.5809991Z STEP 3/6 the local certificate authority
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:24:18.9127423Z clusterissuer.cert-manager.io/selfsigned-bootstrap condition met
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:24:19.0793026Z certificate.cert-manager.io/gitops-local-ca condition met
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:24:19.2364659Z clusterissuer.cert-manager.io/gitops-local-ca condition met
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:24:19.2380727Z STEP 4/6 Traefik chart 42.4.3 (the Gateway API controller)
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:24:33.5488237Z deployment "traefik" successfully rolled out
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:24:33.7773192Z gatewayclass.gateway.networking.k8s.io/traefik condition met
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:24:33.7837022Z STEP 5/6 the Gateway of qa
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:24:34.4028928Z gateway.gateway.networking.k8s.io/gitops-gateway condition met
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:24:34.5980153Z httproute.gateway.networking.k8s.io/https-redirect condition met
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:24:34.6020026Z STEP 6/6 the wildcard certificate of the Gateway
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:24:34.8924693Z certificate.cert-manager.io/gitops-gateway-tls condition met
+Apply the platform (qa)	Install the platform and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-15T08:24:34.8967946Z RESULT ok env=qa commit=af1f0852d678ecf98e982df0ec4aed2633f1b963 cert-manager=v1.20.5 traefik-chart=42.4.3 gateway-api=v1.6.3
+Apply the platform (qa)	Post Checkout the commit that triggered the run	﻿2026-12-15T08:24:34.9235889Z Post job cleanup.
+Apply the platform (qa)	Post Checkout the commit that triggered the run	2026-12-15T08:24:35.0812208Z [command]/usr/bin/git version
+Apply the platform (qa)	Post Checkout the commit that triggered the run	2026-12-15T08:24:35.0855408Z git version 2.48.1
+Apply the platform (qa)	Post Checkout the commit that triggered the run	2026-12-15T08:24:35.0954607Z Temporarily overriding HOME='/srv/gh-runner/runner/_work/_temp/222f3619-a006-499c-907a-d930623d3218' before making global git config changes
+Apply the platform (qa)	Post Checkout the commit that triggered the run	2026-12-15T08:24:35.0957728Z Adding repository directory to the temporary git global config as a safe directory
+Apply the platform (qa)	Post Checkout the commit that triggered the run	2026-12-15T08:24:35.0958653Z [command]/usr/bin/git config --global --add safe.directory /srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo
+Apply the platform (qa)	Post Checkout the commit that triggered the run	2026-12-15T08:24:35.1053896Z Removing SSH command configuration
+Apply the platform (qa)	Post Checkout the commit that triggered the run	2026-12-15T08:24:35.1067959Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Apply the platform (qa)	Post Checkout the commit that triggered the run	2026-12-15T08:24:35.1155333Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Apply the platform (qa)	Post Checkout the commit that triggered the run	2026-12-15T08:24:35.2104689Z Removing HTTP extra header
+Apply the platform (qa)	Post Checkout the commit that triggered the run	2026-12-15T08:24:35.2110775Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Apply the platform (qa)	Post Checkout the commit that triggered the run	2026-12-15T08:24:35.2187911Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Apply the platform (qa)	Post Checkout the commit that triggered the run	2026-12-15T08:24:35.2642150Z Removing includeIf entries pointing to credentials config files
+Apply the platform (qa)	Post Checkout the commit that triggered the run	2026-12-15T08:24:35.2651447Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Apply the platform (qa)	Post Checkout the commit that triggered the run	2026-12-15T08:24:35.2735027Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Apply the platform (qa)	Complete job	﻿2026-12-15T08:24:35.3325130Z Cleaning up orphan processes

@@ -1,0 +1,42 @@
+[
+ {
+  "workflow": "Deploy Infrastructure",
+  "run": 49495288141,
+  "environment": "dev",
+  "conclusion": "failure",
+  "job": "Apply the platform (dev)",
+  "seconds": 34
+ },
+ {
+  "workflow": "Deploy Infrastructure",
+  "run": 49496481217,
+  "environment": "dev",
+  "conclusion": "success",
+  "job": "Apply the platform (dev)",
+  "seconds": 67
+ },
+ {
+  "workflow": "Deploy Infrastructure",
+  "run": 49496712848,
+  "environment": "dev",
+  "conclusion": "success",
+  "job": "Apply the platform (dev)",
+  "seconds": 34
+ },
+ {
+  "workflow": "Deploy Infrastructure",
+  "run": 49496852603,
+  "environment": "qa",
+  "conclusion": "success",
+  "job": "Apply the platform (qa)",
+  "seconds": 71
+ },
+ {
+  "workflow": "Deploy Infrastructure",
+  "run": 49497110262,
+  "environment": "prod",
+  "conclusion": "success",
+  "job": "Apply the platform (prod)",
+  "seconds": 70
+ }
+]

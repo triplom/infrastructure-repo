@@ -15,5 +15,5 @@
 - [x] T009 Docs: `docs/platform.md`, the decision record, `docs/cd.md`, `docs/runner.md`
 ## Phase 3: Verification and delivery
 - [x] T010 Local: every CI step, parity, evidence tables, figure map
-- [ ] T011 Pull counterpart PR (the shared files); PRs (not merged); hosted CI; owner's go-ahead
-- [ ] T012 After the merge: the real `deploy-infrastructure` runs from `main` (the owner approves prod) in an evidence PR
+- [x] T011 Pull counterpart PR (the shared files); PRs (not merged); hosted CI; owner's go-ahead
+- [x] T012 After the merge: the real `deploy-infrastructure` runs from `main` (the owner approves prod) in an evidence PR
