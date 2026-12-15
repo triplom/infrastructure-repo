@@ -1,0 +1,4 @@
+environment,helm_releases,gateway_programmed,certificate_ready,https_unknown_host_status,tls_verify_result,http_status,http_redirect_to
+dev,cert-manager+traefik,True,True,404,0,301,https://nope.gitops.local:8443/
+qa,cert-manager+traefik,True,True,404,0,301,https://nope.gitops.local:9443/
+prod,cert-manager+traefik,True,True,404,0,301,https://nope.gitops.local:10443/

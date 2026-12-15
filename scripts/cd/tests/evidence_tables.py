@@ -94,6 +94,11 @@ def main(d):
         add("The pinned charts of the platform (spec 006): the SHA-256 pinned in `versions.env`, the SHA-256 of a fresh download, the digest the chart repository publishes for that version, and whether the three agree; the application version and the Kubernetes constraint the chart declares.",
             table(["Chart", "Version", "App version", "Kubernetes", "Pinned (first 12)", "Downloaded (first 12)", "Index (first 12)", "Agree"],
                   [[r["chart"], r["version"], r["app_version"], r["kube_version"], r["pinned_sha256"][:12], r["downloaded_sha256"][:12], r["index_sha256"][:12], "yes" if r["pinned_sha256"] == r["downloaded_sha256"] == r["index_sha256"] else "NO"] for r in charts]), "`charts.tsv`, `raw/index-*.txt`, `raw/chart-*.txt`")
+    state = read_csv(d / "state.csv")
+    if state:
+        add("The platform in each cluster after the real `deploy-infrastructure` runs (spec 006): the Helm releases that are `deployed`, whether the Gateway is `Programmed` and its certificate `Ready`, what a client gets for an unknown host over HTTPS verified against the cluster's own CA (404, verify result 0), and the answer of the plain HTTP port (a 301 to the HTTPS host port).",
+            table(["Environment", "Helm releases deployed", "Gateway Programmed", "Certificate Ready", "HTTPS status (unknown host)", "TLS verify result", "HTTP status", "HTTP redirect to"],
+                  [[r["environment"], r["helm_releases"], r["gateway_programmed"], r["certificate_ready"], r["https_unknown_host_status"], r["tls_verify_result"], r["http_status"], r["http_redirect_to"]] for r in state]), "`state.csv`")
     plat = read_csv(d / "platform.csv")
     if plat:
         add("The platform as Helm reports it in every cluster after `apply-platform.sh` (spec 006): chart, application version, status and revision.",

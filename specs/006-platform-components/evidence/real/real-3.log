@@ -1,0 +1,14 @@
+-- 8. the owner approved: the production job installs the platform
+ok   prod: the run ended with the conclusion success
+ok   prod: the job ran on the self-hosted runner
+ok   prod: the log shows the commit of main, both charts equal to their pins and RESULT ok
+ok   the production job ran after an approval of the Environment prod (the approval record names no person here)
+ok   prod: cert-manager and traefik are deployed, the Gateway is Programmed, the certificate Ready, an unknown host gets 404 over verified TLS, the plain port 301
+ok   three environments, three different CAs (nothing is shared between clusters)
+-- 9. everything the run created on the host is removed; the settings are unchanged
+ok   the kubeconfigs are no longer published
+ok   no KIND cluster dev-cluster, qa-cluster or prod-cluster is left
+ok   the Environments are exactly as before the run
+ok   main did not move (no commit was made)
+ok   the user's real ~/.kube/config is byte-identical (the clusters used their own kubeconfig files)
+== finish: 11 checks, 0 failed

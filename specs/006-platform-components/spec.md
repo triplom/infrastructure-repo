@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-14
 
-**Status**: Implemented (PR pending owner review); evidence in `evidence/`; the real workflow runs follow in an evidence PR after the merge
+**Status**: Implemented and merged (PR #43); the evidence is in `evidence/` (acceptance on three real clusters) and `evidence/real/` (the real workflow runs from `main`, evidence PR)
 
 **Input**: Issue triplom/infrastructure-repo#8 (rewritten 2026-12-14); baseline findings P-05, P-08, P-09, **P-26**; owner decision of 2026-12-14: Gateway API instead of ingress-nginx; handover from #7 (the legacy `deploy-infrastructure.yaml` is rebuilt here).
 

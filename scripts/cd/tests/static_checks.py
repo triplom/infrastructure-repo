@@ -179,7 +179,11 @@ def check_scripts(root, res):
 
 
 def check_real_runs(root, res):
-    rel = "scripts/cd/tests/real-runs.sh"
+    for rel in ("scripts/cd/tests/real-runs.sh", "scripts/cd/tests/real-platform-runs.sh"):
+        check_real_run(root, res, rel)
+
+
+def check_real_run(root, res, rel):
     if not exists(root, rel):
         res.check(False, "", f"{rel} is missing")
         return
@@ -312,6 +316,8 @@ def self_test():
             ("acceptance does not install the Gateway API CRDs", sub("scripts/cd/tests/acceptance.sh", r'gateway-api-crds\.sh" --apply', 'gateway-api-crds.sh" --check')),
             ("real-runs does not install the Gateway API CRDs", sub("scripts/cd/tests/real-runs.sh", r'gateway-api-crds\.sh" --apply', 'gateway-api-crds.sh" --check')),
             ("real-runs approves the production job", append("scripts/cd/tests/real-runs.sh", "\ngh api -X POST repos/x/y/actions/runs/1/pending_deployments\n")),
+            ("real-platform-runs approves the production job", append("scripts/cd/tests/real-platform-runs.sh", "\ngh api -X POST repos/x/y/actions/runs/1/pending_deployments\n")),
+            ("real-platform-runs runs without --github", sub("scripts/cd/tests/real-platform-runs.sh", r'\[ "\$\{GITHUB\}" = 1 \] \|\| \{ echo "REFUSING', '[ "${GITHUB}" = 1 ] || [ 1 = 1 ] || { echo "REFUSING')),
             ("real-runs runs without --github", sub("scripts/cd/tests/real-runs.sh", r'\[ "\$\{GITHUB\}" = 1 \] \|\| \{ echo "REFUSING', '[ "${GITHUB}" = 1 ] || [ 1 = 1 ] || { echo "REFUSING')),
             ("docs without the failure model", sub("docs/cd.md", r"Git is ahead", "Git leads", count=0)),
             ("CI without the acceptance test", sub(CHECKS_WF, r"scripts/cd/tests/acceptance\.sh", "echo skipped", count=0)),
