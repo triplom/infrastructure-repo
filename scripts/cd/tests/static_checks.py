@@ -17,6 +17,7 @@ import yaml
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import platform_checks  # noqa: E402  (spec 006: the platform checks live in their own module)
+import monitoring_checks  # noqa: E402  (spec 007)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
@@ -227,6 +228,7 @@ def run_checks(root):
     check_crds_in_tests(root, res)
     check_rest(root, res)
     platform_checks.check_all(sys.modules[__name__], root, res, check_workflow_common)
+    monitoring_checks.check_all(sys.modules[__name__], root, res, check_workflow_common)
     return res
 
 
@@ -236,7 +238,7 @@ def self_test():
     try:
         base = os.path.join(tmp, "base")
         os.makedirs(base)
-        for p in ("scripts/cd", ".github", "docs", "runner/tests", "infrastructure", "kind/clusters", ".quality-gates", "scripts/parity-files.txt", "versions.env"):
+        for p in ("scripts/cd", ".github", "docs", "runner/tests", "infrastructure", "kind", "scripts/platform", ".quality-gates", "scripts/parity-files.txt", "versions.env", "Makefile"):
             s = os.path.join(REPO, p)
             if os.path.isdir(s):
                 shutil.copytree(s, os.path.join(base, p), ignore=shutil.ignore_patterns("__pycache__", ".tools"))
@@ -323,6 +325,7 @@ def self_test():
             ("CI without the acceptance test", sub(CHECKS_WF, r"scripts/cd/tests/acceptance\.sh", "echo skipped", count=0)),
         ]
         muts += platform_checks.mutations(sub, append, create, remove)
+        muts += monitoring_checks.mutations(sub, append, create, remove)
         for name, mutate in muts:
             work = os.path.join(tmp, "m")
             if os.path.exists(work):

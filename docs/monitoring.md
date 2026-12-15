@@ -1,0 +1,56 @@
+# The monitoring (spec 007)
+
+What watches the applications and the clusters, and how it is installed. The platform it sits on is [platform.md](platform.md); the decisions are in [decisions/007-monitoring.md](decisions/007-monitoring.md).
+The pull scenario installs the same charts, versions, values, rules and dashboards through ArgoCD (pull spec 008).
+
+## What is installed
+
+| Component | Version (pinned in `versions.env`) | Files | Namespace |
+|---|---|---|---|
+| kube-prometheus-stack: Prometheus Operator, Prometheus, Grafana, kube-state-metrics | `KUBE_PROMETHEUS_STACK_CHART_VERSION` | `infrastructure/monitoring/values.yaml` | `monitoring` |
+| metrics-server (`kubectl top`) | `METRICS_SERVER_CHART_VERSION` | `infrastructure/monitoring/metrics-server-values.yaml` | `kube-system` |
+| Rules of the applications (group `gitops-apps`, five alerts) | - | `manifests/base/prometheus-rules.yaml` | `monitoring` |
+| Dashboards `GitOps applications` and `Cluster resources` (JSON files) | - | `manifests/base/dashboards/*.json`, generated into ConfigMaps by `manifests/base/kustomization.yaml` | `monitoring` |
+| The Grafana route `grafana-<env>.gitops.local` | - | `manifests/{base,overlays/<env>}` | `monitoring` |
+| The Secret `grafana-admin` (user and generated password) | - | `scripts/platform/grafana-admin-secret.sh` | `monitoring` |
+
+**Not installed, and why** (decision D1): Alertmanager (nothing to notify on an experiment host; the rules still evaluate and show in Prometheus under /alerts), node-exporter (the kubelet's cAdvisor
+gives the pod metrics the experiments use; a privileged DaemonSet per node is a cost), persistence (an emptyDir keeps 12 hours; 20 GiB claims are not representable on KIND), the scrapes of the KIND
+control plane (those components listen on loopback of their node: the targets would be down for ever), the chart's default rules and dashboards (they depend on each other and on those components).
+
+## How it is installed
+
+`scripts/cd/apply-monitoring.sh --env dev|qa|prod` from a clean checkout of a commit on `origin/main`, with the kubeconfig file of `kind-<env>-cluster` (loopback), **after** the platform:
+
+1. both charts are downloaded and **refused unless their SHA-256 is the pin** (nothing is installed if either differs);
+2. the Secret `grafana-admin` is created once: the password is generated in the process and reaches the cluster through standard input only (never an argument, a file, the output or Git); an existing Secret is left as it is;
+3. kube-prometheus-stack (`helm upgrade --install --atomic --wait`), then metrics-server (same);
+4. the rules, the dashboards and the route of the environment (server-side apply; the route `Accepted`);
+5. readiness: the operator, Grafana and kube-state-metrics rolled out, Prometheus `Available` and answering a query with data, the `metrics.k8s.io` API `Available`, `kubectl top` working.
+
+Every step fails the job (exit 1) and stops the ones after it; a refusal before any change is exit 2. A second run repeats the steps and changes nothing (the same pods, the same password). The workflow is
+`.github/workflows/deploy-monitoring.yaml` (same shape as `deploy-infrastructure`: a push to `main` applies dev; qa and prod by hand, prod after the owner's approval). The ServiceMonitors of the
+applications need the CRD that the chart installs: **platform, then monitoring, then applications** (`apply-env.sh` names the missing kind at its server-side dry run).
+
+## What you can see
+
+| Where | How |
+|---|---|
+| Grafana | `https://grafana-dev.gitops.local:8443/` (qa `grafana-qa...:9443`, prod `grafana.gitops.local:10443`), name resolved to `127.0.0.1`, certificate of the cluster's CA (see [platform.md](platform.md)); user `admin`, the password is the Secret: `kubectl --kubeconfig <file> -n monitoring get secret grafana-admin -o jsonpath='{.data.admin-password}' | base64 -d` |
+| Prometheus | not exposed: `kubectl --kubeconfig <file> get --raw /api/v1/namespaces/monitoring/services/kube-prometheus-stack-prometheus:http-web/proxy/api/v1/query?query=up` (the tests use the same path), or `kubectl port-forward` |
+| `kubectl top` | `kubectl --kubeconfig <file> top nodes` / `top pods -A` |
+
+## Intervals and sizes
+
+- **Scrape interval 15 s, evaluation interval 30 s, retention 12 h.** The experiments measure events of a few seconds to a few minutes (change detection, deployment); 15 s gives at least two samples inside
+  the shortest of them without making Prometheus the biggest consumer of a 4 CPU host. The data of a run is exported by the harness (spec 010); the emptyDir is not a store.
+- **Footprint**: about 650 MiB for the whole stack per cluster in the spike (Grafana with its two sidecars 425 MiB, Prometheus 170 MiB, the operator and kube-state-metrics 35 MiB); the acceptance test records it
+  for each cluster (`footprint.csv`).
+
+## Limits (stated in Chapter 6)
+- **Observer effect.** The monitoring runs in the clusters it observes and uses CPU and memory of the same host; its footprint is recorded.
+- **Prometheus data is volatile** (emptyDir): a pod restart loses the last hours.
+- **The chart's CRDs are installed on the first install only** (Helm does not upgrade CRDs): a version bump of the chart is a deliberate change that must also look at the CRDs.
+- **No notifications**: the rules are visible, nothing is sent.
+- The control plane of KIND, node-level metrics and the Gateway's own metrics are not scraped.
+- Kubernetes 1.32.2 only; one replica of everything.

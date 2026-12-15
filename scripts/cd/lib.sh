@@ -37,3 +37,27 @@ check_published() {
   git fetch -q origin "${BRANCH}" 2>/dev/null || die 2 "origin/${BRANCH} cannot be fetched (does the branch '${BRANCH}' exist on origin?)"
   git merge-base --is-ancestor HEAD "origin/${BRANCH}" || die 2 "HEAD $(git rev-parse --short HEAD) is not on origin/${BRANCH}: nothing is applied that is not published"
 }
+
+# helm_private DIR: Helm keeps its cache, config and data in DIR (no `helm repo add`, nothing in the home directory)
+helm_private() {
+  export HELM_CACHE_HOME="$1/helm/cache"
+  export HELM_CONFIG_HOME="$1/helm/config"
+  export HELM_DATA_HOME="$1/helm/data"
+  mkdir -p "${HELM_CACHE_HOME}" "${HELM_CONFIG_HOME}" "${HELM_DATA_HOME}" "$1/charts"
+}
+
+# verify_chart WORK NAME: download chart NAME (a chart of versions.env: <NAME in capitals>_CHART_VERSION, _REPO, _SHA256) into WORK/charts with `helm pull --repo` and refuse it
+# (exit 1) unless its SHA-256 equals the pin; nothing is installed by this function
+verify_chart() {
+  local WORK="$1" NAME="$2" PREFIX VERSION REPO EXPECTED ACTUAL
+  PREFIX="$(printf '%s' "${NAME}" | tr 'a-z-' 'A-Z_')"
+  VERSION="${PREFIX}_CHART_VERSION"; VERSION="${!VERSION}"
+  REPO="${PREFIX}_CHART_REPO"; REPO="${!REPO}"
+  EXPECTED="${PREFIX}_CHART_SHA256"; EXPECTED="${!EXPECTED}"
+  helm pull "${NAME}" --repo "${REPO}" --version "${VERSION}" --destination "${WORK}/charts" >/dev/null || die 1 "the chart ${NAME} ${VERSION} cannot be downloaded from ${REPO}"
+  ACTUAL="$(sha256sum "${WORK}/charts/${NAME}-${VERSION}.tgz" | cut -d' ' -f1)"
+  if [ "${ACTUAL}" != "${EXPECTED}" ]; then
+    die 1 "the chart ${NAME} ${VERSION} downloaded from ${REPO} has SHA-256 ${ACTUAL}, the pin in versions.env is ${EXPECTED}: refusing it (nothing was installed)"
+  fi
+  log "CHART ${NAME} ${VERSION} sha256=${ACTUAL} (matches the pin)"
+}

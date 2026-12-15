@@ -68,3 +68,7 @@ infrastructure/cert-manager/issuers/
 infrastructure/cert-manager/examples/
 infrastructure/traefik/
 infrastructure/gateway/
+
+# spec 007: the monitoring values, the rules, the dashboards (JSON in Git) and the Grafana route are the same in both scenarios; the chart pins are in versions.env.
+# The Grafana Secret script is in scripts/platform/ (listed above).
+infrastructure/monitoring/

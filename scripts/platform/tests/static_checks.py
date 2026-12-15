@@ -135,8 +135,8 @@ def check_docs_and_ci(root, res):
     lines = [l.strip() for l in parity.splitlines() if l.strip() and not l.lstrip().startswith("#")]
     res.check("scripts/platform/" in lines, "scripts/parity-files.txt shares scripts/platform/", "scripts/parity-files.txt must list scripts/platform/ (identical in both repositories)")
     q = read(root, QUALITY) if exists(root, QUALITY) else ""
-    res.check(all(s in q for s in ("scripts/platform/tests/static-checks.sh", "scripts/platform/tests/crds_test.sh")) and q.count("--self-test") >= 3, f"{QUALITY} runs these checks and their self-tests",
-              f"{QUALITY} must run scripts/platform/tests/static-checks.sh and crds_test.sh, each with --self-test")
+    res.check(all(s in q for s in ("scripts/platform/tests/static-checks.sh", "scripts/platform/tests/crds_test.sh", "scripts/platform/tests/secret_test.sh")) and q.count("--self-test") >= 5, f"{QUALITY} runs these checks and their self-tests",
+              f"{QUALITY} must run scripts/platform/tests/static-checks.sh, crds_test.sh and secret_test.sh, each with --self-test")
 
 
 def run_checks(root):
