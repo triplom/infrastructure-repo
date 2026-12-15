@@ -17,7 +17,7 @@ CHARTS = (("KUBE_PROMETHEUS_STACK", "kube-prometheus-stack", r"\d+\.\d+\.\d+"), 
 ALERTS = ("AppTargetDown", "AppServerErrors", "AppLatencyHigh", "DeploymentReplicasUnavailable", "ContainerRestarting")
 HOSTS = {"dev": "grafana-dev.gitops.local", "qa": "grafana-qa.gitops.local", "prod": "grafana.gitops.local"}
 ALLOWED_METRICS = r"app_request_count_total|app_request_latency_seconds_bucket|kube_[a-z_]+|container_[a-z_]+"
-SHARED = (f"{MON}/",)
+SHARED = (f"{MON}/values.yaml", f"{MON}/metrics-server-values.yaml", f"{MON}/manifests/")
 
 
 def check_pins(h, root, res):
@@ -133,7 +133,7 @@ def check_all(h, root, res, common):
     pc.check_workflow_for(h, root, res, common, WF, "deploy-monitoring-", f"{MON}/**", "scripts/cd/apply-monitoring.sh", ("scripts/platform/grafana-admin-secret.sh", "versions.env"), 'scripts/cd/apply-monitoring.sh --env "${ENVIRONMENT}"')
     pf = h.read(root, "scripts/parity-files.txt") if h.exists(root, "scripts/parity-files.txt") else ""
     lines = [l.strip() for l in pf.splitlines() if l.strip() and not l.lstrip().startswith("#")]
-    res.check(all(s in lines for s in SHARED), "scripts/parity-files.txt shares infrastructure/monitoring/ with the pull repository", f"scripts/parity-files.txt must list {list(SHARED)}")
+    res.check(all(s in lines for s in SHARED), "scripts/parity-files.txt shares the monitoring values and manifests with the pull repository", f"scripts/parity-files.txt must list {list(SHARED)}")
     ck = h.read(root, ".github/workflows/cd-checks.yaml") if h.exists(root, ".github/workflows/cd-checks.yaml") else ""
     res.check("monitoring_stub_test.py" in ck and ck.count("--self-test") >= 4, "cd-checks.yaml runs the monitoring stub test and its self-test", "cd-checks.yaml must run scripts/cd/tests/monitoring_stub_test.py with its --self-test")
     ac = h.read(root, "scripts/cd/tests/acceptance.sh") if h.exists(root, "scripts/cd/tests/acceptance.sh") else ""
@@ -195,7 +195,7 @@ def mutations(sub, append, create, remove):
         ("the monitoring workflow puts the input in a script", sub(WF, r'--env "\$\{ENVIRONMENT\}"', '--env "${{ inputs.environment }}"')),
         ("the monitoring workflow masks a failure", sub(WF, r'(scripts/cd/apply-monitoring\.sh --env "\$\{ENVIRONMENT\}"[^\n]*)', r"\1 || true")),
         ("the monitoring workflow without the path filter", sub(WF, r"      - 'infrastructure/monitoring/\*\*'\n", "")),
-        ("the parity list forgets the monitoring files", sub("scripts/parity-files.txt", r"^infrastructure/monitoring/\n", "")),
+        ("the parity list forgets the monitoring files", sub("scripts/parity-files.txt", r"^infrastructure/monitoring/manifests/\n", "")),
         ("cd-checks forgets the monitoring stub test", sub(".github/workflows/cd-checks.yaml", r"monitoring_stub_test\.py", "other.py", count=0)),
         ("the acceptance test applies the stub of the ServiceMonitor CRD again", append("scripts/cd/tests/acceptance.sh", "\n# kk dev apply -f fixtures/servicemonitor-crd.yaml\n")),
         ("the monitoring document is missing", remove("docs/monitoring.md")),

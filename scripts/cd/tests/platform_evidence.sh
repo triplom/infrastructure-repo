@@ -29,7 +29,7 @@ export HELM_CACHE_HOME="${WORK}/helm/cache" HELM_CONFIG_HOME="${WORK}/helm/confi
 mkdir -p "${OUT}/raw" "${WORK}/charts"
 rm -f "${OUT}/charts.tsv" "${OUT}"/raw/chart-*.txt "${OUT}"/raw/index-*.txt
 printf 'chart\tversion\trepository\tpinned_sha256\tdownloaded_sha256\tindex_sha256\tapp_version\tkube_version\n' >"${OUT}/charts.tsv"
-for NAME in cert-manager traefik; do
+for NAME in cert-manager traefik kube-prometheus-stack metrics-server; do
   P="$(printf '%s' "${NAME}" | tr 'a-z-' 'A-Z_')"
   V="${P}_CHART_VERSION"; V="${!V}"
   R="${P}_CHART_REPO"; R="${!R}"

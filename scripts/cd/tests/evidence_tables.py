@@ -109,7 +109,7 @@ def main(d):
             table(["Phase", "Environment", "App", "Overlay tag", "Deployment tag", "Running digest", "Registry digest", "Equal", "Ready"], rows), "`running.csv`")
     charts = read_csv(d / "charts.tsv", "\t")
     if charts:
-        add("The pinned charts of the platform (spec 006): the SHA-256 pinned in `versions.env`, the SHA-256 of a fresh download, the digest the chart repository publishes for that version, and whether the three agree; the application version and the Kubernetes constraint the chart declares.",
+        add("The pinned charts of the platform and the monitoring (specs 006 and 007): the SHA-256 pinned in `versions.env`, the SHA-256 of a fresh download, the digest the chart repository publishes for that version, and whether the three agree; the application version and the Kubernetes constraint the chart declares.",
             table(["Chart", "Version", "App version", "Kubernetes", "Pinned (first 12)", "Downloaded (first 12)", "Index (first 12)", "Agree"],
                   [[r["chart"], r["version"], r["app_version"], r["kube_version"], r["pinned_sha256"][:12], r["downloaded_sha256"][:12], r["index_sha256"][:12], "yes" if r["pinned_sha256"] == r["downloaded_sha256"] == r["index_sha256"] else "NO"] for r in charts]), "`charts.tsv`, `raw/index-*.txt`, `raw/chart-*.txt`")
     state = read_csv(d / "state.csv")
