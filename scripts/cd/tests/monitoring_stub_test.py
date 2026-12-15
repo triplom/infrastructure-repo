@@ -68,7 +68,9 @@ if a[:1] == ["top"]:
     print("NAME CPU MEMORY"); sys.exit(0)
 if "wait" in a or "rollout" in a:
     print("ok"); sys.exit(0)
-if a[:2] == ["get", "pods"]:
+if "get" in a and "events" in a:
+    print("events"); sys.exit(0)
+if "get" in a and "pods" in a:
     print("pods"); sys.exit(0)
 fail("fake kubectl: unexpected call: " + line, 99)
 '''
@@ -298,6 +300,8 @@ class Failures(Base):
         for n in never:
             self.assertNotIn(n, c, f"{n} ran after {fail} failed")
         self.assertNotIn("RESULT ok", out)
+        for h in ("pods of kind-dev-cluster after the failure", "warning events in monitoring and kube-system", "why the pods of monitoring that are not ready or restarted"):
+            self.assertIn(h, err, "a failed step must say what the cluster looked like")
 
     def test_the_secret_cannot_be_created(self):
         self.assertStops("secret", "secret --kubeconfig", ("upgrade --install kube-prometheus-stack", "upgrade --install metrics-server"))
@@ -345,6 +349,7 @@ MUTATIONS = (
     ("Helm installs without --atomic", '--atomic', ''),
     ("Helm does not name the kubeconfig", 'helm --kubeconfig "${KUBECONFIG_FILE}"', 'helm'),
     ("Helm keeps its state in the home directory", 'export HELM_CONFIG_HOME=', 'export HELM_X_HOME='),
+    ("a failure says nothing about the events and the container states", 'echo "--- warning events in monitoring and kube-system ---" >&2', ':'),
     ("a failed step does not fail the job", "exit 1' ERR", "exit 0' ERR"),
     ("every environment gets the dev route", 'infrastructure/monitoring/manifests/overlays/${ENV_NAME}', 'infrastructure/monitoring/manifests/overlays/dev'),
     ("metrics-server is installed before the stack", 'step_stack\nstep_metrics_server', 'step_metrics_server\nstep_stack'),

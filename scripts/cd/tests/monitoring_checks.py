@@ -138,7 +138,7 @@ def check_all(h, root, res, common):
     res.check("monitoring_stub_test.py" in ck and ck.count("--self-test") >= 4, "cd-checks.yaml runs the monitoring stub test and its self-test", "cd-checks.yaml must run scripts/cd/tests/monitoring_stub_test.py with its --self-test")
     ac = h.read(root, "scripts/cd/tests/acceptance.sh") if h.exists(root, "scripts/cd/tests/acceptance.sh") else ""
     res.check(all(w in ac for w in ("apply-monitoring.sh", "observe.csv", "footprint.csv", "grafana-admin")) and "servicemonitor-crd" not in ac, "the acceptance test installs the monitoring, observes the applications and Grafana, measures the footprint, and uses the real ServiceMonitor CRD", "scripts/cd/tests/acceptance.sh must run apply-monitoring.sh, write observe.csv and footprint.csv, check the grafana-admin Secret, and no longer apply the stub of the ServiceMonitor CRD")
-    res.check(all(w in ac for w in ("mon_crd", "mon_release() {", "mon_release \"${e}\"", "helm --kubeconfig \"$(kcfg \"${e}\")\" uninstall kube-prometheus-stack", "step \"4d.", "mon_install \"${e}\"", "observe_env \"${e}\"")) and ac.count("mon_install") >= 3,
+    res.check(all(w in ac for w in ("mon_crd", "mon_release() {", "mon_release \"${e}\"", "helm --kubeconfig \"$(kcfg \"${e}\")\" uninstall kube-prometheus-stack", "step \"8b.", "mon_install \"${e}\"", "observe_env \"${e}\"")) and ac.count("mon_install") >= 3,
               "the acceptance test installs the stack of qa and prod one at a time and releases it (three full stacks beside three clusters exceed the 16 GB host)", "scripts/cd/tests/acceptance.sh must give qa and prod only the CRD first (mon_crd), then in step 4d install, repeat, observe and release (helm uninstall) one stack at a time")
     res.check("MemAvailable" in ac and "REFUSING to run on a busy host" in ac and "/proc/loadavg" in ac, "the three-cluster acceptance run refuses a busy host before it creates anything", "scripts/cd/tests/acceptance.sh --all must refuse to run when the available memory or the load show that the host is busy (a run on a busy host proves nothing about the scripts)")
     for rel in ("docs/monitoring.md", "docs/decisions/007-monitoring.md"):
@@ -202,7 +202,7 @@ def mutations(sub, append, create, remove):
         ("cd-checks forgets the monitoring stub test", sub(".github/workflows/cd-checks.yaml", r"monitoring_stub_test\.py", "other.py", count=0)),
         ("the acceptance test applies the stub of the ServiceMonitor CRD again", append("scripts/cd/tests/acceptance.sh", "\n# kk dev apply -f fixtures/servicemonitor-crd.yaml\n")),
         ("the acceptance test keeps all three stacks at once", sub("scripts/cd/tests/acceptance.sh", r'    mon_release "\$\{e\}"\n', "")),
-        ("the acceptance test forgets the stack of qa and prod", sub("scripts/cd/tests/acceptance.sh", r'step "4d\.', 'step "4x.')),
+        ("the acceptance test forgets the stack of qa and prod", sub("scripts/cd/tests/acceptance.sh", r'step "8b\.', 'step "8x.')),
         ("the acceptance test runs on a busy host", sub("scripts/cd/tests/acceptance.sh", r"REFUSING to run on a busy host", "note: the host is busy")),
         ("the monitoring document is missing", remove("docs/monitoring.md")),
     ]

@@ -61,6 +61,11 @@ STEP="pre-flight"
 diagnose() {
   echo "--- pods of ${CLUSTER_NAME} after the failure ---" >&2
   if ! kc get pods -A -o wide >&2; then echo "(the cluster could not be asked)" >&2; fi
+  echo "--- warning events in monitoring and kube-system ---" >&2
+  if ! kc get events -n monitoring --field-selector type=Warning --sort-by=.lastTimestamp >&2; then echo "(the events of monitoring could not be read)" >&2; fi
+  if ! kc get events -n kube-system --field-selector type=Warning --sort-by=.lastTimestamp >&2; then echo "(the events of kube-system could not be read)" >&2; fi
+  echo "--- why the pods of monitoring that are not ready or restarted ---" >&2
+  if ! kc -n monitoring get pods -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{range .status.containerStatuses[*]}{.name}{"="}{.ready}{"/restarts="}{.restartCount}{"/last="}{.lastState.terminated.reason}{" "}{end}{"\n"}{end}' >&2; then echo "(the container states could not be read)" >&2; fi
 }
 trap 'echo "ERROR: step ${STEP} failed" >&2; diagnose; exit 1' ERR
 

@@ -318,13 +318,14 @@ sample_host >>"${DATA}/host.csv" &
 SAMPLER=$!
 
 # The monitoring (spec 007) in three steps that every environment goes through: install, repeat, observe. Three complete stacks do not fit beside three clusters on the 16 GB host (the first
-# attempt thrashed: etcd timeouts, restarted control planes), so dev keeps its stack for the whole run and qa and prod get theirs one at a time in step 4d, each released afterwards.
+# attempt thrashed: etcd timeouts, restarted control planes), so dev releases its stack after its checks and qa and prod get theirs one at a time in step 8b (after the promotions: the baseline release of app2 in qa and prod exposes /metrics as text/html, which Prometheus 3 refuses), each released afterwards.
 mon_install() { # ENV: apply-monitoring.sh from the published commit, and what must hold after it
-  local e="$1"
-  timed bash "${CD}/apply-monitoring.sh" --env "${e}" --kubeconfig "$(kcfg "${e}")" --timeout 600
+  local e="$1" HEAD_NOW
+  HEAD_NOW="$(gc rev-parse HEAD)"
+  timed bash "${CD}/apply-monitoring.sh" --env "${e}" --kubeconfig "$(kcfg "${e}")" --timeout 900
   seq_row "monitoring" "${e}"
   keep "${DATA}/raw/monitoring-${e}.log"
-  check "${e}: apply-monitoring.sh exits 0, prints the commit, finds both charts equal to their pins and ends with RESULT ok" bash -c "[ '${RC}' = 0 ] && grep -q '^COMMIT ${BASE_SHA}' '${OUT}' && [ \"\$(grep -c 'matches the pin' '${OUT}')\" = 2 ] && grep -q '^RESULT ok env=${e}' '${OUT}'"
+  check "${e}: apply-monitoring.sh exits 0, prints the commit, finds both charts equal to their pins and ends with RESULT ok" bash -c "[ '${RC}' = 0 ] && grep -q '^COMMIT ${HEAD_NOW}' '${OUT}' && [ \"\$(grep -c 'matches the pin' '${OUT}')\" = 2 ] && grep -q '^RESULT ok env=${e}' '${OUT}'"
   helm --kubeconfig "$(kcfg "${e}")" list -A -o json | jq -r --arg e "${e}" '.[] | select(.name == "kube-prometheus-stack" or .name == "metrics-server") | [$e, .name, .chart, .app_version, .status, .revision] | @csv' >>"${DATA}/monitoring.csv"
   check "${e}: Helm reports kube-prometheus-stack and metrics-server deployed" bash -c "[ \"\$(grep '^\"${e}\"' '${DATA}/monitoring.csv' | grep -c deployed)\" = 2 ]"
   check "${e}: the ServiceMonitor CRD is the real one of the chart (its schema types the interval of an endpoint: a stub does not)" crd_is_real "${e}"
@@ -339,12 +340,12 @@ mon_crd() { # ENV: only the ServiceMonitor CRD of the chart, taken from the down
     tar -xzOf "${w}/charts/kube-prometheus-stack-${KUBE_PROMETHEUS_STACK_CHART_VERSION}.tgz" kube-prometheus-stack/charts/crds/crds/crd-servicemonitors.yaml >"${w}/crd.yaml" )
   kk "${e}" apply --server-side --force-conflicts -f "${w}/crd.yaml" >/dev/null
   rm -rf "${w}"
-  check "${e}: the ServiceMonitor CRD of the pinned chart is installed (the stack follows in step 4d)" crd_is_real "${e}"
+  check "${e}: the ServiceMonitor CRD of the pinned chart is installed (the stack follows in step 8b)" crd_is_real "${e}"
 }
 mon_repeat() { # ENV: a second run succeeds and changes nothing
   local e="$1" ST
   ST="$(mon_state "${e}")"
-  timed bash "${CD}/apply-monitoring.sh" --env "${e}" --kubeconfig "$(kcfg "${e}")" --timeout 600
+  timed bash "${CD}/apply-monitoring.sh" --env "${e}" --kubeconfig "$(kcfg "${e}")" --timeout 900
   seq_row "monitoring-repeat" "${e}"
   printf '%s,%s,%s,%s,%s\n' monitoring "${e}" "${ST:0:12}" "$(mon_state "${e}" | cut -c1-12)" "${SECS}" >>"${DATA}/idempotence.csv"
   check "${e}: the repeat exits 0 and the pods of the monitoring namespace and the Grafana Secret are the same objects (the password was not regenerated)" bash -c "[ '${RC}' = 0 ] && [ '$(mon_state "${e}")' = '${ST}' ]"
@@ -438,7 +439,7 @@ for e in "${ENVS[@]}"; do
   check "${e}: the Gateway is Programmed, the wildcard certificate Ready and its issuer the local CA" bash -c "[ \"\$(kubectl --kubeconfig '$(kcfg "${e}")' -n traefik get gateway gitops-gateway -o jsonpath='{.status.conditions[?(@.type==\"Programmed\")].status}')\" = True ] && [ \"\$(kubectl --kubeconfig '$(kcfg "${e}")' -n traefik get certificate gitops-gateway-tls -o jsonpath='{.status.conditions[?(@.type==\"Ready\")].status}')\" = True ] && [ \"\$(kubectl --kubeconfig '$(kcfg "${e}")' -n traefik get certificate gitops-gateway-tls -o jsonpath='{.spec.issuerRef.name}')\" = gitops-local-ca ]"
 done
 
-step "1c. the monitoring (spec 007): scripts/cd/apply-monitoring.sh from the published commit on dev (both charts checked against their pins); qa and prod get the real ServiceMonitor CRD of the pinned chart now and their whole stack in step 4d, one stack at a time"
+step "1c. the monitoring (spec 007): scripts/cd/apply-monitoring.sh from the published commit on dev (both charts checked against their pins); qa and prod get the real ServiceMonitor CRD of the pinned chart now and their whole stack in step 8b, one stack at a time"
 mon_install dev
 if [ "${ALL}" = 1 ]; then
   for e in qa prod; do mon_crd "${e}"; done
@@ -598,13 +599,8 @@ timed bash "${CD}/apply-monitoring.sh" --env qa --kubeconfig "${DK}" --timeout 6
 negative_m "the kubeconfig of dev used for qa is refused" 2 dev "${MF}"
 
 if [ "${ALL}" = 1 ]; then
-  step "4d. the monitoring of qa and prod, one stack at a time (spec 007): the same script and the same checks as dev, then the stack is released before the next starts"
-  for e in qa prod; do
-    mon_install "${e}"
-    mon_repeat "${e}"
-    observe_env "${e}"
-    mon_release "${e}"
-  done
+  step "4d. the monitoring of dev is released: from here on at most one stack runs beside the three clusters"
+  mon_release dev
 fi
 
 if [ "${ALL}" = 1 ]; then
@@ -682,6 +678,16 @@ PYEOF
   printf '%s,%s,%s,%s,%s,%s\n' "re-run with the good kubeconfig" "${RC}" "$([ "$(git -C "${ORIGIN}" rev-parse main)" = "${ORIGIN_BEFORE}" ] && echo no || echo yes)" "$(dep_tag qa app2)" "$(overlay_tag qa app2)" "nothing to promote, apply converges" >>"${DATA}/recovery.csv"
   check "the re-run finds nothing to promote, makes no commit, applies origin/main and qa runs ${CURRENT_TAG} again" bash -c "[ '${RC}' = 0 ] && grep -q 'nothing to promote' '${OUT}' && [ \"\$(git -C '${ORIGIN}' rev-parse main)\" = '${ORIGIN_BEFORE}' ] && [ '$(dep_tag qa app2)' = '${CURRENT_TAG}' ] && [ '$(run_digest qa app2)' = '$(registry_digest app2 "${CURRENT_TAG}")' ]"
   : "${RECOVERY_BASE}"
+fi
+
+if [ "${ALL}" = 1 ]; then
+  step "8b. the monitoring of qa and prod, one stack at a time (spec 007), now that every application runs its current release: the same script and the same checks as dev, then the stack is released before the next starts"
+  for e in qa prod; do
+    mon_install "${e}"
+    mon_repeat "${e}"
+    observe_env "${e}"
+    mon_release "${e}"
+  done
 fi
 
 step "9. nothing left behind"

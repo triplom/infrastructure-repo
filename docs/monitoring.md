@@ -49,13 +49,22 @@ applications need the CRD that the chart installs: **platform, then monitoring, 
 
 ## Capacity: one full stack at a time beside three clusters
 
-The development host has 4 CPUs and 16 GB, and the IDE, its language servers and other containers already use about 6.7 GB of it. Three KIND clusters with the platform and the applications need about 6 GB;
-a complete monitoring stack is about 0.9 GB more per cluster. The first acceptance run installed all three stacks at once and the host thrashed: swap full, a load average near 70, `etcdserver: request timed
-out`, control planes restarting, Grafana restarted by its liveness probe, the monitoring of prod not ready after 600 s (dev took 357 s and qa 398 s where one stack alone takes about two minutes). The
-scripts were right and the host was too small, so the acceptance test now keeps dev's stack for the whole run and installs qa's and prod's **one at a time**, each checked in full and then released
-(`mon_install`, `mon_repeat`, `observe_env`, `mon_release` in `scripts/cd/tests/acceptance.sh`); until then qa and prod carry only the real ServiceMonitor CRD, taken from the pin-verified chart, so
-that the applications can be applied (the order is platform, monitoring, applications). The experiments run one environment at a time for the same reason (see Chapter 6). The load of the host during
-the acceptance run is sampled every 15 s (`host.csv`) and summarised in the evidence tables.
+The development host has 4 CPUs and 16 GB, and the IDE, its language servers and other containers already use about 6.7 GB of it. One cluster with the platform, the applications and the monitoring
+uses about 2.7 GB (control plane 1.2 GB, workers 0.6 and 0.8 GB); the stack is about 0.9 GB of that. Three complete clusters therefore leave almost nothing: the first acceptance run installed all
+three stacks at once and the host thrashed (swap full, a load average near 70, `etcdserver: request timed out`, control planes restarting, Grafana restarted by its liveness probe, the monitoring of prod
+not ready after 600 s where one stack alone takes about two and a half minutes). Another agent's containers then took 5 GB more during a second attempt and the load average reached 250. The scripts were
+right and the host was too small, so the acceptance test
+
+- refuses to start a three-cluster run on a busy host (less than 8.5 GB available or a load of 4 or more: a failure there says nothing about the scripts);
+- keeps dev's stack only for dev's checks and releases it (`mon_release`); qa and prod carry only the real ServiceMonitor CRD, taken from the pin-verified chart, so that the applications can be applied (the
+  order is platform, monitoring, applications), and get their whole stack **one at a time** in step 8b, each checked in full and then released (`mon_install`, `mon_repeat`, `observe_env`, `mon_release`
+  in `scripts/cd/tests/acceptance.sh`);
+- samples the load of the host every 15 s (`host.csv`), summarised in the evidence tables.
+
+Step 8b comes after the promotions on purpose: the baseline release of `app2` that qa and prod run before them (a real older release) serves `/metrics` with the content type `text/html`, which Prometheus 3
+refuses (`received unsupported Content-Type`), so half of their targets would be down until the promoted release arrives. That is a property of that old image, not of the monitoring.
+
+The experiments run one environment at a time for the same reason (see Chapter 6).
 
 ## Limits (stated in Chapter 6)
 - **Observer effect.** The monitoring runs in the clusters it observes and uses CPU and memory of the same host; its footprint is recorded.
