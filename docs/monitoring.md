@@ -47,6 +47,16 @@ applications need the CRD that the chart installs: **platform, then monitoring, 
 - **Footprint**: about 650 MiB for the whole stack per cluster in the spike (Grafana with its two sidecars 425 MiB, Prometheus 170 MiB, the operator and kube-state-metrics 35 MiB); the acceptance test records it
   for each cluster (`footprint.csv`).
 
+## Capacity: one full stack at a time beside three clusters
+
+The development host has 4 CPUs and 16 GB, and the IDE, its language servers and other containers already use about 6.7 GB of it. Three KIND clusters with the platform and the applications need about 6 GB;
+a complete monitoring stack is about 0.9 GB more per cluster. The first acceptance run installed all three stacks at once and the host thrashed: swap full, a load average near 70, `etcdserver: request timed
+out`, control planes restarting, Grafana restarted by its liveness probe, the monitoring of prod not ready after 600 s (dev took 357 s and qa 398 s where one stack alone takes about two minutes). The
+scripts were right and the host was too small, so the acceptance test now keeps dev's stack for the whole run and installs qa's and prod's **one at a time**, each checked in full and then released
+(`mon_install`, `mon_repeat`, `observe_env`, `mon_release` in `scripts/cd/tests/acceptance.sh`); until then qa and prod carry only the real ServiceMonitor CRD, taken from the pin-verified chart, so
+that the applications can be applied (the order is platform, monitoring, applications). The experiments run one environment at a time for the same reason (see Chapter 6). The load of the host during
+the acceptance run is sampled every 15 s (`host.csv`) and summarised in the evidence tables.
+
 ## Limits (stated in Chapter 6)
 - **Observer effect.** The monitoring runs in the clusters it observes and uses CPU and memory of the same host; its footprint is recorded.
 - **Prometheus data is volatile** (emptyDir): a pod restart loses the last hours.

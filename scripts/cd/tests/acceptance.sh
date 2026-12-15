@@ -252,8 +252,6 @@ grafana_curl() { # ENV CREDENTIALS(yes|wrong|none) PATH: HTTP status and body of
 }
 echo 'phase,environment,app,overlay_tag,deployment_tag,running_digest,registry_digest,ready' >"${DATA}/running.csv"
 echo 'epoch,mem_used_mib,mem_available_mib,swap_used_mib,load1' >"${DATA}/host.csv"
-sample_host >>"${DATA}/host.csv" &
-SAMPLER=$!
 echo 'environment,release,chart,app_version,status,revision' >"${DATA}/monitoring.csv"
 echo 'environment,targets_expected,targets_up,app_series,requests_total,rules_ok,grafana_health,grafana_login,grafana_wrong_login,dashboards,datasources,top_nodes' >"${DATA}/observe.csv"
 echo 'environment,pod,cpu_millicores,memory_mib' >"${DATA}/footprint.csv"
@@ -285,17 +283,9 @@ set_tag() { # APP ENV TAG
   sed -i "s/^\( *newTag: *\)\"\{0,1\}[^\" #]*\"\{0,1\}/\1$3/" "${CLONE}/apps/$1/overlays/$2/kustomization.yaml"
 }
 
-SAMPLER=""
-sample_host() { # the load on the host every 15 s: memory used and available (MiB), swap used (MiB), one-minute load: numbers only (the capacity finding of spec 007)
-  while :; do
-    printf '%s,%s,%s\n' "$(date +%s)" "$(free -m | awk '/^Mem:/ {print $3 "," $7} /^Swap:/ {s = $3} END {print s}' | paste -sd, -)" "$(cut -d' ' -f1 /proc/loadavg)"
-    sleep 15
-  done
-}
-
 cleanup() {
   local rc=$? e
-  if [ -n "${SAMPLER}" ] && ! kill "${SAMPLER}" 2>/dev/null; then echo "note: the host sampler had stopped already" >&2; fi
+  if [ -n "${SAMPLER:-}" ] && ! kill "${SAMPLER}" 2>/dev/null; then echo "note: the host sampler had stopped already" >&2; fi
   if [ "${KEEP}" = 0 ] && [ "${#OWNED[@]}" -gt 0 ]; then
     for e in "${OWNED[@]}"; do bash "${REPO}/kind/teardown-kind.sh" "${e}" >/dev/null 2>&1 || echo "WARNING: could not remove ${e}-cluster" >&2; done
   fi
@@ -305,6 +295,17 @@ cleanup() {
 trap cleanup EXIT
 
 OLD_TAG="sha-9422a87"
+SAMPLER=""
+sample_host() { # the load on the host every 15 s: memory used and available (MiB), swap used (MiB), one-minute load: numbers only (the capacity finding of spec 007)
+  while :; do
+    printf '%s,%s,%s\n' "$(date +%s)" "$(free -m | awk '/^Mem:/ {print $3 "," $7} /^Swap:/ {s = $3} END {print s}' | paste -sd, -)" "$(cut -d' ' -f1 /proc/loadavg)"
+    sleep 15
+  done
+}
+
+sample_host >>"${DATA}/host.csv" &
+SAMPLER=$!
+
 # The monitoring (spec 007) in three steps that every environment goes through: install, repeat, observe. Three complete stacks do not fit beside three clusters on the 16 GB host (the first
 # attempt thrashed: etcd timeouts, restarted control planes), so dev keeps its stack for the whole run and qa and prod get theirs one at a time in step 4d, each released afterwards.
 mon_install() { # ENV: apply-monitoring.sh from the published commit, and what must hold after it
