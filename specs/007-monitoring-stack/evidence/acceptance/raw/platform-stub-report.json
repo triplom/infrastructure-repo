@@ -1,0 +1,99 @@
+{
+ "tests": 23,
+ "failures": 0,
+ "errors": 0,
+ "cases": [
+  {
+   "case": "Apply.test_a_second_run_repeats_the_same_steps",
+   "result": "ok"
+  },
+  {
+   "case": "Apply.test_every_call_names_the_kubeconfig_file_and_helm_is_atomic",
+   "result": "ok"
+  },
+  {
+   "case": "Apply.test_the_certificate_that_appears_late_is_waited_for",
+   "result": "ok"
+  },
+  {
+   "case": "Apply.test_the_gateway_overlay_follows_the_environment",
+   "result": "ok"
+  },
+  {
+   "case": "Apply.test_the_order_of_the_steps",
+   "result": "ok"
+  },
+  {
+   "case": "Charts.test_a_chart_that_cannot_be_downloaded_is_an_error",
+   "result": "ok"
+  },
+  {
+   "case": "Charts.test_a_chart_that_does_not_match_its_pin_is_refused_and_nothing_is_installed",
+   "result": "ok"
+  },
+  {
+   "case": "Charts.test_helm_state_is_private",
+   "result": "ok"
+  },
+  {
+   "case": "Failures.test_cert_manager_does_not_install",
+   "result": "ok"
+  },
+  {
+   "case": "Failures.test_the_certificate_is_not_ready",
+   "result": "ok"
+  },
+  {
+   "case": "Failures.test_the_certificate_never_appears",
+   "result": "ok"
+  },
+  {
+   "case": "Failures.test_the_crds_fail",
+   "result": "ok"
+  },
+  {
+   "case": "Failures.test_the_gateway_is_not_programmed",
+   "result": "ok"
+  },
+  {
+   "case": "Failures.test_the_gatewayclass_is_not_accepted",
+   "result": "ok"
+  },
+  {
+   "case": "Failures.test_the_issuers_do_not_become_ready",
+   "result": "ok"
+  },
+  {
+   "case": "Failures.test_the_redirect_route_is_not_accepted",
+   "result": "ok"
+  },
+  {
+   "case": "Failures.test_the_webhook_does_not_roll_out",
+   "result": "ok"
+  },
+  {
+   "case": "Failures.test_traefik_does_not_install",
+   "result": "ok"
+  },
+  {
+   "case": "Refusals.test_a_commit_that_is_not_published_is_refused",
+   "result": "ok"
+  },
+  {
+   "case": "Refusals.test_a_dirty_tree_is_refused_before_any_call",
+   "result": "ok"
+  },
+  {
+   "case": "Refusals.test_a_server_that_is_not_loopback_is_refused",
+   "result": "ok"
+  },
+  {
+   "case": "Refusals.test_bad_arguments_are_refused",
+   "result": "ok"
+  },
+  {
+   "case": "Refusals.test_the_kubeconfig_of_another_cluster_is_refused",
+   "result": "ok"
+  }
+ ]
+}

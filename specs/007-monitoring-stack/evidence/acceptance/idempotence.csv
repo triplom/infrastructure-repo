@@ -1,0 +1,7 @@
+component,environment,state_before,state_after,seconds
+platform,dev,41aa724be642,41aa724be642,13.2
+platform,qa,899e25078163,899e25078163,15.7
+platform,prod,71674b08caa0,71674b08caa0,13.6
+monitoring,dev,57888e079feb,57888e079feb,23.0
+monitoring,qa,a3b738f4758a,a3b738f4758a,18.0
+monitoring,prod,1fadae46531b,1fadae46531b,19.0

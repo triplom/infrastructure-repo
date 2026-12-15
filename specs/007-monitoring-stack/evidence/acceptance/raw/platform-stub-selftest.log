@@ -1,0 +1,13 @@
+ok   self-test: 'a dirty tree is applied' is caught
+ok   self-test: 'a commit that is not published is applied' is caught
+ok   self-test: 'the cluster identity is not checked' is caught
+ok   self-test: 'a chart that does not match its pin is installed' is caught
+ok   self-test: 'only the first chart is verified' is caught
+ok   self-test: 'Helm installs without --atomic' is caught
+ok   self-test: 'Helm does not name the kubeconfig' is caught
+ok   self-test: 'Helm keeps its state in the home directory' is caught
+ok   self-test: 'a failed step does not fail the job' is caught
+ok   self-test: 'every environment gets the dev Gateway' is caught
+ok   self-test: 'Traefik is installed before cert-manager' is caught
+ok   self-test: 'the certificate is not waited for' is caught
+ok   self-test: 'the CRDs are not installed' is caught
