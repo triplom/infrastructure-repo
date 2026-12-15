@@ -131,9 +131,19 @@ def main(d):
             table(["Environment", "Release", "Chart", "App version", "Status", "Revision"], [[r["environment"], r["release"], r["chart"], r["app_version"], r["status"], r["revision"]] for r in mon]), "`monitoring.csv`")
     obs = read_csv(d / "observe.csv")
     if obs:
-        add("The applications observed (spec 007): ServiceMonitor targets that are up, series and requests of the application metrics in Prometheus, healthy rules of the group `gitops-apps`, Grafana through the Gateway (health; login with the password of the Secret and with another), the dashboards Grafana lists, its datasources, and `kubectl top`.",
-            table(["Environment", "Targets up", "App series", "Requests counted", "Rules ok", "Grafana health", "Login (Secret)", "Login (wrong)", "Dashboards", "Datasources", "kubectl top"],
-                  [[r["environment"], r["targets_up"], r["app_series"], r["requests_total"], r["rules_ok"], r["grafana_health"], r["grafana_login"], r["grafana_wrong_login"], r["dashboards"], r["datasources"], r["top_nodes"]] for r in obs]), "`observe.csv`")
+        add("The applications observed (spec 007): ServiceMonitor targets wanted (one per replica of `app1` and `app2`) and up, series and requests of the application metrics in Prometheus, healthy rules of the group `gitops-apps`, Grafana through the Gateway (health; login with the password of the Secret and with another), the dashboards Grafana lists, its datasources, and `kubectl top`.",
+            table(["Environment", "Targets wanted", "Targets up", "App series", "Requests counted", "Rules ok", "Grafana health", "Login (Secret)", "Login (wrong)", "Dashboards", "Datasources", "kubectl top"],
+                  [[r["environment"], r["targets_expected"], r["targets_up"], r["app_series"], r["requests_total"], r["rules_ok"], r["grafana_health"], r["grafana_login"], r["grafana_wrong_login"], r["dashboards"], r["datasources"], r["top_nodes"]] for r in obs]), "`observe.csv`")
+    host = read_csv(d / "host.csv")
+    if host:
+        used = [int(r["mem_used_mib"]) for r in host]
+        avail = [int(r["mem_available_mib"]) for r in host]
+        swap = [int(r["swap_used_mib"]) for r in host]
+        load = [float(r["load1"]) for r in host]
+        minutes = (int(host[-1]["epoch"]) - int(host[0]["epoch"])) // 60
+        add("The load on the host during the run, sampled every 15 s (spec 007): memory used and available, swap used and the one-minute load average; three clusters, the platform, the applications and, at most, two monitoring stacks at a time.",
+            table(["Samples", "Minutes", "Memory used first (MiB)", "Memory used peak (MiB)", "Available lowest (MiB)", "Swap used peak (MiB)", "Load peak"],
+                  [[len(host), minutes, used[0], max(used), min(avail), max(swap), max(load)]]), "`host.csv`")
     foot = read_csv(d / "footprint.csv")
     if foot:
         per_env = collections.OrderedDict()

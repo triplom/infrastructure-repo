@@ -42,7 +42,7 @@ if [ -n "${EVID}" ] && [ -z "${CD_ACCEPTANCE_CHILD:-}" ]; then
   manifest_args=(--out "${EVID}/env-manifest.json")
   if [ -n "${OTHER}" ]; then manifest_args+=(--other "${OTHER}"); fi
   python3 "${REPO}/scripts/evidence/env_manifest.py" "${manifest_args[@]}"
-  rm -rf "${EVID}"/{acceptance.log,checks.tsv,sequence.csv,running.csv,negative.csv,recovery.csv,platform.csv,monitoring.csv,observe.csv,footprint.csv,idempotence.csv,https.csv,routes.csv,charts.tsv,tables.md,SHA256SUMS,raw}
+  rm -rf "${EVID}"/{acceptance.log,checks.tsv,sequence.csv,running.csv,negative.csv,recovery.csv,platform.csv,monitoring.csv,observe.csv,footprint.csv,host.csv,idempotence.csv,https.csv,routes.csv,charts.tsv,tables.md,SHA256SUMS,raw}
   rm -f "${EVID}"/screenshots/acceptance-*.png
   mkdir -p "${EVID}/raw"
   python3 "${HERE}/stub_test.py" --report "${EVID}/raw/stub-report.json" >"${EVID}/raw/stub-test.log" 2>&1 || { echo "REFUSING to continue: the stub test failed (raw/stub-test.log)" >&2; exit 2; }
@@ -251,8 +251,11 @@ grafana_curl() { # ENV CREDENTIALS(yes|wrong|none) PATH: HTTP status and body of
   esac
 }
 echo 'phase,environment,app,overlay_tag,deployment_tag,running_digest,registry_digest,ready' >"${DATA}/running.csv"
+echo 'epoch,mem_used_mib,mem_available_mib,swap_used_mib,load1' >"${DATA}/host.csv"
+sample_host >>"${DATA}/host.csv" &
+SAMPLER=$!
 echo 'environment,release,chart,app_version,status,revision' >"${DATA}/monitoring.csv"
-echo 'environment,targets_up,app_series,requests_total,rules_ok,grafana_health,grafana_login,grafana_wrong_login,dashboards,datasources,top_nodes' >"${DATA}/observe.csv"
+echo 'environment,targets_expected,targets_up,app_series,requests_total,rules_ok,grafana_health,grafana_login,grafana_wrong_login,dashboards,datasources,top_nodes' >"${DATA}/observe.csv"
 echo 'environment,pod,cpu_millicores,memory_mib' >"${DATA}/footprint.csv"
 echo 'environment,release,chart,app_version,status,revision' >"${DATA}/platform.csv"
 echo 'component,environment,state_before,state_after,seconds' >"${DATA}/idempotence.csv"
@@ -282,8 +285,17 @@ set_tag() { # APP ENV TAG
   sed -i "s/^\( *newTag: *\)\"\{0,1\}[^\" #]*\"\{0,1\}/\1$3/" "${CLONE}/apps/$1/overlays/$2/kustomization.yaml"
 }
 
+SAMPLER=""
+sample_host() { # the load on the host every 15 s: memory used and available (MiB), swap used (MiB), one-minute load: numbers only (the capacity finding of spec 007)
+  while :; do
+    printf '%s,%s,%s\n' "$(date +%s)" "$(free -m | awk '/^Mem:/ {print $3 "," $7} /^Swap:/ {s = $3} END {print s}' | paste -sd, -)" "$(cut -d' ' -f1 /proc/loadavg)"
+    sleep 15
+  done
+}
+
 cleanup() {
   local rc=$? e
+  if [ -n "${SAMPLER}" ] && ! kill "${SAMPLER}" 2>/dev/null; then echo "note: the host sampler had stopped already" >&2; fi
   if [ "${KEEP}" = 0 ] && [ "${#OWNED[@]}" -gt 0 ]; then
     for e in "${OWNED[@]}"; do bash "${REPO}/kind/teardown-kind.sh" "${e}" >/dev/null 2>&1 || echo "WARNING: could not remove ${e}-cluster" >&2; done
   fi
@@ -293,6 +305,81 @@ cleanup() {
 trap cleanup EXIT
 
 OLD_TAG="sha-9422a87"
+# The monitoring (spec 007) in three steps that every environment goes through: install, repeat, observe. Three complete stacks do not fit beside three clusters on the 16 GB host (the first
+# attempt thrashed: etcd timeouts, restarted control planes), so dev keeps its stack for the whole run and qa and prod get theirs one at a time in step 4d, each released afterwards.
+mon_install() { # ENV: apply-monitoring.sh from the published commit, and what must hold after it
+  local e="$1"
+  timed bash "${CD}/apply-monitoring.sh" --env "${e}" --kubeconfig "$(kcfg "${e}")" --timeout 600
+  seq_row "monitoring" "${e}"
+  keep "${DATA}/raw/monitoring-${e}.log"
+  check "${e}: apply-monitoring.sh exits 0, prints the commit, finds both charts equal to their pins and ends with RESULT ok" bash -c "[ '${RC}' = 0 ] && grep -q '^COMMIT ${BASE_SHA}' '${OUT}' && [ \"\$(grep -c 'matches the pin' '${OUT}')\" = 2 ] && grep -q '^RESULT ok env=${e}' '${OUT}'"
+  helm --kubeconfig "$(kcfg "${e}")" list -A -o json | jq -r --arg e "${e}" '.[] | select(.name == "kube-prometheus-stack" or .name == "metrics-server") | [$e, .name, .chart, .app_version, .status, .revision] | @csv' >>"${DATA}/monitoring.csv"
+  check "${e}: Helm reports kube-prometheus-stack and metrics-server deployed" bash -c "[ \"\$(grep '^\"${e}\"' '${DATA}/monitoring.csv' | grep -c deployed)\" = 2 ]"
+  check "${e}: the ServiceMonitor CRD is the real one of the chart (its schema types the interval of an endpoint: a stub does not)" crd_is_real "${e}"
+}
+crd_is_real() { # ENV
+  [ "$(kk "$1" get crd servicemonitors.monitoring.coreos.com -o jsonpath='{.spec.versions[0].schema.openAPIV3Schema.properties.spec.properties.endpoints.items.properties.interval.type}')" = string ]
+}
+mon_crd() { # ENV: only the ServiceMonitor CRD of the chart, taken from the download that was checked against its pin: the applications need it before their stack exists (the platform, the monitoring, the applications)
+  local e="$1" w
+  w="$(mktemp -d)"
+  ( . "${CD}/lib.sh"; . "${REPO}/versions.env"; helm_private "${w}"; verify_chart "${w}" kube-prometheus-stack >/dev/null
+    tar -xzOf "${w}/charts/kube-prometheus-stack-${KUBE_PROMETHEUS_STACK_CHART_VERSION}.tgz" kube-prometheus-stack/charts/crds/crds/crd-servicemonitors.yaml >"${w}/crd.yaml" )
+  kk "${e}" apply --server-side --force-conflicts -f "${w}/crd.yaml" >/dev/null
+  rm -rf "${w}"
+  check "${e}: the ServiceMonitor CRD of the pinned chart is installed (the stack follows in step 4d)" crd_is_real "${e}"
+}
+mon_repeat() { # ENV: a second run succeeds and changes nothing
+  local e="$1" ST
+  ST="$(mon_state "${e}")"
+  timed bash "${CD}/apply-monitoring.sh" --env "${e}" --kubeconfig "$(kcfg "${e}")" --timeout 600
+  seq_row "monitoring-repeat" "${e}"
+  printf '%s,%s,%s,%s,%s\n' monitoring "${e}" "${ST:0:12}" "$(mon_state "${e}" | cut -c1-12)" "${SECS}" >>"${DATA}/idempotence.csv"
+  check "${e}: the repeat exits 0 and the pods of the monitoring namespace and the Grafana Secret are the same objects (the password was not regenerated)" bash -c "[ '${RC}' = 0 ] && [ '$(mon_state "${e}")' = '${ST}' ]"
+}
+mon_release() { # ENV: remove the stack to give its memory back (the CRDs stay, as Helm leaves them)
+  local e="$1"
+  helm --kubeconfig "$(kcfg "${e}")" uninstall kube-prometheus-stack --namespace monitoring --wait >/dev/null
+  helm --kubeconfig "$(kcfg "${e}")" uninstall metrics-server --namespace kube-system --wait >/dev/null
+  kk "${e}" delete namespace monitoring --wait=true --timeout=180s >/dev/null
+  check "${e}: the stack is released (no pod in the namespace monitoring) before the next one starts" bash -c "[ \"\$(kubectl --kubeconfig '$(kcfg "${e}")' get namespace monitoring 2>&1 | grep -c NotFound)\" = 1 ]"
+}
+observe_env() { # ENV: what Prometheus and Grafana show about the applications of the environment, and the footprint of the stack
+  local e="$1" a SPT WANT TUP SER REQ RULES GH GL GW GD DS DASH TOPN
+  WANT="$(kk "${e}" get deployments -A -o json | jq -r '[.items[] | select(.metadata.namespace | test("^(app1|app2)-")) | .spec.replicas] | add')"
+  read -r _ SPT <<<"$(gw_ports "${e}")"
+  kk "${e}" -n traefik get secret gitops-gateway-tls -o jsonpath='{.data.ca\.crt}' | base64 -d >"${TMP}/ca-${e}.crt"
+  for a in app1 app2; do
+    for _ in 1 2 3 4 5 6 7 8; do curl -s --max-time 10 --resolve "$(app_host "${e}" "${a}"):${SPT}:127.0.0.1" --cacert "${TMP}/ca-${e}.crt" -o /dev/null "https://$(app_host "${e}" "${a}"):${SPT}/" || echo "note: a request for traffic failed"; done
+  done
+  TUP=0 SER=0 REQ=0 RULES=0
+  for _ in $(seq 1 30); do
+    TUP="$(prom_value "${e}" 'count(up{job=~"app1|app2"} == 1)')"
+    SER="$(prom_value "${e}" 'count(app_request_count_total)')"
+    REQ="$(prom_value "${e}" 'sum(app_request_count_total)')"
+    RULES="$(prom "${e}" '/api/v1/rules' | jq -r '[.data.groups[] | select(.name == "gitops-apps") | .rules[] | select(.health == "ok")] | length' 2>/dev/null)" || RULES=0
+    [ "${TUP}" = "${WANT}" ] && [ "${SER}" -gt 0 ] && [ "${RULES}" = 5 ] && break
+    sleep 4
+  done
+  GH="000"
+  for _ in $(seq 1 20); do GH="$(grafana_curl "${e}" none /api/health)" || GH=000; [ "${GH}" = 200 ] && break; sleep 3; done
+  GL="$(grafana_curl "${e}" yes '/api/search?type=dash-db')" || GL=000
+  DASH="$(jq -r '[.[] | .uid] | sort | join("+")' "${TMP}/grafana-body" 2>/dev/null)" || DASH=none
+  GW="$(grafana_curl "${e}" wrong /api/search)" || GW=000
+  GD="$(grafana_curl "${e}" yes /api/datasources)" || GD=000
+  DS="$(jq -r '[.[] | .name] | sort | join("+")' "${TMP}/grafana-body" 2>/dev/null)" || DS=none
+  TOPN=no
+  if kk "${e}" top nodes >/dev/null 2>&1 && kk "${e}" top pods -A >/dev/null 2>&1; then TOPN=yes; fi
+  printf '%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n' "${e}" "${WANT}" "${TUP}" "${SER}" "${REQ}" "${RULES}" "${GH}" "${GL}" "${GW}" "${DASH}" "${DS}" "${TOPN}" >>"${DATA}/observe.csv"
+  check "${e}: Prometheus scrapes app1 and app2 through their ServiceMonitors (${TUP} of ${WANT} targets up, one per replica) and holds the application metrics (${SER} series, ${REQ} requests counted)" bash -c "[ '${TUP}' = '${WANT}' ] && [ '${WANT}' -gt 0 ] && [ '${SER}' -gt 0 ] && [ '${REQ}' -gt 0 ]"
+  check "${e}: the rule group gitops-apps holds its five rules, all healthy (${RULES})" same "${RULES}" 5
+  check "${e}: Grafana over HTTPS through the Gateway: health ${GH}; the Secret's password is accepted (${GL}) and another is refused (${GW})" bash -c "[ '${GH}' = 200 ] && [ '${GL}' = 200 ] && [ '${GW}' = 401 ]"
+  check "${e}: the dashboards of Git are loaded (${DASH}) and the only datasource is Prometheus (${DS}, status ${GD}): none for the Alertmanager that is not installed" bash -c "[ '${DASH}' = 'gitops-apps+gitops-resources' ] && [ '${DS}' = Prometheus ] && [ '${GD}' = 200 ]"
+  check "${e}: kubectl top nodes and kubectl top pods work (metrics-server)" same "${TOPN}" yes
+  check "${e}: the Grafana password is in no file of the repository clone and in no evidence file" pw_absent "${e}"
+  kk "${e}" -n monitoring top pods --no-headers 2>/dev/null | awk -v e="${e}" '{gsub(/m/, "", $2); gsub(/Mi/, "", $3); printf "%s,%s,%s,%s\n", e, $1, $2, $3}' >>"${DATA}/footprint.csv"
+}
+
 echo "== push CD acceptance test (${ENVS[*]}), ArgoCD-free, $(git -C "${REPO}" rev-parse --short HEAD) ($(date -u +%Y-%m-%dT%H:%MZ))"
 
 step "1. three throw-away clusters (spec 002), the pinned Gateway API CRDs (spec 006a), a local origin with a baseline: dev runs the current tags, qa and prod an older real release of app2 (${OLD_TAG})"
@@ -339,16 +426,11 @@ for e in "${ENVS[@]}"; do
   check "${e}: the Gateway is Programmed, the wildcard certificate Ready and its issuer the local CA" bash -c "[ \"\$(kubectl --kubeconfig '$(kcfg "${e}")' -n traefik get gateway gitops-gateway -o jsonpath='{.status.conditions[?(@.type==\"Programmed\")].status}')\" = True ] && [ \"\$(kubectl --kubeconfig '$(kcfg "${e}")' -n traefik get certificate gitops-gateway-tls -o jsonpath='{.status.conditions[?(@.type==\"Ready\")].status}')\" = True ] && [ \"\$(kubectl --kubeconfig '$(kcfg "${e}")' -n traefik get certificate gitops-gateway-tls -o jsonpath='{.spec.issuerRef.name}')\" = gitops-local-ca ]"
 done
 
-step "1c. the monitoring of every environment (spec 007): scripts/cd/apply-monitoring.sh from the published commit; both charts are checked against their pins; the ServiceMonitor CRD becomes real"
-for e in "${ENVS[@]}"; do
-  timed bash "${CD}/apply-monitoring.sh" --env "${e}" --kubeconfig "$(kcfg "${e}")" --timeout 600
-  seq_row "monitoring" "${e}"
-  keep "${DATA}/raw/monitoring-${e}.log"
-  check "${e}: apply-monitoring.sh exits 0, prints the commit, finds both charts equal to their pins and ends with RESULT ok" bash -c "[ '${RC}' = 0 ] && grep -q '^COMMIT ${BASE_SHA}' '${OUT}' && [ \"\$(grep -c 'matches the pin' '${OUT}')\" = 2 ] && grep -q '^RESULT ok env=${e}' '${OUT}'"
-  helm --kubeconfig "$(kcfg "${e}")" list -A -o json | jq -r --arg e "${e}" '.[] | select(.name == "kube-prometheus-stack" or .name == "metrics-server") | [$e, .name, .chart, .app_version, .status, .revision] | @csv' >>"${DATA}/monitoring.csv"
-  check "${e}: Helm reports kube-prometheus-stack and metrics-server deployed" bash -c "[ \"\$(grep '^\"${e}\"' '${DATA}/monitoring.csv' | grep -c deployed)\" = 2 ]"
-  check "${e}: the ServiceMonitor CRD is the real one of the chart (its schema types the interval of an endpoint: a stub does not)" bash -c "[ \"\$(kubectl --kubeconfig '$(kcfg "${e}")' get crd servicemonitors.monitoring.coreos.com -o jsonpath='{.spec.versions[0].schema.openAPIV3Schema.properties.spec.properties.endpoints.items.properties.interval.type}')\" = string ]"
-done
+step "1c. the monitoring (spec 007): scripts/cd/apply-monitoring.sh from the published commit on dev (both charts checked against their pins); qa and prod get the real ServiceMonitor CRD of the pinned chart now and their whole stack in step 4d, one stack at a time"
+mon_install dev
+if [ "${ALL}" = 1 ]; then
+  for e in qa prod; do mon_crd "${e}"; done
+fi
 
 step "2. apply dev from the published commit: rollout finished, every running image is the registry's digest of the tag Git says"
 for e in "${ENVS[@]}"; do
@@ -381,14 +463,8 @@ for e in "${ENVS[@]}"; do
   check "${e}: the repeat exits 0 and the pods of cert-manager and Traefik and the CA secret are the same objects" bash -c "[ '${RC}' = 0 ] && [ '$(plat_state "${e}")' = '${ST}' ]"
 done
 
-step "3b2. monitoring idempotence: a second run succeeds and changes nothing (the same pods, the same Grafana Secret)"
-for e in "${ENVS[@]}"; do
-  ST="$(mon_state "${e}")"
-  timed bash "${CD}/apply-monitoring.sh" --env "${e}" --kubeconfig "$(kcfg "${e}")" --timeout 600
-  seq_row "monitoring-repeat" "${e}"
-  printf '%s,%s,%s,%s,%s\n' monitoring "${e}" "${ST:0:12}" "$(mon_state "${e}" | cut -c1-12)" "${SECS}" >>"${DATA}/idempotence.csv"
-  check "${e}: the repeat exits 0 and the pods of the monitoring namespace and the Grafana Secret are the same objects (the password was not regenerated)" bash -c "[ '${RC}' = 0 ] && [ '$(mon_state "${e}")' = '${ST}' ]"
-done
+step "3b2. monitoring idempotence on dev: a second run succeeds and changes nothing (the same pods, the same Grafana Secret)"
+mon_repeat dev
 
 step "3c. HTTPS through the Gateway (spec 006): every application, name resolved to loopback, certificate verified against the CA of the cluster; the plain port redirects; an unknown host is a 404; every route is accepted by the controller"
 for e in "${ENVS[@]}"; do
@@ -405,39 +481,8 @@ done
 check "every cluster holds the three HTTPRoutes of the applications (app1, app2, php-web-app): $((3 * ${#ENVS[@]})) in all" bash -c "[ \"\$(tail -n +2 '${DATA}/routes.csv' | wc -l)\" = $((3 * ${#ENVS[@]})) ]"
 check "every route attaches to traefik/gitops-gateway:https and is Accepted and ResolvedRefs by the controller (in spec 006a, before the platform, none had a status)" bash -c "! tail -n +2 '${DATA}/routes.csv' | grep -v '\"traefik/gitops-gateway:https\",\"[a-z0-9-]*:80\",\"True\",\"True\"\$'"
 
-step "3d. the applications are observed (spec 007): ServiceMonitor targets up, application metrics and rules in Prometheus, Grafana over HTTPS with the Secret's password, the dashboards from Git, kubectl top"
-for e in "${ENVS[@]}"; do
-  read -r _ SPT <<<"$(gw_ports "${e}")"
-  for a in app1 app2; do
-    for _ in 1 2 3 4 5 6 7 8; do curl -s --max-time 10 --resolve "$(app_host "${e}" "${a}"):${SPT}:127.0.0.1" --cacert "${TMP}/ca-${e}.crt" -o /dev/null "https://$(app_host "${e}" "${a}"):${SPT}/" || echo "note: a request for traffic failed"; done
-  done
-  TUP=0 SER=0 REQ=0 RULES=0
-  for _ in $(seq 1 30); do
-    TUP="$(prom_value "${e}" 'count(up{job=~"app1|app2"} == 1)')"
-    SER="$(prom_value "${e}" 'count(app_request_count_total)')"
-    REQ="$(prom_value "${e}" 'sum(app_request_count_total)')"
-    RULES="$(prom "${e}" '/api/v1/rules' | jq -r '[.data.groups[] | select(.name == "gitops-apps") | .rules[] | select(.health == "ok")] | length' 2>/dev/null)" || RULES=0
-    [ "${TUP}" = 2 ] && [ "${SER}" -gt 0 ] && [ "${RULES}" = 5 ] && break
-    sleep 4
-  done
-  GH="000"
-  for _ in $(seq 1 20); do GH="$(grafana_curl "${e}" none /api/health)" || GH=000; [ "${GH}" = 200 ] && break; sleep 3; done
-  GL="$(grafana_curl "${e}" yes '/api/search?type=dash-db')" || GL=000
-  DASH="$(jq -r '[.[] | .uid] | sort | join("+")' "${TMP}/grafana-body" 2>/dev/null)" || DASH=none
-  GW="$(grafana_curl "${e}" wrong /api/search)" || GW=000
-  GD="$(grafana_curl "${e}" yes /api/datasources)" || GD=000
-  DS="$(jq -r '[.[] | .name] | sort | join("+")' "${TMP}/grafana-body" 2>/dev/null)" || DS=none
-  TOPN=no
-  if kk "${e}" top nodes >/dev/null 2>&1 && kk "${e}" top pods -A >/dev/null 2>&1; then TOPN=yes; fi
-  printf '%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n' "${e}" "${TUP}" "${SER}" "${REQ}" "${RULES}" "${GH}" "${GL}" "${GW}" "${DASH}" "${DS}" "${TOPN}" >>"${DATA}/observe.csv"
-  check "${e}: Prometheus scrapes app1 and app2 through their ServiceMonitors (2 targets up) and holds the application metrics (${SER} series, ${REQ} requests counted)" bash -c "[ '${TUP}' = 2 ] && [ '${SER}' -gt 0 ] && [ '${REQ}' -gt 0 ]"
-  check "${e}: the rule group gitops-apps holds its five rules, all healthy (${RULES})" same "${RULES}" 5
-  check "${e}: Grafana over HTTPS through the Gateway: health ${GH}; the Secret's password is accepted (${GL}) and another is refused (${GW})" bash -c "[ '${GH}' = 200 ] && [ '${GL}' = 200 ] && [ '${GW}' = 401 ]"
-  check "${e}: the dashboards of Git are loaded (${DASH}) and the only datasource is Prometheus (${DS}, status ${GD}): none for the Alertmanager that is not installed" bash -c "[ '${DASH}' = 'gitops-apps+gitops-resources' ] && [ '${DS}' = Prometheus ] && [ '${GD}' = 200 ]"
-  check "${e}: kubectl top nodes and kubectl top pods work (metrics-server)" same "${TOPN}" yes
-  check "${e}: the Grafana password is in no file of the repository clone and in no evidence file" pw_absent "${e}"
-  kk "${e}" -n monitoring top pods --no-headers 2>/dev/null | awk -v e="${e}" '{gsub(/m/, "", $2); gsub(/Mi/, "", $3); printf "%s,%s,%s,%s\n", e, $1, $2, $3}' >>"${DATA}/footprint.csv"
-done
+step "3d. the applications are observed on dev (spec 007): ServiceMonitor targets up, application metrics and rules in Prometheus, Grafana over HTTPS with the Secret's password, the dashboards from Git, kubectl top"
+observe_env dev
 
 step "4. negative tests on dev: each fails with its exit code and leaves the cluster specification unchanged"
 FP="$(spec_fp dev)"
@@ -539,6 +584,16 @@ negative_m "a commit that is not on origin/main is refused" 2 dev "${MF}"
 reset_to "${BASE_SHA}"
 timed bash "${CD}/apply-monitoring.sh" --env qa --kubeconfig "${DK}" --timeout 60
 negative_m "the kubeconfig of dev used for qa is refused" 2 dev "${MF}"
+
+if [ "${ALL}" = 1 ]; then
+  step "4d. the monitoring of qa and prod, one stack at a time (spec 007): the same script and the same checks as dev, then the stack is released before the next starts"
+  for e in qa prod; do
+    mon_install "${e}"
+    mon_repeat "${e}"
+    observe_env "${e}"
+    mon_release "${e}"
+  done
+fi
 
 if [ "${ALL}" = 1 ]; then
   step "5. promote dev to qa: commit the tags of dev to origin/main, push, apply the qa overlays of THAT commit; only qa moves"
