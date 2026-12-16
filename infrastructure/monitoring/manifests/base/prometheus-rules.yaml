@@ -1,0 +1,46 @@
+# Alerting rules of the standard applications (spec 007), written against the metrics of docs/app-contract.md (app_request_count_total, app_request_latency_seconds) and
+# kube-state-metrics. Prometheus evaluates them (the rules and their state are visible in its /alerts); Alertmanager is not installed (decision in docs/monitoring.md), so
+# nothing is sent anywhere.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: gitops-apps
+spec:
+  groups:
+  - name: gitops-apps
+    rules:
+    - alert: AppTargetDown
+      expr: up{job=~"app1|app2"} == 0
+      for: 2m
+      labels:
+        severity: critical
+      annotations:
+        summary: "{{ $labels.job }} in {{ $labels.namespace }} cannot be scraped"
+    - alert: AppServerErrors
+      expr: sum by (namespace) (rate(app_request_count_total{http_status=~"5.."}[5m])) / sum by (namespace) (rate(app_request_count_total[5m])) > 0.05
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "More than 5 % of the requests in {{ $labels.namespace }} fail with a 5xx"
+    - alert: AppLatencyHigh
+      expr: histogram_quantile(0.95, sum by (le, namespace) (rate(app_request_latency_seconds_bucket[5m]))) > 1
+      for: 10m
+      labels:
+        severity: warning
+      annotations:
+        summary: "The p95 latency in {{ $labels.namespace }} is above one second"
+    - alert: DeploymentReplicasUnavailable
+      expr: kube_deployment_status_replicas_unavailable{namespace=~"app1-.*|app2-.*|php-web-app-.*"} > 0
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "{{ $labels.deployment }} in {{ $labels.namespace }} has unavailable replicas"
+    - alert: ContainerRestarting
+      expr: increase(kube_pod_container_status_restarts_total{namespace=~"app1-.*|app2-.*|php-web-app-.*"}[1h]) > 3
+      for: 10m
+      labels:
+        severity: warning
+      annotations:
+        summary: "{{ $labels.pod }} in {{ $labels.namespace }} restarted more than three times in an hour"

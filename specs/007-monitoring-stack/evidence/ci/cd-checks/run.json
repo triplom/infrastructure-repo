@@ -1,0 +1,82 @@
+{
+    "branch": "007-monitoring-stack",
+    "commit": "e11e44dca7301ae9d85bf9797f7abe9b63818ef1",
+    "conclusion": "success",
+    "created_utc": "2026-12-15T20:24:13Z",
+    "event": "pull_request",
+    "jobs": [
+        {
+            "completed_utc": "2026-12-15T20:41:50Z",
+            "conclusion": "success",
+            "name": "cd-checks",
+            "started_utc": "2026-12-15T20:24:16Z",
+            "steps": [
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Set up job",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Install pinned tools (SHA-256 verified)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Static checks of the workflows and scripts, and proof that each check fails on a deliberate drift",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Stub test of apply-env.sh and promote-apply.sh, and proof that it fails when a script is defective",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Stub test of apply-platform.sh (spec 006), and proof that it fails when the script is defective",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Stub test of apply-monitoring.sh (spec 007), and proof that it fails when the script is defective",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Post Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Complete job",
+                    "started_utc": null
+                }
+            ],
+            "url": "https://github.com/triplom/infrastructure-repo/actions/runs/49639007700/job/152880440855"
+        }
+    ],
+    "run_id": 49639007700,
+    "status": "completed",
+    "updated_utc": "2026-12-15T20:41:51Z",
+    "url": "https://github.com/triplom/infrastructure-repo/actions/runs/49639007700"
+}

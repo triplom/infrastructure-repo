@@ -1,0 +1,13 @@
+environment,pod,cpu_millicores,memory_mib
+dev,kube-prometheus-stack-grafana-574b8497d6-499zs,142,524
+dev,kube-prometheus-stack-kube-state-metrics-777f975bdc-pgg4n,4,42
+dev,kube-prometheus-stack-operator-5f957ffd5-dhvcd,3,22
+dev,prometheus-kube-prometheus-stack-prometheus-0,16,205
+qa,kube-prometheus-stack-grafana-574b8497d6-zhnj4,17,472
+qa,kube-prometheus-stack-kube-state-metrics-777f975bdc-4mvbl,1,41
+qa,kube-prometheus-stack-operator-5f957ffd5-r8x9m,3,53
+qa,prometheus-kube-prometheus-stack-prometheus-0,14,243
+prod,kube-prometheus-stack-grafana-574b8497d6-c89w4,13,465
+prod,kube-prometheus-stack-kube-state-metrics-777f975bdc-qxktm,1,46
+prod,kube-prometheus-stack-operator-5f957ffd5-znmjj,3,47
+prod,prometheus-kube-prometheus-stack-prometheus-0,15,228

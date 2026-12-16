@@ -8,10 +8,12 @@ import yaml
 
 WF = ".github/workflows/deploy-infrastructure.yaml"
 APPLY = "scripts/cd/apply-platform.sh"
+LIB = "scripts/cd/lib.sh"
 ENVS = ("dev", "qa", "prod")
 CHARTS = (("CERT_MANAGER", "cert-manager", r"v\d+\.\d+\.\d+"), ("TRAEFIK", "traefik", r"\d+\.\d+\.\d+"))
 SHARED = ("infrastructure/cert-manager/values.yaml", "infrastructure/cert-manager/issuers/", "infrastructure/traefik/", "infrastructure/gateway/")
 INPUT_ENV = "${{ github.event.inputs.environment || 'dev' }}"
+GATEWAY_REF = {"name": "gitops-gateway", "namespace": "traefik", "sectionName": "https"}
 
 
 def versions(h, root):
@@ -142,47 +144,53 @@ def check_script(h, root, res):
         res.check(False, "", f"{APPLY} is missing")
         return
     c = h.code(h.read(root, APPLY))
+    lib = h.code(h.read(root, LIB)) if h.exists(root, LIB) else ""
     res.check(re.search(r"^set -E?euo pipefail", c, re.M) is not None, f"{APPLY}: set -euo pipefail (with errtrace)", f"{APPLY}: must set -euo pipefail (and -E for the ERR trap)")
     res.check(not re.search(r"\|\|\s*true\b|continue-on-error|simulation mode", c), f"{APPLY}: no masked failure and no simulation mode", f"{APPLY}: contains a masked failure or a simulation mode")
     res.check(not re.search(r"use-context|set-context|helm repo add|\bhelm\s+install\b", c), f"{APPLY}: never switches the context, no `helm repo add`, only `helm upgrade --install`", f"{APPLY}: must not switch the context, add a Helm repository or use `helm install`")
     res.check(os.access(os.path.join(root, APPLY), os.X_OK), f"{APPLY} is executable", f"{APPLY} is not executable")
     res.check(all(w in c for w in ("check_published", "check_kubeconfig")), f"{APPLY}: refuses an unpublished state and a kubeconfig that is not the environment's", f"{APPLY}: must call check_published and check_kubeconfig before any call to the cluster")
-    res.check(all(w in c for w in ("HELM_CACHE_HOME", "HELM_CONFIG_HOME", "HELM_DATA_HOME")), f"{APPLY}: Helm keeps its state in a private directory", f"{APPLY}: HELM_CACHE_HOME, HELM_CONFIG_HOME and HELM_DATA_HOME must point at a private directory")
-    res.check(re.search(r"helm pull .*--repo", c) is not None and "sha256sum" in c and "--atomic" in c and "--wait" in c and c.count("--kubeconfig") >= 2, f"{APPLY}: charts are pulled and checked by SHA-256, installed with --atomic --wait, every Helm call names the kubeconfig",
-              f"{APPLY}: must `helm pull --repo`, verify with sha256sum, `helm upgrade --install --atomic --wait --kubeconfig`")
+    res.check("helm_private" in c and all(w in lib for w in ("export HELM_CACHE_HOME=", "export HELM_CONFIG_HOME=", "export HELM_DATA_HOME=")), f"{APPLY}: Helm keeps its state in a private directory (helm_private of {LIB})", f"{APPLY}: must call helm_private, and {LIB} must point HELM_CACHE_HOME, HELM_CONFIG_HOME and HELM_DATA_HOME at it")
+    res.check(re.search(r"helm pull .*--repo", lib) is not None and "sha256sum" in lib and "--atomic" in c and "--wait" in c and c.count("--kubeconfig") >= 2, f"{APPLY}: charts are pulled and checked by SHA-256 ({LIB}), installed with --atomic --wait, every Helm call names the kubeconfig",
+              f"{LIB} must `helm pull --repo` and verify with sha256sum; {APPLY} must `helm upgrade --install --atomic --wait --kubeconfig`")
     calls = ("step_crds", "step_cert_manager", "step_issuers", "step_traefik", "step_gateway", "step_certificate")
     pos = [c.rfind(f"\n{x}\n") for x in calls]
     res.check(all(p >= 0 for p in pos) and pos == sorted(pos), f"{APPLY}: the order is CRDs, cert-manager, issuers, Traefik, Gateway, certificate", f"{APPLY}: the steps must be called in this order: {', '.join(calls)} (positions {pos})")
-    res.check(c.find("_CHART_SHA256") >= 0 and 0 <= c.find("for NAME in cert-manager traefik; do verify_chart") < pos[0], f"{APPLY}: every chart is verified before the first step", f"{APPLY}: both charts must be verified (for NAME in cert-manager traefik; do verify_chart) before the first step")
+    res.check("_CHART_SHA256" in lib and 0 <= c.find("for NAME in cert-manager traefik; do verify_chart") < pos[0], f"{APPLY}: every chart is verified before the first step", f"{APPLY}: both charts must be verified (for NAME in cert-manager traefik; do verify_chart) before the first step")
 
 
 def check_workflow(h, root, res, common):
-    if not h.exists(root, WF):
-        res.check(False, "", f"{WF} is missing")
+    check_workflow_for(h, root, res, common, WF, "deploy-infrastructure-", "infrastructure/cert-manager/**", "scripts/cd/apply-platform.sh",
+                       ("infrastructure/traefik/**", "infrastructure/gateway/**", "scripts/platform/gateway-api-crds.sh", "versions.env"), 'scripts/cd/apply-platform.sh --env "${ENVIRONMENT}"')
+
+
+def check_workflow_for(h, root, res, common, wf, group, first_path, script, more_paths, run_line):
+    if not h.exists(root, wf):
+        res.check(False, "", f"{wf} is missing")
         return
-    doc = h.load(root, WF) or {}
-    common(root, res, WF, doc)
+    doc = h.load(root, wf) or {}
+    common(root, res, wf, doc)
     t = h.triggers(doc)
     push = t.get("push") or {}
-    res.check(set(t) == {"push", "workflow_dispatch"} and push.get("branches") == ["main"] and all(p in (push.get("paths") or []) for p in ("infrastructure/cert-manager/**", "infrastructure/traefik/**", "infrastructure/gateway/**", "scripts/cd/apply-platform.sh", "versions.env")),
-              f"{WF}: a push to main that changes the platform, or by hand", f"{WF}: must be triggered by a push to main on the platform paths (cert-manager, traefik, gateway, apply-platform.sh, versions.env) and by workflow_dispatch only")
+    res.check(set(t) == {"push", "workflow_dispatch"} and push.get("branches") == ["main"] and all(p in (push.get("paths") or []) for p in (first_path, script, *more_paths)),
+              f"{wf}: a push to main that changes its files, or by hand", f"{wf}: must be triggered by a push to main on {[first_path, script, *more_paths]} and by workflow_dispatch only")
     ins = (t.get("workflow_dispatch") or {}).get("inputs") or {}
-    res.check(set(ins) == {"environment"} and ins["environment"].get("options") == list(ENVS) and ins["environment"].get("type") == "choice", f"{WF}: the manual input is the environment (dev, qa, prod)", f"{WF}: workflow_dispatch must take exactly one input, environment, a choice of dev, qa, prod")
+    res.check(set(ins) == {"environment"} and ins["environment"].get("options") == list(ENVS) and ins["environment"].get("type") == "choice", f"{wf}: the manual input is the environment (dev, qa, prod)", f"{wf}: workflow_dispatch must take exactly one input, environment, a choice of dev, qa, prod")
     jobs = doc.get("jobs") or {}
     job = jobs.get("apply") or {}
-    res.check(set(jobs) == {"apply"}, f"{WF}: one job, so that the approval and the apply cannot be separated", f"{WF}: must have exactly one job, apply (got {sorted(jobs)})")
+    res.check(set(jobs) == {"apply"}, f"{wf}: one job, so that the approval and the apply cannot be separated", f"{wf}: must have exactly one job, apply (got {sorted(jobs)})")
     res.check(job.get("runs-on") == ["self-hosted", "linux", "kind"] and job.get("environment") == INPUT_ENV and job.get("permissions") == {"contents": "read"},
-              f"{WF}: the job runs on the runner in the Environment it targets (the approval gate), contents: read only", f"{WF}: job apply must run on [self-hosted, linux, kind] in environment {INPUT_ENV} with permissions contents: read")
+              f"{wf}: the job runs on the runner in the Environment it targets (the approval gate), contents: read only", f"{wf}: job apply must run on [self-hosted, linux, kind] in environment {INPUT_ENV} with permissions contents: read")
     conc = doc.get("concurrency") or {}
-    res.check("deploy-infrastructure-" in str(conc.get("group", "")) and "environment" in str(conc.get("group")) and conc.get("cancel-in-progress") is False, f"{WF}: one platform change per environment at a time, never cancelled", f"{WF}: concurrency group per environment with cancel-in-progress false is required")
+    res.check(group in str(conc.get("group", "")) and "environment" in str(conc.get("group")) and conc.get("cancel-in-progress") is False, f"{wf}: one change per environment at a time, never cancelled", f"{wf}: concurrency group {group}<environment> with cancel-in-progress false is required")
     env = job.get("env") or {}
-    res.check(env.get("ENVIRONMENT") == INPUT_ENV, f"{WF}: the environment reaches the script through the environment, not through an expression in a script", f"{WF}: env ENVIRONMENT must be {INPUT_ENV}")
+    res.check(env.get("ENVIRONMENT") == INPUT_ENV, f"{wf}: the environment reaches the script through the environment, not through an expression in a script", f"{wf}: env ENVIRONMENT must be {INPUT_ENV}")
     steps = job.get("steps") or []
     co = next((s for s in steps if "actions/checkout" in str(s.get("uses", ""))), {})
     w = co.get("with") or {}
-    res.check(w.get("persist-credentials") is False and w.get("fetch-depth") == 0, f"{WF}: checks out the commit that triggered it without persisting credentials (the full history: the script checks that it is on origin/main)", f"{WF}: checkout must keep no credentials and fetch the full history")
+    res.check(w.get("persist-credentials") is False and w.get("fetch-depth") == 0, f"{wf}: checks out the commit that triggered it without persisting credentials (the full history: the script checks that it is on origin/main)", f"{wf}: checkout must keep no credentials and fetch the full history")
     runs = "\n".join(s.get("run", "") for s in steps)
-    res.check("scripts/ci/install-tools.sh smoke helm" in runs and 'scripts/cd/apply-platform.sh --env "${ENVIRONMENT}"' in runs, f"{WF}: installs the pinned tools and calls scripts/cd/apply-platform.sh", f"{WF}: must run scripts/ci/install-tools.sh smoke helm and scripts/cd/apply-platform.sh --env \"${{ENVIRONMENT}}\"")
+    res.check("scripts/ci/install-tools.sh smoke helm" in runs and run_line in runs, f"{wf}: installs the pinned tools and calls {script}", f"{wf}: must run scripts/ci/install-tools.sh smoke helm and {run_line}")
 
 
 def check_all(h, root, res, common):
@@ -240,13 +248,13 @@ def mutations(sub, append, create, remove):
         ("ingress-nginx comes back", create("infrastructure/ingress-nginx/base/kustomization.yaml", "resources: []\n")),
         ("a deploy.sh comes back", create("infrastructure/cert-manager/deploy.sh", "#!/bin/bash\nhelm upgrade --install cert-manager jetstack/cert-manager\n")),
         ("the legacy workflow is back in the ratchet baseline", append(".quality-gates/known-failures.txt", "constitution-lint\t.github/workflows/deploy-infrastructure.yaml\tIV-masked-failure\tP-05\tx\n")),
-        ("the runner list exempts the platform workflow again", sub("runner/tests/static_checks.py", r'LEGACY_HOSTED_KUBECONFIG = \("deploy-monitoring.yaml",?\)', 'LEGACY_HOSTED_KUBECONFIG = ("deploy-infrastructure.yaml", "deploy-monitoring.yaml")')),
+        ("the runner list exempts the platform workflow again", sub("runner/tests/static_checks.py", r'LEGACY_HOSTED_KUBECONFIG = \(\)', 'LEGACY_HOSTED_KUBECONFIG = ("deploy-infrastructure.yaml",)')),
         ("apply-platform masks a failure", append(APPLY, "\nfalse || true\n")),
         ("apply-platform switches the context", append(APPLY, "\nkubectl config use-context x\n")),
         ("apply-platform adds a Helm repository", append(APPLY, "\nhelm repo add x https://example.invalid\n")),
-        ("apply-platform keeps Helm state in the home directory", sub(APPLY, r"HELM_CACHE_HOME", "HELM_X_HOME", count=0)),
+        ("apply-platform keeps Helm state in the home directory", sub(LIB, r"HELM_CACHE_HOME", "HELM_X_HOME", count=0)),
         ("apply-platform does not use --atomic", sub(APPLY, r"--atomic", "", count=0)),
-        ("apply-platform does not verify the charts", sub(APPLY, r"sha256sum", "cksum", count=0)),
+        ("apply-platform does not verify the charts", sub(LIB, r"sha256sum", "cksum", count=0)),
         ("apply-platform skips the published-state check", sub(APPLY, r"^check_published .*$", "")),
         ("workflow with a pull_request trigger", sub(WF, r"^on:\n", "on:\n  pull_request:\n    branches: [main]\n")),
         ("workflow on a hosted runner", sub(WF, r"runs-on: \[self-hosted, linux, kind\]", "runs-on: ubuntu-latest")),

@@ -1,0 +1,137 @@
+== push CD acceptance test (dev qa prod), ArgoCD-free, e1d6d0b (2026-12-15T19:48Z)
+-- 1. three throw-away clusters (spec 002), the pinned Gateway API CRDs (spec 006a), a local origin with a baseline: dev runs the current tags, qa and prod an older real release of app2 (sha-9422a87)
+ok   dev: kind/setup-kind.sh creates the cluster (exit 0)
+ok   dev: scripts/platform/gateway-api-crds.sh --apply installs the pinned, verified Gateway API bundle (exit 0)
+ok   qa: kind/setup-kind.sh creates the cluster (exit 0)
+ok   qa: scripts/platform/gateway-api-crds.sh --apply installs the pinned, verified Gateway API bundle (exit 0)
+ok   prod: kind/setup-kind.sh creates the cluster (exit 0)
+ok   prod: scripts/platform/gateway-api-crds.sh --apply installs the pinned, verified Gateway API bundle (exit 0)
+ok   the current tag of app2 in dev (sha-2b010fa) is an immutable tag and differs from the baseline sha-9422a87
+-- 1b. the platform of every environment (spec 006): scripts/cd/apply-platform.sh from the published commit; both charts are checked against their pins before anything is installed
+ok   dev: apply-platform.sh exits 0, prints the commit, finds both charts equal to their pins and ends with RESULT ok
+ok   dev: Helm reports cert-manager and traefik deployed
+ok   dev: the Gateway is Programmed, the wildcard certificate Ready and its issuer the local CA
+ok   qa: apply-platform.sh exits 0, prints the commit, finds both charts equal to their pins and ends with RESULT ok
+ok   qa: Helm reports cert-manager and traefik deployed
+ok   qa: the Gateway is Programmed, the wildcard certificate Ready and its issuer the local CA
+ok   prod: apply-platform.sh exits 0, prints the commit, finds both charts equal to their pins and ends with RESULT ok
+ok   prod: Helm reports cert-manager and traefik deployed
+ok   prod: the Gateway is Programmed, the wildcard certificate Ready and its issuer the local CA
+-- 1c. the monitoring (spec 007): scripts/cd/apply-monitoring.sh from the published commit on dev (both charts checked against their pins); qa and prod get the real ServiceMonitor CRD of the pinned chart now and their whole stack in step 8b, one stack at a time
+ok   dev: apply-monitoring.sh exits 0, prints the commit, finds both charts equal to their pins and ends with RESULT ok
+ok   dev: Helm reports kube-prometheus-stack and metrics-server deployed
+ok   dev: the ServiceMonitor CRD is the real one of the chart (its schema types the interval of an endpoint: a stub does not)
+ok   qa: the ServiceMonitor CRD of the pinned chart is installed (the stack follows in step 8b)
+ok   prod: the ServiceMonitor CRD of the pinned chart is installed (the stack follows in step 8b)
+-- 2. apply dev from the published commit: rollout finished, every running image is the registry's digest of the tag Git says
+ok   dev: apply-env.sh exits 0 and prints the commit it applied
+ok   qa: apply-env.sh exits 0 and prints the commit it applied
+ok   prod: apply-env.sh exits 0 and prints the commit it applied
+ok   baseline dev/app1: the running digest is the registry digest of app1:sha-9d2ac38
+ok   baseline dev/app2: the running digest is the registry digest of app2:sha-2b010fa
+ok   baseline qa/app1: the running digest is the registry digest of app1:sha-9d2ac38
+ok   baseline qa/app2: the running digest is the registry digest of app2:sha-9422a87
+ok   baseline prod/app1: the running digest is the registry digest of app1:sha-9d2ac38
+ok   baseline prod/app2: the running digest is the registry digest of app2:sha-9422a87
+-- 3. idempotence: a second apply changes no specification and still succeeds
+ok   dev: the repeat exits 0 and the specification fingerprint is unchanged
+ok   qa: the repeat exits 0 and the specification fingerprint is unchanged
+ok   prod: the repeat exits 0 and the specification fingerprint is unchanged
+-- 3b. platform idempotence: a second run succeeds and changes nothing (the same pods, the same CA)
+ok   dev: the repeat exits 0 and the pods of cert-manager and Traefik and the CA secret are the same objects
+ok   qa: the repeat exits 0 and the pods of cert-manager and Traefik and the CA secret are the same objects
+ok   prod: the repeat exits 0 and the pods of cert-manager and Traefik and the CA secret are the same objects
+-- 3b2. monitoring idempotence on dev: a second run succeeds and changes nothing (the same pods, the same Grafana Secret)
+ok   dev: the repeat exits 0 and the pods of the monitoring namespace and the Grafana Secret are the same objects (the password was not regenerated)
+-- 3c. HTTPS through the Gateway (spec 006): every application, name resolved to loopback, certificate verified against the CA of the cluster; the plain port redirects; an unknown host is a 404; every route is accepted by the controller
+ok   dev/app1: https://app1-dev.gitops.local:8443/health answers 200 'ok', the certificate verifies against the CA of the cluster (status 200, verify result 0, issuer CN=gitops-local-ca); http://app1-dev.gitops.local:8080/ answers 301 to https (status 301)
+ok   dev/app2: https://app2-dev.gitops.local:8443/health answers 200 'ok', the certificate verifies against the CA of the cluster (status 200, verify result 0, issuer CN=gitops-local-ca); http://app2-dev.gitops.local:8080/ answers 301 to https (status 301)
+ok   dev/php-web-app: https://php-web-app-dev.gitops.local:8443/health answers 200 'ok', the certificate verifies against the CA of the cluster (status 200, verify result 0, issuer CN=gitops-local-ca); http://php-web-app-dev.gitops.local:8080/ answers 301 to https (status 301)
+ok   dev: a request for an unknown host name is answered 404 (nothing else is exposed)
+ok   qa/app1: https://app1-qa.gitops.local:9443/health answers 200 'ok', the certificate verifies against the CA of the cluster (status 200, verify result 0, issuer CN=gitops-local-ca); http://app1-qa.gitops.local:9080/ answers 301 to https (status 301)
+ok   qa/app2: https://app2-qa.gitops.local:9443/health answers 200 'ok', the certificate verifies against the CA of the cluster (status 200, verify result 0, issuer CN=gitops-local-ca); http://app2-qa.gitops.local:9080/ answers 301 to https (status 301)
+ok   qa/php-web-app: https://php-web-app-qa.gitops.local:9443/health answers 200 'ok', the certificate verifies against the CA of the cluster (status 200, verify result 0, issuer CN=gitops-local-ca); http://php-web-app-qa.gitops.local:9080/ answers 301 to https (status 301)
+ok   qa: a request for an unknown host name is answered 404 (nothing else is exposed)
+ok   prod/app1: https://app1.gitops.local:10443/health answers 200 'ok', the certificate verifies against the CA of the cluster (status 200, verify result 0, issuer CN=gitops-local-ca); http://app1.gitops.local:10080/ answers 301 to https (status 301)
+ok   prod/app2: https://app2.gitops.local:10443/health answers 200 'ok', the certificate verifies against the CA of the cluster (status 200, verify result 0, issuer CN=gitops-local-ca); http://app2.gitops.local:10080/ answers 301 to https (status 301)
+ok   prod/php-web-app: https://php-web-app.gitops.local:10443/health answers 200 'ok', the certificate verifies against the CA of the cluster (status 200, verify result 0, issuer CN=gitops-local-ca); http://php-web-app.gitops.local:10080/ answers 301 to https (status 301)
+ok   prod: a request for an unknown host name is answered 404 (nothing else is exposed)
+ok   every cluster holds the three HTTPRoutes of the applications (app1, app2, php-web-app): 9 in all
+ok   every route attaches to traefik/gitops-gateway:https and is Accepted and ResolvedRefs by the controller (in spec 006a, before the platform, none had a status)
+-- 3d. the applications are observed on dev (spec 007): ServiceMonitor targets up, application metrics and rules in Prometheus, Grafana over HTTPS with the Secret's password, the dashboards from Git, kubectl top
+ok   dev: Prometheus scrapes app1 and app2 through their ServiceMonitors (2 of 2 targets up, one per replica) and holds the application metrics (4 series, 131 requests counted)
+ok   dev: the rule group gitops-apps holds its five rules, all healthy (5)
+ok   dev: Grafana over HTTPS through the Gateway: health 200; the Secret's password is accepted (200) and another is refused (401)
+ok   dev: the dashboards of Git are loaded (gitops-apps+gitops-resources) and the only datasource is Prometheus (Prometheus, status 200): none for the Alertmanager that is not installed
+ok   dev: kubectl top nodes and kubectl top pods work (metrics-server)
+ok   dev: the Grafana password is in no file of the repository clone and in no evidence file
+-- 4. negative tests on dev: each fails with its exit code and leaves the cluster specification unchanged
+ok   an invalid manifest fails before anything is applied: exit 1 (expected 1) and the cluster specification is unchanged
+ok   a mutable tag (latest) is refused before any cluster call: exit 2 (expected 2) and the cluster specification is unchanged
+ok   a tag that is not in the registry is refused (--verify-registry) before anything is applied: exit 1 (expected 1) and the cluster specification is unchanged
+ok   the kubeconfig of dev used for qa is refused: exit 2 (expected 2) and the cluster specification is unchanged
+ok   a kubeconfig whose certificate does not match the cluster (a re-created cluster) fails loudly: exit 1 (expected 1) and the cluster specification is unchanged
+ok   a dirty working tree is refused: exit 2 (expected 2) and the cluster specification is unchanged
+ok   a commit that is not on origin/main is refused: exit 2 (expected 2) and the cluster specification is unchanged
+ok   a nonexistent tag: the rollout times out and the job fails (exit 1, expected 1); the Deployment spec did change, the pods cannot start
+ok   the next apply of the good commit recovers the environment (exit 0, app1 ready)
+-- 4b. negative tests of the platform on dev: each fails with its exit code and the platform stays as it was
+ok   a chart whose SHA-256 differs from the pin is refused and nothing is installed: exit 1 (expected 1) and the platform is unchanged
+ok   the refusal names the chart, the downloaded digest and the pin
+ok   a dirty working tree is refused: exit 2 (expected 2) and the platform is unchanged
+ok   a commit that is not on origin/main is refused: exit 2 (expected 2) and the platform is unchanged
+ok   the kubeconfig of dev used for qa is refused: exit 2 (expected 2) and the platform is unchanged
+-- 4c. negative tests of the monitoring on dev: each fails with its exit code and the monitoring stays as it was
+ok   a chart whose SHA-256 differs from the pin is refused and nothing is installed: exit 1 (expected 1) and the monitoring is unchanged
+ok   the refusal names the chart, the downloaded digest and the pin
+ok   a dirty working tree is refused: exit 2 (expected 2) and the monitoring is unchanged
+ok   a commit that is not on origin/main is refused: exit 2 (expected 2) and the monitoring is unchanged
+ok   the kubeconfig of dev used for qa is refused: exit 2 (expected 2) and the monitoring is unchanged
+-- 4d. the monitoring of dev is released: from here on at most one stack runs beside the three clusters
+ok   dev: the stack is released (no pod in the namespace monitoring) before the next one starts
+-- 5. promote dev to qa: commit the tags of dev to origin/main, push, apply the qa overlays of THAT commit; only qa moves
+ok   promote-apply.sh exits 0 and prints PUSHED before the COMMIT it applies
+ok   the promotion commit changes exactly the qa overlay of app2, one line, without [skip ci]
+ok   qa runs the registry digest of app2:sha-2b010fa
+ok   dev and prod did not move
+-- 6. promote qa to prod, then the repeat: nothing to promote, still applies
+ok   promote-apply.sh exits 0 and the commit changes exactly the prod overlay of app2
+ok   prod runs the registry digest of app2:sha-2b010fa
+ok   after both promotions the three overlays and the three running digests of app2 agree
+ok   a second dev to qa: exit 0, no new commit, nothing to promote, the apply still ran, the specification is unchanged
+-- 7. refused promotions change nothing
+ok   dev straight to prod: exit 2
+ok   a mutable tag in the source overlay: exit 2, no commit, qa unchanged
+ok   the kubeconfig of prod used for a promotion to qa: exit 2 before any commit
+-- 8. Git ahead of the cluster: the commit is pushed, the apply cannot reach the cluster, a re-run converges
+ok   qa runs sha-9422a87 again (baseline of the recovery test)
+ok   the apply fails (exit 1), the promotion commit is already on origin/main, qa still runs sha-9422a87, and the job says Git is ahead of the cluster
+ok   the re-run finds nothing to promote, makes no commit, applies origin/main and qa runs sha-2b010fa again
+-- 8b. the monitoring of qa and prod, one stack at a time (spec 007), now that every application runs its current release: the same script and the same checks as dev, then the stack is released before the next starts
+ok   qa: apply-monitoring.sh exits 0, prints the commit, finds both charts equal to their pins and ends with RESULT ok
+ok   qa: Helm reports kube-prometheus-stack and metrics-server deployed
+ok   qa: the ServiceMonitor CRD is the real one of the chart (its schema types the interval of an endpoint: a stub does not)
+ok   qa: the repeat exits 0 and the pods of the monitoring namespace and the Grafana Secret are the same objects (the password was not regenerated)
+ok   qa: Prometheus scrapes app1 and app2 through their ServiceMonitors (4 of 4 targets up, one per replica) and holds the application metrics (12 series, 779 requests counted)
+ok   qa: the rule group gitops-apps holds its five rules, all healthy (5)
+ok   qa: Grafana over HTTPS through the Gateway: health 200; the Secret's password is accepted (200) and another is refused (401)
+ok   qa: the dashboards of Git are loaded (gitops-apps+gitops-resources) and the only datasource is Prometheus (Prometheus, status 200): none for the Alertmanager that is not installed
+ok   qa: kubectl top nodes and kubectl top pods work (metrics-server)
+ok   qa: the Grafana password is in no file of the repository clone and in no evidence file
+ok   qa: the stack is released (no pod in the namespace monitoring) before the next one starts
+ok   prod: apply-monitoring.sh exits 0, prints the commit, finds both charts equal to their pins and ends with RESULT ok
+ok   prod: Helm reports kube-prometheus-stack and metrics-server deployed
+ok   prod: the ServiceMonitor CRD is the real one of the chart (its schema types the interval of an endpoint: a stub does not)
+ok   prod: the repeat exits 0 and the pods of the monitoring namespace and the Grafana Secret are the same objects (the password was not regenerated)
+ok   prod: Prometheus scrapes app1 and app2 through their ServiceMonitors (6 of 6 targets up, one per replica) and holds the application metrics (18 series, 1628 requests counted)
+ok   prod: the rule group gitops-apps holds its five rules, all healthy (5)
+ok   prod: Grafana over HTTPS through the Gateway: health 200; the Secret's password is accepted (200) and another is refused (401)
+ok   prod: the dashboards of Git are loaded (gitops-apps+gitops-resources) and the only datasource is Prometheus (Prometheus, status 200): none for the Alertmanager that is not installed
+ok   prod: kubectl top nodes and kubectl top pods work (metrics-server)
+ok   prod: the Grafana password is in no file of the repository clone and in no evidence file
+ok   prod: the stack is released (no pod in the namespace monitoring) before the next one starts
+-- 9. nothing left behind
+ok   the clusters created by the test are removed
+ok   the sandbox kubeconfig is byte-identical
+ok   the user's real ~/.kube/config is byte-identical
+== push CD acceptance test: 116 checks, 0 failed

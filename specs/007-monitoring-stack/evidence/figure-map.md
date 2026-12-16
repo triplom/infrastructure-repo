@@ -1,0 +1,18 @@
+# Figure map (spec 007): evidence to thesis location
+
+Evidence comes from a clean committed tree (`docs/evidence.md`); tables are generated from raw data by committed scripts. No host name, user name or home path appears in any file.
+All files are under `acceptance/` unless stated otherwise.
+
+| Evidence file | ID | Thesis location | Claim |
+|---|---|---|---|
+| `tables.md` (charts table); `charts.tsv`, `raw/index-*.txt`, `raw/chart-*.txt` | E1 | Ch. 5 §5.7; Appendix C.5 | The four charts (cert-manager, Traefik, kube-prometheus-stack, metrics-server) are pinned by SHA-256; a fresh download equals the pin and the digest the repository publishes |
+| `tables.md` (monitoring stub test, Secret test and their self-tests); `raw/monitoring-stub-report.json`, `raw/monitoring-stub-selftest.log`, `raw/secret-test.tsv`, `raw/secret-selftest.log` | E2 | Appendix B | 23 cases without a cluster (every refusal incl. a cluster without the platform, the order of the steps, a chart that does not match its pin installs nothing, every failure stops the job) and 16 deliberate defects caught; 12 cases and 6 defects for the Secret script: the password never reaches an argument, a file or the output |
+| `tables.md` (static properties and self-test); `raw/static-checks.log`, `raw/static-selftest.log` | E3 | Appendix B | Pins, values, rules, dashboards, route, scrape contract, workflow and the removal of the legacy files are checked; 153 deliberate drifts are caught |
+| `tables.md` (monitoring, sequence, idempotence); `monitoring.csv`, `sequence.csv`, `idempotence.csv` | E4 | Ch. 5 §5.7; Ch. 6 | `apply-monitoring.sh` on three real clusters (one stack at a time beside three clusters): both releases `deployed`; dev 197 s, qa 375 s, prod 320 s; a repeat takes 18 to 23 s and changes nothing (same pods, same Secret) |
+| `tables.md` (the applications observed); `observe.csv` | E5 | Ch. 5 §5.7; Figure "Grafana through the Gateway" | Prometheus scrapes every replica of app1 and app2 (2/2, 4/4, 6/6 targets up), holds the application metrics and the five healthy rules; Grafana over HTTPS answers 200 with the password of the Secret and 401 with another; both dashboards of Git are listed; `kubectl top` works |
+| `tables.md` (footprint); `footprint.csv` | E6 | Ch. 5 §5.7; Ch. 6 (threats: observer effect) | One stack costs about 0.8 GiB of memory (793, 809, 786 MiB); the CPU is a few tens of millicores once started |
+| `tables.md` (negative tests); `negative.csv` | E7 | Ch. 6 | A chart that does not match its pin (exit 1, nothing installed), a dirty tree, an unpublished commit and the wrong kubeconfig (exit 2) each leave the monitoring as it was; a missing platform is proved by the stub test (E2) |
+| `tables.md` (load on the host); `host.csv` | E10 | Ch. 6 (limitations: the host) | The run took 33 minutes; memory used rose from 5.0 to 10.5 GB with at least 5.5 GB available, swap peak 3.3 GB, load peak 11. Three complete stacks beside three clusters do not fit (see `docs/monitoring.md`, Capacity): the failed attempts are described in the pull request, their evidence was deleted |
+| `acceptance.log`, `checks.tsv`, `screenshots/acceptance-*.png` | E4 to E7 | Appendix B | 116 checks, 0 failed, on three real KIND clusters |
+| The real runs of `deploy-monitoring` from `main` (dev, dev again, qa, prod with the owner's approval); a screenshot of the Grafana dashboards | E8 | Ch. 5 §5.9; Ch. 6; Figure "Grafana dashboards" | Produced in the evidence PR after the merge (`real/`) |
+| CI runs: `ci/`, `screenshots/ci-cd-checks-01.png` | E9 | Appendix B | Hosted CI green (cd-checks includes the monitoring install, Prometheus scraping the applications and Grafana over HTTPS on one hosted KIND cluster: 17 min 34 s) |

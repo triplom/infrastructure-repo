@@ -52,10 +52,7 @@ log "TARGET ${ENV_NAME} ${CLUSTER_NAME} kubeconfig=$(basename "${KUBECONFIG_FILE
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "${WORK}"' EXIT
-export HELM_CACHE_HOME="${WORK}/helm/cache"
-export HELM_CONFIG_HOME="${WORK}/helm/config"
-export HELM_DATA_HOME="${WORK}/helm/data"
-mkdir -p "${WORK}/charts" "${HELM_CACHE_HOME}" "${HELM_CONFIG_HOME}" "${HELM_DATA_HOME}"
+helm_private "${WORK}"
 
 STEP="pre-flight"
 # What a person needs to see after a failed step: the pods of the cluster (a failed install is otherwise only "context deadline exceeded"). Diagnostics never change the exit code.
@@ -65,21 +62,7 @@ diagnose() {
 }
 trap 'echo "ERROR: step ${STEP} failed" >&2; diagnose; exit 1' ERR
 
-# verify_chart NAME: download the chart and refuse it unless its SHA-256 equals the pin of versions.env
-verify_chart() {
-  local NAME="$1" PREFIX VERSION REPO EXPECTED ACTUAL
-  PREFIX="$(printf '%s' "${NAME}" | tr 'a-z-' 'A-Z_')"
-  VERSION="${PREFIX}_CHART_VERSION"; VERSION="${!VERSION}"
-  REPO="${PREFIX}_CHART_REPO"; REPO="${!REPO}"
-  EXPECTED="${PREFIX}_CHART_SHA256"; EXPECTED="${!EXPECTED}"
-  helm pull "${NAME}" --repo "${REPO}" --version "${VERSION}" --destination "${WORK}/charts" >/dev/null || die 1 "the chart ${NAME} ${VERSION} cannot be downloaded from ${REPO}"
-  ACTUAL="$(sha256sum "${WORK}/charts/${NAME}-${VERSION}.tgz" | cut -d' ' -f1)"
-  if [ "${ACTUAL}" != "${EXPECTED}" ]; then
-    die 1 "the chart ${NAME} ${VERSION} downloaded from ${REPO} has SHA-256 ${ACTUAL}, the pin in versions.env is ${EXPECTED}: refusing it (nothing was installed)"
-  fi
-  log "CHART ${NAME} ${VERSION} sha256=${ACTUAL} (matches the pin)"
-}
-for NAME in cert-manager traefik; do verify_chart "${NAME}"; done
+for NAME in cert-manager traefik; do verify_chart "${WORK}" "${NAME}"; done
 
 kc get --raw /readyz >/dev/null 2>&1 || die 1 "the cluster ${CLUSTER_NAME} does not answer (is it running? does the kubeconfig still match it? runner/publish-kubeconfigs.sh)"
 

@@ -1,0 +1,7 @@
+name kube-prometheus-stack
+version 92.22.0
+appVersion v0.94.2
+kubeVersion >=1.25.0-0
+created 2026-11-06
+digest 5969ad38f5b3c05065374a990327ac76bfdc4283b6a76ffe9dd5c7f20f602ad7
+url https://github.com/prometheus-community/helm-charts/releases/download/kube-prometheus-stack-92.22.0/kube-prometheus-stack-92.22.0.tgz

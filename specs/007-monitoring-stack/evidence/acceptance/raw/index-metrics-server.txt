@@ -1,0 +1,7 @@
+name metrics-server
+version 3.14.0
+appVersion 0.9.0
+kubeVersion None
+created 2026-08-19
+digest c2ca1185c01e6e7f53dd1b7d131f0c9b3fa50e003ed068b784563a1b5a3422a1
+url https://github.com/kubernetes-sigs/metrics-server/releases/download/metrics-server-helm-chart-3.14.0/metrics-server-3.14.0.tgz

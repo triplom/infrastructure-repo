@@ -1,0 +1,10 @@
+environment,namespace,route,hostname,parent,backend,accepted,resolved_refs
+"dev","app1-dev","app1","app1-dev.gitops.local","traefik/gitops-gateway:https","app1:80","True","True"
+"dev","app2-dev","app2","app2-dev.gitops.local","traefik/gitops-gateway:https","app2:80","True","True"
+"dev","php-web-app-dev","php-web-app","php-web-app-dev.gitops.local","traefik/gitops-gateway:https","nginx-service:80","True","True"
+"qa","app1-qa","app1","app1-qa.gitops.local","traefik/gitops-gateway:https","app1:80","True","True"
+"qa","app2-qa","app2","app2-qa.gitops.local","traefik/gitops-gateway:https","app2:80","True","True"
+"qa","php-web-app-qa","php-web-app","php-web-app-qa.gitops.local","traefik/gitops-gateway:https","nginx-service:80","True","True"
+"prod","app1-prod","app1","app1.gitops.local","traefik/gitops-gateway:https","app1:80","True","True"
+"prod","app2-prod","app2","app2.gitops.local","traefik/gitops-gateway:https","app2:80","True","True"
+"prod","php-web-app-prod","php-web-app","php-web-app.gitops.local","traefik/gitops-gateway:https","nginx-service:80","True","True"

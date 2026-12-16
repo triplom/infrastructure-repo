@@ -53,7 +53,7 @@ registration call, which any local user can see in the process list (this host h
 ## Rules for workflows
 
 A job that must reach a cluster uses `runs-on: [self-hosted, linux, kind]`, declares `environment:`, and its workflow has no `pull_request` or `pull_request_target` trigger. A job on a hosted runner never mentions
-a kubeconfig. The legacy workflow that still does (`deploy-monitoring`) is listed in `runner/tests/static_checks.py` and replaced by spec 007; the list only shrinks (`deploy-apps` and `promote-apps` were replaced by spec 005, see [cd.md](cd.md); `deploy-infrastructure` by spec 006, see [platform.md](platform.md)).
+a kubeconfig. No workflow does any more: the list of legacy exemptions in `runner/tests/static_checks.py` is empty and only shrinks (`deploy-apps` and `promote-apps` were replaced by spec 005, see [cd.md](cd.md); `deploy-infrastructure` by spec 006, see [platform.md](platform.md); `deploy-monitoring` by spec 007, see [monitoring.md](monitoring.md)).
 
 ## Why files, not GitHub secrets
 

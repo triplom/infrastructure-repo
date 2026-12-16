@@ -1,0 +1,7 @@
+environment,release,chart,app_version,status,revision
+"dev","cert-manager","cert-manager-v1.20.5","v1.20.5","deployed","1"
+"dev","traefik","traefik-42.4.3","v3.7.20","deployed","1"
+"qa","cert-manager","cert-manager-v1.20.5","v1.20.5","deployed","1"
+"qa","traefik","traefik-42.4.3","v3.7.20","deployed","1"
+"prod","cert-manager","cert-manager-v1.20.5","v1.20.5","deployed","1"
+"prod","traefik","traefik-42.4.3","v3.7.20","deployed","1"

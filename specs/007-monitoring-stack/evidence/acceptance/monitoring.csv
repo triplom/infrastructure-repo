@@ -1,0 +1,7 @@
+environment,release,chart,app_version,status,revision
+"dev","kube-prometheus-stack","kube-prometheus-stack-92.22.0","v0.94.2","deployed","1"
+"dev","metrics-server","metrics-server-3.14.0","0.9.0","deployed","1"
+"qa","kube-prometheus-stack","kube-prometheus-stack-92.22.0","v0.94.2","deployed","1"
+"qa","metrics-server","metrics-server-3.14.0","0.9.0","deployed","1"
+"prod","kube-prometheus-stack","kube-prometheus-stack-92.22.0","v0.94.2","deployed","1"
+"prod","metrics-server","metrics-server-3.14.0","0.9.0","deployed","1"

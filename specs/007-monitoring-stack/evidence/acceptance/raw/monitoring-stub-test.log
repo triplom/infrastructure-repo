@@ -1,0 +1,28 @@
+test_a_second_run_repeats_the_same_steps (__main__.Apply.test_a_second_run_repeats_the_same_steps) ... ok
+test_a_stack_that_answers_late_is_waited_for (__main__.Apply.test_a_stack_that_answers_late_is_waited_for) ... ok
+test_every_call_names_the_kubeconfig_file_and_helm_is_atomic (__main__.Apply.test_every_call_names_the_kubeconfig_file_and_helm_is_atomic) ... ok
+test_the_grafana_host_follows_the_environment (__main__.Apply.test_the_grafana_host_follows_the_environment) ... ok
+test_the_order_of_the_steps (__main__.Apply.test_the_order_of_the_steps) ... ok
+test_grafana_does_not_roll_out (__main__.Failures.test_grafana_does_not_roll_out) ... ok
+test_kubectl_top_never_works (__main__.Failures.test_kubectl_top_never_works) ... ok
+test_metrics_server_does_not_install (__main__.Failures.test_metrics_server_does_not_install) ... ok
+test_prometheus_is_not_available (__main__.Failures.test_prometheus_is_not_available) ... ok
+test_prometheus_never_answers_with_data (__main__.Failures.test_prometheus_never_answers_with_data) ... ok
+test_the_manifests_are_not_applied (__main__.Failures.test_the_manifests_are_not_applied) ... ok
+test_the_metrics_api_is_not_available (__main__.Failures.test_the_metrics_api_is_not_available) ... ok
+test_the_route_is_not_accepted (__main__.Failures.test_the_route_is_not_accepted) ... ok
+test_the_secret_cannot_be_created (__main__.Failures.test_the_secret_cannot_be_created) ... ok
+test_the_stack_does_not_install (__main__.Failures.test_the_stack_does_not_install) ... ok
+test_a_chart_that_does_not_match_its_pin_is_refused_and_nothing_is_installed (__main__.Prerequisites.test_a_chart_that_does_not_match_its_pin_is_refused_and_nothing_is_installed) ... ok
+test_a_cluster_without_the_platform_is_refused_before_any_change (__main__.Prerequisites.test_a_cluster_without_the_platform_is_refused_before_any_change) ... ok
+test_helm_state_is_private (__main__.Prerequisites.test_helm_state_is_private) ... ok
+test_a_commit_that_is_not_published_is_refused (__main__.Refusals.test_a_commit_that_is_not_published_is_refused) ... ok
+test_a_dirty_tree_is_refused_before_any_call (__main__.Refusals.test_a_dirty_tree_is_refused_before_any_call) ... ok
+test_a_server_that_is_not_loopback_is_refused (__main__.Refusals.test_a_server_that_is_not_loopback_is_refused) ... ok
+test_bad_arguments_are_refused (__main__.Refusals.test_bad_arguments_are_refused) ... ok
+test_the_kubeconfig_of_another_cluster_is_refused (__main__.Refusals.test_the_kubeconfig_of_another_cluster_is_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 26.869s
+
+OK

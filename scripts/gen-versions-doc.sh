@@ -102,14 +102,22 @@ ingress-nginx is not used: it was retired in March 2026 (finding P-26).
 \`scripts/cd/apply-platform.sh\` downloads each chart and refuses it unless its SHA-256 equals the pin. cert-manager 1.20 supports Kubernetes 1.32 to 1.35; the Traefik
 chart needs the Gateway API bundle above.
 
+## Monitoring charts (owner: spec 007)
+
+| Chart | Version | Application | Repository | Archive SHA-256 (first 12) |
+|---|---|---|---|---|
+| kube-prometheus-stack | ${KUBE_PROMETHEUS_STACK_CHART_VERSION} | Prometheus Operator v0.94.2 (Prometheus, Grafana, kube-state-metrics) | \`${KUBE_PROMETHEUS_STACK_CHART_REPO}\` | $(sha "${KUBE_PROMETHEUS_STACK_CHART_SHA256}") |
+| metrics-server | ${METRICS_SERVER_CHART_VERSION} | metrics-server 0.9.0 | \`${METRICS_SERVER_CHART_REPO}\` | $(sha "${METRICS_SERVER_CHART_SHA256}") |
+
+\`scripts/cd/apply-monitoring.sh\` downloads each chart and refuses it unless its SHA-256 equals the pin. Alertmanager and node-exporter are not installed (docs/monitoring.md).
+
 ## Not pinned yet (owned by later specs)
 
 | Component | Owner |
 |---|---|
 | Self-hosted runner | spec 004 |
 | ArgoCD (pull repository only) | pull specs 004 and 005 |
-| metrics-server | spec 007 (push), pull spec 008 |
-| kube-prometheus-stack, Grafana | spec 007 (push), pull spec 008 |
+| ArgoCD installation of the platform and the monitoring (the same pins and values) | pull spec 008 |
 EOF
 }
 

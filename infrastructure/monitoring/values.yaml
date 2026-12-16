@@ -1,0 +1,75 @@
+# Values of the kube-prometheus-stack chart (spec 007), the same file in both scenarios (the push script and ArgoCD install it with these values). The chart ignores unknown keys
+# without a word: the effect of every decision below is checked on a real cluster by scripts/cd/tests/acceptance.sh, not only by the static checks.
+#
+# What is NOT installed, and why (docs/monitoring.md, decision D1 of spec 007): Alertmanager (nothing to notify on an experiment host; the rules still evaluate and show in Prometheus),
+# node-exporter (the kubelet's cAdvisor gives the pod metrics the experiments use; a privileged DaemonSet per node is a cost), the scrapes of the KIND control plane (those components
+# listen on loopback of their node: the targets would be down for ever), the chart's default rule set and default dashboards (they depend on each other and on those components).
+defaultRules:
+  create: false
+alertmanager:
+  enabled: false
+nodeExporter:
+  enabled: false
+kubeEtcd:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeProxy:
+  enabled: false
+coreDns:
+  enabled: false
+kubeDns:
+  enabled: false
+# Sized for the 4 CPU / 16 GB experiment host: three clusters run side by side (measured on 2026-12-15: about 650 MiB for the whole stack, Grafana with its sidecars 425 MiB).
+prometheusOperator:
+  resources:
+    requests: {cpu: 20m, memory: 64Mi}
+    limits: {memory: 192Mi}
+kube-state-metrics:
+  resources:
+    requests: {cpu: 10m, memory: 32Mi}
+    limits: {memory: 128Mi}
+prometheus:
+  prometheusSpec:
+    replicas: 1
+    # The experiments measure events of a few seconds to a few minutes (detection and deployment times): 15 s gives at least two samples inside the shortest of them without
+    # making Prometheus the biggest consumer of the host. Twelve hours in an emptyDir are enough for a run; the harness exports what it needs (spec 010).
+    scrapeInterval: 15s
+    evaluationInterval: 30s
+    retention: 12h
+    # The ServiceMonitors of the applications live in their own namespaces and carry no label contract: select everything.
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    resources:
+      requests: {cpu: 100m, memory: 384Mi}
+      limits: {memory: 768Mi}
+grafana:
+  enabled: true
+  defaultDashboardsEnabled: false
+  # The admin credentials come from the Secret that scripts/platform/grafana-admin-secret.sh creates once; no password is in Git.
+  admin:
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+  persistence:
+    enabled: false
+  # Dashboards are JSON files in Git (infrastructure/monitoring/manifests/base/dashboards), loaded from ConfigMaps with this label; nothing is downloaded from grafana.com.
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
+      searchNamespace: ALL
+    datasources:
+      alertmanager:
+        enabled: false
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {memory: 384Mi}
+  grafana.ini:
+    analytics:
+      reporting_enabled: false
+      check_for_updates: false

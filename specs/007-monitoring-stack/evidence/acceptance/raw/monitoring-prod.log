@@ -1,0 +1,17 @@
+COMMIT 2b437aadffb17796e0b367054fe0ed02449e47b9
+TARGET prod kind-prod-cluster kubeconfig=prod-cluster.kubeconfig
+CHART kube-prometheus-stack 92.22.0 sha256=5969ad38f5b3c05065374a990327ac76bfdc4283b6a76ffe9dd5c7f20f602ad7 (matches the pin)
+CHART metrics-server 3.14.0 sha256=c2ca1185c01e6e7f53dd1b7d131f0c9b3fa50e003ed068b784563a1b5a3422a1 (matches the pin)
+STEP 1/5 the Grafana admin Secret (generated once, never shown)
+secret monitoring/grafana-admin created (the password was generated here and is not shown)
+STEP 2/5 kube-prometheus-stack 92.22.0
+STEP 3/5 metrics-server 3.14.0
+STEP 4/5 the rules, the dashboards and the Grafana route of prod
+httproute.gateway.networking.k8s.io/grafana condition met
+STEP 5/5 readiness: the stack answers, the metrics API works
+deployment "kube-prometheus-stack-operator" successfully rolled out
+deployment "kube-prometheus-stack-grafana" successfully rolled out
+deployment "kube-prometheus-stack-kube-state-metrics" successfully rolled out
+prometheus.monitoring.coreos.com/kube-prometheus-stack-prometheus condition met
+apiservice.apiregistration.k8s.io/v1beta1.metrics.k8s.io condition met
+RESULT ok env=prod commit=2b437aadffb17796e0b367054fe0ed02449e47b9 kube-prometheus-stack=92.22.0 metrics-server=3.14.0

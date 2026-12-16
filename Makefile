@@ -25,10 +25,10 @@ kind-evidence:
 # Setup all environments
 setup: kind-up
 
-# Setup simple monitoring
+# Install the monitoring of an environment (spec 007; needs the platform of spec 006 first): make setup-monitoring ENV=dev|qa|prod
 setup-monitoring:
-	@echo "📊 Setting up monitoring..."
-	./kind/simple-monitoring.sh dev
+	@echo "📊 Installing the monitoring of $(or $(ENV),dev)..."
+	scripts/cd/apply-monitoring.sh --env $(or $(ENV),dev) --kubeconfig .kube/$(or $(ENV),dev)-cluster.kubeconfig
 
 # Deploy app to development
 deploy:
@@ -111,7 +111,7 @@ help:
 	@echo "  cd-acceptance   Acceptance test of the push CD on a throw-away KIND cluster (ALL=1: three clusters, the promotions)"
 	@echo "  cd-evidence     The same on three clusters, writing the thesis evidence (docs/evidence.md)"
 	@echo "  deps-evidence   - Thesis evidence of the automated dependency updates (spec 003b)"
-	@echo "  setup-monitoring- Setup simple monitoring"
+	@echo "  setup-monitoring- Install the monitoring of ENV (default dev) from a published commit (scripts/cd/apply-monitoring.sh)"
 	@echo "  deploy          - Deploy apps to dev"
 	@echo "  gates           - Install pinned tools and run the quality gates"
 	@echo "  test            - gates + static checks of the KIND toolkit + parity self-test"

@@ -59,6 +59,24 @@ def main(d):
             cls, name = c["case"].split(".", 1)
             rows.append([cls, name.replace("test_", "", 1).replace("_", " "), c["result"]])
         add(f"Stub test of `apply-platform.sh` (spec 006: the real script, the real kustomize and manifests, a local bare repository, a fake `kubectl` and a fake `helm`): {pstub['tests']} cases, {pstub['failures']} failures, {pstub['errors']} errors.", table(["Group", "Case", "Result"], rows), "`raw/platform-stub-report.json`")
+    mstub = load(raw / "monitoring-stub-report.json")
+    if mstub:
+        rows = []
+        for c in mstub["cases"]:
+            cls, name = c["case"].split(".", 1)
+            rows.append([cls, name.replace("test_", "", 1).replace("_", " "), c["result"]])
+        add(f"Stub test of `apply-monitoring.sh` (spec 007: the real script, the real kustomize and manifests, a local bare repository, a fake `kubectl` and a fake `helm`): {mstub['tests']} cases, {mstub['failures']} failures, {mstub['errors']} errors.", table(["Group", "Case", "Result"], rows), "`raw/monitoring-stub-report.json`")
+    sec = read_csv(d / "raw" / "secret-test.tsv", "\t")
+    if sec:
+        add("The cases of the test of `scripts/platform/grafana-admin-secret.sh` (a fake `kubectl`): the password reaches the cluster through standard input only, has no trailing newline, an existing Secret is left as it is, and each refusal has its exit code.",
+            table(["Case", "Expected exit", "Exit", "Result"], [[r["case"], r["expected_exit"], r["actual_exit"], r["result"]] for r in sec]), "`raw/secret-test.tsv`")
+    for f, cap in (("secret-selftest.log", "Self-test of the Secret test: each deliberate defect of the script (the password in an argument, a trailing newline, an existing Secret replaced, a non-loopback server, the password printed, a short password) is caught."),
+                   ("monitoring-stub-selftest.log", "Self-test of the monitoring stub test: each deliberate defect of `apply-monitoring.sh` is caught by at least one case.")):
+        p = raw / f
+        if p.exists():
+            rows = [[m.group(2), "caught" if m.group(1) == "ok" else "NOT caught"] for m in (re.match(r"^(ok|FAIL)\s+self-test: (?:caught: )?'?(.*?)'?(?: is caught| was not detected| did not catch.*)?$", l) for l in p.read_text().splitlines()) if m and "unmodified" not in m.group(2) and not m.group(2).startswith("the defect") and not m.group(2).startswith("==")]
+            if rows:
+                add(cap, table(["Defect", "Result"], rows), f"`raw/{f}`")
     for f, cap in (("platform-stub-selftest.log", "Self-test of the platform stub test: each deliberate defect of `apply-platform.sh` is caught by at least one case."), ("stub-selftest.log", "Self-test of the stub test: each deliberate defect of the scripts is caught by at least one case."), ("static-selftest.log", "Self-test of the static checks: each deliberate drift of the workflows, scripts and documents is caught.")):
         p = raw / f
         if p.exists():
@@ -91,7 +109,7 @@ def main(d):
             table(["Phase", "Environment", "App", "Overlay tag", "Deployment tag", "Running digest", "Registry digest", "Equal", "Ready"], rows), "`running.csv`")
     charts = read_csv(d / "charts.tsv", "\t")
     if charts:
-        add("The pinned charts of the platform (spec 006): the SHA-256 pinned in `versions.env`, the SHA-256 of a fresh download, the digest the chart repository publishes for that version, and whether the three agree; the application version and the Kubernetes constraint the chart declares.",
+        add("The pinned charts of the platform and the monitoring (specs 006 and 007): the SHA-256 pinned in `versions.env`, the SHA-256 of a fresh download, the digest the chart repository publishes for that version, and whether the three agree; the application version and the Kubernetes constraint the chart declares.",
             table(["Chart", "Version", "App version", "Kubernetes", "Pinned (first 12)", "Downloaded (first 12)", "Index (first 12)", "Agree"],
                   [[r["chart"], r["version"], r["app_version"], r["kube_version"], r["pinned_sha256"][:12], r["downloaded_sha256"][:12], r["index_sha256"][:12], "yes" if r["pinned_sha256"] == r["downloaded_sha256"] == r["index_sha256"] else "NO"] for r in charts]), "`charts.tsv`, `raw/index-*.txt`, `raw/chart-*.txt`")
     state = read_csv(d / "state.csv")
@@ -105,8 +123,36 @@ def main(d):
             table(["Environment", "Release", "Chart", "App version", "Status", "Revision"], [[r["environment"], r["release"], r["chart"], r["app_version"], r["status"], r["revision"]] for r in plat]), "`platform.csv`")
     idem = read_csv(d / "idempotence.csv")
     if idem:
-        add("Idempotence of the platform: a fingerprint of the pods of cert-manager and Traefik (UIDs) and of the CA secret before and after a second run of `apply-platform.sh`, and how long the repeat took.",
-            table(["Environment", "State before", "State after", "Same", "Seconds"], [[r["environment"], r["state_before"], r["state_after"], "yes" if r["state_before"] == r["state_after"] else "NO", r["seconds"]] for r in idem]), "`idempotence.csv`")
+        add("Idempotence: a fingerprint of the pods of the component (UIDs) and of its secret (the CA of the platform, the Grafana Secret of the monitoring) before and after a second run of the script, and how long the repeat took.",
+            table(["Component", "Environment", "State before", "State after", "Same", "Seconds"], [[r.get("component", "platform"), r["environment"], r["state_before"], r["state_after"], "yes" if r["state_before"] == r["state_after"] else "NO", r["seconds"]] for r in idem]), "`idempotence.csv`")
+    mon = read_csv(d / "monitoring.csv")
+    if mon:
+        add("The monitoring as Helm reports it in every cluster after `apply-monitoring.sh` (spec 007): chart, application version, status and revision.",
+            table(["Environment", "Release", "Chart", "App version", "Status", "Revision"], [[r["environment"], r["release"], r["chart"], r["app_version"], r["status"], r["revision"]] for r in mon]), "`monitoring.csv`")
+    obs = read_csv(d / "observe.csv")
+    if obs:
+        add("The applications observed (spec 007): ServiceMonitor targets wanted (one per replica of `app1` and `app2`) and up, series and requests of the application metrics in Prometheus, healthy rules of the group `gitops-apps`, Grafana through the Gateway (health; login with the password of the Secret and with another), the dashboards Grafana lists, its datasources, and `kubectl top`.",
+            table(["Environment", "Targets wanted", "Targets up", "App series", "Requests counted", "Rules ok", "Grafana health", "Login (Secret)", "Login (wrong)", "Dashboards", "Datasources", "kubectl top"],
+                  [[r["environment"], r["targets_expected"], r["targets_up"], r["app_series"], r["requests_total"], r["rules_ok"], r["grafana_health"], r["grafana_login"], r["grafana_wrong_login"], r["dashboards"], r["datasources"], r["top_nodes"]] for r in obs]), "`observe.csv`")
+    host = read_csv(d / "host.csv")
+    if host:
+        used = [int(r["mem_used_mib"]) for r in host]
+        avail = [int(r["mem_available_mib"]) for r in host]
+        swap = [int(r["swap_used_mib"]) for r in host]
+        loads = [float(r["load1"]) for r in host]
+        minutes = (int(host[-1]["epoch"]) - int(host[0]["epoch"])) // 60
+        add("The load on the host during the run, sampled every 15 s (spec 007): memory used and available, swap used and the one-minute load average; three clusters, the platform, the applications and, at most, two monitoring stacks at a time.",
+            table(["Samples", "Minutes", "Memory used first (MiB)", "Memory used peak (MiB)", "Available lowest (MiB)", "Swap used peak (MiB)", "Load peak"],
+                  [[len(host), minutes, used[0], max(used), min(avail), max(swap), max(loads)]]), "`host.csv`")
+    foot = read_csv(d / "footprint.csv")
+    if foot:
+        per_env = collections.OrderedDict()
+        for r in foot:
+            e = per_env.setdefault(r["environment"], [0, 0])
+            e[0] += int(r["cpu_millicores"])
+            e[1] += int(r["memory_mib"])
+        add("The footprint of the monitoring stack on the host (spec 007): CPU (millicores) and memory (MiB) of every pod of the namespace `monitoring` as `kubectl top` reports them, and the total per cluster.",
+            table(["Environment", "Pod", "CPU (m)", "Memory (MiB)"], [[r["environment"], r["pod"], r["cpu_millicores"], r["memory_mib"]] for r in foot] + [[k, "**total**", v[0], v[1]] for k, v in per_env.items()]), "`footprint.csv`")
     https = read_csv(d / "https.csv")
     if https:
         add("HTTPS through the Gateway (spec 006): for every application the status, the result of the verification of the certificate against the CA of the cluster (0 = verified) and its issuer, and the answer of the plain HTTP port (a 301 to HTTPS); a request for an unknown host name.",

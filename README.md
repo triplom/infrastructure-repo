@@ -38,7 +38,7 @@ infrastructure-repo/
 ├── .github/
 │   └── workflows/
 │       ├── deploy-infrastructure.yaml   # The platform on the runner: Gateway API CRDs, cert-manager, local CA, Traefik, Gateway (spec 006)
-│       ├── deploy-monitoring.yaml       # Prometheus + Grafana + Alertmanager
+│       ├── deploy-monitoring.yaml       # The monitoring on the runner: kube-prometheus-stack, metrics-server, rules, dashboards (spec 007)
 │       ├── build-images.yaml            # Shared image workflow: build, smoke-test, publish to GHCR (spec 003)
 │       ├── deploy-apps.yaml             # Build → commit the dev tags → apply to dev from that commit (spec 005)
 │       ├── promote-apps.yaml            # Approve (Environment) → commit the promotion → apply to the target (spec 005)
@@ -51,7 +51,7 @@ infrastructure-repo/
 │   ├── cert-manager/                    # cert-manager values and the local CA issuers (spec 006)
 │   ├── traefik/                         # Traefik values: the Gateway API controller (spec 006)
 │   ├── gateway/                         # The Gateway of a cluster (base + dev/qa/prod overlays; spec 006)
-│   ├── monitoring/                      # kube-prometheus-stack (base + overlays)
+│   ├── monitoring/                      # kube-prometheus-stack values, rules, dashboards, Grafana route (spec 007)
 │   └── github-registry/                 # Container registry helpers
 ├── kind/
 │   ├── clusters/                        # KIND cluster config files (dev/qa/prod)
@@ -85,14 +85,15 @@ with its wildcard certificate. Both charts are refused unless their SHA-256 is t
 pin check of both charts → CRDs → cert-manager → local CA → Traefik → Gateway → certificate Ready   (scripts/cd/apply-platform.sh)
 ```
 
-### 2. Deploy Monitoring (`deploy-monitoring.yaml`)
+### 2. Deploy Monitoring (`deploy-monitoring.yaml`, spec 007)
 
-Installs the `kube-prometheus-stack` (Prometheus + Grafana + Alertmanager) via Helm or Kustomize.
+Installs the **monitoring** of an environment on the self-hosted runner, after the platform: kube-prometheus-stack (Prometheus, Grafana, kube-state-metrics), metrics-server, the application rules, the dashboards
+(JSON files in Git) and the Grafana route. Both charts are refused unless their SHA-256 is the pinned one; the Grafana password is generated into a Secret and never leaves the cluster. See [docs/monitoring.md](docs/monitoring.md).
 
-**Triggers:** push to `main` affecting `infrastructure/monitoring/**`; manual dispatch.
+**Triggers:** push to `main` affecting the monitoring files (applies `dev`); manual dispatch for `dev`, `qa` or `prod` (prod waits for the approval of its Environment). No `pull_request` trigger.
 
 ```
-validate → create monitoring namespace → helm upgrade --install kube-prometheus-stack
+pin check of both charts → Grafana Secret → kube-prometheus-stack → metrics-server → rules, dashboards, route → readiness   (scripts/cd/apply-monitoring.sh)
 ```
 
 ### 3. Deploy Apps (`deploy-apps.yaml`, spec 005)
