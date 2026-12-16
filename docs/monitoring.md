@@ -47,6 +47,16 @@ applications need the CRD that the chart installs: **platform, then monitoring, 
 - **Footprint**: about 650 MiB for the whole stack per cluster in the spike (Grafana with its two sidecars 425 MiB, Prometheus 170 MiB, the operator and kube-state-metrics 35 MiB); the acceptance test records it
   for each cluster (`footprint.csv`).
 
+## The real runs
+
+`scripts/cd/tests/real-monitoring-runs.sh --github --evidence DIR --phase prepare|run|finish|abort` dispatches the real `Deploy Monitoring` workflow from `main` on the self-hosted runner, as spec 005 and 006 did for
+their workflows, and needs the owner's go-ahead because it uses the runner and the host. **One cluster exists at a time** (see Capacity): for dev, then qa, then prod it creates a throw-away KIND cluster, installs the
+platform from this checkout (the prerequisite), publishes the kubeconfig to the runner, dispatches the workflow, checks what the cluster shows (Helm releases, Prometheus targets and rules, Grafana through the Gateway with
+the Secret's password accepted and another refused, the dashboards, `kubectl top`) and removes the cluster. dev runs twice (the second run changes nothing); prod waits for the owner's approval of the Environment, which
+only the owner gives, in the Actions UI. The run that the merge started by itself, before any cluster existed, is recorded first: it fails loudly (`kubeconfig ... is not readable`), it never simulates. For a screenshot
+of Grafana, `REAL_HOLD_FILE=PATH` keeps the dev cluster until `PATH` exists and `scripts/cd/tests/grafana_window.py` opens a loopback-only window that adds the login itself, so that no password passes through a
+terminal or a browser session of an agent.
+
 ## Capacity: one full stack at a time beside three clusters
 
 The development host has 4 CPUs and 16 GB, and the IDE, its language servers and other containers already use about 6.7 GB of it. One cluster with the platform, the applications and the monitoring
