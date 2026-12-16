@@ -9,7 +9,7 @@
 #   scripts/cd/tests/real-monitoring-runs.sh --github --evidence DIR --phase abort     # best effort: cancel the waiting run, unpublish the kubeconfig, delete the cluster
 #
 # ONE cluster exists at a time (three complete stacks beside three clusters do not fit the host: docs/monitoring.md, Capacity). For each environment: a throw-away KIND cluster (spec 002),
-# the platform of spec 006 from this checkout (the prerequisite, not what is under test), the kubeconfig published to the runner, then the workflow: dev, the same again (nothing changes:
+# the platform of spec 006 from a clean worktree of origin/main (the prerequisite, not what is under test), the kubeconfig published to the runner, then the workflow: dev, the same again (nothing changes:
 # the same pods and the same Grafana Secret), qa, and prod (the Environment waits for the owner). After each run the cluster is asked what the monitoring is: Helm releases, Prometheus
 # targets and rules, Grafana through the Gateway (the Secret's password is accepted, another refused: status codes only), the dashboards, `kubectl top`. The run that the merge started
 # by itself (a push to main, before any cluster existed) is recorded first: it must fail loudly, never simulate.
@@ -187,7 +187,8 @@ cleanup_cluster() { # ENV: unpublish its kubeconfig, delete the cluster
   bash "${REPO}/kind/teardown-kind.sh" "${e}" >/dev/null 2>&1 || echo "WARNING: could not remove ${e}-cluster" >&2
   rm -f "${WORKROOT}/kube/${e}-cluster.kubeconfig"
 }
-cleanup_all() { local e; for e in dev qa prod; do cleanup_cluster "${e}"; done; rm -rf "${WORKROOT}/kube"; }
+drop_worktree() { if [ -d "${WORKROOT}/main" ]; then git -C "${REPO}" worktree remove --force "${WORKROOT}/main" >/dev/null 2>&1 || echo "WARNING: could not remove the worktree ${WORKROOT}/main (git worktree prune)" >&2; fi; }
+cleanup_all() { local e; for e in dev qa prod; do cleanup_cluster "${e}"; done; rm -rf "${WORKROOT}/kube"; drop_worktree; }
 host_quiet() { # the host is not busy with something else: 6 GB available, load below 4
   [ "$(awk '/^MemAvailable:/ {print int($2 / 1024)}' /proc/meminfo)" -ge 6000 ] && [ "$(cut -d' ' -f1 /proc/loadavg | cut -d. -f1)" -lt 4 ]
 }
@@ -223,7 +224,8 @@ if [ "${PHASE}" = prepare ]; then
   check "no kubeconfig is published for the runner yet" bash -c "[ -z \"\$(ls -A ${PUBLISHED} 2>/dev/null)\" ]"
   check "no KIND cluster dev-cluster, qa-cluster or prod-cluster exists" bash -c "! kind get clusters 2>/dev/null | grep -qE '^(dev|qa|prod)-cluster\$'"
   check "the workflow deploy-monitoring is active on main" bash -c "[ \"\$(gh api repos/${GITHUB_REPO}/actions/workflows --jq '[.workflows[] | select((.path | test(\"deploy-monitoring\")) and .state == \"active\")] | length')\" = 1 ]"
-  check "this checkout is clean and its commit is the head of origin/main (the platform prerequisite runs from it)" bash -c "[ -z \"\$(git -C '${REPO}' status --porcelain --untracked-files=no)\" ] && [ \"\$(git -C '${REPO}' rev-parse HEAD)\" = \"\$(git ls-remote '${URL}' refs/heads/main | cut -f1)\" ]"
+  git -C "${REPO}" fetch -q origin main
+  check "this checkout is clean (the evidence comes from a committed tree) and origin/main is known locally (the platform prerequisite runs from a worktree of it)" bash -c "[ -z \"\$(git -C '${REPO}' status --porcelain --untracked-files=no)\" ] && [ \"\$(git -C '${REPO}' rev-parse FETCH_HEAD)\" = \"\$(git ls-remote '${URL}' refs/heads/main | cut -f1)\" ]"
   check "the host is quiet (6 GB available, load below 4): one cluster with the monitoring needs about 3 GB" host_quiet
   [ "${FAILED}" -eq 0 ] || { echo "pre-flight failed: nothing was changed" >&2; exit 1; }
   mkdir -p "${WORKROOT}/kube"
@@ -258,10 +260,10 @@ make_cluster() { # ENV: a throw-away cluster, the platform (the prerequisite), t
   (cd "${REPO}" && KIND_KUBECONFIG_DIR="${WORKROOT}/kube" kind/setup-kind.sh --timeout 420 "${e}") >"${WORKROOT}/setup-${e}.log" 2>&1 || rc=$?
   check "${e}: kind/setup-kind.sh creates the cluster (exit 0)" same "${rc}" 0
   rc=0
-  (cd "${REPO}" && bash scripts/platform/gateway-api-crds.sh --apply "$(kcfg "${e}")") >"${WORKROOT}/crds-${e}.log" 2>&1 || rc=$?
+  (cd "${WORKROOT}/main" && bash scripts/platform/gateway-api-crds.sh --apply "$(kcfg "${e}")") >"${WORKROOT}/crds-${e}.log" 2>&1 || rc=$?
   check "${e}: the pinned Gateway API CRDs are installed (exit 0)" same "${rc}" 0
   rc=0
-  (cd "${REPO}" && bash scripts/cd/apply-platform.sh --env "${e}" --kubeconfig "$(kcfg "${e}")" --timeout 600) >"${WORKROOT}/platform-${e}.log" 2>&1 || rc=$?
+  (cd "${WORKROOT}/main" && bash scripts/cd/apply-platform.sh --env "${e}" --kubeconfig "$(kcfg "${e}")" --timeout 600) >"${WORKROOT}/platform-${e}.log" 2>&1 || rc=$?
   check "${e}: scripts/cd/apply-platform.sh installs the platform (the prerequisite of the monitoring) (exit 0)" same "${rc}" 0
   check "${e}: no monitoring exists yet (no namespace monitoring)" bash -c "! kubectl --kubeconfig '$(kcfg "${e}")' get namespace monitoring >/dev/null 2>&1"
   rc=0
@@ -295,6 +297,8 @@ if [ "${PHASE}" = run ]; then
   fi
 
   step "2. dev: a throw-away cluster with the platform, then deploy-monitoring (Environment dev) from main on the runner"
+  if [ ! -d "${WORKROOT}/main" ]; then git -C "${REPO}" worktree add --detach "${WORKROOT}/main" "${MAIN_SHA}" >/dev/null 2>&1; fi
+  check "the platform prerequisite runs from a clean worktree of the commit of main that the workflow runs from" bash -c "[ \"\$(git -C '${WORKROOT}/main' rev-parse HEAD)\" = '${MAIN_SHA}' ] && [ -z \"\$(git -C '${WORKROOT}/main' status --porcelain --untracked-files=no)\" ]"
   make_cluster dev
   dispatch dev
   verify_run dev run-dev-first
