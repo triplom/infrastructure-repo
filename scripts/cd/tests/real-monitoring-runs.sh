@@ -56,7 +56,7 @@ if [ -z "${REAL_RUNS_CHILD:-}" ]; then
   case "${PHASE}" in prepare) log="${DATA}/real-1.log" ;; run) log="${DATA}/real-2.log" ;; finish) log="${DATA}/real-3.log" ;; *) log="${DATA}/real-abort.log" ;; esac
   rc=0
   set +e
-  REAL_RUNS_CHILD=1 bash "${BASH_SOURCE[0]}" --github --evidence "${EVID}" --phase "${PHASE}" 2>&1 | sed -e "s#${REPO}#<repo>#g" -e "s#${HOME}#~#g" | tee "${log}"
+  REAL_RUNS_CHILD=1 bash "${BASH_SOURCE[0]}" --github --evidence "${EVID}" --phase "${PHASE}" 2>&1 | sed -u -e "s#${REPO}#<repo>#g" -e "s#${HOME}#~#g" | tee "${log}"
   rc="${PIPESTATUS[0]}"
   set -e
   if [ "${PHASE}" = finish ] && [ "${rc}" -eq 0 ]; then
@@ -166,7 +166,12 @@ probe_env() { # ENV: what the monitoring is after the run and what a client sees
   rel="$(hh "${e}" list -A -o json | jq -r '[.[] | select(.status == "deployed") | .name] | sort | join("+")')"
   up="$(prom_value "${e}" 'count(up == 1)')"
   total="$(prom_value "${e}" 'count(up)')"
-  rules="$(kk "${e}" get --raw "${PROM_PROXY}/api/v1/rules" | jq -r '[.data.groups[] | select(.name == "gitops-apps") | .rules[] | select(.health == "ok")] | length')" || rules=0
+  rules=0
+  for _ in $(seq 1 30); do # the rules are evaluated every 30 s: the first evaluation may come after the workflow finished
+    rules="$(kk "${e}" get --raw "${PROM_PROXY}/api/v1/rules" | jq -r '[.data.groups[] | select(.name == "gitops-apps") | .rules[] | select(.health == "ok")] | length')" || rules=0
+    [ "${rules}" = 5 ] && break
+    sleep 5
+  done
   gh_status="000"
   for _ in $(seq 1 20); do gh_status="$(grafana_curl "${e}" none /api/health)" || gh_status=000; [ "${gh_status}" = 200 ] && break; sleep 3; done
   gl="$(grafana_curl "${e}" yes '/api/search?type=dash-db')" || gl=000
