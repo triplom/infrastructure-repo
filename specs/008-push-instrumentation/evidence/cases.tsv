@@ -71,4 +71,6 @@ push_events.py	PushEventsTest	the latest attempt of a rerun is read and named
 push_events.py	PushEventsTest	the log must end with result ok and name the commit that was applied
 push_events.py	PushEventsTest	the output validates with the events of the cluster and the harness
 push_events.py	PushEventsTest	two runs for the commit are an error
+push_events.py	StepSpansTest	a log without lines has no steps
+push_events.py	StepSpansTest	the steps run to the first line of the next one
 push_events.py	TablesTest	the tables are generated from the raw files

@@ -16,9 +16,11 @@ test_the_latest_attempt_of_a_rerun_is_read_and_named (__main__.PushEventsTest.te
 test_the_log_must_end_with_result_ok_and_name_the_commit_that_was_applied (__main__.PushEventsTest.test_the_log_must_end_with_result_ok_and_name_the_commit_that_was_applied) ... ok
 test_the_output_validates_with_the_events_of_the_cluster_and_the_harness (__main__.PushEventsTest.test_the_output_validates_with_the_events_of_the_cluster_and_the_harness) ... ok
 test_two_runs_for_the_commit_are_an_error (__main__.PushEventsTest.test_two_runs_for_the_commit_are_an_error) ... ok
+test_a_log_without_lines_has_no_steps (__main__.StepSpansTest.test_a_log_without_lines_has_no_steps) ... ok
+test_the_steps_run_to_the_first_line_of_the_next_one (__main__.StepSpansTest.test_the_steps_run_to_the_first_line_of_the_next_one) ... ok
 test_the_tables_are_generated_from_the_raw_files (__main__.TablesTest.test_the_tables_are_generated_from_the_raw_files) ... ok
 
 ----------------------------------------------------------------------
-Ran 19 tests in 2.987s
+Ran 21 tests in 2.947s
 
 OK
