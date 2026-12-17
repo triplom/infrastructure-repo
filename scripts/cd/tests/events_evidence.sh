@@ -39,7 +39,7 @@ run "static checks" static-checks.log "${REPO}/scripts/cd/tests/static-checks.sh
 run "static checks self-test" static-selftest.log "${REPO}/scripts/cd/tests/static-checks.sh" --self-test
 python3 "${REPO}/scripts/events/events.py" vocabulary >"${OUT}/vocabulary.md"
 python3 "${HERE}/events_test_tables.py" "${OUT}"
-{ echo "== scripts/cd/tests/events_evidence.sh: exit codes"; cat "${OUT}/exit-codes.tsv"; echo; echo "== the tests of the schema, the validator and the clock arithmetic"; tail -n 4 "${OUT}/raw/events-tests.log"; echo "== the tests of the collector"; tail -n 4 "${OUT}/raw/push-tests.log"; echo "== the self-tests: every deliberate defect is caught"; for f in events-selftest push-selftest static-selftest; do printf '%s: %s defects caught\n' "${f}" "$(grep -c '^ok   self-test' "${OUT}/raw/${f}.log")"; done; } >"${OUT}/evidence.log"
+{ echo "== scripts/cd/tests/events_evidence.sh: exit codes"; cat "${OUT}/exit-codes.tsv"; echo; echo "== the tests of the schema, the validator and the clock arithmetic"; tail -n 4 "${OUT}/raw/events-tests.log"; echo "== the tests of the collector"; tail -n 4 "${OUT}/raw/push-tests.log"; echo "== the self-tests: every deliberate defect is caught"; for f in events-selftest push-selftest static-selftest; do printf '%s: %s defects caught\n' "${f}" "$(grep '^ok   self-test' "${OUT}/raw/${f}.log" | grep -vc 'the unmodified')"; done; } >"${OUT}/evidence.log"
 if python3 -c 'import PIL' 2>/dev/null; then
   mkdir -p "${OUT}/screenshots"
   python3 "${REPO}/scripts/evidence/term_shot.py" "${OUT}/evidence.log" "${OUT}/screenshots/events-tests" --title "scripts/cd/tests/events_evidence.sh (${REPO##*/})"
