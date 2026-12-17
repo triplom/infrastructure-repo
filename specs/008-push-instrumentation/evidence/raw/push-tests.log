@@ -1,0 +1,24 @@
+test_the_events_of_the_commands_make_a_complete_valid_sequence (__main__.PipelineTest.test_the_events_of_the_commands_make_a_complete_valid_sequence) ... ok
+test_a_log_without_applied_lines_for_the_application_is_an_error (__main__.PushEventsTest.test_a_log_without_applied_lines_for_the_application_is_an_error) ... ok
+test_a_missing_job_is_an_error_naming_it (__main__.PushEventsTest.test_a_missing_job_is_an_error_naming_it) ... ok
+test_a_missing_step_is_an_error_naming_it (__main__.PushEventsTest.test_a_missing_step_is_an_error_naming_it) ... ok
+test_a_run_id_can_be_named_and_picks_one_of_two_runs (__main__.PushEventsTest.test_a_run_id_can_be_named_and_picks_one_of_two_runs) ... ok
+test_a_run_that_did_not_succeed_is_an_error_and_nothing_is_written (__main__.PushEventsTest.test_a_run_that_did_not_succeed_is_an_error_and_nothing_is_written) ... ok
+test_a_step_without_times_is_an_error (__main__.PushEventsTest.test_a_step_without_times_is_an_error) ... ok
+test_an_existing_events_file_is_extended_and_never_rewritten (__main__.PushEventsTest.test_an_existing_events_file_is_extended_and_never_rewritten) ... ok
+test_apply_finished_is_the_last_applied_line_of_the_application (__main__.PushEventsTest.test_apply_finished_is_the_last_applied_line_of_the_application) ... ok
+test_no_run_for_the_commit_is_an_error (__main__.PushEventsTest.test_no_run_for_the_commit_is_an_error) ... ok
+test_the_apply_of_an_application_that_is_not_in_the_change_is_not_an_event (__main__.PushEventsTest.test_the_apply_of_an_application_that_is_not_in_the_change_is_not_an_event) ... ok
+test_the_detail_names_the_run_the_job_the_step_and_the_commit (__main__.PushEventsTest.test_the_detail_names_the_run_the_job_the_step_and_the_commit) ... ok
+test_the_event_of_the_run_is_part_of_the_search (__main__.PushEventsTest.test_the_event_of_the_run_is_part_of_the_search) ... ok
+test_the_events_come_from_the_jobs_the_steps_and_the_log (__main__.PushEventsTest.test_the_events_come_from_the_jobs_the_steps_and_the_log) ... ok
+test_the_latest_attempt_of_a_rerun_is_read_and_named (__main__.PushEventsTest.test_the_latest_attempt_of_a_rerun_is_read_and_named) ... ok
+test_the_log_must_end_with_result_ok_and_name_the_commit_that_was_applied (__main__.PushEventsTest.test_the_log_must_end_with_result_ok_and_name_the_commit_that_was_applied) ... ok
+test_the_output_validates_with_the_events_of_the_cluster_and_the_harness (__main__.PushEventsTest.test_the_output_validates_with_the_events_of_the_cluster_and_the_harness) ... ok
+test_two_runs_for_the_commit_are_an_error (__main__.PushEventsTest.test_two_runs_for_the_commit_are_an_error) ... ok
+test_the_tables_are_generated_from_the_raw_files (__main__.TablesTest.test_the_tables_are_generated_from_the_raw_files) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 2.987s
+
+OK

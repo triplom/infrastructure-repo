@@ -1,0 +1,23 @@
+== scripts/cd/tests/events_evidence.sh: exit codes
+suite	exit
+events tests	0
+collector tests	0
+events self-test	0
+collector self-test	0
+static checks	0
+static checks self-test	0
+
+== the tests of the schema, the validator and the clock arithmetic
+----------------------------------------------------------------------
+Ran 54 tests in 2.898s
+
+OK
+== the tests of the collector
+----------------------------------------------------------------------
+Ran 19 tests in 2.987s
+
+OK
+== the self-tests: every deliberate defect is caught
+events-selftest: 22 defects caught
+push-selftest: 8 defects caught
+static-selftest: 193 defects caught

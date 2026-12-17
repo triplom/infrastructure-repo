@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""The timing events of a push run (spec 008): read, after the workflow ended, from the records GitHub keeps of a `deploy-apps.yaml` run (run, job and step times; the job log of the apply
+job) and written in the schema of scripts/events/events.py. Nothing of the pipeline is changed: the job names, the step names and the log lines read here are a contract that
+scripts/events/tests/static_checks.py enforces.
+
+  push_events.py github --repo OWNER/REPO --commit SHA --file F --run-id R --scenario S --app APP [--app APP ...] [--env dev] [--workflow-run ID] [--event push|workflow_dispatch]
+
+Writes build_started, image_pushed, manifest_committed, change_detected, apply_started and, per application, apply_finished (GitHub's clock; whole seconds from the API, milliseconds from
+the log). The events of the harness (change_pushed, clock_offset) and of the cluster (ready, all_ready: events.py cluster) come from their own commands. Exit 0 | 1 | 2.
+"""
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import events as E  # noqa: E402
+
+WORKFLOW = "deploy-apps.yaml"
+BUILD_JOB, BUILD_STEP = "Build images / build-images", "Build, smoke-test and publish"
+TAG_JOB, TAG_STEP = "Commit the dev tags", "Commit the dev tags"
+APPLY_JOB, APPLY_STEP = "Apply to dev", "Apply the dev overlays"
+LOG_LINE = re.compile(r"^\ufeff?(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z) (.*)$")
+
+
+class Fail(Exception):
+    pass
+
+
+def gh(*args):
+    r = subprocess.run(["gh", "api", *args], capture_output=True, text=True, timeout=120)
+    if r.returncode != 0:
+        raise Fail(f"gh api {args[-1] if args else ''} failed: {r.stderr.strip()[:300]}")
+    return r.stdout
+
+
+def documents(text):
+    dec, i, out = json.JSONDecoder(), 0, []
+    while i < len(text):
+        if text[i].isspace():
+            i += 1
+            continue
+        obj, i = dec.raw_decode(text, i)
+        out.append(obj)
+    return out
+
+
+def find_run(repo, commit, run_id, event="push"):
+    runs = json.loads(gh(f"repos/{repo}/actions/workflows/{WORKFLOW}/runs?head_sha={commit}&event={event}&per_page=20")).get("workflow_runs", [])
+    if run_id is not None:
+        runs = [r for r in runs if str(r["id"]) == str(run_id)]
+    if not runs:
+        raise Fail(f"no run of {WORKFLOW} for the commit {commit[:7]}" + (f" with the id {run_id}" if run_id is not None else ""))
+    if len(runs) > 1:
+        raise Fail(f"more than one run of {WORKFLOW} for the commit {commit[:7]} ({', '.join(str(r['id']) for r in runs)}): name one with --workflow-run")
+    run = runs[0]
+    if run.get("status") != "completed" or run.get("conclusion") != "success":
+        raise Fail(f"the run {run['id']} is {run.get('status')}/{run.get('conclusion')}, not completed/success: a sequence is collected only from a run that succeeded")
+    return run
+
+
+def pick(jobs, name, step_prefix):
+    job = next((j for j in jobs if j["name"] == name), None)
+    if job is None:
+        raise Fail(f"the job '{name}' is not in the run (jobs: {', '.join(j['name'] for j in jobs)})")
+    step = next((s for s in job.get("steps", []) if s["name"].startswith(step_prefix)), None)
+    if step is None:
+        raise Fail(f"the step '{step_prefix}...' is not in the job '{name}'")
+    for k in ("started_at", "completed_at"):
+        if not job.get(k) or not step.get(k):
+            raise Fail(f"the job '{name}' or its step '{step['name']}' has no {k}")
+    return job, step
+
+
+def applied_times(log, apps):
+    """The timestamp of the last APPLIED line of every application, and the commit of the RESULT ok line."""
+    last, commit = {}, None
+    for line in log.splitlines():
+        m = LOG_LINE.match(line)
+        if not m:
+            continue
+        ts, text = m.groups()
+        a = re.match(r"^APPLIED (\S+) ", text)
+        if a and a.group(1) in apps:
+            last[a.group(1)] = (ts, text[:80])
+        r = re.match(r"^RESULT ok env=\S+ commit=([0-9a-f]{40}) ", text)
+        if r:
+            commit = r.group(1)
+    if commit is None:
+        raise Fail(f"the log of '{APPLY_JOB}' has no 'RESULT ok env=... commit=<40 hex>' line: the apply did not finish")
+    for a in apps:
+        if a not in last:
+            raise Fail(f"the log of '{APPLY_JOB}' has no APPLIED line for {a}")
+    return last, commit
+
+
+def collect(repo, commit, run_id, scenario, apps, env, workflow_run, event="push"):
+    run = find_run(repo, commit, workflow_run, event)
+    attempt = run.get("run_attempt", 1)
+    jobs = documents(gh("--paginate", f"repos/{repo}/actions/runs/{run['id']}/attempts/{attempt}/jobs?per_page=100", "--jq", ".jobs[]"))
+    build, build_step = pick(jobs, BUILD_JOB, BUILD_STEP)
+    tag, tag_step = pick(jobs, TAG_JOB, TAG_STEP)
+    apply_job, apply_step = pick(jobs, APPLY_JOB, APPLY_STEP)
+    last, bot = applied_times(gh(f"repos/{repo}/actions/jobs/{apply_job['id']}/logs"), apps)
+    base = {"run": run["id"], "attempt": attempt}
+
+    def api(event, job, step, ts):
+        return E.make(run_id, scenario, "push", event, "github-api", E.from_github_ts(ts), env, None, dict(base, job=job["name"], step=step["name"] if step else None))
+
+    rows = [
+        api("build_started", build, None, build["started_at"]),
+        api("image_pushed", build, build_step, build_step["completed_at"]),
+        api("manifest_committed", tag, tag_step, tag_step["completed_at"]),
+        api("change_detected", apply_job, None, apply_job["started_at"]),
+        api("apply_started", apply_job, apply_step, apply_step["started_at"]),
+    ]
+    for a in apps:
+        ts, text = last[a]
+        rows.append(E.make(run_id, scenario, "push", "apply_finished", "github-log", E.from_github_ts(ts), env, a, dict(base, job=apply_job["name"], line=text, commit=bot)))
+    return rows
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="push_events.py")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("github")
+    p.add_argument("--repo", required=True)
+    p.add_argument("--commit", required=True)
+    p.add_argument("--file", required=True)
+    p.add_argument("--run-id", required=True)
+    p.add_argument("--scenario", required=True)
+    p.add_argument("--app", action="append", required=True)
+    p.add_argument("--env", default="dev")
+    p.add_argument("--workflow-run")
+    p.add_argument("--event", default="push", choices=("push", "workflow_dispatch"))
+    a = ap.parse_args(argv)
+    try:
+        rows = collect(a.repo, a.commit, a.run_id, a.scenario, a.app, a.env, a.workflow_run, a.event)
+        E.append(a.file, rows)
+    except (Fail, ValueError, KeyError, OSError, subprocess.SubprocessError) as e:
+        print(f"ERROR: {e}", file=sys.stderr)
+        return 1
+    print(f"collected {len(rows)} events of the run of {WORKFLOW} for {a.commit[:7]}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

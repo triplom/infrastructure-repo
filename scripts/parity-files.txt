@@ -75,3 +75,9 @@ infrastructure/gateway/
 infrastructure/monitoring/values.yaml
 infrastructure/monitoring/metrics-server-values.yaml
 infrastructure/monitoring/manifests/
+
+# spec 008: the schema of the timing events, its validator and the reading of the cluster are the same instrument in both scenarios (what is read from the pipeline is per scenario:
+# scripts/events/push_events.py here, ArgoCD in the pull repository).
+scripts/events/events.py
+scripts/events/tests/events_test.py
+docs/events.md

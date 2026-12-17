@@ -1,6 +1,6 @@
 name: CD checks
 
-# Specs 005 and 006 (push scenario). No self-hosted runner and no real cluster of the owner: static checks of the workflows, the scripts and the platform files with their
+# Specs 005 to 008 (push scenario). No self-hosted runner and no real cluster of the owner: static checks of the workflows, the scripts and the platform files with their
 # deliberate-drift self-test, the stub tests of apply-env.sh, promote-apply.sh, apply-platform.sh and apply-monitoring.sh (fake kubectl and helm, local bare repository) with their self-tests, and
 # the acceptance test on ONE throw-away KIND cluster of a hosted runner (the platform, the monitoring, the applications scraped and shown in Grafana, HTTPS through the Gateway, idempotence, the negative tests). The promotions on three clusters run on the host: scripts/cd/tests/acceptance.sh --all.
 on:
@@ -12,6 +12,8 @@ on:
       - 'apps/**'
       - 'runner/tests/**'
       - 'docs/cd.md'
+      - 'docs/events.md'
+      - 'scripts/events/**'
       - '.github/workflows/deploy-apps.yaml'
       - '.github/workflows/promote-apps.yaml'
       - '.github/workflows/deploy-infrastructure.yaml'
@@ -77,6 +79,13 @@ jobs:
         run: |
           python3 scripts/cd/tests/monitoring_stub_test.py
           python3 scripts/cd/tests/monitoring_stub_test.py --self-test
+
+      - name: Tests of the timing events (spec 008), the schema, the validator and the collector of the push pipeline, and proof that they fail when the code is defective
+        run: |
+          python3 scripts/events/tests/events_test.py
+          python3 scripts/events/tests/events_test.py --self-test
+          python3 scripts/events/tests/push_events_test.py
+          python3 scripts/events/tests/push_events_test.py --self-test
 
       - name: Acceptance test on a throw-away dev-cluster (apply, idempotence, negative tests; creates the cluster and removes it)
         run: scripts/cd/tests/acceptance.sh
