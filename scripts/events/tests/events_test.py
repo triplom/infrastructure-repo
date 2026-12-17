@@ -1,0 +1,605 @@
+#!/usr/bin/env python3
+"""Tests of scripts/events/events.py (spec 008; shared with the pull repository): the schema, the validator and its order rule (the uncertainty window of each source and the clock offset
+between GitHub and the host), the arithmetic of the clock offset, the intervals, `emit` and `cluster` (readiness of the pods; a fake `kubectl`). No network, no cluster, no GitHub.
+The collector of the push pipeline is tested in push_events_test.py.
+
+usage: events_test.py [--report FILE] | --self-test   (--self-test mutates a copy of the code one way at a time and requires the tests to fail for each defect)
+"""
+import datetime
+import json
+import os
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCRIPTS = os.environ.get("EVENTS_SCRIPTS", os.path.abspath(os.path.join(HERE, "..")))
+sys.path.insert(0, SCRIPTS)
+import events as E  # noqa: E402
+
+EVENTS = os.path.join(SCRIPTS, "events.py")
+RUN = "t-0001"
+
+FAKE_GH = r"""#!/usr/bin/env bash
+# fake gh: serves the records of $FAKE_GH_DIR; logs every call
+printf '%s\n' "$*" >>"${FAKE_GH_DIR}/calls.log"
+case "$*" in
+  *rate_limit*)
+    shift_s="${FAKE_GH_SHIFT:-0.5}"
+    printf 'HTTP/2.0 200 OK\nCache-Control: no-cache\nDate: %s\nServer: github.com\n\n{}\n' "$(date -u -d "now + ${shift_s} seconds" '+%a, %d %b %Y %H:%M:%S GMT')" ;;
+  *"/runs?"*) cat "${FAKE_GH_DIR}/runs.json" ;;
+  *"/jobs?"*) cat "${FAKE_GH_DIR}/jobs.jsonl" ;;
+  *"/logs"*) all="$*"; id="${all##*jobs/}"; id="${id%%/*}"; cat "${FAKE_GH_DIR}/job-${id}.log" ;;
+  *) echo "fake gh: unexpected call: $*" >&2; exit 9 ;;
+esac
+"""
+
+FAKE_KUBECTL = r"""#!/usr/bin/env bash
+# fake kubectl: serves the records of $FAKE_KUBECTL_DIR; logs every call
+printf '%s\n' "$*" >>"${FAKE_KUBECTL_DIR}/calls.log"
+case "$*" in
+  *"config view"*) cat "${FAKE_KUBECTL_DIR}/config.json" ;;
+  *"get deployments"*) all="$*"; ns="${all##*-n }"; ns="${ns%% *}"; cat "${FAKE_KUBECTL_DIR}/deployments-${ns}.json" ;;
+  *"get pods"*) all="$*"; ns="${all##*-n }"; ns="${ns%% *}"; cat "${FAKE_KUBECTL_DIR}/pods-${ns}.json" ;;
+  *) echo "fake kubectl: unexpected call: $*" >&2; exit 9 ;;
+esac
+"""
+
+
+def ev(event, ts, clock, source, **kw):
+    d = {"schema": E.SCHEMA, "run_id": RUN, "scenario": "incremental-change", "treatment": "push", "event": event, "ts": ts, "clock": clock, "source": source}
+    d.update(kw)
+    return d
+
+
+def good():
+    """A complete, ordered push sequence (the GitHub clock is 0.3 to 0.7 s ahead of the host's)."""
+    return [
+        ev("clock_offset", "2026-12-17T10:00:00.500Z", "local", "harness", detail={"lo_ms": 300, "hi_ms": 700, "samples": 20, "method": "date-header"}),
+        ev("change_pushed", "2026-12-17T10:00:00.000Z", "local", "harness", env="dev"),
+        ev("build_started", "2026-12-17T10:00:05.000Z", "github", "github-api"),
+        ev("image_pushed", "2026-12-17T10:01:30.000Z", "github", "github-api"),
+        ev("manifest_committed", "2026-12-17T10:03:00.000Z", "github", "github-api"),
+        ev("change_detected", "2026-12-17T10:03:08.000Z", "github", "github-api", env="dev"),
+        ev("apply_started", "2026-12-17T10:03:12.000Z", "github", "github-api", env="dev"),
+        ev("apply_finished", "2026-12-17T10:03:20.123Z", "github", "github-log", env="dev", app="app1"),
+        ev("ready", "2026-12-17T10:03:27.000Z", "local", "kubernetes-api", env="dev", app="app1"),
+        ev("all_ready", "2026-12-17T10:03:27.000Z", "local", "kubernetes-api", env="dev"),
+    ]
+
+
+def dump(path, obj):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(obj, f)
+
+
+def cat(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def touch(path, text="x"):
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+def write(path, rows):
+    with open(path, "w", encoding="utf-8") as f:
+        for r in rows:
+            f.write((r if isinstance(r, str) else json.dumps(r, separators=(",", ":"))) + "\n")
+
+
+def problems(rows, complete=False):
+    d = tempfile.mkdtemp()
+    try:
+        p = os.path.join(d, "e.jsonl")
+        write(p, rows)
+        return E.validate_file(p, complete=complete)
+    finally:
+        shutil.rmtree(d)
+
+
+class ValidatorTest(unittest.TestCase):
+    def test_a_complete_ordered_sequence_is_accepted(self):
+        self.assertEqual(problems(good(), complete=True), [])
+
+    def test_an_empty_file_is_rejected(self):
+        self.assertTrue(problems([]))
+
+    def test_a_line_that_is_not_json_is_rejected(self):
+        self.assertTrue(any("not JSON" in p for p in problems(good() + ["{nope"])))
+
+    def test_a_blank_line_is_rejected(self):
+        self.assertTrue(problems(good() + [""]))
+
+    def test_every_required_key_is_required(self):
+        for key in ("schema", "run_id", "scenario", "treatment", "event", "ts", "clock", "source"):
+            rows = good()
+            del rows[1][key]
+            self.assertTrue(any(key in p for p in problems(rows)), key)
+
+    def test_an_unknown_key_is_rejected(self):
+        rows = good()
+        rows[1]["extra"] = 1
+        self.assertTrue(any("extra" in p for p in problems(rows)))
+
+    def test_the_schema_version_must_match(self):
+        rows = good()
+        rows[1]["schema"] = "gitops-events/0"
+        self.assertTrue(any("schema" in p for p in problems(rows)))
+
+    def test_an_unknown_event_is_rejected(self):
+        rows = good()
+        rows[1]["event"] = "deployment_finished"
+        self.assertTrue(any("deployment_finished" in p for p in problems(rows)))
+
+    def test_an_unknown_treatment_is_rejected(self):
+        rows = good()
+        for r in rows:
+            r["treatment"] = "gitops"
+        self.assertTrue(any("treatment" in p for p in problems(rows)))
+
+    def test_a_timestamp_must_be_utc_with_milliseconds(self):
+        for bad in ("2026-12-17T10:00:00Z", "2026-12-17T10:00:00.000+00:00", "2026-12-17 10:00:00.000Z", "2026-12-17T10:00:00.0000Z", "2026-12-17T10:00:00.000z", "17/12/2026"):
+            rows = good()
+            rows[1]["ts"] = bad
+            self.assertTrue(any("ts" in p for p in problems(rows)), bad)
+
+    def test_a_calendar_impossible_timestamp_is_rejected(self):
+        rows = good()
+        rows[1]["ts"] = "2026-02-30T10:00:00.000Z"
+        self.assertTrue(any("ts" in p for p in problems(rows)))
+
+    def test_the_clock_must_fit_the_source(self):
+        rows = good()
+        rows[2]["clock"] = "local"
+        self.assertTrue(any("clock" in p for p in problems(rows)))
+        rows = good()
+        rows[1]["clock"] = "github"
+        self.assertTrue(any("clock" in p for p in problems(rows)))
+
+    def test_an_unknown_source_is_rejected(self):
+        rows = good()
+        rows[1]["source"] = "prometheus"
+        self.assertTrue(any("source" in p for p in problems(rows)))
+
+    def test_one_run_one_scenario_one_treatment_per_file(self):
+        for key, value in (("run_id", "t-0002"), ("scenario", "promotion"), ("treatment", "pull-polling")):
+            rows = good()
+            rows[3][key] = value
+            self.assertTrue(any(key in p for p in problems(rows)), key)
+
+    def test_detail_must_be_an_object(self):
+        rows = good()
+        rows[2]["detail"] = "x"
+        self.assertTrue(any("detail" in p for p in problems(rows)))
+
+    def test_run_ids_and_names_are_plain_tokens(self):
+        rows = good()
+        for r in rows:
+            r["run_id"] = "bad id/../x"
+        self.assertTrue(any("run_id" in p for p in problems(rows)))
+
+    def test_an_event_of_the_same_clock_cannot_precede_its_cause(self):
+        rows = good()
+        rows[9]["ts"] = "2026-12-17T09:59:00.000Z"
+        rows[8]["ts"] = "2026-12-17T09:59:00.000Z"
+        self.assertTrue(any("before" in p for p in problems(rows)))
+
+    def test_an_event_of_the_other_clock_cannot_precede_its_cause_beyond_the_uncertainty(self):
+        rows = good()
+        rows[2]["ts"] = "2026-12-17T09:59:57.000Z"  # build_started 3 s before the push
+        self.assertTrue(any("before" in p for p in problems(rows)))
+
+    def test_a_small_inversion_inside_the_uncertainty_is_accepted(self):
+        rows = good()
+        # GitHub's clock is ahead by 0.3 to 0.7 s and its timestamps are whole seconds: 10:00:00 on its clock can be 09:59:59.3 .. 10:00:00.7 on the host
+        rows[2]["ts"] = "2026-12-17T10:00:00.000Z"
+        self.assertEqual(problems(rows), [])
+
+    def test_events_on_the_github_clock_need_a_clock_offset(self):
+        rows = [r for r in good() if r["event"] != "clock_offset"]
+        self.assertTrue(any("clock_offset" in p for p in problems(rows)))
+
+    def test_a_clock_offset_must_be_an_interval(self):
+        rows = good()
+        rows[0]["detail"] = {"lo_ms": 700, "hi_ms": 300, "samples": 20, "method": "date-header"}
+        self.assertTrue(any("clock_offset" in p for p in problems(rows)))
+        rows = good()
+        rows[0]["detail"] = {}
+        self.assertTrue(any("clock_offset" in p for p in problems(rows)))
+
+    def test_a_wide_offset_makes_a_larger_inversion_acceptable_and_a_narrow_one_not(self):
+        rows = good()
+        rows[2]["ts"] = "2026-12-17T09:59:59.000Z"
+        rows[0]["detail"] = {"lo_ms": 300, "hi_ms": 700, "samples": 20, "method": "date-header"}
+        self.assertTrue(problems(rows))
+        rows[0]["detail"] = {"lo_ms": -700, "hi_ms": 700, "samples": 2, "method": "date-header"}
+        self.assertEqual(problems(rows), [])
+
+    def test_a_chain_event_twice_is_rejected(self):
+        rows = good() + [good()[1]]
+        self.assertTrue(any("duplicate" in p for p in problems(rows)))
+
+    def test_clock_offset_may_be_measured_twice(self):
+        rows = good() + [dict(good()[0], ts="2026-12-17T10:03:30.000Z")]
+        self.assertEqual(problems(rows, complete=True), [])
+
+    def test_the_command_exits_0_for_a_good_file_and_1_for_a_bad_one(self):
+        d = tempfile.mkdtemp()
+        try:
+            p = os.path.join(d, "e.jsonl")
+            write(p, good())
+            ok = subprocess.run([sys.executable, EVENTS, "validate", p, "--complete"], capture_output=True, text=True)
+            self.assertEqual((ok.returncode, ok.stdout.startswith("ok")), (0, True))
+            bad = good()
+            bad[5]["ts"] = "2026-12-17T09:00:00.000Z"
+            write(p, bad)
+            no = subprocess.run([sys.executable, EVENTS, "validate", p], capture_output=True, text=True)
+            self.assertEqual(no.returncode, 1)
+            self.assertIn("FAIL", no.stdout)
+        finally:
+            shutil.rmtree(d)
+
+    def test_complete_needs_every_event_of_the_chain(self):
+        for name in E.CHAIN:
+            rows = [r for r in good() if r["event"] != name]
+            self.assertTrue(any(name in p for p in problems(rows, complete=True)), name)
+
+    def test_a_chain_missing_events_is_fine_without_complete(self):
+        rows = [r for r in good() if r["event"] in ("change_pushed", "clock_offset")]
+        self.assertEqual(problems(rows), [])
+
+    def test_all_ready_is_the_latest_ready(self):
+        rows = good()
+        rows.append(ev("apply_finished", "2026-12-17T10:03:20.500Z", "github", "github-log", env="dev", app="app2"))
+        rows.append(ev("ready", "2026-12-17T10:03:31.000Z", "local", "kubernetes-api", env="dev", app="app2"))
+        self.assertTrue(any("all_ready" in p for p in problems(rows, complete=True)))
+        rows[-1]["ts"] = "2026-12-17T10:03:27.000Z"
+        self.assertEqual(problems(rows, complete=True), [])
+
+    def test_an_application_that_is_ready_must_have_been_applied(self):
+        rows = good()
+        rows.append(ev("ready", "2026-12-17T10:03:26.000Z", "local", "kubernetes-api", env="dev", app="app2"))
+        self.assertTrue(any("app2" in p for p in problems(rows, complete=True)))
+
+    def test_ready_is_ordered_against_the_apply_of_the_same_application_only(self):
+        rows = good()
+        rows.append(ev("apply_finished", "2026-12-17T10:03:29.000Z", "github", "github-log", env="dev", app="app2"))
+        rows.append(ev("ready", "2026-12-17T10:03:33.000Z", "local", "kubernetes-api", env="dev", app="app2"))
+        rows[9]["ts"] = "2026-12-17T10:03:33.000Z"
+        rows[8]["ts"] = "2026-12-17T10:03:21.000Z"  # app1 was ready before app2 was applied: allowed
+        self.assertEqual(problems(rows, complete=True), [])
+        rows[-2]["ts"] = "2026-12-17T10:03:40.000Z"  # app2 applied after its own ready: not allowed
+        self.assertTrue(any("app2" in p and "before" in p for p in problems(rows, complete=True)))
+
+    def test_all_ready_cannot_be_later_than_the_latest_ready(self):
+        rows = good()
+        rows[9]["ts"] = "2026-12-17T10:03:40.000Z"
+        self.assertTrue(any("all_ready" in p and "latest ready" in p for p in problems(rows, complete=True)))
+
+    def test_all_ready_cannot_precede_a_ready(self):
+        rows = good()
+        rows[9]["ts"] = "2026-12-17T10:03:20.000Z"
+        self.assertTrue(problems(rows, complete=True))
+
+
+class OffsetTest(unittest.TestCase):
+    def test_the_intersection_of_the_windows(self):
+        # server clock = local + 0.5 s; every sample says: offset in [D - t1, D + 1 - t0)
+        samples = [(10.0, 10.2, 10), (10.3, 10.5, 10), (10.7, 10.9, 11), (11.1, 11.3, 11)]
+        lo, hi = E.offset_interval(samples)
+        self.assertAlmostEqual(lo, max(10 - 10.2, 10 - 10.5, 11 - 10.9, 11 - 11.3))
+        self.assertAlmostEqual(hi, min(11 - 10.0, 11 - 10.3, 12 - 10.7, 12 - 11.1))
+
+    def test_inconsistent_samples_are_an_error_not_a_number(self):
+        with self.assertRaises(ValueError):
+            E.offset_interval([(10.0, 10.1, 10), (10.0, 10.1, 15)])
+
+    def test_one_sample_is_as_wide_as_a_second_and_the_round_trip(self):
+        lo, hi = E.offset_interval([(10.0, 10.4, 10)])
+        self.assertAlmostEqual(hi - lo, 1.4)
+
+    def test_a_fake_server_whose_clock_is_ahead_gives_an_interval_that_holds_it(self):
+        d = tempfile.mkdtemp()
+        try:
+            fake_bin(d, "gh", FAKE_GH)
+            env = dict(os.environ, PATH=d + os.pathsep + os.environ["PATH"], FAKE_GH_DIR=d, FAKE_GH_SHIFT="0.5")
+            out = subprocess.run([sys.executable, EVENTS, "clock-offset", "--file", os.path.join(d, "e.jsonl"), "--run-id", RUN, "--scenario", "incremental-change", "--treatment", "push", "--samples", "12", "--pause", "0.09", "--raw", os.path.join(d, "clock.csv")],
+                                 capture_output=True, text=True, env=env)
+            self.assertEqual(out.returncode, 0, out.stderr)
+            e = json.loads(cat(os.path.join(d, "e.jsonl")).splitlines()[-1])
+            self.assertEqual(e["event"], "clock_offset")
+            self.assertLessEqual(e["detail"]["lo_ms"], 500)
+            self.assertGreaterEqual(e["detail"]["hi_ms"], 500)
+            self.assertLess(e["detail"]["hi_ms"] - e["detail"]["lo_ms"], 500)
+            self.assertEqual(E.validate_file(os.path.join(d, "e.jsonl")), [])
+            raw = cat(os.path.join(d, "clock.csv")).splitlines()
+            self.assertEqual(raw[0], "measurement,sample,rtt_ms,date_epoch,window_lo_ms,window_hi_ms")
+            self.assertEqual(len(raw) - 1, 12)
+            lo = max(int(r.split(",")[4]) for r in raw[1:])
+            hi = min(int(r.split(",")[5]) for r in raw[1:])
+            self.assertEqual((lo, hi), (e["detail"]["lo_ms"], e["detail"]["hi_ms"]))
+        finally:
+            shutil.rmtree(d)
+
+
+class IntervalsTest(unittest.TestCase):
+    def test_each_interval_has_its_uncertainty_and_the_total_spans_the_chain(self):
+        rows = {r["event"]: r for r in E.intervals(good())}
+        self.assertIn("change_pushed->all_ready", rows)
+        total = rows["change_pushed->all_ready"]
+        self.assertAlmostEqual(total["seconds"], 207.0 + 0.5 - 0.5 - 0.5 + 0.5, delta=1.5)  # 207 s on the host's clock, the last 1-s resolution inside
+        self.assertGreater(total["plus_minus"], 0)
+        # a same-clock interval between two sources of 1 s resolution: +-1 s
+        ready = rows["apply_finished->all_ready"]
+        self.assertGreater(ready["plus_minus"], 0.5)
+        # on one clock the offset cancels; across the clocks the uncertainty includes the offset interval (0.4 s wide: +-0.2 s)
+        same = rows["apply_started->apply_finished"]
+        self.assertAlmostEqual(same["plus_minus"], 0.5005, places=3)
+        cross = rows["change_pushed->build_started"]
+        self.assertAlmostEqual(cross["plus_minus"], 0.5005 + 0.2, places=3)
+
+    def test_the_deploy_latency_is_the_tag_commit_to_all_ready(self):
+        rows = {r["event"]: r for r in E.intervals(good())}
+        self.assertIn("manifest_committed->all_ready", rows)
+
+
+class EmitTest(unittest.TestCase):
+    def test_emit_appends_one_valid_line_and_keeps_what_is_there(self):
+        d = tempfile.mkdtemp()
+        try:
+            p = os.path.join(d, "e.jsonl")
+            for ts in ("2026-12-17T10:00:00.123Z", None):
+                r = subprocess.run([sys.executable, EVENTS, "emit", "--file", p, "--run-id", RUN, "--scenario", "incremental-change", "--treatment", "push", "--event", "change_pushed", "--source", "harness", "--env", "dev"]
+                                   + (["--ts", ts] if ts else []), capture_output=True, text=True)
+                self.assertEqual(r.returncode, 0, r.stderr)
+            lines = cat(p).splitlines()
+            self.assertEqual(len(lines), 2)
+            first = json.loads(lines[0])
+            self.assertEqual(first["ts"], "2026-12-17T10:00:00.123Z")
+            self.assertEqual(first["clock"], "local")
+            self.assertRegex(json.loads(lines[1])["ts"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$")
+        finally:
+            shutil.rmtree(d)
+
+    def test_emit_refuses_an_invalid_event_and_writes_nothing(self):
+        d = tempfile.mkdtemp()
+        try:
+            p = os.path.join(d, "e.jsonl")
+            r = subprocess.run([sys.executable, EVENTS, "emit", "--file", p, "--run-id", RUN, "--scenario", "incremental-change", "--treatment", "push", "--event", "nonsense", "--source", "harness"], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 2)
+            self.assertFalse(os.path.exists(p))
+        finally:
+            shutil.rmtree(d)
+
+    def test_the_timestamp_has_exactly_milliseconds(self):
+        self.assertEqual(E.fmt_ts(datetime.datetime(2026, 12, 17, 10, 0, 0, 123999, tzinfo=datetime.timezone.utc)), "2026-12-17T10:00:00.123Z")
+        self.assertEqual(E.fmt_ts(datetime.datetime(2026, 12, 17, 10, 0, 0, 0, tzinfo=datetime.timezone.utc)), "2026-12-17T10:00:00.000Z")
+
+    def test_the_vocabulary_table_names_every_event(self):
+        table = E.vocabulary_table()
+        for name in E.CHAIN + ["clock_offset"]:
+            self.assertIn(f"`{name}`", table)
+
+
+class IntervalsCliTest(unittest.TestCase):
+    def test_the_csv_has_one_row_per_standard_interval(self):
+        d = tempfile.mkdtemp()
+        try:
+            p = os.path.join(d, "e.jsonl")
+            write(p, good())
+            r = subprocess.run([sys.executable, EVENTS, "intervals", p], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            lines = r.stdout.splitlines()
+            self.assertEqual(lines[0], "interval,seconds,plus_minus_seconds")
+            self.assertEqual(len(lines) - 1, 9)
+            self.assertTrue(lines[-1].startswith("change_pushed->all_ready,207.5,0.5005"))
+        finally:
+            shutil.rmtree(d)
+
+
+def fake_bin(d, name, text):
+    p = os.path.join(d, name)
+    with open(p, "w") as f:
+        f.write(text)
+    os.chmod(p, os.stat(p).st_mode | stat.S_IXUSR)
+
+
+def pod(name, image, ready_at, ready=True, terminating=False, phase="Running"):
+    p = {"metadata": {"name": name, "labels": {"app": "app1"}}, "spec": {"containers": [{"name": "c", "image": image}]},
+         "status": {"phase": phase, "conditions": [{"type": "Ready", "status": "True" if ready else "False", "lastTransitionTime": ready_at}],
+                    "containerStatuses": [{"image": image, "imageID": "x@sha256:" + "a" * 64, "ready": ready}]}}
+    if terminating:
+        p["metadata"]["deletionTimestamp"] = "2026-12-17T10:03:00Z"
+    return p
+
+
+def deployment(name, replicas=2, ready=2, updated=2, gen=3, observed=3, available=None):
+    return {"metadata": {"name": name, "generation": gen}, "spec": {"replicas": replicas},
+            "status": {"observedGeneration": observed, "replicas": replicas, "updatedReplicas": updated, "readyReplicas": ready, "availableReplicas": ready if available is None else available}}
+
+
+NEW = "ghcr.io/triplom/app1:sha-1234567"
+
+
+class ClusterTest(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        fake_bin(self.d, "kubectl", FAKE_KUBECTL)
+        self.config({"clusters": [{"name": "kind-dev-cluster", "cluster": {"server": "https://127.0.0.1:41234"}}]})
+        self.put("deployments-app1-dev.json", {"items": [deployment("app1")]})
+        self.put("pods-app1-dev.json", {"items": [pod("a", NEW, "2026-12-17T10:03:25Z"), pod("b", NEW, "2026-12-17T10:03:27Z")]})
+        self.kube = os.path.join(self.d, "kubeconfig")
+        touch(self.kube)
+
+    def tearDown(self):
+        shutil.rmtree(self.d)
+
+    def put(self, name, obj):
+        dump(os.path.join(self.d, name), obj)
+
+    def config(self, obj):
+        self.put("config.json", obj)
+
+    def run_cluster(self, *extra, apps=("app1",)):
+        env = dict(os.environ, PATH=self.d + os.pathsep + os.environ["PATH"], FAKE_KUBECTL_DIR=self.d)
+        args = [sys.executable, EVENTS, "cluster", "--kubeconfig", self.kube, "--env", "dev", "--file", os.path.join(self.d, "e.jsonl"), "--run-id", RUN, "--scenario", "incremental-change", "--treatment", "push"]
+        for a in apps:
+            args += ["--app", a]
+        return subprocess.run(args + list(extra), capture_output=True, text=True, env=env)
+
+    def events(self):
+        p = os.path.join(self.d, "e.jsonl")
+        return [json.loads(line) for line in cat(p).splitlines()] if os.path.exists(p) else []
+
+    def test_ready_is_the_latest_ready_transition_of_the_pods_and_all_ready_follows(self):
+        r = self.run_cluster("--expect-image", NEW)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        rows = self.events()
+        self.assertEqual([e["event"] for e in rows], ["ready", "all_ready"])
+        self.assertEqual(rows[0]["ts"], "2026-12-17T10:03:27.000Z")
+        self.assertEqual(rows[0]["app"], "app1")
+        self.assertEqual((rows[0]["clock"], rows[0]["source"]), ("local", "kubernetes-api"))
+        self.assertEqual(rows[1]["ts"], "2026-12-17T10:03:27.000Z")
+
+    def test_two_applications_and_all_ready_is_the_later_one(self):
+        self.put("deployments-app2-dev.json", {"items": [deployment("app2", replicas=1, ready=1, updated=1)]})
+        self.put("pods-app2-dev.json", {"items": [pod("c", "ghcr.io/triplom/app2:sha-7654321", "2026-12-17T10:03:40Z")]})
+        r = self.run_cluster(apps=("app1", "app2"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        rows = self.events()
+        self.assertEqual([e["event"] for e in rows], ["ready", "ready", "all_ready"])
+        self.assertEqual(rows[2]["ts"], "2026-12-17T10:03:40.000Z")
+
+    def test_a_kubeconfig_that_is_not_loopback_is_refused_before_any_read_of_the_cluster(self):
+        self.config({"clusters": [{"name": "kind-dev-cluster", "cluster": {"server": "https://10.0.0.5:6443"}}]})
+        r = self.run_cluster()
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("loopback", r.stderr)
+        self.assertNotIn("get pods", cat(os.path.join(self.d, "calls.log")))
+
+    def test_a_kubeconfig_of_another_cluster_is_refused(self):
+        self.config({"clusters": [{"name": "kind-qa-cluster", "cluster": {"server": "https://127.0.0.1:41234"}}]})
+        r = self.run_cluster()
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("kind-dev-cluster", r.stderr)
+
+    def test_a_missing_kubeconfig_is_refused(self):
+        os.remove(self.kube)
+        self.assertEqual(self.run_cluster().returncode, 2)
+
+    def test_a_rollout_that_is_not_complete_is_refused_and_nothing_is_written(self):
+        for dep in (deployment("app1", ready=1), deployment("app1", updated=1), deployment("app1", observed=2), deployment("app1", available=1), deployment("app1", replicas=0, ready=0, updated=0)):
+            self.put("deployments-app1-dev.json", {"items": [dep]})
+            r = self.run_cluster()
+            self.assertEqual(r.returncode, 1, str(dep))
+            self.assertEqual(self.events(), [])
+
+    def test_a_pod_that_is_not_ready_refuses(self):
+        self.put("pods-app1-dev.json", {"items": [pod("a", NEW, "2026-12-17T10:03:25Z"), pod("b", NEW, "2026-12-17T10:03:27Z", ready=False)]})
+        self.assertEqual(self.run_cluster().returncode, 1)
+
+    def test_a_terminating_pod_is_ignored(self):
+        self.put("pods-app1-dev.json", {"items": [pod("a", NEW, "2026-12-17T10:03:25Z"), pod("b", NEW, "2026-12-17T10:03:27Z"), pod("old", "ghcr.io/triplom/app1:sha-0000000", "2026-12-17T10:09:00Z", terminating=True)]})
+        r = self.run_cluster("--expect-image", NEW)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.events()[0]["ts"], "2026-12-17T10:03:27.000Z")
+
+    def test_pods_that_run_another_image_are_refused(self):
+        r = self.run_cluster("--expect-image", "ghcr.io/triplom/app1:sha-abcdef0")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("sha-abcdef0", r.stderr)
+        self.assertEqual(self.events(), [])
+
+    def test_an_application_without_a_deployment_is_refused(self):
+        r = self.run_cluster(apps=("app1", "nope"))
+        self.assertNotEqual(r.returncode, 0)
+
+    def test_every_kubectl_call_names_the_kubeconfig(self):
+        self.run_cluster()
+        calls = cat(os.path.join(self.d, "calls.log")).splitlines()
+        self.assertTrue(calls)
+        for c in calls:
+            self.assertIn(f"--kubeconfig {self.kube}", c)
+
+
+def report(path, module=None):
+    suite = unittest.defaultTestLoader.loadTestsFromModule(module or sys.modules[__name__])
+    rows = []
+    for group in suite:
+        for t in group:
+            rows.append(t.id().split(".", 1)[1])
+    with open(path, "w") as f:
+        f.write("class\tcase\n")
+        for r in rows:
+            c, n = r.split(".", 1)
+            f.write(f"{c}\t{n[5:] if n.startswith('test_') else n}\n")
+
+
+DEFECTS = [
+    ("the validator does not check the order", "events.py", 'if round(b_hi, 6) <= round(a_lo, 6):', "if False:"),
+    ("the validator accepts an unknown event", "events.py", 'if e["event"] not in CHAIN and e["event"] not in META:', "if False:"),
+    ("the clock may be any clock for a source", "events.py", 'elif e["clock"] != SOURCES[e["source"]][0]:', "elif False:"),
+    ("the GitHub clock is used without an offset", "events.py", 'if off is None and any(r["clock"] == "github" for r in rows):', "if False:"),
+    ("the offset is not applied to the GitHub clock", "events.py", 'if e["clock"] == "github" and other_clock != "github":', "if False:"),
+    ("a file may mix runs, scenarios and treatments", "events.py", "if len({r[k] for r in rows}) > 1:", "if False:"),
+    ("a chain event may be there twice", "events.py", 'if r["event"] in CHAIN and key in seen:', "if False:"),
+    ("all_ready may be anything", "events.py", 'if readies and alls and alls[0]["ts"] !=', 'if False and alls[0]["ts"] !='),
+    ("an application is compared with the apply of another", "events.py", 'if "app" in a and "app" in b and a["app"] != b["app"]:', "if False:"),
+    ("the offset is the widest window, not the intersection", "events.py", "lo = max(d - t1 for _, t1, d in samples)", "lo = min(d - t1 for _, t1, d in samples)"),
+    ("an empty intersection is returned as a number", "events.py", "if lo > hi:", "if False:"),
+    ("an offset with its bounds the wrong way round is accepted", "events.py", 'or d["lo_ms"] > d["hi_ms"]:', "or False:"),
+    ("a detail may be anything", "events.py", 'if "detail" in e and not isinstance(e["detail"], dict):', "if False:"),
+    ("emit rewrites the file", "events.py", "os.O_WRONLY | os.O_APPEND | os.O_CREAT", "os.O_WRONLY | os.O_TRUNC | os.O_CREAT"),
+    ("the timestamp loses its milliseconds", "events.py", 'f"{dt.microsecond // 1000:03d}Z"', '"000Z"'),
+    ("the cluster may be on the network", "events.py", r'if not re.match(r"^https://(127\.0\.0\.1|localhost|\[::1\]):", c["cluster"]["server"]):', "if False:"),
+    ("the cluster may be another environment's", "events.py", 'if c["name"] != f"kind-{env}-cluster":', "if False:"),
+    ("a rollout that is not complete is accepted", "events.py", "if not (n > 0 and", "if False and not (n > 0 and"),
+    ("a pod that is not Ready is accepted", "events.py", 'if p["status"].get("phase") != "Running" or not cond or cond["status"] != "True":', "if False:"),
+    ("ready is the earliest transition", "events.py", "t = max(from_github_ts(x) for x in times)", "t = min(from_github_ts(x) for x in times)"),
+    ("a terminating pod counts", "events.py", 'if not p["metadata"].get("deletionTimestamp") and p[', "if p["),
+    ("the expected image is not checked", "events.py", "if same and set(same) != {ref}:", "if False:"),
+]
+
+
+def run_self_test(defects, test_path, files):
+    """Mutate a copy of `files` one way at a time; the test file `test_path` must fail for each defect (and pass on the unmodified code)."""
+    ok = True
+    base = subprocess.run([sys.executable, test_path], capture_output=True, text=True, env=dict(os.environ, EVENTS_SCRIPTS=SCRIPTS))
+    if base.returncode != 0:
+        print("FAIL self-test: the tests fail on the unmodified code, so no defect could be told apart\n" + base.stderr[-600:])
+        return 1
+    for name, fname, old, new in defects:
+        d = tempfile.mkdtemp()
+        try:
+            for f in files:
+                shutil.copy(os.path.join(SCRIPTS, f), os.path.join(d, f))
+            src = cat(os.path.join(d, fname))
+            if src.count(old) < 1:
+                print(f"FAIL self-test: cannot apply the defect '{name}' (pattern not found in {fname})")
+                ok = False
+                continue
+            touch(os.path.join(d, fname), src.replace(old, new, 1))
+            r = subprocess.run([sys.executable, test_path], capture_output=True, text=True, env=dict(os.environ, EVENTS_SCRIPTS=d))
+            if r.returncode == 0:
+                print(f"FAIL self-test: the tests did not catch '{name}'")
+                ok = False
+            else:
+                print(f"ok   self-test: '{name}' is caught")
+        finally:
+            shutil.rmtree(d)
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    if "--self-test" in sys.argv:
+        sys.exit(run_self_test(DEFECTS, os.path.abspath(__file__), ("events.py",)))
+    if "--report" in sys.argv:
+        report(sys.argv[sys.argv.index("--report") + 1])
+        sys.argv = [a for i, a in enumerate(sys.argv) if a != "--report" and (i == 0 or sys.argv[i - 1] != "--report")]
+    unittest.main(verbosity=1)
