@@ -1,0 +1,17 @@
+45f2b38102765600d6e80d5a36d0976e6661d0a76f55a56cd64ab34e756e3579  ./cases-events.tsv
+2d1e05d9f85790e9d0eb3b207fa816f2d6e9e37f083a8a30fd055fac9bfd741e  ./cases-push.tsv
+0cddba4bec6241fd1c6879d3bb1ce717bfd92ef1e02c524039ebc704b0b9c78c  ./cases.tsv
+7d504d2f1ff5436cb66689216dd9c180bbcbfbf1062cc938b99c9d6726005197  ./defects.tsv
+54ce133b5a8b3fa2bbf498a99b4c596538b00b4084f0a875f54aae8bd8c53ee8  ./env-manifest.json
+e183e0bbb2dea151345f0ac8522bd2bd24c84acf65a7885ed2e451226b1fdb76  ./evidence.log
+8a14f76fead564f6ece30f10530da89554a62e543d2886f28e38edd3911f0bac  ./exit-codes.tsv
+427fa665e9ea5d7fad50fbde7501408fd8bdd1bb95446e46ba8e4f57e142ff6a  ./figure-map.md
+388be7fbe056fa6d521ff4fff7c0eaeda502bc6f97d3e73ade764d73792e79f0  ./raw/events-selftest.log
+f0289945f3f6d46e12abd7bfec0fc17346ba9ee793268211282d990b48e06a2a  ./raw/events-tests.log
+66b7d401a597bd8d93374e03453870073eb5574abe2a460beae5340fd3f85fa5  ./raw/push-selftest.log
+7c6ca9d698112e509de5f6e7aee92c234d0051391c2fcbd6224ff48858295ab3  ./raw/push-tests.log
+1a09f501d3b57feeb0c367eff21dba58bb2c299bc9bd9c81a7af2728d724c05c  ./raw/static-checks.log
+c5434cd4ff73b2d298332afb67c217512ecd4ae13ecfd5536e02bac59897ca1f  ./raw/static-selftest.log
+5da080d35f28893eb852bfb0127f77f3e59bf01629a3ec2ab60da3fa76e91d66  ./screenshots/events-tests-01.png
+c4436ca635da0aa2f729ccddbf3d1c20faa4a4267865883b336d9f8ba086880a  ./tables.md
+4cfeaabcb9ce4ae0dcbc320a8b9e565ca4687133bc6f374ad63fdbad756e4dae  ./vocabulary.md
