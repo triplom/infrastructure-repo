@@ -19,6 +19,6 @@ test_two_runs_for_the_commit_are_an_error (__main__.PushEventsTest.test_two_runs
 test_the_tables_are_generated_from_the_raw_files (__main__.TablesTest.test_the_tables_are_generated_from_the_raw_files) ... ok
 
 ----------------------------------------------------------------------
-Ran 19 tests in 3.897s
+Ran 19 tests in 2.987s
 
 OK

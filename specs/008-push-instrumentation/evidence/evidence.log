@@ -9,12 +9,12 @@ static checks self-test	0
 
 == the tests of the schema, the validator and the clock arithmetic
 ----------------------------------------------------------------------
-Ran 54 tests in 3.119s
+Ran 54 tests in 2.898s
 
 OK
 == the tests of the collector
 ----------------------------------------------------------------------
-Ran 19 tests in 3.897s
+Ran 19 tests in 2.987s
 
 OK
 == the self-tests: every deliberate defect is caught
