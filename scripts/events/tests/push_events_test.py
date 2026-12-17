@@ -246,6 +246,23 @@ class PipelineTest(unittest.TestCase):
             shutil.rmtree(d)
 
 
+class StepSpansTest(unittest.TestCase):
+    LOG = ("Apply to dev\tSet up job\t\ufeff2026-12-17T10:03:09.1000000Z a\n"
+           "Apply to dev\tSet up job\t2026-12-17T10:03:10.0000000Z b\n"
+           "Apply to dev\tInstall pinned tools\t\ufeff2026-12-17T10:03:11.5000000Z c\n"
+           "Apply to dev\tApply\t\ufeff2026-12-17T10:03:41.5000000Z d\n"
+           "a line without columns\n"
+           "Apply to dev\tApply\t2026-12-17T10:03:50.0000000Z e\n")
+
+    def test_the_steps_run_to_the_first_line_of_the_next_one(self):
+        import push_events as P
+        self.assertEqual(P.step_seconds(self.LOG), [("Set up job", "2026-12-17T10:03:09.100Z", 2.4), ("Install pinned tools", "2026-12-17T10:03:11.500Z", 30.0), ("Apply", "2026-12-17T10:03:41.500Z", 8.5)])
+
+    def test_a_log_without_lines_has_no_steps(self):
+        import push_events as P
+        self.assertEqual(P.step_seconds("nothing\tto\tsee\n"), [])
+
+
 class TablesTest(unittest.TestCase):
     """scripts/cd/tests/events_tables.py turns the raw files of a real run into tables, and writes nothing that is not in them."""
 
@@ -265,6 +282,7 @@ class TablesTest(unittest.TestCase):
             os.makedirs(os.path.join(d, "ci", "run-change"))
             dump(os.path.join(d, "ci", "run-change", "run.json"), {"run_id": 7, "event": "push", "conclusion": "success", "jobs": [{"name": "Apply to dev", "started_utc": "2026-12-17T10:03:08Z", "completed_utc": "2026-12-17T10:03:30Z", "conclusion": "success"}]})
             dump(os.path.join(d, "ci", "run-change", "images.json"), [{"name": "app1", "tag": "sha-1234567", "state": "built", "digest": "sha256:" + "a" * 64}])
+            touch(os.path.join(d, "ci", "run-change", "job.log"), StepSpansTest.LOG)
             r = subprocess.run([sys.executable, tables, d], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             text = cat(os.path.join(d, "tables.md"))
@@ -272,6 +290,7 @@ class TablesTest(unittest.TestCase):
                 self.assertIn(needle, text)
             self.assertIn("-420", cat(os.path.join(d, "clock.csv")))
             self.assertIn("| 300 | 980 | 680 |", text)
+            self.assertIn("| Install pinned tools | 2026-12-17T10:03:11.500Z | 30.0 |", text)
         finally:
             shutil.rmtree(d)
 
@@ -283,6 +302,8 @@ DEFECTS = [
     ("two runs of a commit are accepted", "push_events.py", "if len(runs) > 1:", "if False:"),
     ("a log without RESULT ok is accepted", "push_events.py", "if commit is None:", "if False:"),
     ("the first attempt of a rerun is read", "push_events.py", 'attempt = run.get("run_attempt", 1)', "attempt = 1"),
+    ("a step lasts only to its own last line", "push_events.py", "spans[i + 1][1] if i + 1 < len(spans) else b", "b"),
+    ("the first line of a step is its last", "push_events.py", "span = spans.setdefault(parts[1], [m.group(1), m.group(1)])", "span = spans[parts[1]] = [m.group(1), m.group(1)]"),
     ("any step is taken for the named one", "push_events.py", 's["name"].startswith(step_prefix)', "True"),
     ("a job without times is accepted", "push_events.py", 'if not job.get(k) or not step.get(k):', "if False:"),
 ]

@@ -54,6 +54,6 @@ test_the_command_exits_0_for_a_good_file_and_1_for_a_bad_one (__main__.Validator
 test_the_schema_version_must_match (__main__.ValidatorTest.test_the_schema_version_must_match) ... ok
 
 ----------------------------------------------------------------------
-Ran 54 tests in 2.898s
+Ran 54 tests in 2.762s
 
 OK

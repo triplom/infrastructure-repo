@@ -243,7 +243,7 @@ rc=0
 python3 "${EV}" clock-offset "${ARGS[@]}" --treatment push --raw "${DATA}/clock.csv" || rc=$?
 check "events.py clock-offset after the run: a non-empty interval" same "${rc}" 0
 rc=0
-python3 "${EV}" validate "${EVF}" --complete >"${DATA}/validate.txt" 2>&1 || rc=$?
+(cd "${DATA}" && python3 "${EV}" validate events.jsonl --complete) >"${DATA}/validate.txt" 2>&1 || rc=$?
 cat "${DATA}/validate.txt"
 check "events.py validate --complete: every event of the chain, ordered (no event provably before its cause)" same "${rc}" 0
 python3 "${EV}" intervals "${EVF}" >"${DATA}/intervals.csv"

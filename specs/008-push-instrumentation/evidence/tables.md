@@ -44,8 +44,9 @@ Source: `exit-codes.tsv`
 | events.py | ValidatorTest | 32 |
 | push_events.py | PipelineTest | 1 |
 | push_events.py | PushEventsTest | 17 |
+| push_events.py | StepSpansTest | 2 |
 | push_events.py | TablesTest | 1 |
-| total |  | 73 |
+| total |  | 75 |
 
 Source: `cases.tsv`
 
@@ -54,7 +55,7 @@ Source: `cases.tsv`
 | Suite | Defects | Caught |
 |---|---|---|
 | events.py | 22 | 22 |
-| push_events.py | 8 | 8 |
+| push_events.py | 10 | 10 |
 | static checks | 193 | 193 |
 
 Source: `defects.tsv`
@@ -91,6 +92,8 @@ Source: `defects.tsv`
 | push_events.py | two runs of a commit are accepted | caught |
 | push_events.py | a log without RESULT ok is accepted | caught |
 | push_events.py | the first attempt of a rerun is read | caught |
+| push_events.py | a step lasts only to its own last line | caught |
+| push_events.py | the first line of a step is its last | caught |
 | push_events.py | any step is taken for the named one | caught |
 | push_events.py | a job without times is accepted | caught |
 

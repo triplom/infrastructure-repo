@@ -17,13 +17,14 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent.parent / "events"))
 from evidence_tables import load, read_csv, table  # noqa: E402
 import events as E  # noqa: E402
+import push_events as P  # noqa: E402
 
 MEANING = {
     "change_pushed->build_started": "from the push to the start of the build job (GitHub queue and runner start)",
     "build_started->image_pushed": "build, smoke test and publish of the images",
     "image_pushed->manifest_committed": "verification jobs of the build workflow (anonymous pull, pull by a KIND cluster) and the tag commit",
     "manifest_committed->change_detected": "from the tag commit to the runner starting the apply job",
-    "change_detected->apply_started": "the job's set-up and checkout until the apply step starts",
+    "change_detected->apply_started": "the job's set-up, the checkout and the installation of the pinned tools until the apply step starts (the steps of the job are in a table below)",
     "apply_started->apply_finished": "the apply step until the last server-side apply returned (includes the script's validation)",
     "apply_finished->all_ready": "from the last apply to the last pod Ready (the rollout)",
     "manifest_committed->all_ready": "the deploy latency: from the tag commit to Ready pods (the interval comparable with the pull scenario)",
@@ -68,7 +69,7 @@ def main(d):
         add("The events of the run in the order of the chain (the file is `events.jsonl`, one JSON object per line).", table(["Event", "Application", "Time (UTC)", "Clock / source", "Resolution (s)", "Read from"], body), "`events.jsonl`")
     iv = read_csv(d / "intervals.csv")
     if iv:
-        add("The intervals of the sequence with their uncertainty (half of the sum of the widths of the two windows, plus the width of the clock-offset interval across the two clocks).",
+        add("The intervals of the sequence with their uncertainty (half of the sum of the widths of the two windows; the window of an event on GitHub's clock is widened by the width of the clock-offset interval when it is mapped to the host's clock, so the offset adds half of its width).",
             table(["Interval", "Seconds", "+- seconds", "What it covers"], [[f"`{r['interval']}`", r["seconds"], r["plus_minus_seconds"], MEANING.get(r["interval"], "")] for r in iv]), "`intervals.csv`")
     clock = read_csv(d / "clock.csv")
     if clock:
@@ -86,6 +87,10 @@ def main(d):
         if rj:
             body = [[j["name"], j["started_utc"], j["completed_utc"], seconds(j["started_utc"], j["completed_utc"]), j["conclusion"]] for j in rj["jobs"]]
             add(f"The jobs of the real `deploy-apps` run that {title} started (run {rj['run_id']}, event `{rj['event']}`, conclusion `{rj['conclusion']}`).", table(["Job", "Started (UTC)", "Completed (UTC)", "Seconds", "Conclusion"], body), f"`ci/{label}/run.json`")
+        jl = d / "ci" / label / "job.log"
+        if jl.exists():
+            add(f"Where the time of the apply job goes in the run that {title} started: the steps of the job, from the time stamps of its log (a step lasts until the next one starts).",
+                table(["Step", "First log line (UTC)", "Seconds"], [list(r) for r in P.step_seconds(jl.read_text(encoding="utf-8"))]), f"`ci/{label}/job.log`")
         im = load(d / "ci" / label / "images.json")
         if im:
             add(f"The images the build reported for the run of {title}.", table(["Image", "Tag", "State", "Digest"], [[i["name"], i["tag"], i["state"], (i.get("digest") or "-")[:19]] for i in im]), f"`ci/{label}/images.json`")

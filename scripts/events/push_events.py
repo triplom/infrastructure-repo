@@ -96,6 +96,24 @@ def applied_times(log, apps):
     return last, commit
 
 
+def step_spans(log):
+    """`gh run view --log` of one job (lines `job TAB step TAB line`): [(step, time of its first line, time of its last line)] in the order of the first lines."""
+    spans = {}
+    for line in log.splitlines():
+        parts = line.split("\t", 2)
+        m = LOG_LINE.match(parts[2]) if len(parts) == 3 else None
+        if m:
+            span = spans.setdefault(parts[1], [m.group(1), m.group(1)])
+            span[1] = m.group(1)
+    return [(k, v[0], v[1]) for k, v in spans.items()]
+
+
+def step_seconds(log):
+    """[(step, first line as a schema timestamp, seconds)]: from the first line of a step to the first line of the next one; the last step lasts to its own last line."""
+    spans = [(n, E.from_github_ts(a), E.from_github_ts(b)) for n, a, b in step_spans(log)]
+    return [(n, a, round(E.parse_ts(spans[i + 1][1] if i + 1 < len(spans) else b) - E.parse_ts(a), 1)) for i, (n, a, b) in enumerate(spans)]
+
+
 def collect(repo, commit, run_id, scenario, apps, env, workflow_run, event="push"):
     run = find_run(repo, commit, workflow_run, event)
     attempt = run.get("run_attempt", 1)

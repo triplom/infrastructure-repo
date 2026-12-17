@@ -27,6 +27,8 @@ push_events.py	a run that did not succeed is read	caught
 push_events.py	two runs of a commit are accepted	caught
 push_events.py	a log without RESULT ok is accepted	caught
 push_events.py	the first attempt of a rerun is read	caught
+push_events.py	a step lasts only to its own last line	caught
+push_events.py	the first line of a step is its last	caught
 push_events.py	any step is taken for the named one	caught
 push_events.py	a job without times is accepted	caught
 static checks	deploy has a pull_request trigger	caught

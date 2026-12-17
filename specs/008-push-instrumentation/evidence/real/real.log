@@ -1,0 +1,50 @@
+-- 0. pre-flight: the runner is online and idle, the Environment dev needs no approval, nothing of ours exists yet, the host is quiet, its clock is steady
+ok   a self-hosted runner with the label kind is online
+ok   the runner is idle
+ok   the Environment dev exists and has no required reviewer (the job needs nobody's approval)
+ok   the workflow deploy-apps is active on main and none of its runs is in progress or queued
+ok   no kubeconfig is published for the runner yet
+ok   no KIND cluster dev-cluster, qa-cluster or prod-cluster exists
+ok   this checkout is clean: the evidence comes from a committed tree
+ok   the host is quiet (4 GB available, load below 4): one cluster with the applications needs about 2 GB
+ok   the host's clock agrees with GitHub's: the samples of the Date header have a common interval (a clock that steps or drifts makes every timing worthless)
+-- 1. a throw-away dev-cluster (spec 002) with the Gateway API CRDs (spec 006a) and the stub of the ServiceMonitor CRD; the current release of main runs in it; its kubeconfig is published to the runner
+ok   kind/setup-kind.sh creates the cluster (exit 0)
+ok   apply-env.sh applies the baseline (main as it is) to dev: exit 0
+ok   dev runs the tag the overlay of main names: app1 sha-9d2ac38
+ok   runner/publish-kubeconfigs.sh publishes the kubeconfig (loopback only, mode 640)
+-- 2. the clocks: GitHub's minus the host's, measured before the change
+clock offset (GitHub minus host): [449, 950] ms from 20 samples
+ok   events.py clock-offset: a non-empty interval from the samples of the Date header
+-- 3. the change: a source change of app1 is pushed to main; the harness records the time git push returns
+pushed 0bb1b6e3144e26bbe21d73fbd93d033872e29461
+-- 4. the real deploy-apps run: build and verification (hosted), the tag commit (hosted), the apply (self-hosted runner, Environment dev)
+ok   the push started a run of deploy-apps
+ok   the run ended with the conclusion success
+ok   the apply job ran on the self-hosted runner
+ok   the build made a new image of app1 (state built, not an existing tag)
+-- 5. the events of the run: GitHub's records, the cluster, the clocks again; the sequence must be complete and ordered
+ok   main holds a new dev tag for app1 (sha-9d2ac38 -> sha-cf43a5a) written by the pipeline
+collected 6 events of the run of deploy-apps.yaml for 0bb1b6e
+ok   push_events.py reads build_started, image_pushed, manifest_committed, change_detected, apply_started and apply_finished from the run
+ok   events.py cluster: the rollout of app1 is complete, its pods run the new image (--expect-image), ready and all_ready are written
+clock offset (GitHub minus host): [460, 944] ms from 20 samples
+ok   events.py clock-offset after the run: a non-empty interval
+ok   events.jsonl: valid and complete
+ok   events.py validate --complete: every event of the chain, ordered (no event provably before its cause)
+ok   the intervals are tabulated with their uncertainty (nine rows)
+ok   the applications that did not change were not restarted (the pods of app2 and php-web-app are the same)
+-- 6. the change is reverted (git revert): the second real run goes back to the old image, which exists, so nothing is built
+ok   the revert started a run of deploy-apps
+ok   the run of the revert ended with the conclusion success
+ok   the run of the revert built nothing: the image of app1 is reused (state reused)
+ok   main holds the sources of the baseline again (git diff of src/ is empty)
+ok   main names the baseline dev tag of app1 again (sha-9d2ac38)
+ok   dev runs the baseline image of app1 again
+ok   main moved by exactly four commits: the change, the pipeline's tag commit, the revert, the pipeline's tag commit
+-- 7. everything the run created on the host is removed; the settings are unchanged
+ok   the kubeconfig is no longer published
+ok   no KIND cluster dev-cluster is left
+ok   the Environments are exactly as before the run
+ok   the user's real ~/.kube/config is byte-identical (the cluster used its own kubeconfig file)
+== real events run: 36 checks, 0 failed

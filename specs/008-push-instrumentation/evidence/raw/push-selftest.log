@@ -4,5 +4,7 @@ ok   self-test: 'a run that did not succeed is read' is caught
 ok   self-test: 'two runs of a commit are accepted' is caught
 ok   self-test: 'a log without RESULT ok is accepted' is caught
 ok   self-test: 'the first attempt of a rerun is read' is caught
+ok   self-test: 'a step lasts only to its own last line' is caught
+ok   self-test: 'the first line of a step is its last' is caught
 ok   self-test: 'any step is taken for the named one' is caught
 ok   self-test: 'a job without times is accepted' is caught
