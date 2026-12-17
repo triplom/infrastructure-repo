@@ -57,4 +57,4 @@ jobs:
 
       - name: Install the monitoring and wait until it works (charts are refused unless their SHA-256 is the pinned one)
         run: |
-          scripts/cd/apply-monitoring.sh --env "${ENVIRONMENT}" --timeout 600
+          scripts/cd/apply-monitoring.sh --env "${ENVIRONMENT}" --timeout 900
