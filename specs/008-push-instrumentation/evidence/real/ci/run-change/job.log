@@ -1,0 +1,185 @@
+Apply to dev	Set up job	﻿2026-12-17T18:56:38.5828683Z Current runner version: '2.338.2'
+Apply to dev	Set up job	2026-12-17T18:56:38.5834257Z Runner name: '<redacted>'
+Apply to dev	Set up job	2026-12-17T18:56:38.5834802Z Runner group name: 'Default'
+Apply to dev	Set up job	2026-12-17T18:56:38.5835416Z Machine name: '<redacted>'
+Apply to dev	Set up job	2026-12-17T18:56:38.5837205Z ##[group]GITHUB_TOKEN Permissions
+Apply to dev	Set up job	2026-12-17T18:56:38.5839713Z Contents: read
+Apply to dev	Set up job	2026-12-17T18:56:38.5840118Z Metadata: read
+Apply to dev	Set up job	2026-12-17T18:56:38.5840475Z ##[endgroup]
+Apply to dev	Set up job	2026-12-17T18:56:38.5842212Z Secret source: Actions
+Apply to dev	Set up job	2026-12-17T18:56:38.5842846Z Cache mode: write
+Apply to dev	Set up job	2026-12-17T18:56:38.5843334Z Prepare workflow directory
+Apply to dev	Set up job	2026-12-17T18:56:38.6386290Z Prepare all required actions
+Apply to dev	Set up job	2026-12-17T18:56:38.6429469Z Getting action download info
+Apply to dev	Set up job	2026-12-17T18:56:39.2855891Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Apply to dev	Set up job	2026-12-17T18:56:40.0215442Z Complete job name: Apply to dev
+Apply to dev	Checkout the commit that holds the tags	﻿2026-12-17T18:56:40.1204669Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.1206467Z with:
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.1207344Z   ref: 1a27e5c424a8ea4e3ab0118c2b52a14c83ca8874
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.1208423Z   fetch-depth: 0
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.1209266Z   persist-credentials: false
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.1210281Z   repository: triplom/infrastructure-repo
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.1218154Z   token: ***
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.1218934Z   ssh-strict: true
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.1219716Z   ssh-user: git
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.1220469Z   clean: true
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.1221583Z   sparse-checkout-cone-mode: true
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.1222636Z   fetch-tags: false
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.1223595Z   show-progress: true
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.1224501Z   lfs: false
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.1225248Z   submodules: false
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.1226059Z   set-safe-directory: true
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.1226981Z   allow-unsafe-pr-checkout: false
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.1228219Z ##[endgroup]
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.2381712Z Syncing repository: triplom/infrastructure-repo
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.2385255Z ##[group]Getting Git version info
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.2387045Z Working directory is '/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo'
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.2389208Z [command]/usr/bin/git version
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.2390103Z git version 2.48.1
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.2392899Z ##[endgroup]
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.2398921Z Temporarily overriding HOME='/srv/gh-runner/runner/_work/_temp/84ff1db9-b576-4b8a-8c7a-3fe4e79544e4' before making global git config changes
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.2402200Z Adding repository directory to the temporary git global config as a safe directory
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.2404818Z [command]/usr/bin/git config --global --add safe.directory /srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.2441862Z [command]/usr/bin/git config --local --get remote.origin.url
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.2462694Z https://github.com/triplom/infrastructure-repo
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.2478195Z ##[group]Removing previously created refs, to avoid conflicts
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.2482851Z [command]/usr/bin/git rev-parse --symbolic-full-name --verify --quiet HEAD
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.2512877Z HEAD
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.2562133Z ##[endgroup]
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.2563767Z [command]/usr/bin/git submodule status
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.2803734Z ##[group]Cleaning the repository
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.2805397Z [command]/usr/bin/git clean -ffdx
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.2924300Z Removing .tools/
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.2930843Z Removing images.json
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.2934748Z [command]/usr/bin/git reset --hard HEAD
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.2988796Z HEAD is now at abb6277 chore: update dev image tags to 4638ffa1a47dcd0a688715ea2ec82ea89239f1ca sources [skip ci]
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.2998316Z ##[endgroup]
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.3017378Z ##[group]Disabling automatic garbage collection
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.3018874Z [command]/usr/bin/git config --local gc.auto 0
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.3036890Z ##[endgroup]
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.3038726Z ##[group]Setting up auth
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.3040766Z Removing SSH command configuration
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.3047536Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.3086071Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.3330792Z Removing HTTP extra header
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.3334657Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.3394764Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.3596624Z Removing includeIf entries pointing to credentials config files
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.3600323Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.3626111Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.3835472Z [command]/usr/bin/git config --file /srv/gh-runner/runner/_work/_temp/git-credentials-19ae7dfa-56a8-46c6-a29a-9ec67f79931d.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.3887936Z [command]/usr/bin/git config --local includeIf.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git.path /srv/gh-runner/runner/_work/_temp/git-credentials-19ae7dfa-56a8-46c6-a29a-9ec67f79931d.config
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.3922256Z [command]/usr/bin/git config --local includeIf.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path /srv/gh-runner/runner/_work/_temp/git-credentials-19ae7dfa-56a8-46c6-a29a-9ec67f79931d.config
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.3949427Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-19ae7dfa-56a8-46c6-a29a-9ec67f79931d.config
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.3984808Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-19ae7dfa-56a8-46c6-a29a-9ec67f79931d.config
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.4012216Z ##[endgroup]
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.4013602Z ##[group]Fetching the repository
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:40.4018945Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.2205243Z From https://github.com/triplom/infrastructure-repo
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.2223894Z    abb6277..1a27e5c  main       -> origin/main
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.2228927Z [command]/usr/bin/git rev-parse --verify --quiet 1a27e5c424a8ea4e3ab0118c2b52a14c83ca8874^{object}
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.2260773Z 1a27e5c424a8ea4e3ab0118c2b52a14c83ca8874
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.2266387Z ##[endgroup]
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.2267792Z ##[group]Determining the checkout info
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.2269209Z ##[endgroup]
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.2270899Z [command]/usr/bin/git sparse-checkout disable
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.2319990Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.2343951Z ##[group]Checking out the ref
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.2345474Z [command]/usr/bin/git checkout --progress --force 1a27e5c424a8ea4e3ab0118c2b52a14c83ca8874
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.2402126Z Previous HEAD position was abb6277 chore: update dev image tags to 4638ffa1a47dcd0a688715ea2ec82ea89239f1ca sources [skip ci]
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.2405686Z HEAD is now at 1a27e5c chore: update dev image tags to 0bb1b6e3144e26bbe21d73fbd93d033872e29461 sources [skip ci]
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.2413131Z ##[endgroup]
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.2448927Z [command]/usr/bin/git log -1 --format=%H
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.2474841Z 1a27e5c424a8ea4e3ab0118c2b52a14c83ca8874
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.2482221Z ##[group]Removing auth
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.2483111Z Removing SSH command configuration
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.2484362Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.2518673Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.2706132Z Removing HTTP extra header
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.2708034Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.2734015Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.2926906Z Removing includeIf entries pointing to credentials config files
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.2928561Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.2946710Z includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git.path
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.2951343Z includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.2954568Z includeif.gitdir:/github/workspace/.git.path
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.2956956Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.2963532Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git.path
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.2985988Z /srv/gh-runner/runner/_work/_temp/git-credentials-19ae7dfa-56a8-46c6-a29a-9ec67f79931d.config
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.2993739Z [command]/usr/bin/git config --local --unset includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git.path \/srv\/gh\-runner\/runner\/_work\/_temp\/git\-credentials\-19ae7dfa\-56a8\-46c6\-a29a\-9ec67f79931d\.config
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.3022924Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.3042450Z /srv/gh-runner/runner/_work/_temp/git-credentials-19ae7dfa-56a8-46c6-a29a-9ec67f79931d.config
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.3050165Z [command]/usr/bin/git config --local --unset includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path \/srv\/gh\-runner\/runner\/_work\/_temp\/git\-credentials\-19ae7dfa\-56a8\-46c6\-a29a\-9ec67f79931d\.config
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.3083436Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.3101843Z /github/runner_temp/git-credentials-19ae7dfa-56a8-46c6-a29a-9ec67f79931d.config
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.3107973Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-19ae7dfa\-56a8\-46c6\-a29a\-9ec67f79931d\.config
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.3137263Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.3170358Z /github/runner_temp/git-credentials-19ae7dfa-56a8-46c6-a29a-9ec67f79931d.config
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.3178456Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-19ae7dfa\-56a8\-46c6\-a29a\-9ec67f79931d\.config
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.3206267Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.3419195Z Removing credentials config '/srv/gh-runner/runner/_work/_temp/git-credentials-19ae7dfa-56a8-46c6-a29a-9ec67f79931d.config'
+Apply to dev	Checkout the commit that holds the tags	2026-12-17T18:56:41.3422651Z ##[endgroup]
+Apply to dev	Install pinned kubectl and kustomize (SHA-256 verified)	﻿2026-12-17T18:56:41.3615668Z ##[group]Run scripts/ci/install-tools.sh smoke
+Apply to dev	Install pinned kubectl and kustomize (SHA-256 verified)	2026-12-17T18:56:41.3617042Z [36;1mscripts/ci/install-tools.sh smoke[0m
+Apply to dev	Install pinned kubectl and kustomize (SHA-256 verified)	2026-12-17T18:56:41.3618083Z [36;1mecho "${PWD}/.tools/bin" >> "${GITHUB_PATH}"[0m
+Apply to dev	Install pinned kubectl and kustomize (SHA-256 verified)	2026-12-17T18:56:41.3643997Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+Apply to dev	Install pinned kubectl and kustomize (SHA-256 verified)	2026-12-17T18:56:41.3645373Z ##[endgroup]
+Apply to dev	Install pinned kubectl and kustomize (SHA-256 verified)	2026-12-17T18:56:45.2557904Z installed kubectl 1.32.13 (sha256 verified)
+Apply to dev	Install pinned kubectl and kustomize (SHA-256 verified)	2026-12-17T18:56:46.2278308Z installed kind 0.27.0 (sha256 verified)
+Apply to dev	Install pinned kubectl and kustomize (SHA-256 verified)	2026-12-17T18:56:47.0670414Z installed kustomize 5.8.3 (sha256 verified)
+Apply to dev	Install pinned kubectl and kustomize (SHA-256 verified)	2026-12-17T18:56:47.0671434Z tools directory: /srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.tools/bin
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	﻿2026-12-17T18:56:47.0837339Z ##[group]Run printf '%s' "${IMAGES}" > images.json
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:56:47.0837862Z [36;1mprintf '%s' "${IMAGES}" > images.json[0m
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:56:47.0838459Z [36;1mscripts/cd/apply-env.sh --env dev --all --rollout-timeout 300 --images images.json --verify-registry[0m
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:56:47.0865501Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:56:47.0865943Z env:
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:56:47.0869900Z   IMAGES: [{"name":"app1","ref":"ghcr.io/triplom/app1:sha-cf43a5a","tag":"sha-cf43a5a","state":"built","digest":"sha256:4d8064c1b5422950fb952ead2cf03b1cf04d04266eb5ed2da88091ad0ff5a6ee","build_seconds":7,"published":true,"note":"","revision":"0bb1b6e3144e26bbe21d73fbd93d033872e29461"},{"name":"app2","ref":"ghcr.io/triplom/app2:sha-2b010fa","tag":"sha-2b010fa","state":"reused","digest":"sha256:c8c8c88ec3149255ef77d474cb427372049b12664c68eefa45b9dc47a08c318d","build_seconds":0,"published":false,"note":"","revision":"0bb1b6e3144e26bbe21d73fbd93d033872e29461"},{"name":"php-web-app-fpm","ref":"ghcr.io/triplom/php-web-app-fpm:sha-74e7a95","tag":"sha-74e7a95","state":"reused","digest":"sha256:2407c5bd32e931bb0ef4468370f2f2af7b789202e44952464aac179f304ff18a","build_seconds":0,"published":false,"note":"","revision":"0bb1b6e3144e26bbe21d73fbd93d033872e29461"},{"name":"php-web-app-nginx","ref":"ghcr.io/triplom/php-web-app-nginx:sha-97e3d6d","tag":"sha-97e3d6d","state":"reused","digest":"sha256:a93469b2b8fb5aa8e4c3bf7201cc08ab0d724728d4ad1fd2018a1d7d0f344dfc","build_seconds":0,"published":false,"note":"","revision":"0bb1b6e3144e26bbe21d73fbd93d033872e29461"}]
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:56:47.0874014Z ##[endgroup]
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:56:47.6801384Z COMMIT 1a27e5c424a8ea4e3ab0118c2b52a14c83ca8874
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:56:47.6814603Z TARGET dev kind-dev-cluster kubeconfig=dev-cluster.kubeconfig
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:56:53.9120615Z APPLIED app1 configmap/app1-config serverside-applied
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:56:53.9121778Z APPLIED app1 service/app1 serverside-applied
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:56:53.9123272Z APPLIED app1 deployment.apps/app1 serverside-applied
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:56:53.9124288Z APPLIED app1 httproute.gateway.networking.k8s.io/app1 serverside-applied
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:56:53.9125641Z APPLIED app1 servicemonitor.monitoring.coreos.com/app1 serverside-applied
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:56:54.1019003Z APPLIED app2 configmap/app2-config serverside-applied
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:56:54.1019790Z APPLIED app2 service/app2 serverside-applied
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:56:54.1020844Z APPLIED app2 deployment.apps/app2 serverside-applied
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:56:54.1021769Z APPLIED app2 httproute.gateway.networking.k8s.io/app2 serverside-applied
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:56:54.1022438Z APPLIED app2 servicemonitor.monitoring.coreos.com/app2 serverside-applied
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:56:54.2929078Z APPLIED php-web-app service/nginx-service serverside-applied
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:56:54.2930237Z APPLIED php-web-app service/php-fpm-service serverside-applied
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:56:54.2931160Z APPLIED php-web-app deployment.apps/nginx-deployment serverside-applied
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:56:54.2932047Z APPLIED php-web-app deployment.apps/php-fpm-deployment serverside-applied
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:56:54.2942367Z APPLIED php-web-app httproute.gateway.networking.k8s.io/php-web-app serverside-applied
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:56:54.3690733Z Waiting for deployment "app1" rollout to finish: 1 old replicas are pending termination...
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:57:04.4825188Z Waiting for deployment "app1" rollout to finish: 1 old replicas are pending termination...
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:57:04.5201921Z deployment "app1" successfully rolled out
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:57:04.5239952Z ROLLOUT ok deployment/app1 app1-dev 10s
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:57:04.5787274Z deployment "app2" successfully rolled out
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:57:04.5813462Z ROLLOUT ok deployment/app2 app2-dev 0s
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:57:04.6317070Z deployment "nginx-deployment" successfully rolled out
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:57:04.6344414Z ROLLOUT ok deployment/nginx-deployment php-web-app-dev 0s
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:57:04.6840545Z deployment "php-fpm-deployment" successfully rolled out
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:57:04.6885958Z ROLLOUT ok deployment/php-fpm-deployment php-web-app-dev 0s
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:57:04.7577125Z DIGEST ok app1 ghcr.io/triplom/app1:sha-cf43a5a sha256:4d8064c1b542
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:57:04.8264943Z DIGEST ok app2 ghcr.io/triplom/app2:sha-2b010fa sha256:c8c8c88ec314
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:57:04.8912920Z DIGEST ok nginx-deployment ghcr.io/triplom/php-web-app-nginx:sha-97e3d6d sha256:a93469b2b8fb
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:57:04.9966162Z DIGEST ok php-fpm-deployment ghcr.io/triplom/php-web-app-fpm:sha-74e7a95 sha256:2407c5bd32e9
+Apply to dev	Apply the dev overlays and wait for the rollouts (the running digests must be the built ones)	2026-12-17T18:57:05.0011047Z RESULT ok env=dev commit=1a27e5c424a8ea4e3ab0118c2b52a14c83ca8874 apps=app1,app2,php-web-app
+Apply to dev	Post Checkout the commit that holds the tags	﻿2026-12-17T18:57:05.0343123Z Post job cleanup.
+Apply to dev	Post Checkout the commit that holds the tags	2026-12-17T18:57:05.1132823Z [command]/usr/bin/git version
+Apply to dev	Post Checkout the commit that holds the tags	2026-12-17T18:57:05.1187147Z git version 2.48.1
+Apply to dev	Post Checkout the commit that holds the tags	2026-12-17T18:57:05.1228836Z Temporarily overriding HOME='/srv/gh-runner/runner/_work/_temp/2578244c-3174-49e1-b256-e468e68e5c63' before making global git config changes
+Apply to dev	Post Checkout the commit that holds the tags	2026-12-17T18:57:05.1230135Z Adding repository directory to the temporary git global config as a safe directory
+Apply to dev	Post Checkout the commit that holds the tags	2026-12-17T18:57:05.1234083Z [command]/usr/bin/git config --global --add safe.directory /srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo
+Apply to dev	Post Checkout the commit that holds the tags	2026-12-17T18:57:05.1264506Z Removing SSH command configuration
+Apply to dev	Post Checkout the commit that holds the tags	2026-12-17T18:57:05.1271504Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Apply to dev	Post Checkout the commit that holds the tags	2026-12-17T18:57:05.1307794Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Apply to dev	Post Checkout the commit that holds the tags	2026-12-17T18:57:05.1526931Z Removing HTTP extra header
+Apply to dev	Post Checkout the commit that holds the tags	2026-12-17T18:57:05.1534614Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Apply to dev	Post Checkout the commit that holds the tags	2026-12-17T18:57:05.1565377Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Apply to dev	Post Checkout the commit that holds the tags	2026-12-17T18:57:05.1767224Z Removing includeIf entries pointing to credentials config files
+Apply to dev	Post Checkout the commit that holds the tags	2026-12-17T18:57:05.1771975Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Apply to dev	Post Checkout the commit that holds the tags	2026-12-17T18:57:05.1797237Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Apply to dev	Complete job	﻿2026-12-17T18:57:05.2111045Z Cleaning up orphan processes

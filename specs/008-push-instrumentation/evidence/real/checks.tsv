@@ -1,0 +1,37 @@
+step	check	result
+0. pre-flight: the runner is online and idle, the Environment dev needs no approval, nothing of ours exists yet, the host is quiet, its clock is steady	a self-hosted runner with the label kind is online	ok
+0. pre-flight: the runner is online and idle, the Environment dev needs no approval, nothing of ours exists yet, the host is quiet, its clock is steady	the runner is idle	ok
+0. pre-flight: the runner is online and idle, the Environment dev needs no approval, nothing of ours exists yet, the host is quiet, its clock is steady	the Environment dev exists and has no required reviewer (the job needs nobody's approval)	ok
+0. pre-flight: the runner is online and idle, the Environment dev needs no approval, nothing of ours exists yet, the host is quiet, its clock is steady	the workflow deploy-apps is active on main and none of its runs is in progress or queued	ok
+0. pre-flight: the runner is online and idle, the Environment dev needs no approval, nothing of ours exists yet, the host is quiet, its clock is steady	no kubeconfig is published for the runner yet	ok
+0. pre-flight: the runner is online and idle, the Environment dev needs no approval, nothing of ours exists yet, the host is quiet, its clock is steady	no KIND cluster dev-cluster, qa-cluster or prod-cluster exists	ok
+0. pre-flight: the runner is online and idle, the Environment dev needs no approval, nothing of ours exists yet, the host is quiet, its clock is steady	this checkout is clean: the evidence comes from a committed tree	ok
+0. pre-flight: the runner is online and idle, the Environment dev needs no approval, nothing of ours exists yet, the host is quiet, its clock is steady	the host is quiet (4 GB available, load below 4): one cluster with the applications needs about 2 GB	ok
+0. pre-flight: the runner is online and idle, the Environment dev needs no approval, nothing of ours exists yet, the host is quiet, its clock is steady	the host's clock agrees with GitHub's: the samples of the Date header have a common interval (a clock that steps or drifts makes every timing worthless)	ok
+1. a throw-away dev-cluster (spec 002) with the Gateway API CRDs (spec 006a) and the stub of the ServiceMonitor CRD; the current release of main runs in it; its kubeconfig is published to the runner	kind/setup-kind.sh creates the cluster (exit 0)	ok
+1. a throw-away dev-cluster (spec 002) with the Gateway API CRDs (spec 006a) and the stub of the ServiceMonitor CRD; the current release of main runs in it; its kubeconfig is published to the runner	apply-env.sh applies the baseline (main as it is) to dev: exit 0	ok
+1. a throw-away dev-cluster (spec 002) with the Gateway API CRDs (spec 006a) and the stub of the ServiceMonitor CRD; the current release of main runs in it; its kubeconfig is published to the runner	dev runs the tag the overlay of main names: app1 sha-9d2ac38	ok
+1. a throw-away dev-cluster (spec 002) with the Gateway API CRDs (spec 006a) and the stub of the ServiceMonitor CRD; the current release of main runs in it; its kubeconfig is published to the runner	runner/publish-kubeconfigs.sh publishes the kubeconfig (loopback only, mode 640)	ok
+2. the clocks: GitHub's minus the host's, measured before the change	events.py clock-offset: a non-empty interval from the samples of the Date header	ok
+4. the real deploy-apps run: build and verification (hosted), the tag commit (hosted), the apply (self-hosted runner, Environment dev)	the push started a run of deploy-apps	ok
+4. the real deploy-apps run: build and verification (hosted), the tag commit (hosted), the apply (self-hosted runner, Environment dev)	the run ended with the conclusion success	ok
+4. the real deploy-apps run: build and verification (hosted), the tag commit (hosted), the apply (self-hosted runner, Environment dev)	the apply job ran on the self-hosted runner	ok
+4. the real deploy-apps run: build and verification (hosted), the tag commit (hosted), the apply (self-hosted runner, Environment dev)	the build made a new image of app1 (state built, not an existing tag)	ok
+5. the events of the run: GitHub's records, the cluster, the clocks again; the sequence must be complete and ordered	main holds a new dev tag for app1 (sha-9d2ac38 -> sha-cf43a5a) written by the pipeline	ok
+5. the events of the run: GitHub's records, the cluster, the clocks again; the sequence must be complete and ordered	push_events.py reads build_started, image_pushed, manifest_committed, change_detected, apply_started and apply_finished from the run	ok
+5. the events of the run: GitHub's records, the cluster, the clocks again; the sequence must be complete and ordered	events.py cluster: the rollout of app1 is complete, its pods run the new image (--expect-image), ready and all_ready are written	ok
+5. the events of the run: GitHub's records, the cluster, the clocks again; the sequence must be complete and ordered	events.py clock-offset after the run: a non-empty interval	ok
+5. the events of the run: GitHub's records, the cluster, the clocks again; the sequence must be complete and ordered	events.py validate --complete: every event of the chain, ordered (no event provably before its cause)	ok
+5. the events of the run: GitHub's records, the cluster, the clocks again; the sequence must be complete and ordered	the intervals are tabulated with their uncertainty (nine rows)	ok
+5. the events of the run: GitHub's records, the cluster, the clocks again; the sequence must be complete and ordered	the applications that did not change were not restarted (the pods of app2 and php-web-app are the same)	ok
+6. the change is reverted (git revert): the second real run goes back to the old image, which exists, so nothing is built	the revert started a run of deploy-apps	ok
+6. the change is reverted (git revert): the second real run goes back to the old image, which exists, so nothing is built	the run of the revert ended with the conclusion success	ok
+6. the change is reverted (git revert): the second real run goes back to the old image, which exists, so nothing is built	the run of the revert built nothing: the image of app1 is reused (state reused)	ok
+6. the change is reverted (git revert): the second real run goes back to the old image, which exists, so nothing is built	main holds the sources of the baseline again (git diff of src/ is empty)	ok
+6. the change is reverted (git revert): the second real run goes back to the old image, which exists, so nothing is built	main names the baseline dev tag of app1 again (sha-9d2ac38)	ok
+6. the change is reverted (git revert): the second real run goes back to the old image, which exists, so nothing is built	dev runs the baseline image of app1 again	ok
+6. the change is reverted (git revert): the second real run goes back to the old image, which exists, so nothing is built	main moved by exactly four commits: the change, the pipeline's tag commit, the revert, the pipeline's tag commit	ok
+7. everything the run created on the host is removed; the settings are unchanged	the kubeconfig is no longer published	ok
+7. everything the run created on the host is removed; the settings are unchanged	no KIND cluster dev-cluster is left	ok
+7. everything the run created on the host is removed; the settings are unchanged	the Environments are exactly as before the run	ok
+7. everything the run created on the host is removed; the settings are unchanged	the user's real ~/.kube/config is byte-identical (the cluster used its own kubeconfig file)	ok

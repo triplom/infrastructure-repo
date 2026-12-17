@@ -1,0 +1,4 @@
+phase,time_utc,mem_available_mib,load1
+before,2026-12-17T18:52:26Z,10784,1.09
+after-run,2026-12-17T18:57:21Z,9875,0.54
+after-revert,2026-12-17T19:01:02Z,9876,0.57
