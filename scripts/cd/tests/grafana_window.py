@@ -76,6 +76,7 @@ def main():
             pass
 
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", a.port), Handler)
+    srv.daemon_threads = True  # a browser keeps connections open: they must not keep the process alive after the stop
 
     def stop(*_):
         threading.Thread(target=srv.shutdown, daemon=True).start()
@@ -88,6 +89,7 @@ def main():
     try:
         srv.serve_forever()
     finally:
+        srv.server_close()
         pf.terminate()
         try:
             pf.wait(timeout=10)

@@ -1,0 +1,14 @@
+-- 6. the owner approved: the production job installs the monitoring
+ok   prod: the run ended with the conclusion success
+ok   prod: the job ran on the self-hosted runner
+ok   prod: the log shows the commit of main, both charts equal to their pins and RESULT ok
+ok   the production job ran after an approval of the Environment prod (the approval record names no person here)
+ok   prod: kube-prometheus-stack and metrics-server are deployed beside the platform charts
+ok   prod: every Prometheus target is up, the five application rules are healthy, Grafana answers 200 and accepts the Secret's password (200) and refuses another (401), both dashboards and only the Prometheus datasource, kubectl top works
+-- 7. everything the run created on the host is removed; the settings are unchanged
+ok   the kubeconfigs are no longer published
+ok   no KIND cluster dev-cluster, qa-cluster or prod-cluster is left
+ok   the Environments are exactly as before the run
+ok   main did not move (no commit was made)
+FAIL the user's real ~/.kube/config is byte-identical (the clusters used their own kubeconfig files)
+== finish: 11 checks, 1 failed

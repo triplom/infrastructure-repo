@@ -1,0 +1,10 @@
+-- 0. pre-flight: the runner is online and idle, the Environments are as spec 004 made them, nothing of ours exists yet, the host is quiet
+ok   a self-hosted runner with the label kind is online
+ok   the runner is idle
+ok   the Environments dev, qa and prod exist; prod has a required reviewer; qa and prod accept custom branches only
+ok   no kubeconfig is published for the runner yet
+ok   no KIND cluster dev-cluster, qa-cluster or prod-cluster exists
+ok   the workflow deploy-monitoring is active on main
+ok   this checkout is clean (the evidence comes from a committed tree) and origin/main is known locally (the platform prerequisite runs from a worktree of it)
+ok   the host is quiet (6 GB available, load below 4): one cluster with the monitoring needs about 3 GB
+== prepare: 8 checks, 0 failed

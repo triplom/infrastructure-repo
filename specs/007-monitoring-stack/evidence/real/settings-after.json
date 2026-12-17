@@ -1,0 +1,1 @@
+[{"branch_policy":null,"name":"dev","reviewers":0},{"branch_policy":{"custom_branch_policies":true,"protected_branches":false},"name":"prod","reviewers":1},{"branch_policy":{"custom_branch_policies":true,"protected_branches":false},"name":"qa","reviewers":0}]

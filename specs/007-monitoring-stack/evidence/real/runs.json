@@ -1,0 +1,42 @@
+[
+ {
+  "workflow": "Deploy Monitoring",
+  "run": 49754410643,
+  "environment": "dev",
+  "conclusion": "failure",
+  "job": "Apply the monitoring (dev)",
+  "seconds": 19
+ },
+ {
+  "workflow": "Deploy Monitoring",
+  "run": 49847390686,
+  "environment": "dev",
+  "conclusion": "success",
+  "job": "Apply the monitoring (dev)",
+  "seconds": 499
+ },
+ {
+  "workflow": "Deploy Monitoring",
+  "run": 49849482235,
+  "environment": "dev",
+  "conclusion": "success",
+  "job": "Apply the monitoring (dev)",
+  "seconds": 44
+ },
+ {
+  "workflow": "Deploy Monitoring",
+  "run": 49850877008,
+  "environment": "qa",
+  "conclusion": "success",
+  "job": "Apply the monitoring (qa)",
+  "seconds": 207
+ },
+ {
+  "workflow": "Deploy Monitoring",
+  "run": 49852307677,
+  "environment": "prod",
+  "conclusion": "success",
+  "job": "Apply the monitoring (prod)",
+  "seconds": 398
+ }
+]

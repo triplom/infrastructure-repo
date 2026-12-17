@@ -1,0 +1,176 @@
+Apply the monitoring (prod)	Set up job	﻿2026-12-17T08:58:23.7121170Z Current runner version: '2.338.2'
+Apply the monitoring (prod)	Set up job	2026-12-17T08:58:23.7148540Z Runner name: '<redacted>'
+Apply the monitoring (prod)	Set up job	2026-12-17T08:58:23.7150310Z Runner group name: 'Default'
+Apply the monitoring (prod)	Set up job	2026-12-17T08:58:23.7152359Z Machine name: '<redacted>'
+Apply the monitoring (prod)	Set up job	2026-12-17T08:58:23.7158182Z ##[group]GITHUB_TOKEN Permissions
+Apply the monitoring (prod)	Set up job	2026-12-17T08:58:23.7168762Z Contents: read
+Apply the monitoring (prod)	Set up job	2026-12-17T08:58:23.7170427Z Metadata: read
+Apply the monitoring (prod)	Set up job	2026-12-17T08:58:23.7171800Z ##[endgroup]
+Apply the monitoring (prod)	Set up job	2026-12-17T08:58:23.7206884Z Secret source: Actions
+Apply the monitoring (prod)	Set up job	2026-12-17T08:58:23.7209379Z Cache mode: write
+Apply the monitoring (prod)	Set up job	2026-12-17T08:58:23.7213300Z Prepare workflow directory
+Apply the monitoring (prod)	Set up job	2026-12-17T08:58:24.2881091Z Prepare all required actions
+Apply the monitoring (prod)	Set up job	2026-12-17T08:58:24.2973195Z Getting action download info
+Apply the monitoring (prod)	Set up job	2026-12-17T08:58:25.2974384Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Apply the monitoring (prod)	Set up job	2026-12-17T08:58:28.2110568Z Complete job name: Apply the monitoring (prod)
+Apply the monitoring (prod)	Checkout the commit that triggered the run	﻿2026-12-17T08:58:28.8307137Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:28.8315935Z with:
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:28.8318906Z   fetch-depth: 0
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:28.8320750Z   persist-credentials: false
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:28.8322449Z   repository: triplom/infrastructure-repo
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:28.8334895Z   token: ***
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:28.8336852Z   ssh-strict: true
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:28.8338047Z   ssh-user: git
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:28.8338791Z   clean: true
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:28.8340283Z   sparse-checkout-cone-mode: true
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:28.8342083Z   fetch-tags: false
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:28.8343356Z   show-progress: true
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:28.8344468Z   lfs: false
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:28.8345831Z   submodules: false
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:28.8347169Z   set-safe-directory: true
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:28.8348675Z   allow-unsafe-pr-checkout: false
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:28.8354180Z env:
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:28.8355658Z   ENVIRONMENT: prod
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:28.8356906Z ##[endgroup]
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:30.1607014Z Syncing repository: triplom/infrastructure-repo
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:30.1733189Z ##[group]Getting Git version info
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:30.1737163Z Working directory is '/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo'
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:30.1744692Z [command]/usr/bin/git version
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:30.1747322Z git version 2.48.1
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:30.1755439Z ##[endgroup]
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:30.2148552Z Temporarily overriding HOME='/srv/gh-runner/runner/_work/_temp/48851240-0ff7-4afc-8ecc-c98af0cfd8d1' before making global git config changes
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:30.2187235Z Adding repository directory to the temporary git global config as a safe directory
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:30.2194565Z [command]/usr/bin/git config --global --add safe.directory /srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:30.2992176Z [command]/usr/bin/git config --local --get remote.origin.url
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:30.3138959Z https://github.com/triplom/infrastructure-repo
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:30.3389561Z ##[group]Removing previously created refs, to avoid conflicts
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:30.3428197Z [command]/usr/bin/git rev-parse --symbolic-full-name --verify --quiet HEAD
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:30.3601782Z refs/heads/main
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:30.3797844Z [command]/usr/bin/git checkout --detach
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:30.7936608Z HEAD is now at aa327c1 feat(007): monitoring stack - kube-prometheus-stack and metrics-server pinned by checksum, generated Grafana Secret, rules and dashboards in Git (#45)
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:30.8387889Z [command]/usr/bin/git branch --delete --force main
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:30.8529236Z Deleted branch main (was aa327c1).
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:30.9073615Z ##[endgroup]
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:30.9076064Z [command]/usr/bin/git submodule status
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:31.1561917Z ##[group]Cleaning the repository
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:31.1566526Z [command]/usr/bin/git clean -ffdx
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:31.2137685Z Removing .tools/
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:31.2174892Z [command]/usr/bin/git reset --hard HEAD
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:31.3062428Z HEAD is now at aa327c1 feat(007): monitoring stack - kube-prometheus-stack and metrics-server pinned by checksum, generated Grafana Secret, rules and dashboards in Git (#45)
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:31.3205015Z ##[endgroup]
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:31.3259802Z ##[group]Disabling automatic garbage collection
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:31.3412932Z [command]/usr/bin/git config --local gc.auto 0
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:31.3418486Z ##[endgroup]
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:31.3654667Z ##[group]Setting up auth
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:31.3658156Z Removing SSH command configuration
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:31.3661925Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:31.3762900Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:31.4966780Z Removing HTTP extra header
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:31.4976688Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:31.5087405Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:31.6232604Z Removing includeIf entries pointing to credentials config files
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:31.6271163Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:31.6365635Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:31.7443817Z [command]/usr/bin/git config --file /srv/gh-runner/runner/_work/_temp/git-credentials-4d4763b4-fcae-4a3c-a516-8dde486c66f4.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:31.7488381Z [command]/usr/bin/git config --local includeIf.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git.path /srv/gh-runner/runner/_work/_temp/git-credentials-4d4763b4-fcae-4a3c-a516-8dde486c66f4.config
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:31.7617552Z [command]/usr/bin/git config --local includeIf.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path /srv/gh-runner/runner/_work/_temp/git-credentials-4d4763b4-fcae-4a3c-a516-8dde486c66f4.config
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:31.7783284Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-4d4763b4-fcae-4a3c-a516-8dde486c66f4.config
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:31.7888415Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-4d4763b4-fcae-4a3c-a516-8dde486c66f4.config
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:31.7977391Z ##[endgroup]
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:31.7980698Z ##[group]Fetching the repository
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:31.7987009Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.1425509Z [command]/usr/bin/git branch --list --remote origin/main
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.1654927Z   origin/main
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.1798445Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.1937096Z aa327c1ef4badedff725df13b5ab28988fea4c3a
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.2119864Z ##[endgroup]
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.2173899Z ##[group]Determining the checkout info
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.2178679Z ##[endgroup]
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.2180395Z [command]/usr/bin/git sparse-checkout disable
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.2328585Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.2664881Z ##[group]Checking out the ref
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.2700430Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.2899369Z Switched to a new branch 'main'
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.2964781Z branch 'main' set up to track 'origin/main'.
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.2991513Z ##[endgroup]
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.3045431Z [command]/usr/bin/git log -1 --format=%H
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.3115136Z aa327c1ef4badedff725df13b5ab28988fea4c3a
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.3191763Z ##[group]Removing auth
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.3196206Z Removing SSH command configuration
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.3197923Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.3296390Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.4039343Z Removing HTTP extra header
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.4042960Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.4153441Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.4796485Z Removing includeIf entries pointing to credentials config files
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.4800379Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.4863490Z includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git.path
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.4865702Z includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.4867023Z includeif.gitdir:/github/workspace/.git.path
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.4868006Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.4918540Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git.path
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.4998683Z /srv/gh-runner/runner/_work/_temp/git-credentials-4d4763b4-fcae-4a3c-a516-8dde486c66f4.config
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.5048258Z [command]/usr/bin/git config --local --unset includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git.path \/srv\/gh\-runner\/runner\/_work\/_temp\/git\-credentials\-4d4763b4\-fcae\-4a3c\-a516\-8dde486c66f4\.config
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.5139809Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.5192795Z /srv/gh-runner/runner/_work/_temp/git-credentials-4d4763b4-fcae-4a3c-a516-8dde486c66f4.config
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.5237119Z [command]/usr/bin/git config --local --unset includeif.gitdir:/srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path \/srv\/gh\-runner\/runner\/_work\/_temp\/git\-credentials\-4d4763b4\-fcae\-4a3c\-a516\-8dde486c66f4\.config
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.5475309Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.5579619Z /github/runner_temp/git-credentials-4d4763b4-fcae-4a3c-a516-8dde486c66f4.config
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.5588792Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-4d4763b4\-fcae\-4a3c\-a516\-8dde486c66f4\.config
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.5804381Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.5908129Z /github/runner_temp/git-credentials-4d4763b4-fcae-4a3c-a516-8dde486c66f4.config
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.5926015Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-4d4763b4\-fcae\-4a3c\-a516\-8dde486c66f4\.config
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.6203355Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.6967130Z Removing credentials config '/srv/gh-runner/runner/_work/_temp/git-credentials-4d4763b4-fcae-4a3c-a516-8dde486c66f4.config'
+Apply the monitoring (prod)	Checkout the commit that triggered the run	2026-12-17T08:58:33.6993979Z ##[endgroup]
+Apply the monitoring (prod)	Install pinned kubectl, kustomize and Helm (SHA-256 verified)	﻿2026-12-17T08:58:33.7700565Z ##[group]Run scripts/ci/install-tools.sh smoke helm
+Apply the monitoring (prod)	Install pinned kubectl, kustomize and Helm (SHA-256 verified)	2026-12-17T08:58:33.7705875Z [36;1mscripts/ci/install-tools.sh smoke helm[0m
+Apply the monitoring (prod)	Install pinned kubectl, kustomize and Helm (SHA-256 verified)	2026-12-17T08:58:33.7707275Z [36;1mecho "${PWD}/.tools/bin" >> "${GITHUB_PATH}"[0m
+Apply the monitoring (prod)	Install pinned kubectl, kustomize and Helm (SHA-256 verified)	2026-12-17T08:58:33.7822596Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+Apply the monitoring (prod)	Install pinned kubectl, kustomize and Helm (SHA-256 verified)	2026-12-17T08:58:33.7823343Z env:
+Apply the monitoring (prod)	Install pinned kubectl, kustomize and Helm (SHA-256 verified)	2026-12-17T08:58:33.7823708Z   ENVIRONMENT: prod
+Apply the monitoring (prod)	Install pinned kubectl, kustomize and Helm (SHA-256 verified)	2026-12-17T08:58:33.7824156Z ##[endgroup]
+Apply the monitoring (prod)	Install pinned kubectl, kustomize and Helm (SHA-256 verified)	2026-12-17T08:58:46.3330046Z installed kubectl 1.32.13 (sha256 verified)
+Apply the monitoring (prod)	Install pinned kubectl, kustomize and Helm (SHA-256 verified)	2026-12-17T08:58:50.1836294Z installed kind 0.27.0 (sha256 verified)
+Apply the monitoring (prod)	Install pinned kubectl, kustomize and Helm (SHA-256 verified)	2026-12-17T08:58:52.1952697Z installed kustomize 5.8.3 (sha256 verified)
+Apply the monitoring (prod)	Install pinned kubectl, kustomize and Helm (SHA-256 verified)	2026-12-17T08:58:55.6685469Z installed helm 3.22.2 (sha256 verified)
+Apply the monitoring (prod)	Install pinned kubectl, kustomize and Helm (SHA-256 verified)	2026-12-17T08:58:55.6741817Z tools directory: /srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo/.tools/bin
+Apply the monitoring (prod)	Install the monitoring and wait until it works (charts are refused unless their SHA-256 is the pinned one)	﻿2026-12-17T08:58:55.7568565Z ##[group]Run scripts/cd/apply-monitoring.sh --env "${ENVIRONMENT}" --timeout 600
+Apply the monitoring (prod)	Install the monitoring and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-17T08:58:55.7569541Z [36;1mscripts/cd/apply-monitoring.sh --env "${ENVIRONMENT}" --timeout 600[0m
+Apply the monitoring (prod)	Install the monitoring and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-17T08:58:55.7617049Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+Apply the monitoring (prod)	Install the monitoring and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-17T08:58:55.7617736Z env:
+Apply the monitoring (prod)	Install the monitoring and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-17T08:58:55.7617983Z   ENVIRONMENT: prod
+Apply the monitoring (prod)	Install the monitoring and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-17T08:58:55.7618257Z ##[endgroup]
+Apply the monitoring (prod)	Install the monitoring and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-17T08:58:57.3188939Z COMMIT aa327c1ef4badedff725df13b5ab28988fea4c3a
+Apply the monitoring (prod)	Install the monitoring and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-17T08:58:57.3509371Z TARGET prod kind-prod-cluster kubeconfig=prod-cluster.kubeconfig
+Apply the monitoring (prod)	Install the monitoring and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-17T08:59:05.0495836Z CHART kube-prometheus-stack 92.22.0 sha256=5969ad38f5b3c05065374a990327ac76bfdc4283b6a76ffe9dd5c7f20f602ad7 (matches the pin)
+Apply the monitoring (prod)	Install the monitoring and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-17T08:59:06.0647773Z CHART metrics-server 3.14.0 sha256=c2ca1185c01e6e7f53dd1b7d131f0c9b3fa50e003ed068b784563a1b5a3422a1 (matches the pin)
+Apply the monitoring (prod)	Install the monitoring and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-17T08:59:06.5137676Z STEP 1/5 the Grafana admin Secret (generated once, never shown)
+Apply the monitoring (prod)	Install the monitoring and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-17T08:59:07.1901379Z secret monitoring/grafana-admin created (the password was generated here and is not shown)
+Apply the monitoring (prod)	Install the monitoring and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-17T08:59:07.2036566Z STEP 2/5 kube-prometheus-stack 92.22.0
+Apply the monitoring (prod)	Install the monitoring and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-17T09:04:19.6220737Z STEP 3/5 metrics-server 3.14.0
+Apply the monitoring (prod)	Install the monitoring and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-17T09:04:48.6656760Z STEP 4/5 the rules, the dashboards and the Grafana route of prod
+Apply the monitoring (prod)	Install the monitoring and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-17T09:04:49.3307724Z httproute.gateway.networking.k8s.io/grafana condition met
+Apply the monitoring (prod)	Install the monitoring and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-17T09:04:49.3395774Z STEP 5/5 readiness: the stack answers, the metrics API works
+Apply the monitoring (prod)	Install the monitoring and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-17T09:04:49.4218568Z deployment "kube-prometheus-stack-operator" successfully rolled out
+Apply the monitoring (prod)	Install the monitoring and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-17T09:04:49.4908114Z deployment "kube-prometheus-stack-grafana" successfully rolled out
+Apply the monitoring (prod)	Install the monitoring and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-17T09:04:49.5580990Z deployment "kube-prometheus-stack-kube-state-metrics" successfully rolled out
+Apply the monitoring (prod)	Install the monitoring and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-17T09:04:49.7176135Z prometheus.monitoring.coreos.com/kube-prometheus-stack-prometheus condition met
+Apply the monitoring (prod)	Install the monitoring and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-17T09:04:52.9499549Z apiservice.apiregistration.k8s.io/v1beta1.metrics.k8s.io condition met
+Apply the monitoring (prod)	Install the monitoring and wait until it works (charts are refused unless their SHA-256 is the pinned one)	2026-12-17T09:04:53.0871284Z RESULT ok env=prod commit=aa327c1ef4badedff725df13b5ab28988fea4c3a kube-prometheus-stack=92.22.0 metrics-server=3.14.0
+Apply the monitoring (prod)	Post Checkout the commit that triggered the run	﻿2026-12-17T09:04:53.1265523Z Post job cleanup.
+Apply the monitoring (prod)	Post Checkout the commit that triggered the run	2026-12-17T09:04:53.3241104Z [command]/usr/bin/git version
+Apply the monitoring (prod)	Post Checkout the commit that triggered the run	2026-12-17T09:04:53.3317797Z git version 2.48.1
+Apply the monitoring (prod)	Post Checkout the commit that triggered the run	2026-12-17T09:04:53.3378217Z Temporarily overriding HOME='/srv/gh-runner/runner/_work/_temp/096f47c0-2546-480b-be82-9e43b0bfdda2' before making global git config changes
+Apply the monitoring (prod)	Post Checkout the commit that triggered the run	2026-12-17T09:04:53.3379993Z Adding repository directory to the temporary git global config as a safe directory
+Apply the monitoring (prod)	Post Checkout the commit that triggered the run	2026-12-17T09:04:53.3384015Z [command]/usr/bin/git config --global --add safe.directory /srv/gh-runner/runner/_work/infrastructure-repo/infrastructure-repo
+Apply the monitoring (prod)	Post Checkout the commit that triggered the run	2026-12-17T09:04:53.3430000Z Removing SSH command configuration
+Apply the monitoring (prod)	Post Checkout the commit that triggered the run	2026-12-17T09:04:53.3436666Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Apply the monitoring (prod)	Post Checkout the commit that triggered the run	2026-12-17T09:04:53.3490532Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Apply the monitoring (prod)	Post Checkout the commit that triggered the run	2026-12-17T09:04:53.3765133Z Removing HTTP extra header
+Apply the monitoring (prod)	Post Checkout the commit that triggered the run	2026-12-17T09:04:53.3775992Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Apply the monitoring (prod)	Post Checkout the commit that triggered the run	2026-12-17T09:04:53.3816446Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Apply the monitoring (prod)	Post Checkout the commit that triggered the run	2026-12-17T09:04:53.4073119Z Removing includeIf entries pointing to credentials config files
+Apply the monitoring (prod)	Post Checkout the commit that triggered the run	2026-12-17T09:04:53.4083997Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Apply the monitoring (prod)	Post Checkout the commit that triggered the run	2026-12-17T09:04:53.4132868Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Apply the monitoring (prod)	Complete job	﻿2026-12-17T09:04:53.4542418Z Cleaning up orphan processes

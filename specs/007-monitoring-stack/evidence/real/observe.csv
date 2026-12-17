@@ -1,0 +1,4 @@
+environment,targets_up,targets_total,rules_ok,grafana_health,grafana_login,grafana_wrong_login,dashboards,datasources,top_nodes
+dev,15,15,5,200,200,401,gitops-apps+gitops-resources,Prometheus,yes
+qa,15,15,5,200,200,401,gitops-apps+gitops-resources,Prometheus,yes
+prod,15,15,5,200,200,401,gitops-apps+gitops-resources,Prometheus,yes
