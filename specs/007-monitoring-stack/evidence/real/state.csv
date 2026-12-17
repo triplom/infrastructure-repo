@@ -1,0 +1,4 @@
+environment,helm_releases
+dev,cert-manager+kube-prometheus-stack+metrics-server+traefik
+qa,cert-manager+kube-prometheus-stack+metrics-server+traefik
+prod,cert-manager+kube-prometheus-stack+metrics-server+traefik

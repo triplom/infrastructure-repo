@@ -180,8 +180,21 @@ def check_scripts(root, res):
 
 
 def check_real_runs(root, res):
-    for rel in ("scripts/cd/tests/real-runs.sh", "scripts/cd/tests/real-platform-runs.sh"):
+    for rel in ("scripts/cd/tests/real-runs.sh", "scripts/cd/tests/real-platform-runs.sh", "scripts/cd/tests/real-monitoring-runs.sh"):
         check_real_run(root, res, rel)
+    check_grafana_window(root, res)
+
+
+def check_grafana_window(root, res):
+    rel = "scripts/cd/tests/grafana_window.py"
+    if not exists(root, rel):
+        res.check(False, "", f"{rel} is missing")
+        return
+    c = code(read(root, rel))
+    res.check('("127.0.0.1", a.port)' in c and '"--address", "127.0.0.1"' in c and "0.0.0.0" not in c, f"{rel}: listens on loopback only, and so does its port-forward", f"{rel}: must bind 127.0.0.1 only (never 0.0.0.0)")
+    res.check("is not loopback" in c and "REFUSING" in c, f"{rel}: refuses a kubeconfig whose API server is not loopback", f"{rel}: must refuse a non-loopback API server")
+    res.check(not re.search(r"print\([^)]*password", c) and not re.search(r"(write|dump)\([^)]*(password|auth)\b", c), f"{rel}: the password is never printed or written", f"{rel}: must not print or write the password")
+    res.check("seconds" in c and "Timer" in c, f"{rel}: stops by itself", f"{rel}: must stop after --seconds")
 
 
 def check_real_run(root, res, rel):
@@ -320,6 +333,11 @@ def self_test():
             ("real-runs approves the production job", append("scripts/cd/tests/real-runs.sh", "\ngh api -X POST repos/x/y/actions/runs/1/pending_deployments\n")),
             ("real-platform-runs approves the production job", append("scripts/cd/tests/real-platform-runs.sh", "\ngh api -X POST repos/x/y/actions/runs/1/pending_deployments\n")),
             ("real-platform-runs runs without --github", sub("scripts/cd/tests/real-platform-runs.sh", r'\[ "\$\{GITHUB\}" = 1 \] \|\| \{ echo "REFUSING', '[ "${GITHUB}" = 1 ] || [ 1 = 1 ] || { echo "REFUSING')),
+            ("real-monitoring-runs approves the production job", append("scripts/cd/tests/real-monitoring-runs.sh", "\ngh api -X POST repos/x/y/actions/runs/1/pending_deployments\n")),
+            ("real-monitoring-runs runs without --github", sub("scripts/cd/tests/real-monitoring-runs.sh", r'\[ "\$\{GITHUB\}" = 1 \] \|\| \{ echo "REFUSING', '[ "${GITHUB}" = 1 ] || [ 1 = 1 ] || { echo "REFUSING')),
+            ("real-monitoring-runs masks a failure", append("scripts/cd/tests/real-monitoring-runs.sh", "\nkind get clusters || true\n")),
+            ("the Grafana window listens on every interface", sub("scripts/cd/tests/grafana_window.py", r'\("127\.0\.0\.1", a\.port\)', '("0.0.0.0", a.port)')),
+            ("the Grafana window prints the password", append("scripts/cd/tests/grafana_window.py", "\nprint(password)\n")),
             ("real-runs runs without --github", sub("scripts/cd/tests/real-runs.sh", r'\[ "\$\{GITHUB\}" = 1 \] \|\| \{ echo "REFUSING', '[ "${GITHUB}" = 1 ] || [ 1 = 1 ] || { echo "REFUSING')),
             ("docs without the failure model", sub("docs/cd.md", r"Git is ahead", "Git leads", count=0)),
             ("CI without the acceptance test", sub(CHECKS_WF, r"scripts/cd/tests/acceptance\.sh", "echo skipped", count=0)),

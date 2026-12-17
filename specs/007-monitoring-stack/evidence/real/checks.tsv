@@ -1,0 +1,55 @@
+step	check	result
+0. pre-flight: the runner is online and idle, the Environments are as spec 004 made them, nothing of ours exists yet, the host is quiet	a self-hosted runner with the label kind is online	ok
+0. pre-flight: the runner is online and idle, the Environments are as spec 004 made them, nothing of ours exists yet, the host is quiet	the runner is idle	ok
+0. pre-flight: the runner is online and idle, the Environments are as spec 004 made them, nothing of ours exists yet, the host is quiet	the Environments dev, qa and prod exist; prod has a required reviewer; qa and prod accept custom branches only	ok
+0. pre-flight: the runner is online and idle, the Environments are as spec 004 made them, nothing of ours exists yet, the host is quiet	no kubeconfig is published for the runner yet	ok
+0. pre-flight: the runner is online and idle, the Environments are as spec 004 made them, nothing of ours exists yet, the host is quiet	no KIND cluster dev-cluster, qa-cluster or prod-cluster exists	ok
+0. pre-flight: the runner is online and idle, the Environments are as spec 004 made them, nothing of ours exists yet, the host is quiet	the workflow deploy-monitoring is active on main	ok
+0. pre-flight: the runner is online and idle, the Environments are as spec 004 made them, nothing of ours exists yet, the host is quiet	this checkout is clean (the evidence comes from a committed tree) and origin/main is known locally (the platform prerequisite runs from a worktree of it)	ok
+0. pre-flight: the runner is online and idle, the Environments are as spec 004 made them, nothing of ours exists yet, the host is quiet	the host is quiet (6 GB available, load below 4): one cluster with the monitoring needs about 3 GB	ok
+1. the run that the merge started by itself (a push to main), before any cluster existed: it must fail loudly, not simulate	the push-triggered run is red	ok
+1. the run that the merge started by itself (a push to main), before any cluster existed: it must fail loudly, not simulate	its log says why: the kubeconfig of the cluster is not readable (nothing was simulated)	ok
+2. dev: a throw-away cluster with the platform, then deploy-monitoring (Environment dev) from main on the runner	the platform prerequisite runs from a clean worktree of the commit of main that the workflow runs from	ok
+2. dev: a throw-away cluster with the platform, then deploy-monitoring (Environment dev) from main on the runner	dev: kind/setup-kind.sh creates the cluster (exit 0)	ok
+2. dev: a throw-away cluster with the platform, then deploy-monitoring (Environment dev) from main on the runner	dev: the pinned Gateway API CRDs are installed (exit 0)	ok
+2. dev: a throw-away cluster with the platform, then deploy-monitoring (Environment dev) from main on the runner	dev: scripts/cd/apply-platform.sh installs the platform (the prerequisite of the monitoring) (exit 0)	ok
+2. dev: a throw-away cluster with the platform, then deploy-monitoring (Environment dev) from main on the runner	dev: no monitoring exists yet (no namespace monitoring)	ok
+2. dev: a throw-away cluster with the platform, then deploy-monitoring (Environment dev) from main on the runner	dev: runner/publish-kubeconfigs.sh publishes its kubeconfig (loopback only, mode 640)	ok
+2. dev: a throw-away cluster with the platform, then deploy-monitoring (Environment dev) from main on the runner	dev: the run ended with the conclusion success	ok
+2. dev: a throw-away cluster with the platform, then deploy-monitoring (Environment dev) from main on the runner	dev: the job ran on the self-hosted runner	ok
+2. dev: a throw-away cluster with the platform, then deploy-monitoring (Environment dev) from main on the runner	dev: the log shows the commit of main, both charts equal to their pins and RESULT ok	ok
+2. dev: a throw-away cluster with the platform, then deploy-monitoring (Environment dev) from main on the runner	dev: kube-prometheus-stack and metrics-server are deployed beside the platform charts	ok
+2. dev: a throw-away cluster with the platform, then deploy-monitoring (Environment dev) from main on the runner	dev: every Prometheus target is up, the five application rules are healthy, Grafana answers 200 and accepts the Secret's password (200) and refuses another (401), both dashboards and only the Prometheus datasource, kubectl top works	ok
+3. the same again: nothing changes (the same pods, the same Grafana Secret: the password is not regenerated)	dev: the run ended with the conclusion success	ok
+3. the same again: nothing changes (the same pods, the same Grafana Secret: the password is not regenerated)	dev: the job ran on the self-hosted runner	ok
+3. the same again: nothing changes (the same pods, the same Grafana Secret: the password is not regenerated)	dev: the log shows the commit of main, both charts equal to their pins and RESULT ok	ok
+3. the same again: nothing changes (the same pods, the same Grafana Secret: the password is not regenerated)	dev: the pods of the monitoring namespace and the Grafana Secret are the same objects after the repeat	ok
+3. the same again: nothing changes (the same pods, the same Grafana Secret: the password is not regenerated)	dev: its kubeconfig is unpublished and its cluster removed before the next one is created (one cluster at a time)	ok
+4. qa: a throw-away cluster with the platform, then deploy-monitoring (Environment qa)	qa: kind/setup-kind.sh creates the cluster (exit 0)	ok
+4. qa: a throw-away cluster with the platform, then deploy-monitoring (Environment qa)	qa: the pinned Gateway API CRDs are installed (exit 0)	ok
+4. qa: a throw-away cluster with the platform, then deploy-monitoring (Environment qa)	qa: scripts/cd/apply-platform.sh installs the platform (the prerequisite of the monitoring) (exit 0)	ok
+4. qa: a throw-away cluster with the platform, then deploy-monitoring (Environment qa)	qa: no monitoring exists yet (no namespace monitoring)	ok
+4. qa: a throw-away cluster with the platform, then deploy-monitoring (Environment qa)	qa: runner/publish-kubeconfigs.sh publishes its kubeconfig (loopback only, mode 640)	ok
+4. qa: a throw-away cluster with the platform, then deploy-monitoring (Environment qa)	qa: the run ended with the conclusion success	ok
+4. qa: a throw-away cluster with the platform, then deploy-monitoring (Environment qa)	qa: the job ran on the self-hosted runner	ok
+4. qa: a throw-away cluster with the platform, then deploy-monitoring (Environment qa)	qa: the log shows the commit of main, both charts equal to their pins and RESULT ok	ok
+4. qa: a throw-away cluster with the platform, then deploy-monitoring (Environment qa)	qa: kube-prometheus-stack and metrics-server are deployed beside the platform charts	ok
+4. qa: a throw-away cluster with the platform, then deploy-monitoring (Environment qa)	qa: every Prometheus target is up, the five application rules are healthy, Grafana answers 200 and accepts the Secret's password (200) and refuses another (401), both dashboards and only the Prometheus datasource, kubectl top works	ok
+4. qa: a throw-away cluster with the platform, then deploy-monitoring (Environment qa)	qa: its kubeconfig is unpublished and its cluster removed before the next one is created	ok
+5. prod: a throw-away cluster with the platform, then deploy-monitoring (Environment prod): the Environment waits for the owner's approval	prod: kind/setup-kind.sh creates the cluster (exit 0)	ok
+5. prod: a throw-away cluster with the platform, then deploy-monitoring (Environment prod): the Environment waits for the owner's approval	prod: the pinned Gateway API CRDs are installed (exit 0)	ok
+5. prod: a throw-away cluster with the platform, then deploy-monitoring (Environment prod): the Environment waits for the owner's approval	prod: scripts/cd/apply-platform.sh installs the platform (the prerequisite of the monitoring) (exit 0)	ok
+5. prod: a throw-away cluster with the platform, then deploy-monitoring (Environment prod): the Environment waits for the owner's approval	prod: no monitoring exists yet (no namespace monitoring)	ok
+5. prod: a throw-away cluster with the platform, then deploy-monitoring (Environment prod): the Environment waits for the owner's approval	prod: runner/publish-kubeconfigs.sh publishes its kubeconfig (loopback only, mode 640)	ok
+5. prod: a throw-away cluster with the platform, then deploy-monitoring (Environment prod): the Environment waits for the owner's approval	the production run is waiting for the review of the Environment prod: no monitoring is installed in prod-cluster	ok
+6. the owner approved: the production job installs the monitoring	prod: the run ended with the conclusion success	ok
+6. the owner approved: the production job installs the monitoring	prod: the job ran on the self-hosted runner	ok
+6. the owner approved: the production job installs the monitoring	prod: the log shows the commit of main, both charts equal to their pins and RESULT ok	ok
+6. the owner approved: the production job installs the monitoring	the production job ran after an approval of the Environment prod (the approval record names no person here)	ok
+6. the owner approved: the production job installs the monitoring	prod: kube-prometheus-stack and metrics-server are deployed beside the platform charts	ok
+6. the owner approved: the production job installs the monitoring	prod: every Prometheus target is up, the five application rules are healthy, Grafana answers 200 and accepts the Secret's password (200) and refuses another (401), both dashboards and only the Prometheus datasource, kubectl top works	ok
+7. everything the run created on the host is removed; the settings are unchanged	the kubeconfigs are no longer published	ok
+7. everything the run created on the host is removed; the settings are unchanged	no KIND cluster dev-cluster, qa-cluster or prod-cluster is left	ok
+7. everything the run created on the host is removed; the settings are unchanged	the Environments are exactly as before the run	ok
+7. everything the run created on the host is removed; the settings are unchanged	main did not move (no commit was made)	ok
+7. everything the run created on the host is removed; the settings are unchanged	the user's real ~/.kube/config is byte-identical (the clusters used their own kubeconfig files)	FAIL
