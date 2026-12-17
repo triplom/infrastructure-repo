@@ -14,4 +14,4 @@ patches:
     name: app1
 images:
 - name: ghcr.io/triplom/app1
-  newTag: sha-9d2ac38
+  newTag: sha-cf43a5a
