@@ -113,6 +113,11 @@ def check_real_run(h, root, res):
     t = h.read(root, REAL) if h.exists(root, REAL) else ""
     res.check('[ "${GITHUB}" = 1 ] || { echo "REFUSING' in t, "real-events-run.sh refuses to run without --github", "scripts/cd/tests/real-events-run.sh must refuse without --github")
     res.check(all(w in t for w in ("real_sha", "KUBE_BEFORE", "git revert", "validate", "--complete", "--expect-image", "clock-offset", "push_events.py")), "real-events-run.sh asserts ~/.kube/config unchanged, reverts the change and validates the collected sequence", "scripts/cd/tests/real-events-run.sh must assert ~/.kube/config unchanged, revert the change and validate the sequence (--complete, --expect-image, clock-offset)")
+    pre = t.find("clock_agrees")
+    gate = t.find('nothing is pushed" >&2; exit 1; }')
+    push = t.find("gitc push -q origin main\nTS_PUSH")
+    res.check(t.count("clock_agrees") >= 2 and 0 <= t.find('check "the host\'s clock agrees with GitHub') < t.find("host_row before"), "real-events-run.sh checks the host's clock against GitHub's before it creates anything", "scripts/cd/tests/real-events-run.sh must check the clock in the pre-flight (clock_agrees), before the cluster exists")
+    res.check(0 <= pre and 0 <= gate < push, "real-events-run.sh pushes nothing when the clock cannot be compared with GitHub's", "scripts/cd/tests/real-events-run.sh must exit before the change is pushed when the clock-offset check failed")
 
 
 def check_wiring(h, root, res):
@@ -163,6 +168,8 @@ def mutations(sub, append, create, remove):
         ("the real run forgets to revert", sub(REAL, r"git revert", "git log", count=0)),
         ("the real run does not validate", sub(REAL, r"--complete", "--lenient", count=0)),
         ("the real run masks a failure", append(REAL, "\nkind get clusters || true\n")),
+        ("the real run does not check the clock in the pre-flight", sub(REAL, r'^check "the host\'s clock agrees with GitHub.*\n', "")),
+        ("the real run pushes although the clock check failed", sub(REAL, r'^\[ "\$\{FAILED\}" -eq 0 \] \|\| \{ echo "the clock cannot be compared.*\n', "")),
         ("the parity list forgets the events document", sub("scripts/parity-files.txt", r"^docs/events\.md\n", "")),
         ("cd-checks forgets the events self-test", sub(".github/workflows/cd-checks.yaml", r"scripts/events/tests/events_test\.py --self-test", "echo skipped", count=0)),
         ("cd-checks forgets the collector's tests", sub(".github/workflows/cd-checks.yaml", r"push_events_test\.py", "other.py", count=0)),

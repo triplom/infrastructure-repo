@@ -93,6 +93,13 @@ gitc() { git -C "${CLONE}" -c user.name=real-events-run -c user.email=real-event
 overlay_tag() { git -C "${CLONE}" fetch -q origin main && git -C "${CLONE}" show "origin/main:apps/$1/overlays/dev/kustomization.yaml" | sed -n 's/^ *newTag: *"\{0,1\}\([^" #]*\).*/\1/p' | head -1; }
 dep_tag() { kk -n "$1-dev" get deployment "$1" -o jsonpath='{.spec.template.spec.containers[0].image}' | sed 's/.*://'; }
 pod_uids() { kk -n "$1-dev" get pods -o jsonpath='{range .items[*]}{.metadata.uid}{"\n"}{end}' | sort | paste -sd, -; }
+clock_agrees() { # the samples of the Date header of GitHub have a common interval: the host's clock has no step and no drift while they are taken
+  local f rc=0
+  f="$(mktemp)"
+  python3 "${EV}" clock-offset --file "${f}" --run-id preflight --scenario "${SCENARIO}" --treatment push >/dev/null 2>&1 || rc=$?
+  rm -f "${f}"
+  return "${rc}"
+}
 host_quiet() { [ "$(awk '/^MemAvailable:/ {print int($2 / 1024)}' /proc/meminfo)" -ge 4000 ] && [ "$(cut -d' ' -f1 /proc/loadavg | cut -d. -f1)" -lt 4 ]; }
 host_row() { printf '%s,%s,%s,%s\n' "$1" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(awk '/^MemAvailable:/ {print int($2 / 1024)}' /proc/meminfo)" "$(cut -d' ' -f1 /proc/loadavg)" >>"${DATA}/host.csv"; }
 settings() { ghr api "repos/${GITHUB_REPO}/environments" --jq '[.environments[] | {name, reviewers: ([.protection_rules[]? | select(.type=="required_reviewers")] | length), branch_policy: (.deployment_branch_policy // null)}] | sort_by(.name)'; }
@@ -156,7 +163,7 @@ RID="e2e-008-$(date -u +%Y%m%dT%H%M%SZ)"
 EVF="${DATA}/events.jsonl"
 ARGS=(--file "${EVF}" --run-id "${RID}" --scenario "${SCENARIO}")
 
-step "0. pre-flight: the runner is online and idle, the Environment dev needs no approval, nothing of ours exists yet, the host is quiet"
+step "0. pre-flight: the runner is online and idle, the Environment dev needs no approval, nothing of ours exists yet, the host is quiet, its clock is steady"
 RUNNERS="$(ghr api "repos/${GITHUB_REPO}/actions/runners" --jq '[.runners[] | select(.status == "online" and (.labels | map(.name) | index("kind") != null))] | length')"
 check "a self-hosted runner with the label kind is online" same "${RUNNERS}" 1
 check "the runner is idle" bash -c "[ \"\$(gh api repos/${GITHUB_REPO}/actions/runners --jq '[.runners[] | select(.busy)] | length')\" = 0 ]"
@@ -167,6 +174,7 @@ check "no kubeconfig is published for the runner yet" bash -c "[ -z \"\$(ls -A $
 check "no KIND cluster dev-cluster, qa-cluster or prod-cluster exists" bash -c "! kind get clusters 2>/dev/null | grep -qE '^(dev|qa|prod)-cluster\$'"
 check "this checkout is clean: the evidence comes from a committed tree" bash -c "[ -z \"\$(git -C '${REPO}' status --porcelain --untracked-files=no)\" ]"
 check "the host is quiet (4 GB available, load below 4): one cluster with the applications needs about 2 GB" host_quiet
+check "the host's clock agrees with GitHub's: the samples of the Date header have a common interval (a clock that steps or drifts makes every timing worthless)" clock_agrees
 [ "${FAILED}" -eq 0 ] || { echo "pre-flight failed: nothing was changed" >&2; exit 1; }
 host_row before
 
@@ -200,6 +208,7 @@ step "2. the clocks: GitHub's minus the host's, measured before the change"
 rc=0
 python3 "${EV}" clock-offset "${ARGS[@]}" --treatment push --raw "${DATA}/clock.csv" || rc=$?
 check "events.py clock-offset: a non-empty interval from the samples of the Date header" same "${rc}" 0
+[ "${FAILED}" -eq 0 ] || { echo "the clock cannot be compared with GitHub's: nothing is pushed" >&2; exit 1; }
 
 step "3. the change: a source change of app1 is pushed to main; the harness records the time git push returns"
 printf '\n# spec 008: the source change of the timing run %s (reverted by the same run)\n' "${RID}" >>"${CLONE}/src/app1/app.py"
