@@ -76,6 +76,10 @@ refuses (`received unsupported Content-Type`), so half of their targets would be
 
 The experiments run one environment at a time for the same reason (see Chapter 6).
 
+## The install time and the timeout of the workflow
+
+The install of the stack took 197 to 647 s on the development host (acceptance runs 197, 375 and 320 s; the real runs 499, 207 and 398 s; one run failed at 647 s when a pull of the prometheus-operator image failed once and the load average was 11 to 13). The workflow `deploy-monitoring.yaml` therefore gives each wait of `apply-monitoring.sh` 900 s (`--timeout 900`; it was 600 s, the edge of that range); the job itself is limited to 40 minutes. A failed install prints the events and the container states of the cluster.
+
 ## Limits (stated in Chapter 6)
 - **Observer effect.** The monitoring runs in the clusters it observes and uses CPU and memory of the same host; its footprint is recorded.
 - **Prometheus data is volatile** (emptyDir): a pod restart loses the last hours.
