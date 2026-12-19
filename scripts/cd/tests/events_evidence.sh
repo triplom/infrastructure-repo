@@ -19,7 +19,7 @@ done
 if [ -n "$(git -C "${REPO}" status --porcelain --untracked-files=no)" ]; then echo "REFUSING to write evidence: tracked files are modified. Commit first (docs/evidence.md, rule 2)." >&2; exit 2; fi
 mkdir -p "${OUT}/raw"
 OUT="$(cd "${OUT}" && pwd)"
-rm -rf "${OUT}"/{raw,cases.tsv,defects.tsv,vocabulary.md,tables.md,SHA256SUMS,evidence.log,exit-codes.tsv}
+rm -rf "${OUT}"/{raw,cases.tsv,defects.tsv,vocabulary.md,chains.md,tables.md,SHA256SUMS,evidence.log,exit-codes.tsv}
 mkdir -p "${OUT}/raw"
 python3 "${REPO}/scripts/evidence/env_manifest.py" --out "${OUT}/env-manifest.json"
 
@@ -38,6 +38,7 @@ run "collector self-test" push-selftest.log python3 "${REPO}/scripts/events/test
 run "static checks" static-checks.log "${REPO}/scripts/cd/tests/static-checks.sh"
 run "static checks self-test" static-selftest.log "${REPO}/scripts/cd/tests/static-checks.sh" --self-test
 python3 "${REPO}/scripts/events/events.py" vocabulary >"${OUT}/vocabulary.md"
+python3 "${REPO}/scripts/events/events.py" chains >"${OUT}/chains.md"
 python3 "${HERE}/events_test_tables.py" "${OUT}"
 { echo "== scripts/cd/tests/events_evidence.sh: exit codes"; cat "${OUT}/exit-codes.tsv"; echo; echo "== the tests of the schema, the validator and the clock arithmetic"; tail -n 4 "${OUT}/raw/events-tests.log"; echo "== the tests of the collector"; tail -n 4 "${OUT}/raw/push-tests.log"; echo "== the self-tests: every deliberate defect is caught"; for f in events-selftest push-selftest static-selftest; do printf '%s: %s defects caught\n' "${f}" "$(grep '^ok   self-test' "${OUT}/raw/${f}.log" | grep -vc 'the unmodified')"; done; } >"${OUT}/evidence.log"
 if python3 -c 'import PIL' 2>/dev/null; then

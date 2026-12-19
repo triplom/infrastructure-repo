@@ -51,6 +51,13 @@ def check_doc(h, root, res):
         table = r.stdout.strip()
     m = re.search(r"<!-- vocabulary:start -->\n(.*?)\n<!-- vocabulary:end -->", doc, re.S)
     res.check(bool(table) and m is not None and m.group(1).strip() == table, "the vocabulary table of docs/events.md is the one `events.py vocabulary` prints", "the vocabulary table of docs/events.md differs from `scripts/events/events.py vocabulary` (regenerate it)")
+    chains = ""
+    if h.exists(root, EV):
+        r = subprocess.run([sys.executable, os.path.join(root, EV), "chains"], capture_output=True, text=True, timeout=30)
+        chains = r.stdout.strip()
+    mc = re.search(r"<!-- chains:start -->\n(.*?)\n<!-- chains:end -->", doc, re.S)
+    res.check(bool(chains) and mc is not None and mc.group(1).strip() == chains, "the chain table of docs/events.md is the one `events.py chains` prints",
+              "the chain table of docs/events.md differs from `scripts/events/events.py chains`: regenerate it, do not edit it by hand")
     missing = [n for n in UNPRODUCED if n not in doc]
     res.check(not missing, "docs/events.md lists every query of Appendix D that nothing produces and what replaces it", f"docs/events.md must name {missing}")
     res.check("No Prometheus metric is an instrument" in doc and "provably before its cause" in doc and "intersect" in doc, "docs/events.md states that no metric is an instrument, the order rule and the offset method", "docs/events.md must state: no Prometheus metric is an instrument, the order rule (provably before its cause) and the intersection of the offset windows")
@@ -144,6 +151,7 @@ def mutations(sub, append, create, remove):
     return [
         ("the events document is missing", remove(DOC)),
         ("the vocabulary table of the document drifts", sub(DOC, r"\| `all_ready` \| The latest `ready` of the change \|", "| `all_ready` | The first `ready` of the change |")),
+        ("the chain table of the document drifts", sub(DOC, r"`drift_detected` \(optional\), `manual_action` \(optional\)", "`drift_detected`, `manual_action` (optional)")),
         ("the document forgets one query of Appendix D", sub(DOC, r"\| `pipeline_duration_seconds` \|", "| `pipeline_time` |")),
         ("the document drops the order rule", sub(DOC, r"provably before its cause", "before its cause", count=0)),
         ("a metric that nothing produces comes back in the rules", append("infrastructure/monitoring/manifests/base/prometheus-rules.yaml", "\n# deployment_duration_seconds\n")),

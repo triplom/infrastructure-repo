@@ -349,6 +349,285 @@ class IntervalsTest(unittest.TestCase):
         self.assertIn("manifest_committed->all_ready", rows)
 
 
+OFFSET = ev("clock_offset", "2026-12-17T10:00:00.500Z", "local", "harness", detail={"lo_ms": 300, "hi_ms": 700, "samples": 20, "method": "date-header"})
+APPS = ("app1", "app2", "php-web-app")
+
+
+def with_scenario(scenario, treatment, rows):
+    out = []
+    for r in rows:
+        r = dict(r)
+        r["scenario"], r["treatment"] = scenario, treatment
+        out.append(r)
+    return out
+
+
+def first_deploy_pull():
+    """A first deploy in pull: a person runs the root script; ArgoCD creates the Applications and syncs them; the pods become Ready (every clock is the host's)."""
+    rows = [ev("manual_action", "2026-12-17T10:00:00.000Z", "local", "harness", env="dev", detail={"action": "argocd/root.sh"}),
+            ev("change_detected", "2026-12-17T10:00:12.000Z", "local", "argocd-api", env="dev"),
+            ev("apply_started", "2026-12-17T10:00:14.000Z", "local", "argocd-api", env="dev")]
+    for i, a in enumerate(APPS):
+        rows.append(ev("apply_finished", f"2026-12-17T10:00:{20 + i}.000Z", "local", "argocd-api", env="dev", app=a))
+    for i, a in enumerate(APPS):
+        rows.append(ev("ready", f"2026-12-17T10:00:{30 + i}.000Z", "local", "kubernetes-api", env="dev", app=a))
+    rows.append(ev("all_ready", "2026-12-17T10:00:32.000Z", "local", "kubernetes-api", env="dev"))
+    return with_scenario("first-deploy", "pull-polling", rows)
+
+
+def first_deploy_push():
+    """A first deploy in push: a person dispatches the workflow; the build finds every image, the tag job commits nothing, the apply job applies everything."""
+    rows = [OFFSET, ev("manual_action", "2026-12-17T10:00:00.000Z", "local", "harness", env="dev", detail={"action": "workflow_dispatch deploy-apps"}),
+            ev("build_started", "2026-12-17T10:00:05.000Z", "github", "github-api"),
+            ev("image_pushed", "2026-12-17T10:00:40.000Z", "github", "github-api"),
+            ev("manifest_committed", "2026-12-17T10:00:45.000Z", "github", "github-api"),
+            ev("change_detected", "2026-12-17T10:00:55.000Z", "github", "github-api", env="dev"),
+            ev("apply_started", "2026-12-17T10:01:00.000Z", "github", "github-api", env="dev")]
+    for i, a in enumerate(APPS):
+        rows.append(ev("apply_finished", f"2026-12-17T10:01:{10 + i}.000Z", "github", "github-log", env="dev", app=a))
+    for i, a in enumerate(APPS):
+        rows.append(ev("ready", f"2026-12-17T10:01:{20 + i}.000Z", "local", "kubernetes-api", env="dev", app=a))
+    rows.append(ev("all_ready", "2026-12-17T10:01:22.000Z", "local", "kubernetes-api", env="dev"))
+    return with_scenario("first-deploy", "push", rows)
+
+
+def drift_pull(kind="scale"):
+    """A drift in pull: ArgoCD sees the live object differ, its self-heal syncs it, the sampler sees the baseline again."""
+    rows = [ev("drift_injected", "2026-12-17T10:00:00.000Z", "local", "harness", env="dev", app="app1", detail={"kind": kind, "object": "deployment/app1"}),
+            ev("drift_detected", "2026-12-17T10:00:02.000Z", "local", "argocd-api", env="dev", app="app1", detail={"app": "app1-dev", "rv": "101", "named_by": "sync-status"}),
+            ev("apply_started", "2026-12-17T10:00:03.000Z", "local", "argocd-api", env="dev", detail={"app": "app1-dev"}),
+            ev("apply_finished", "2026-12-17T10:00:04.000Z", "local", "argocd-api", env="dev", app="app1", detail={"app": "app1-dev", "phase": "Succeeded", "operations": 1}),
+            ev("drift_corrected", "2026-12-17T10:00:07.000Z", "local", "kubernetes-api", env="dev", app="app1")]
+    return with_scenario(f"drift-{kind}", "pull-polling", rows)
+
+
+def drift_push(kind="scale"):
+    """A drift in push: nothing happens for the whole window; a person dispatches the workflow; its apply corrects the object."""
+    rows = [OFFSET, ev("drift_injected", "2026-12-17T10:00:00.000Z", "local", "harness", env="dev", app="app1", detail={"kind": kind, "object": "deployment/app1"}),
+            ev("manual_action", "2026-12-17T10:04:00.000Z", "local", "harness", env="dev", detail={"action": "workflow_dispatch deploy-apps"}),
+            ev("build_started", "2026-12-17T10:04:05.000Z", "github", "github-api"),
+            ev("image_pushed", "2026-12-17T10:04:40.000Z", "github", "github-api"),
+            ev("manifest_committed", "2026-12-17T10:04:45.000Z", "github", "github-api"),
+            ev("change_detected", "2026-12-17T10:04:55.000Z", "github", "github-api", env="dev"),
+            ev("apply_started", "2026-12-17T10:05:00.000Z", "github", "github-api", env="dev")]
+    for i, a in enumerate(APPS):
+        rows.append(ev("apply_finished", f"2026-12-17T10:05:{10 + i}.000Z", "github", "github-log", env="dev", app=a))
+    rows.append(ev("drift_corrected", "2026-12-17T10:05:20.000Z", "local", "kubernetes-api", env="dev", app="app1"))
+    return with_scenario(f"drift-{kind}", "push", rows)
+
+
+def without(rows, event):
+    return [r for r in rows if r["event"] != event]
+
+
+def moved(rows, event, ts, app=None):
+    out = []
+    for r in rows:
+        r = dict(r)
+        if r["event"] == event and (app is None or r.get("app") == app):
+            r["ts"] = ts
+        out.append(r)
+    return out
+
+
+def at(rows, event):
+    return next(r for r in rows if r["event"] == event)
+
+
+DRIFTS = ("scale", "edit", "delete")
+
+
+class ChainTest(unittest.TestCase):
+    """Spec 013b: the four events and a chain per scenario."""
+
+    def test_the_four_events_are_in_the_vocabulary(self):
+        for n in ("manual_action", "drift_injected", "drift_detected", "drift_corrected"):
+            self.assertIn(n, E.VOCAB)
+            self.assertEqual(len(E.VOCAB[n]), 2, n)
+
+    def test_a_scenario_without_a_chain_of_its_own_has_the_chain_of_a_delivery(self):
+        for scenario in ("incremental-change", "rollback", "a-scenario-nobody-defined"):
+            self.assertEqual(E.chain_of(scenario), [(n, True) for n in E.CHAIN], scenario)
+
+    def test_first_deploy_and_the_drifts_have_chains_of_their_own(self):
+        first = dict(E.chain_of("first-deploy"))
+        self.assertTrue(first["manual_action"])
+        self.assertFalse(first["build_started"])
+        self.assertTrue(first["all_ready"])
+        for kind in DRIFTS:
+            drift = dict(E.chain_of(f"drift-{kind}"))
+            self.assertTrue(drift["drift_injected"] and drift["drift_corrected"], kind)
+            self.assertFalse(drift["drift_detected"] or drift["manual_action"] or drift["apply_finished"], kind)
+            self.assertNotIn("ready", drift)
+            self.assertNotIn("all_ready", drift)
+
+    def test_the_order_of_a_chain_is_the_order_of_its_list(self):
+        names = [n for n, _ in E.chain_of("drift-scale")]
+        self.assertEqual(names[0], "drift_injected")
+        self.assertEqual(names[-1], "drift_corrected")
+        self.assertEqual([n for n, _ in E.chain_of("first-deploy")][0], "manual_action")
+
+    def test_the_new_events_are_refused_in_a_scenario_whose_chain_does_not_have_them(self):
+        for scenario in ("incremental-change", "rollback"):
+            for extra in ("manual_action", "drift_injected", "drift_detected", "drift_corrected"):
+                detail = {"manual_action": {"action": "x"}, "drift_injected": {"kind": "scale", "object": "deployment/app1"}}.get(extra, {})
+                rows = with_scenario(scenario, "push", good()) + [ev(extra, "2026-12-17T10:00:01.000Z", "local", "harness", scenario=scenario, detail=detail)]
+                self.assertTrue(any("not in the chain of the scenario" in p for p in problems(rows)), (scenario, extra))
+        rows = first_deploy_pull() + [ev("drift_injected", "2026-12-17T10:00:01.000Z", "local", "harness", scenario="first-deploy", treatment="pull-polling", detail={"kind": "scale", "object": "deployment/app1"})]
+        self.assertTrue(any("not in the chain of the scenario" in p for p in problems(rows)))
+        rows = drift_pull() + [ev("ready", "2026-12-17T10:00:08.000Z", "local", "kubernetes-api", scenario="drift-scale", treatment="pull-polling", app="app1")]
+        self.assertTrue(any("not in the chain of the scenario" in p for p in problems(rows)))
+
+    def test_a_first_deploy_is_accepted_in_both_treatments(self):
+        self.assertEqual(problems(first_deploy_pull(), complete=True), [])
+        self.assertEqual(problems(first_deploy_push(), complete=True), [])
+
+    def test_a_first_deploy_needs_the_action_of_the_person(self):
+        for rows in (first_deploy_pull(), first_deploy_push()):
+            self.assertTrue(any("manual_action is missing" in p for p in problems(without(rows, "manual_action"), complete=True)))
+
+    def test_a_first_deploy_needs_every_application_applied_and_ready(self):
+        rows = [r for r in first_deploy_pull() if not (r["event"] == "ready" and r["app"] == "app2")]
+        self.assertTrue(any("app2" in p for p in problems(rows, complete=True)))
+        rows = [r for r in first_deploy_pull() if not (r["event"] == "apply_finished" and r["app"] == "app2")]
+        self.assertTrue(any("app2" in p for p in problems(rows, complete=True)))
+
+    def test_all_ready_of_a_first_deploy_is_the_latest_ready(self):
+        rows = moved(first_deploy_pull(), "all_ready", "2026-12-17T10:00:31.500Z")
+        self.assertTrue(any("all_ready" in p and "latest" in p for p in problems(rows, complete=True)))
+
+    def test_the_build_events_are_optional_in_a_first_deploy_but_the_detection_is_not(self):
+        self.assertEqual(problems(without(first_deploy_push(), "build_started"), complete=True), [])
+        self.assertTrue(any("change_detected is missing" in p for p in problems(without(first_deploy_pull(), "change_detected"), complete=True)))
+
+    def test_nothing_in_a_first_deploy_is_before_the_action(self):
+        rows = moved(first_deploy_pull(), "change_detected", "2026-12-16T23:59:59.000Z")
+        self.assertTrue(any("change_detected" in p and "before manual_action" in p for p in problems(rows, complete=True)))
+        rows = moved(first_deploy_push(), "build_started", "2026-12-17T09:59:50.000Z")
+        self.assertTrue(any("build_started" in p and "before manual_action" in p for p in problems(rows, complete=True)))
+
+    def test_a_drift_is_accepted_in_both_treatments_for_every_kind(self):
+        for kind in DRIFTS:
+            self.assertEqual(problems(drift_pull(kind), complete=True), [], kind)
+            self.assertEqual(problems(drift_push(kind), complete=True), [], kind)
+
+    def test_a_drift_that_nothing_detected_or_applied_is_a_complete_sequence_too(self):
+        rows = [r for r in drift_pull() if r["event"] in ("drift_injected", "drift_corrected")]
+        self.assertEqual(problems(rows, complete=True), [])
+
+    def test_a_drift_needs_its_injection_and_its_correction(self):
+        for event in ("drift_injected", "drift_corrected"):
+            self.assertTrue(any(f"{event} is missing" in p for p in problems(without(drift_pull(), event), complete=True)), event)
+        self.assertEqual(problems(without(drift_pull(), "drift_corrected")), [])
+
+    def test_nothing_in_a_drift_is_before_the_injection_and_the_correction_is_last(self):
+        rows = moved(drift_pull(), "drift_detected", "2026-12-16T23:59:59.000Z")
+        self.assertTrue(any("drift_detected" in p and "before drift_injected" in p for p in problems(rows, complete=True)))
+        rows = moved(drift_pull(), "drift_corrected", "2026-12-17T10:00:02.500Z")
+        self.assertTrue(any("drift_corrected" in p and "before apply_finished[app1]" in p for p in problems(rows, complete=True)))
+        rows = moved(drift_push(), "drift_corrected", "2026-12-17T10:03:00.000Z")
+        self.assertTrue(any("drift_corrected" in p and "before manual_action" in p for p in problems(rows, complete=True)))
+
+    def test_the_apply_of_another_application_does_not_order_the_correction_of_this_one(self):
+        rows = moved(drift_push(), "apply_finished", "2026-12-17T10:05:25.000Z", app="php-web-app")
+        self.assertEqual(problems(rows, complete=True), [])
+
+    def test_a_duplicate_of_a_new_event_is_refused(self):
+        rows = drift_pull() + [dict(at(drift_pull(), "drift_detected"), ts="2026-12-17T10:00:02.500Z")]
+        self.assertTrue(any("duplicate event drift_detected" in p for p in problems(rows)))
+
+    def test_a_manual_action_says_what_the_person_does(self):
+        for detail in (None, {}, {"action": ""}, {"action": 3}, {"command": "x"}):
+            rows = first_deploy_pull()
+            if detail is None:
+                del at(rows, "manual_action")["detail"]
+            else:
+                at(rows, "manual_action")["detail"] = detail
+            self.assertTrue(any("manual_action" in p and "detail" in p for p in problems(rows, complete=True)), detail)
+
+    def test_a_drift_injection_names_its_kind_and_its_object_and_the_kind_is_the_scenarios(self):
+        for detail in (None, {"kind": "scale"}, {"object": "deployment/app1"}, {"kind": "restart", "object": "deployment/app1"}, {"kind": "scale", "object": ""}):
+            rows = drift_pull()
+            if detail is None:
+                del at(rows, "drift_injected")["detail"]
+            else:
+                at(rows, "drift_injected")["detail"] = detail
+            self.assertTrue(any("drift_injected" in p and "detail" in p for p in problems(rows, complete=True)), detail)
+        rows = drift_pull("scale")
+        at(rows, "drift_injected")["detail"]["kind"] = "edit"
+        self.assertTrue(any("kind" in p and "drift-scale" in p for p in problems(rows, complete=True)))
+
+    def test_the_first_deploy_intervals_exist_for_the_events_that_exist(self):
+        pull = {r["event"] for r in E.intervals(first_deploy_pull())}
+        self.assertEqual(pull, {"manual_action->change_detected", "change_detected->apply_started", "apply_started->apply_finished", "apply_finished->all_ready", "manual_action->all_ready"})
+        push = {r["event"] for r in E.intervals(first_deploy_push())}
+        self.assertEqual(push, pull | {"manual_action->build_started", "build_started->image_pushed", "image_pushed->manifest_committed", "manifest_committed->change_detected"})
+        total = {r["event"]: r for r in E.intervals(first_deploy_pull())}["manual_action->all_ready"]
+        self.assertAlmostEqual(total["seconds"], 32.0, delta=1.0)
+
+    def test_the_drift_intervals_exist_for_the_events_that_exist(self):
+        pull = {r["event"]: r for r in E.intervals(drift_pull())}
+        self.assertEqual(set(pull), {"drift_injected->drift_detected", "drift_detected->apply_started", "apply_started->apply_finished", "apply_finished->drift_corrected", "drift_injected->drift_corrected"})
+        self.assertAlmostEqual(pull["drift_injected->drift_detected"]["seconds"], 2.0, delta=1.0)
+        self.assertAlmostEqual(pull["drift_injected->drift_corrected"]["seconds"], 7.0, delta=1.0)
+        push = {r["event"]: r for r in E.intervals(drift_push())}
+        self.assertEqual(set(push), {"drift_injected->manual_action", "manual_action->drift_corrected", "drift_injected->drift_corrected", "apply_started->apply_finished", "apply_finished->drift_corrected"})
+        self.assertAlmostEqual(push["drift_injected->manual_action"]["seconds"], 240.0, delta=1.0)
+
+    def test_the_intervals_of_a_delivery_are_the_nine_they_were(self):
+        for scenario in ("incremental-change", "rollback"):
+            names = [r["event"] for r in E.intervals(with_scenario(scenario, "push", good()))]
+            self.assertEqual(len(names), 9, scenario)
+            self.assertNotIn("manual_action->all_ready", names)
+
+    def test_the_vocabulary_says_that_push_has_no_source_for_a_drift_detection(self):
+        row = next(line for line in E.vocabulary_table().splitlines() if line.startswith("| `drift_detected`"))
+        self.assertTrue(row.endswith("| none | `argocd-api` |"), row)
+        row = next(line for line in E.vocabulary_table().splitlines() if line.startswith("| `manual_action`"))
+        self.assertTrue(row.endswith("| `harness` | `harness` |"), row)
+
+    def test_the_chain_table_lists_every_scenario_with_its_events_in_order(self):
+        table = E.chains_table()
+        for scenario in ("incremental-change", "rollback", "first-deploy", "drift-scale", "drift-edit", "drift-delete"):
+            self.assertIn(f"`{scenario}`", table)
+        for n in E.CHAIN + ["manual_action", "drift_injected", "drift_detected", "drift_corrected"]:
+            self.assertIn(f"`{n}`", table)
+        row = next(line for line in table.splitlines() if line.startswith("| `drift-scale`"))
+        self.assertLess(row.index("`drift_injected`"), row.index("`drift_corrected`"))
+        self.assertIn("`drift_detected` (optional)", row)
+
+
+class ChainCliTest(unittest.TestCase):
+    def test_validate_and_intervals_use_the_scenario_of_the_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "e.jsonl")
+            write(path, drift_pull())
+            r = subprocess.run([sys.executable, EVENTS, "validate", path, "--complete"], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            r = subprocess.run([sys.executable, EVENTS, "intervals", path], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("drift_injected->drift_corrected", r.stdout)
+            write(path, without(drift_pull(), "drift_corrected"))
+            r = subprocess.run([sys.executable, EVENTS, "validate", path, "--complete"], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("drift_corrected is missing", r.stdout + r.stderr)
+
+    def test_the_chains_subcommand_prints_the_table(self):
+        r = subprocess.run([sys.executable, EVENTS, "chains"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.strip(), E.chains_table().strip())
+
+    def test_emit_accepts_the_new_events_with_a_fitting_source(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "e.jsonl")
+            details = {"manual_action": '{"action": "workflow_dispatch deploy-apps"}', "drift_injected": '{"kind": "scale", "object": "deployment/app1"}'}
+            for event, source in (("manual_action", "harness"), ("drift_injected", "harness"), ("drift_detected", "argocd-api"), ("drift_corrected", "kubernetes-api")):
+                r = subprocess.run([sys.executable, EVENTS, "emit", "--file", path, "--run-id", RUN, "--scenario", "drift-scale", "--treatment", "pull-polling", "--event", event, "--source", source, "--env", "dev",
+                                    *(["--detail", details[event]] if event in details else [])], capture_output=True, text=True)
+                self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(len(cat(path).splitlines()), 4)
+
+
 class EmitTest(unittest.TestCase):
     def test_emit_appends_one_valid_line_and_keeps_what_is_there(self):
         d = tempfile.mkdtemp()
@@ -543,12 +822,12 @@ def report(path, module=None):
 
 DEFECTS = [
     ("the validator does not check the order", "events.py", 'if round(b_hi, 6) <= round(a_lo, 6):', "if False:"),
-    ("the validator accepts an unknown event", "events.py", 'if e["event"] not in CHAIN and e["event"] not in META:', "if False:"),
+    ("the validator accepts an unknown event", "events.py", 'if e["event"] not in VOCABULARY:', "if False:"),
     ("the clock may be any clock for a source", "events.py", 'elif e["clock"] != SOURCES[e["source"]][0]:', "elif False:"),
     ("the GitHub clock is used without an offset", "events.py", 'if off is None and any(r["clock"] == "github" for r in rows):', "if False:"),
     ("the offset is not applied to the GitHub clock", "events.py", 'if e["clock"] == "github" and other_clock != "github":', "if False:"),
     ("a file may mix runs, scenarios and treatments", "events.py", "if len({r[k] for r in rows}) > 1:", "if False:"),
-    ("a chain event may be there twice", "events.py", 'if r["event"] in CHAIN and key in seen:', "if False:"),
+    ("a chain event may be there twice", "events.py", 'if r["event"] in names and key in seen:', "if False:"),
     ("all_ready may be anything", "events.py", 'if readies and alls and alls[0]["ts"] !=', 'if False and alls[0]["ts"] !='),
     ("an application is compared with the apply of another", "events.py", 'if "app" in a and "app" in b and a["app"] != b["app"]:', "if False:"),
     ("the offset is the widest window, not the intersection", "events.py", "lo = max(d - t1 for _, t1, d in samples)", "lo = min(d - t1 for _, t1, d in samples)"),
@@ -564,6 +843,17 @@ DEFECTS = [
     ("ready is the earliest transition", "events.py", "t = max(from_github_ts(x) for x in times)", "t = min(from_github_ts(x) for x in times)"),
     ("a terminating pod counts", "events.py", 'if not p["metadata"].get("deletionTimestamp") and p[', "if p["),
     ("the expected image is not checked", "events.py", "if same and set(same) != {ref}:", "if False:"),
+    ("every scenario has the chain of a delivery", "events.py", "return SCENARIO_CHAINS.get(scenario) or [(n, True) for n in CHAIN]", "return [(n, True) for n in CHAIN]"),
+    ("an event outside the chain of the scenario is accepted", "events.py", 'if r["event"] not in META and r["event"] not in names:', "if False:"),
+    ("a required event of the chain may be missing", "events.py", "if required and n not in present:", "if False:"),
+    ("an optional event of the chain is required", "events.py", "if required and n not in present:", "if n not in present:"),
+    ("the rules of ready and all_ready apply to a chain that has none", "events.py", 'if "ready" in names:', "if True:"),
+    ("the intervals of every scenario are those of a delivery", "events.py", 'pairs = SCENARIO_PAIRS.get(rows[0]["scenario"], DELIVERY_PAIRS) if rows else DELIVERY_PAIRS', "pairs = DELIVERY_PAIRS"),
+    ("a manual action may be anonymous", "events.py", "if not isinstance(action, str) or not action:", "if False:"),
+    ("a drift injection may have any kind or no object", "events.py", 'if d.get("kind") not in DRIFT_KINDS or not isinstance(d.get("object"), str) or not d["object"]:', "if False:"),
+    ("the kind of a drift may differ from the scenario's", "events.py", 'r["scenario"].startswith("drift-") and r["detail"]["kind"] != r["scenario"][len("drift-"):]:', "False:"),
+    ("the chain table does not mark an optional event", "events.py", '("" if required else " (optional)")', '""'),
+    ("a source is invented for the push drift detection", "events.py", 'if srcs[n] else "none"', 'if True else "none"'),
 ]
 
 

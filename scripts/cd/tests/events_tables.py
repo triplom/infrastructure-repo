@@ -28,6 +28,13 @@ MEANING = {
     "apply_started->apply_finished": "the apply step until the last server-side apply returned (includes the script's validation)",
     "apply_finished->all_ready": "from the last apply to the last pod Ready (the rollout)",
     "manifest_committed->all_ready": "the deploy latency: from the tag commit to Ready pods (the interval comparable with the pull scenario)",
+    "manual_action->build_started": "from the person's dispatch of the workflow to the start of its build job (the request, GitHub's queue and the runner start)",
+    "manual_action->change_detected": "from the dispatch to the runner starting the apply job",
+    "manual_action->all_ready": "a first deploy: from the person's dispatch to Ready pods of every application",
+    "drift_injected->manual_action": "how long the drift stood before a person acted (the observation window)",
+    "manual_action->drift_corrected": "from the person's dispatch to the first sample at which the live object equals the baseline and is Ready",
+    "apply_finished->drift_corrected": "from the last server-side apply to the first sample at which the live object equals the baseline and is Ready",
+    "drift_injected->drift_corrected": "how long the live state differed from Git",
     "change_pushed->all_ready": "the total: from the push to Ready pods",
 }
 
@@ -59,12 +66,17 @@ def main(d):
     rows = []
     if (d / "events.jsonl").exists():
         rows = [json.loads(line) for line in (d / "events.jsonl").read_text().splitlines()]
-        order = {n: i for i, n in enumerate(E.CHAIN + E.META)}
-        seq = sorted([r for r in rows if r["event"] in E.CHAIN], key=lambda r: (order[r["event"]], r.get("app", "")))
+        names = [n for n, _ in E.chain_of(rows[0]["scenario"])]
+        order = {n: i for i, n in enumerate(names + E.META)}
+        seq = sorted([r for r in rows if r["event"] in names], key=lambda r: (order[r["event"]], r.get("app", "")))
         body = []
         for r in seq:
             det = r.get("detail", {})
             src = f"job `{det['job']}`" + (f", step `{det['step'][:40]}`" if det.get("step") else "") if "job" in det else f"{det.get('pods', '')} pod(s)" if "pods" in det else ""
+            if "action" in det:
+                src = f"the person's action: {det['action']}"
+            elif "kind" in det:
+                src = f"{det['kind']} of `{det['object']}`"
             body.append([f"`{r['event']}`", r.get("app", "-"), r["ts"], f"{r['clock']} / {r['source']}", E.SOURCES[r["source"]][1], src])
         add("The events of the run in the order of the chain (the file is `events.jsonl`, one JSON object per line).", table(["Event", "Application", "Time (UTC)", "Clock / source", "Resolution (s)", "Read from"], body), "`events.jsonl`")
     iv = read_csv(d / "intervals.csv")
