@@ -46,9 +46,9 @@ VOCAB = {
     "build_started": ("The build job of `build-images.yaml` starts (GitHub-hosted runner)", "same: the pull repository calls the same workflow"),
     "image_pushed": ("The step `Build, smoke-test and publish` ends: every image is in GHCR", "same"),
     "manifest_committed": ("The step that commits the new tags to the dev overlays ends: the commit is on `origin/main` (after the verification jobs of `build-images.yaml`)", "same"),
-    "change_detected": ("The runner picks up the apply job (`started_at` of the job)", "ArgoCD observes the new revision (polling: its next refresh; webhook: the relay's refresh)"),
-    "apply_started": ("The apply step starts: `scripts/cd/apply-env.sh` begins, and its validation is part of the interval", "ArgoCD's sync operation starts (`operationState.startedAt`)"),
-    "apply_finished": ("Per application: the last `APPLIED` line of the step's log (the server-side apply returned)", "Per application: the sync operation finished (`operationState.finishedAt`)"),
+    "change_detected": ("The runner picks up the apply job (`started_at` of the job)", "ArgoCD has resolved, rendered and compared the new revision: the first record of the Application's watch that names it (its status, its operation request or its operation state); polling: ArgoCD's next refresh finds it; webhook: the refresh that the relay asks for (`detail.trigger`)"),
+    "apply_started": ("The apply step starts: `scripts/cd/apply-env.sh` begins, and its validation is part of the interval", "ArgoCD's sync operation for the revision starts (`status.operationState.startedAt`; the earliest of the applications of the change)"),
+    "apply_finished": ("Per application: the last `APPLIED` line of the step's log (the server-side apply returned)", "Per application: its sync operation for the revision ended Succeeded (`status.operationState.finishedAt`): the resources are applied, not yet Ready"),
     "ready": ("Per application: the latest `Ready` transition of its pods, once the rollout is complete", "same"),
     "all_ready": ("The latest `ready` of the change", "same"),
     "clock_offset": ("The interval in which GitHub's clock minus the host's lies (meta event, not part of the chain)", "same"),
@@ -347,11 +347,12 @@ def cluster_ready(kubeconfig, env, apps, expect_images=()):
 
 
 def vocabulary_table():
-    rows = ["| Event | Push | Pull | Source (push) |", "|---|---|---|---|"]
+    rows = ["| Event | Push | Pull | Source (push) | Source (pull) |", "|---|---|---|---|---|"]
     srcs = {"change_pushed": "harness", "build_started": "github-api", "image_pushed": "github-api", "manifest_committed": "github-api", "change_detected": "github-api", "apply_started": "github-api",
             "apply_finished": "github-log", "ready": "kubernetes-api", "all_ready": "kubernetes-api", "clock_offset": "harness"}
+    from_argocd = ("change_detected", "apply_started", "apply_finished")
     for n in CHAIN + META:
-        rows.append(f"| `{n}` | {VOCAB[n][0]} | {VOCAB[n][1]} | `{srcs[n]}` |")
+        rows.append(f"| `{n}` | {VOCAB[n][0]} | {VOCAB[n][1]} | `{srcs[n]}` | `{'argocd-api' if n in from_argocd else srcs[n]}` |")
     return "\n".join(rows)
 
 

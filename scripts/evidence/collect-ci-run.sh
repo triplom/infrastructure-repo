@@ -4,7 +4,7 @@
 #   scripts/evidence/collect-ci-run.sh <owner/repo> <run-id> <label> <dest-dir> [--log <job name>] [--images]
 #
 # Writes <dest-dir>/<label>/run.json (commit, event, conclusion, jobs and steps with times; no actor), optionally the job log
-# (secrets are masked by GitHub; the log is scanned for token-like strings before it is kept) and the images.json artifact of
+# (read through the API; an empty log is an error; secrets are masked by GitHub; the log is scanned for token-like strings before it is kept) and the images.json artifact of
 # build-images.yaml. Needs the GitHub CLI, authenticated. Exit 0 | 1 failure | 2 usage.
 set -euo pipefail
 
@@ -32,7 +32,18 @@ gh run view "${run}" --repo "${repo}" --json databaseId,headSha,headBranch,event
 
 if [ -n "${logjob}" ]; then
   job_id="$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print([j["url"].rsplit("/",1)[1] for j in d["jobs"] if j["name"]==sys.argv[2]][0])' "${out}/run.json" "${logjob}")"
-  gh run view --repo "${repo}" --job "${job_id}" --log >"${out}/job.log"
+  # through the API: `gh run view --job --log` of GitHub CLI 2.45 writes an empty file (spec 008, PR #73)
+  if ! gh api "repos/${repo}/actions/jobs/${job_id}/logs" >"${out}/job.log"; then
+    rm -f "${out}/job.log"
+    echo "ERROR: the log of the job '${logjob}' (${job_id}) could not be read" >&2
+    exit 1
+  fi
+  if [ ! -s "${out}/job.log" ]; then
+    rm -f "${out}/job.log"
+    echo "ERROR: the log of the job '${logjob}' (${job_id}) is empty" >&2
+    exit 1
+  fi
+  sed -i '1s/^\xEF\xBB\xBF//' "${out}/job.log"
   # a self-hosted runner prints the machine's host name in "Set up job": evidence never carries it (docs/evidence.md, rule 3)
   sed -i -E "s/(Machine name: ')[^']*(')/\\1<redacted>\\2/" "${out}/job.log"
   if grep -qE 'gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY' "${out}/job.log"; then

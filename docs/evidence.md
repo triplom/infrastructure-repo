@@ -21,7 +21,7 @@ thesis without a row in a `figure-map.md` that points to raw data is not allowed
 | `tables.md` | thesis-ready Markdown tables with caption and source file | a generator script reading the raw files |
 | `screenshots/*.png` | terminal captures and UI screenshots | `scripts/evidence/term_shot.py`; Playwright for UIs |
 | `screenshots/README.md` | what each image shows, URL or command, capture time, redactions | by hand |
-| `ci/run.json`, `ci/*.log` | a CI run of the same code: jobs, results, durations, job log | `gh run view --json ...` and `gh run view --job ... --log` |
+| `ci/run.json`, `ci/*.log` | a CI run of the same code: jobs, results, durations, job log | `scripts/evidence/collect-ci-run.sh` (`gh run view --json ...` and `gh api .../actions/jobs/<id>/logs`) |
 | `figure-map.md` | each artefact, its thesis location and the claim it supports | written by hand, reviewed with the thesis issue |
 | `SHA256SUMS` | checksum of every file above | `sha256sum`, written last |
 
@@ -42,7 +42,7 @@ thesis without a row in a `figure-map.md` that points to raw data is not allowed
 ## CI evidence
 
 When a spec adds a CI job, keep the evidence of one passing run on a GitHub-hosted runner in `ci/`: `run.json` (commit, jobs,
-results, start and end times; no actor), the job log (`gh run view --job <id> --log`; secrets are masked by GitHub, scan before
+results, start and end times; no actor), the job log (read through the API, `gh api repos/<repo>/actions/jobs/<id>/logs`: GitHub CLI 2.45 writes an empty file for `gh run view --job --log`, and `collect-ci-run.sh` fails on an empty log; secrets are masked by GitHub, scan before
 committing) and a screenshot of the run page (`screenshots/ci-run-01.png`, anonymous view). Say in `figure-map.md` which commit
 the CI run tested.
 

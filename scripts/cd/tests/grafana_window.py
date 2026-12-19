@@ -83,7 +83,9 @@ def main():
 
     signal.signal(signal.SIGINT, stop)
     signal.signal(signal.SIGTERM, stop)
-    threading.Timer(a.seconds, stop).start()
+    limit = threading.Timer(a.seconds, stop)
+    limit.daemon = True  # a timer thread that is not a daemon keeps the process alive until it fires, whatever stopped the server
+    limit.start()
     time.sleep(2)
     print(f"Grafana of {host}: http://127.0.0.1:{a.port}/ for at most {a.seconds} s", flush=True)
     try:

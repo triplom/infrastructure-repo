@@ -64,6 +64,11 @@ jobs:
           python3 scripts/events/tests/events_test.py
           python3 scripts/events/tests/events_test.py --self-test
 
+      - name: Test of the CI-evidence collector (the job log through the API, an empty log is an error) and proof that it fails when the script is defective
+        run: |
+          scripts/evidence/tests/collect-ci-run-test.sh
+          scripts/evidence/tests/collect-ci-run-test.sh --self-test
+
       - name: Upload report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
