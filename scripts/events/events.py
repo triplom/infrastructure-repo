@@ -27,23 +27,36 @@ import time
 SCHEMA = "gitops-events/1"
 CHAIN = ["change_pushed", "build_started", "image_pushed", "manifest_committed", "change_detected", "apply_started", "apply_finished", "ready", "all_ready"]
 META = ["clock_offset"]
-EXTRA = ["manual_action", "drift_injected", "drift_detected", "drift_corrected"]
+EXTRA = ["manual_action", "drift_injected", "drift_detected", "drift_corrected", "fault_reported", "outage_started", "outage_ended"]
 DRIFT_KINDS = ("scale", "edit", "delete")
+# What the delivery mechanism said when it first reported that something is wrong (spec 013c): a step of the push run that failed, or one of the three signals of an Application.
+FAULT_SIGNALS = ("step-failed", "operation-failed", "sync-retried", "health-degraded")
 VOCABULARY = CHAIN + EXTRA + META
 PER_APP = ("apply_finished", "ready")
 # The chain of a scenario (spec 013b): its events in the order a cause precedes its effect, and whether each is required. A scenario that has none here has the chain of a delivery (CHAIN).
 DELIVERY = [("build_started", False), ("image_pushed", False), ("manifest_committed", False), ("change_detected", True), ("apply_started", True), ("apply_finished", True)]
 DRIFT = [("drift_injected", True), ("drift_detected", False), ("manual_action", False)] + [(n, False) for n, _ in DELIVERY] + [("drift_corrected", True)]
+# The faults (spec 013c). A bad release is delivered (the sync or the apply says so) and never becomes ready; a refused manifest is detected and never applied; a paused node is a delivery with two more events.
+BAD_IMAGE = [("change_pushed", True), ("build_started", False), ("image_pushed", False), ("manifest_committed", False), ("change_detected", True), ("apply_started", True), ("apply_finished", True),
+             ("fault_reported", True)]
+INVALID_MANIFEST = [("change_pushed", True), ("manual_action", False), ("build_started", False), ("image_pushed", False), ("manifest_committed", False), ("change_detected", True),
+                    ("apply_started", False), ("fault_reported", True)]
+API_OUTAGE = [(n, True) for n in CHAIN[:5]] + [("outage_started", True), ("outage_ended", True), ("fault_reported", False), ("manual_action", False)] + [(n, True) for n in CHAIN[5:]]
 SCENARIO_CHAINS = {
     "first-deploy": [("manual_action", True)] + DELIVERY + [("ready", True), ("all_ready", True)],
     "drift-scale": DRIFT,
     "drift-edit": DRIFT,
     "drift-delete": DRIFT,
+    "bad-image": BAD_IMAGE,
+    "invalid-manifest": INVALID_MANIFEST,
+    "api-outage": API_OUTAGE,
 }
 # Pairs of a chain that are not ordered: the correction of a drift is seen by an independent instrument (the one-second sampler) while the operation runs, and the line that marks the end of the
 # operation says nothing about when the object was patched (a push apply logs it when the apply of the application returns; ArgoCD's finishedAt has a resolution of one second). A design decision,
 # not something the data needed: in the eleven real runs of spec 013b the correction was seen after that line every time.
 NOT_ORDERED = {s: {("apply_finished", "drift_corrected")} for s in ("drift-scale", "drift-edit", "drift-delete")}
+# The pause of the node begins (the live detection) before or after the apply starts, a refused apply reports during the pause, and the apply that finally applies comes after the retry of a person.
+NOT_ORDERED["api-outage"] = {(a, b) for a in ("outage_started", "outage_ended", "fault_reported", "manual_action") for b in ("apply_started", "apply_finished")} | {("outage_ended", "fault_reported")}
 DEFAULT_CHAIN_SCENARIOS = ("incremental-change", "rollback")
 DELIVERY_PAIRS = [("change_pushed", "build_started"), ("build_started", "image_pushed"), ("image_pushed", "manifest_committed"), ("manifest_committed", "change_detected"), ("change_detected", "apply_started"),
                   ("apply_started", "apply_finished"), ("apply_finished", "all_ready"), ("manifest_committed", "all_ready"), ("change_pushed", "all_ready")]
@@ -51,7 +64,15 @@ FIRST_DEPLOY_PAIRS = [("manual_action", "build_started"), ("build_started", "ima
                       ("change_detected", "apply_started"), ("apply_started", "apply_finished"), ("apply_finished", "all_ready"), ("manual_action", "all_ready")]
 DRIFT_PAIRS = [("drift_injected", "drift_detected"), ("drift_detected", "apply_started"), ("apply_started", "apply_finished"), ("apply_started", "drift_corrected"), ("apply_finished", "drift_corrected"), ("drift_injected", "manual_action"),
                ("manual_action", "drift_corrected"), ("drift_injected", "drift_corrected")]
-SCENARIO_PAIRS = {"first-deploy": FIRST_DEPLOY_PAIRS, "drift-scale": DRIFT_PAIRS, "drift-edit": DRIFT_PAIRS, "drift-delete": DRIFT_PAIRS}
+BAD_IMAGE_PAIRS = [("change_pushed", "build_started"), ("build_started", "image_pushed"), ("image_pushed", "manifest_committed"), ("manifest_committed", "change_detected"), ("change_detected", "apply_started"),
+                   ("apply_started", "apply_finished"), ("apply_finished", "fault_reported"), ("change_detected", "fault_reported"), ("apply_started", "fault_reported"), ("change_pushed", "fault_reported")]
+INVALID_MANIFEST_PAIRS = [("change_pushed", "manual_action"), ("manual_action", "build_started"), ("build_started", "image_pushed"), ("image_pushed", "manifest_committed"),
+                          ("manifest_committed", "change_detected"), ("manual_action", "change_detected"), ("change_pushed", "change_detected"), ("change_detected", "apply_started"),
+                          ("change_detected", "fault_reported"), ("apply_started", "fault_reported"), ("manual_action", "fault_reported"), ("change_pushed", "fault_reported")]
+API_OUTAGE_PAIRS = DELIVERY_PAIRS + [("change_detected", "outage_started"), ("outage_started", "outage_ended"), ("outage_ended", "all_ready"), ("outage_ended", "manual_action"), ("manual_action", "all_ready"),
+                                     ("change_detected", "fault_reported"), ("fault_reported", "manual_action")]
+SCENARIO_PAIRS = {"first-deploy": FIRST_DEPLOY_PAIRS, "drift-scale": DRIFT_PAIRS, "drift-edit": DRIFT_PAIRS, "drift-delete": DRIFT_PAIRS, "bad-image": BAD_IMAGE_PAIRS, "invalid-manifest": INVALID_MANIFEST_PAIRS,
+                  "api-outage": API_OUTAGE_PAIRS}
 TREATMENTS = ("push", "pull-polling", "pull-webhook")
 ENVS = ("dev", "qa", "prod")
 # source -> (clock, resolution in seconds)
@@ -83,6 +104,11 @@ VOCAB = {
                        "The first record of the Application's watch after the injection that reports `OutOfSync` or an operation not seen before: the controller saw the live object differ from Git"),
     "drift_corrected": ("The first one-second sample of the Deployment at which its replicas and image equal the baseline and the rollout is complete (during the apply of the manual action: the sampler does not wait for the run to end); `detail.call_ms` is the duration of the read",
                         "same, after ArgoCD's self-heal"),
+    "fault_reported": ("The first moment the run says that something is wrong: the end (`completed_at`) of the first step of the run that failed, whole seconds from GitHub's API (`detail.signal` is `step-failed`; `detail.job` and `detail.step` name it); a run that succeeded has none",
+                       "The first record of the Application, after the stimulus and once it names the revision, that shows a signal (`detail.signal`, and `detail.signals` for every one the record shows): `operation-failed` (the sync operation ended Failed or Error), `sync-retried` (`retryCount` of at least 1: an attempt failed and another is scheduled) or `health-degraded` (for a Deployment, `progressDeadlineSeconds` passed without progress). A sync that succeeded and a health that is Progressing are no signal"),
+    "outage_started": ("The harness pauses the node container of the throw-away cluster (`docker pause`) at the delivery moment of the treatment: the time the command returned; `detail.seconds` is the requested duration, `detail.container` the container. The API server, the kubelet and every controller in the cluster stop; the runner of this treatment, outside the cluster, does not",
+                       "same: the pause also freezes ArgoCD, which runs in the node"),
+    "outage_ended": ("The time `docker unpause` of the same container returned", "same"),
     "clock_offset": ("The interval in which GitHub's clock minus the host's lies (meta event, not part of the chain)", "same"),
 }
 
@@ -177,6 +203,17 @@ def check_event(e):
         d = e.get("detail") or {}
         if d.get("kind") not in DRIFT_KINDS or not isinstance(d.get("object"), str) or not d["object"]:
             out.append(f"a drift_injected event needs detail {{kind, object}} with kind one of {', '.join(DRIFT_KINDS)}")
+    if e.get("event") == "fault_reported" and not out:
+        signal = (e.get("detail") or {}).get("signal")
+        if signal not in FAULT_SIGNALS:
+            out.append(f"a fault_reported event needs detail {{signal}} with signal one of {', '.join(FAULT_SIGNALS)}")
+    if e.get("event") in ("outage_started", "outage_ended") and not out:
+        d = e.get("detail") or {}
+        if not isinstance(d.get("container"), str) or not d["container"]:
+            out.append(f"an {e['event']} event needs detail {{container}}: the name of the node container that was paused")
+        seconds = d.get("seconds")
+        if e["event"] == "outage_started" and (not isinstance(seconds, (int, float)) or isinstance(seconds, bool) or seconds <= 0):
+            out.append("an outage_started event needs detail {seconds, container} with seconds a positive number: the duration that was asked for")
     return out
 
 
@@ -405,8 +442,8 @@ def vocabulary_table():
     rows = ["| Event | Push | Pull | Source (push) | Source (pull) |", "|---|---|---|---|---|"]
     srcs = {"change_pushed": "harness", "build_started": "github-api", "image_pushed": "github-api", "manifest_committed": "github-api", "change_detected": "github-api", "apply_started": "github-api",
             "apply_finished": "github-log", "ready": "kubernetes-api", "all_ready": "kubernetes-api", "clock_offset": "harness", "manual_action": "harness", "drift_injected": "harness",
-            "drift_detected": None, "drift_corrected": "kubernetes-api"}
-    from_argocd = ("change_detected", "apply_started", "apply_finished", "drift_detected")
+            "drift_detected": None, "drift_corrected": "kubernetes-api", "fault_reported": "github-api", "outage_started": "harness", "outage_ended": "harness"}
+    from_argocd = ("change_detected", "apply_started", "apply_finished", "drift_detected", "fault_reported")
     for n in VOCABULARY:
         push = f"`{srcs[n]}`" if srcs[n] else "none"
         rows.append(f"| `{n}` | {VOCAB[n][0]} | {VOCAB[n][1]} | {push} | `{'argocd-api' if n in from_argocd else srcs[n]}` |")

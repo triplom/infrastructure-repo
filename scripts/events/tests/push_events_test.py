@@ -207,8 +207,8 @@ class PushEventsTest(unittest.TestCase):
         self.assertGreater(len(rows), 1)
 
 
-REFUSED_LOG = ("\ufeff2026-12-17T10:02:05.1000000Z the first line of the step\n"
-               "2026-12-17T10:02:19.0000000Z ERROR: app1: the server-side dry run refused the manifests\n")
+REFUSED_LOG = ("\ufeff2026-12-17T10:03:12.1000000Z the first line of the step\n"
+               "2026-12-17T10:03:29.0000000Z ERROR: app1: the server-side dry run refused the manifests\n")
 STUCK_LOG = ("\ufeff2026-12-17T10:03:12.1000000Z the first line of the step\n"
              "2026-12-17T10:03:19.5000000Z APPLIED app1 deployment.apps/app1 serverside-applied\n"
              "2026-12-17T10:03:19.7123456Z APPLIED app1 service/app1 serverside-applied\n"
@@ -277,7 +277,7 @@ class FailedRunTest(unittest.TestCase):
         self.assertNotIn("commit", e[("apply_finished", "app1")]["detail"])
 
     def test_an_apply_that_was_refused_before_it_applied_has_no_end_of_the_apply(self):
-        failing_records(self.d, REFUSED_LOG, apply_end="2026-12-17T10:02:20Z")
+        failing_records(self.d, REFUSED_LOG, apply_end="2026-12-17T10:03:30Z")
         r = self.run_cmd("github", "--failed", scenario="invalid-manifest")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(sorted(k[0] for k in self.events()), ["apply_started", "build_started", "change_detected", "image_pushed", "manifest_committed"])
@@ -337,7 +337,7 @@ class FailedRunTest(unittest.TestCase):
             self.assertEqual(self.events(), {})
 
     def test_events_with_the_flag_of_a_failed_run_writes_the_ones_that_exist(self):
-        failing_records(self.d, REFUSED_LOG, apply_end="2026-12-17T10:02:20Z")
+        failing_records(self.d, REFUSED_LOG, apply_end="2026-12-17T10:03:30Z")
         r = self.run_cmd("github", "--failed", "--events", "apply_started,apply_finished", scenario="invalid-manifest")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(list(self.events()), [("apply_started", None)])
@@ -356,10 +356,10 @@ class FailedRunTest(unittest.TestCase):
         self.assertTrue(f["detail"]["step"].startswith("Apply the dev overlays"))
 
     def test_the_report_of_a_refused_apply_is_the_end_of_the_apply_step_too(self):
-        failing_records(self.d, REFUSED_LOG, apply_end="2026-12-17T10:02:20Z")
+        failing_records(self.d, REFUSED_LOG, apply_end="2026-12-17T10:03:30Z")
         r = self.run_cmd("fault", scenario="invalid-manifest")
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(self.events()[("fault_reported", None)]["ts"], "2026-12-17T10:02:20.000Z")
+        self.assertEqual(self.events()[("fault_reported", None)]["ts"], "2026-12-17T10:03:30.000Z")
 
     def test_the_first_step_that_failed_is_the_report_not_the_cleanup_after_it(self):
         failing_records(self.d, STUCK_LOG, extra_failed_step="2026-12-17T10:08:40Z")
@@ -377,9 +377,11 @@ class FailedRunTest(unittest.TestCase):
 
     def test_a_run_that_is_not_finished_or_was_cancelled_is_an_error_not_a_finding(self):
         for status, conclusion in (("in_progress", None), ("completed", "cancelled")):
+            failing_records(self.d, STUCK_LOG, conclusion=conclusion)
             dump(os.path.join(self.d, "runs.json"), {"workflow_runs": [{"id": 777, "run_attempt": 1, "status": status, "conclusion": conclusion, "head_sha": COMMIT}]})
             r = self.run_cmd("fault")
             self.assertEqual(r.returncode, 1, (status, conclusion))
+            self.assertIn("not completed/", r.stderr)
             self.assertEqual(self.events(), {})
 
     def test_a_failed_job_without_a_failed_step_is_not_read_as_a_step_report(self):
@@ -401,7 +403,7 @@ class FailedRunTest(unittest.TestCase):
             self.assertIn("event=workflow_dispatch", f.read())
 
     def test_the_events_of_a_failed_run_make_a_valid_complete_sequence_of_the_chain(self):
-        for scenario, log, end in (("bad-image", STUCK_LOG, "2026-12-17T10:08:25Z"), ("invalid-manifest", REFUSED_LOG, "2026-12-17T10:02:20Z")):
+        for scenario, log, end in (("bad-image", STUCK_LOG, "2026-12-17T10:08:25Z"), ("invalid-manifest", REFUSED_LOG, "2026-12-17T10:03:30Z")):
             failing_records(self.d, log, apply_end=end)
             f = os.path.join(self.d, "all.jsonl")
             for name in (f, os.path.join(self.d, "e.jsonl")):
@@ -555,7 +557,7 @@ DEFECTS = [
     ("the seconds of an interval are rounded to a tenth", "events.py", '"seconds": round((b_lo + b_hi) / 2 - (a_lo + a_hi) / 2, 3)', '"seconds": round((b_lo + b_hi) / 2 - (a_lo + a_hi) / 2, 1)'),
     ("a log timestamp loses its milliseconds", "events.py", "(m.group(2) or '0')[:3].ljust(3, '0')", "(m.group(2) or '0')[:0].ljust(3, '0')"),
     ("apply_finished is the first APPLIED line", "push_events.py", "last[a.group(1)] = (ts, text[:80])", "last.setdefault(a.group(1), (ts, text[:80]))"),
-    ("a run that did not succeed is read", "push_events.py", 'if run.get("status") != "completed" or run.get("conclusion") != "success":', "if False:"),
+    ("a run that did not succeed is read", "push_events.py", 'if run.get("status") != "completed" or run.get("conclusion") not in accept:', "if False:"),
     ("two runs of a commit are accepted", "push_events.py", "if len(runs) > 1:", "if False:"),
     ("a log without RESULT ok is accepted", "push_events.py", "if commit is None:", "if False:"),
     ("the first attempt of a rerun is read", "push_events.py", 'attempt = run.get("run_attempt", 1)', "attempt = 1"),
@@ -563,6 +565,21 @@ DEFECTS = [
     ("the first line of a step is its last", "push_events.py", "span = spans.setdefault(parts[1], [m.group(1), m.group(1)])", "span = spans[parts[1]] = [m.group(1), m.group(1)]"),
     ("any step is taken for the named one", "push_events.py", 's["name"].startswith(step_prefix)', "True"),
     ("a job without times is accepted", "push_events.py", 'if not job.get(k) or not step.get(k):', "if False:"),
+    ('a failed run is read without the flag', 'push_events.py', '("failure",) if failed else ("success",)', '("success",)'),
+    ('a run that succeeded is read as a failed one', 'push_events.py', '("failure",) if failed else ("success",)', '("failure", "success") if failed else ("success",)'),
+    ('a failed apply must have finished', 'push_events.py', '    if failed:\n        return last, commit\n', '    if False:\n        return last, commit\n'),
+    ('the commit of an apply that did not finish is invented', 'push_events.py', '        if bot:\n            detail["commit"] = bot', '        if True:\n            detail["commit"] = bot'),
+    ('--events writes everything', 'push_events.py', 'return [r for r in rows if only is None or r["event"] in only]', 'return rows'),
+    ('--events accepts any name', 'push_events.py', '    if bad:\n        raise argparse.ArgumentTypeError', '    if False:\n        raise argparse.ArgumentTypeError'),
+    ('the report is the last step that failed', 'push_events.py', 'min(failed, key=lambda f: f[0])', 'max(failed, key=lambda f: f[0])'),
+    ('the report is the start of the step', 'push_events.py', '[(s["completed_at"], j, s) for j in jobs', '[(s["started_at"], j, s) for j in jobs'),
+    ('a run that succeeded has a report', 'push_events.py', 'if run["conclusion"] == "success":', 'if False:'),
+    ('a run that was cancelled is read for a report', 'push_events.py', 'find_run(repo, commit, workflow_run, event, ("success", "failure"))', 'find_run(repo, commit, workflow_run, event, ("success", "failure", "cancelled"))'),
+    ('a job without a failed step is read as a step', 'push_events.py', '    if not failed:\n        raise Fail(f"the run {run[\'id\']} failed but no step', '    if False:\n        raise Fail(f"the run {run[\'id\']} failed but no step'),
+    ('nothing to report is an error', 'push_events.py', '    except NotReported as e:', '    except KeyError as e:'),
+    ('the report does not name its step', 'push_events.py', '"step": step["name"]})]', '"step": None})]'),
+    ('the dispatch run is searched as a push', 'push_events.py', 'find_run(repo, commit, workflow_run, event, ("success", "failure"))', 'find_run(repo, commit, workflow_run, "push", ("success", "failure"))'),
+    ('the events of the faults are not in the new chains', 'events.py', '"bad-image": BAD_IMAGE,\n', ''),
 ]
 
 

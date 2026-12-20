@@ -835,7 +835,7 @@ class FaultChainTest(unittest.TestCase):
     def test_the_report_of_a_fault_is_after_the_delivery_it_reports(self):
         rows = moved(bad_image_pull(), "fault_reported", "2026-12-17T10:04:03.000Z")
         self.assertTrue(any("fault_reported" in p and "before apply_finished" in p for p in problems(rows, complete=True)))
-        rows = moved(bad_image_push(), "fault_reported", "2026-12-17T10:03:15.000Z")
+        rows = moved(bad_image_push(), "fault_reported", "2026-12-17T10:03:10.000Z")
         self.assertTrue(any("fault_reported" in p and "before apply_started" in p for p in problems(rows, complete=True)))
 
     def test_an_invalid_manifest_is_accepted_in_both_treatments(self):
@@ -869,11 +869,11 @@ class FaultChainTest(unittest.TestCase):
         self.assertTrue(any("all_ready" in p and "before outage_ended" in p for p in problems(rows, complete=True)))
 
     def test_the_pause_is_not_ordered_with_the_apply_or_with_the_report_of_a_refused_apply(self):
-        for ts in ("2026-12-17T10:03:30.000Z", "2026-12-17T10:04:30.000Z"):
+        for ts in ("2026-12-17T10:03:30.000Z", "2026-12-17T10:04:15.000Z"):
             self.assertEqual(problems(moved(api_outage_push(), "apply_started", ts), complete=True), [], ts)
-        for ts in ("2026-12-17T10:03:11.000Z", "2026-12-17T10:04:05.000Z", "2026-12-17T10:04:20.000Z"):
+        for ts in ("2026-12-17T10:03:30.000Z", "2026-12-17T10:04:05.000Z", "2026-12-17T10:04:20.000Z"):
             self.assertEqual(problems(moved(api_outage_push(), "apply_finished", ts, app="app1"), complete=True), [], ts)
-        for ts in ("2026-12-17T10:03:30.000Z", "2026-12-17T10:04:20.000Z"):
+        for ts in ("2026-12-17T10:03:30.000Z", "2026-12-17T10:04:12.000Z"):
             self.assertEqual(problems(moved(api_outage_push_retried(), "fault_reported", ts), complete=True), [], ts)
 
     def test_a_person_acts_after_the_node_is_back(self):
@@ -1231,6 +1231,26 @@ DEFECTS = [
     ("the time from the start of the operation to the correction is not tabulated", "events.py", '("apply_started", "drift_corrected"), ("apply_finished", "drift_corrected")', '("apply_finished", "drift_corrected")'),
     ("the chain table does not name the pair that is not ordered", "events.py", 'return "; ".join(f"`{a}` and `{b}`" for a, b in pairs) or "-"', 'return "-"'),
     ("the pair that is not ordered is named for every scenario", "events.py", "pairs = sorted(NOT_ORDERED.get(scenario, ()))", 'pairs = sorted(NOT_ORDERED["drift-scale"])'),
+    ('the bad-image chain does not require the report', "events.py", '("apply_finished", True),\n             ("fault_reported", True)]', '("apply_finished", True),\n             ("fault_reported", False)]'),
+    ('the bad-image chain allows a pod that became ready', "events.py", '("apply_finished", True),\n             ("fault_reported", True)]', '("apply_finished", True),\n             ("ready", False), ("fault_reported", True)]'),
+    ('the report may come before the end of the apply', "events.py", '("apply_finished", True),\n             ("fault_reported", True)]', '("fault_reported", True),\n             ("apply_finished", True)]'),
+    ('a refused manifest may be applied', "events.py", '("apply_started", False), ("fault_reported", True)]', '("apply_started", False), ("apply_finished", False), ("fault_reported", True)]'),
+    ('a refused manifest must have started its apply', "events.py", '("apply_started", False), ("fault_reported", True)]', '("apply_started", True), ("fault_reported", True)]'),
+    ('the outage chain requires a report', "events.py", '("fault_reported", False), ("manual_action", False)] + [(n, True) for n in CHAIN[5:]]', '("fault_reported", True), ("manual_action", False)] + [(n, True) for n in CHAIN[5:]]'),
+    ('the pause is optional in the outage chain', "events.py", '[("outage_started", True), ("outage_ended", True),', '[("outage_started", False), ("outage_ended", False),'),
+    ('everything is unordered with the pause', "events.py", 'NOT_ORDERED["api-outage"] = {(a, b) for a in ("outage_started", "outage_ended", "fault_reported", "manual_action") for b in ("apply_started", "apply_finished")}', 'NOT_ORDERED["api-outage"] = {(a, b) for a in VOCABULARY for b in VOCABULARY}'),
+    ('the end of the delivery may precede the pause', "events.py", '| {("outage_ended", "fault_reported")}', '| {("outage_ended", "fault_reported"), ("outage_ended", "all_ready"), ("outage_started", "all_ready")}'),
+    ('a person may act before the node is back', "events.py", '| {("outage_ended", "fault_reported")}', '| {("outage_ended", "fault_reported"), ("outage_ended", "manual_action")}'),
+    ('the report of a refused apply is ordered with the end of the pause', "events.py", '| {("outage_ended", "fault_reported")}', '| set()'),
+    ('the pause is ordered with the start of the apply', "events.py", 'for b in ("apply_started", "apply_finished")}', 'for b in ("apply_finished",)}'),
+    ('a report may name any signal', "events.py", 'if signal not in FAULT_SIGNALS:', 'if False:'),
+    ('a pause may name no container', "events.py", 'if not isinstance(d.get("container"), str) or not d["container"]:', 'if False:'),
+    ('a pause may last any time', "events.py", 'if e["event"] == "outage_started" and (not isinstance(seconds, (int, float)) or isinstance(seconds, bool) or seconds <= 0):', 'if False:'),
+    ('the intervals of a bad release are those of a delivery', "events.py", '"bad-image": BAD_IMAGE_PAIRS, ', ''),
+    ('the intervals of a refused manifest are those of a delivery', "events.py", '"invalid-manifest": INVALID_MANIFEST_PAIRS,', ''),
+    ('the duration of the pause is not tabulated', "events.py", '("outage_started", "outage_ended"), ("outage_ended", "all_ready"),', '("outage_ended", "all_ready"),'),
+    ('the time to the report is not tabulated', "events.py", '("apply_finished", "fault_reported"), ("change_detected", "fault_reported"), ("apply_started", "fault_reported"), ("change_pushed", "fault_reported")]', '("change_pushed", "fault_reported")]'),
+    ('the vocabulary does not say that ArgoCD reports', "events.py", '"drift_detected", "fault_reported")', '"drift_detected")'),
 ]
 
 
