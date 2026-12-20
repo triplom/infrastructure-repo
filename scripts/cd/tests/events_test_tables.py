@@ -35,6 +35,7 @@ def main(d):
         parts.extend([f"**Table {n}.** {caption}", "", body, "", f"Source: {source}", ""])
 
     add("The vocabulary of the events (the table of `docs/events.md`, printed by the code that the validator uses).", (d / "vocabulary.md").read_text().strip(), "`vocabulary.md`")
+    add("The chain of each scenario (the table of `docs/events.md`, printed by the code that the validator uses; an event marked optional may be absent from a complete sequence).", (d / "chains.md").read_text().strip(), "`chains.md`")
     exits = read_csv(d / "exit-codes.tsv", "\t")
     add("The suites that ran and their exit codes (0 = every case passed, every defect caught).", table(["Suite", "Exit code"], [[r["suite"], r["exit"]] for r in exits]), "`exit-codes.tsv`")
     cases = []

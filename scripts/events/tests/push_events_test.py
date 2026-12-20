@@ -295,7 +295,53 @@ class TablesTest(unittest.TestCase):
             shutil.rmtree(d)
 
 
+    def render(self, rows):
+        tables = os.path.join(SCRIPTS, "..", "cd", "tests", "events_tables.py")
+        if not os.path.exists(tables):
+            self.skipTest("events_tables.py is part of the push repository only")
+        with tempfile.TemporaryDirectory() as d:
+            write(os.path.join(d, "events.jsonl"), rows)
+            with open(os.path.join(d, "intervals.csv"), "w") as f:
+                f.write("interval,seconds,plus_minus_seconds\n")
+                for r in E.intervals(rows):
+                    f.write(f"{r['event']},{r['seconds']},{r['plus_minus']}\n")
+            r = subprocess.run([sys.executable, tables, d], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            return cat(os.path.join(d, "tables.md"))
+
+    def test_a_first_deploy_has_every_event_and_the_dispatch_in_its_tables(self):
+        rows = T.first_deploy_push()
+        text = self.render(rows)
+        for name in {r["event"] for r in rows if r["event"] != "clock_offset"}:
+            self.assertIn(f"`{name}`", text, name)
+        self.assertIn("the person's action: workflow_dispatch deploy-apps", text)
+        self.assertIn("a first deploy: from the person's dispatch to Ready pods of every application", text)
+
+    def test_a_drift_has_every_event_and_how_long_it_stood(self):
+        rows = T.drift_push()
+        text = self.render(rows)
+        for name in {r["event"] for r in rows if r["event"] != "clock_offset"}:
+            self.assertIn(f"`{name}`", text, name)
+        self.assertIn("deployment/app1", text)
+        self.assertIn("how long the drift stood before a person acted", text)
+        self.assertIn("how long the live state differed from Git", text)
+
+
+class RealRunTest(unittest.TestCase):
+    """The real run of spec 008, committed as evidence, is still a valid and complete sequence and its intervals are the ones committed (the schema grew in spec 013b; what was measured must not change)."""
+    DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "specs", "008-push-instrumentation", "evidence", "real"))
+
+    def test_the_real_sequence_is_still_valid_and_complete_and_its_intervals_are_the_ones_committed(self):
+        self.assertTrue(os.path.isfile(os.path.join(self.DIR, "events.jsonl")), self.DIR)
+        r = subprocess.run([sys.executable, EVENTS, "validate", "events.jsonl", "--complete"], cwd=self.DIR, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        r = subprocess.run([sys.executable, EVENTS, "intervals", "events.jsonl"], cwd=self.DIR, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout, cat(os.path.join(self.DIR, "intervals.csv")))
+
+
 DEFECTS = [
+    ("the seconds of an interval are rounded to a tenth", "events.py", '"seconds": round((b_lo + b_hi) / 2 - (a_lo + a_hi) / 2, 3)', '"seconds": round((b_lo + b_hi) / 2 - (a_lo + a_hi) / 2, 1)'),
     ("a log timestamp loses its milliseconds", "events.py", "(m.group(2) or '0')[:3].ljust(3, '0')", "(m.group(2) or '0')[:0].ljust(3, '0')"),
     ("apply_finished is the first APPLIED line", "push_events.py", "last[a.group(1)] = (ts, text[:80])", "last.setdefault(a.group(1), (ts, text[:80]))"),
     ("a run that did not succeed is read", "push_events.py", 'if run.get("status") != "completed" or run.get("conclusion") != "success":', "if False:"),

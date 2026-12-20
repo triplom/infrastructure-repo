@@ -28,7 +28,7 @@ One JSON object per line, UTF-8, `\n`-terminated, no blank lines. One file holds
 
 ## The vocabulary
 
-An ordered **chain** of nine events and one meta event. The chain is the order in which a change travels; an event may not be provably before one that precedes it.
+The **delivery chain** is nine events in the order in which a change travels; an event may not be provably before one that precedes it. Spec 013b adds four events for the scenarios that are not a delivery (`manual_action`, `drift_injected`, `drift_detected`, `drift_corrected`) and one meta event (`clock_offset`). **Every scenario has a chain** (the table after the vocabulary): `validate` reads the scenario of the file, refuses an event that is not in its chain and, with `--complete`, requires the events the chain does not mark optional. A scenario that has no row there has the delivery chain.
 
 <!-- vocabulary:start -->
 | Event | Push | Pull | Source (push) | Source (pull) |
@@ -42,8 +42,27 @@ An ordered **chain** of nine events and one meta event. The chain is the order i
 | `apply_finished` | Per application: the last `APPLIED` line of the step's log (the server-side apply returned) | Per application: its sync operation for the revision ended Succeeded (`status.operationState.finishedAt`): the resources are applied, not yet Ready | `github-log` | `argocd-api` |
 | `ready` | Per application: the latest `Ready` transition of its pods, once the rollout is complete | same | `kubernetes-api` | `kubernetes-api` |
 | `all_ready` | The latest `ready` of the change | same | `kubernetes-api` | `kubernetes-api` |
+| `manual_action` | What a person has to do after the stimulus, started by the harness: the dispatch of `deploy-apps` on `main` (the time before the request is sent); `detail.action` names it | same, with the action of this treatment: `argocd/root.sh` for a first deploy; a drift needs none (self-heal), so the event does not exist there | `harness` | `harness` |
+| `drift_injected` | The harness changes a live object of dev by hand: the time the `kubectl` command (`scale`, `set image` or `delete` of a Deployment) returned; `detail.kind` and `detail.object` | same | `harness` | `harness` |
+| `drift_detected` | Does not exist in push: nothing looks at the live objects between two applies (`docs/cd.md`, "No continuous reconciliation"); its absence is the finding | The first record of the Application's watch after the injection that reports `OutOfSync` or an operation not seen before: the controller saw the live object differ from Git | none | `argocd-api` |
+| `drift_corrected` | The first one-second sample of the Deployment at which its replicas and image equal the baseline and the rollout is complete (after the apply of the manual action); `detail.call_ms` is the duration of the read | same, after ArgoCD's self-heal | `kubernetes-api` | `kubernetes-api` |
 | `clock_offset` | The interval in which GitHub's clock minus the host's lies (meta event, not part of the chain) | same | `harness` | `harness` |
 <!-- vocabulary:end -->
+
+### The chain of each scenario
+
+<!-- chains:start -->
+| Scenario | Chain, in order (an event marked optional may be absent; every other one is required by `validate --complete`) |
+|---|---|
+| `incremental-change` | `change_pushed`, `build_started`, `image_pushed`, `manifest_committed`, `change_detected`, `apply_started`, `apply_finished`, `ready`, `all_ready` |
+| `rollback` | `change_pushed`, `build_started`, `image_pushed`, `manifest_committed`, `change_detected`, `apply_started`, `apply_finished`, `ready`, `all_ready` |
+| `first-deploy` | `manual_action`, `build_started` (optional), `image_pushed` (optional), `manifest_committed` (optional), `change_detected`, `apply_started`, `apply_finished`, `ready`, `all_ready` |
+| `drift-scale` | `drift_injected`, `drift_detected` (optional), `manual_action` (optional), `build_started` (optional), `image_pushed` (optional), `manifest_committed` (optional), `change_detected` (optional), `apply_started` (optional), `apply_finished` (optional), `drift_corrected` |
+| `drift-edit` | `drift_injected`, `drift_detected` (optional), `manual_action` (optional), `build_started` (optional), `image_pushed` (optional), `manifest_committed` (optional), `change_detected` (optional), `apply_started` (optional), `apply_finished` (optional), `drift_corrected` |
+| `drift-delete` | `drift_injected`, `drift_detected` (optional), `manual_action` (optional), `build_started` (optional), `image_pushed` (optional), `manifest_committed` (optional), `change_detected` (optional), `apply_started` (optional), `apply_finished` (optional), `drift_corrected` |
+<!-- chains:end -->
+
+`first-deploy` starts with `manual_action` (what the person does: push, the dispatch of `deploy-apps`; pull, `argocd/root.sh`); the build events exist only where the action starts a build job (push: the dispatch builds nothing new and commits no tag, but the steps run and end). A drift has no `ready` and no `all_ready`: the pod that survives a drift keeps its old `Ready` time, so the pods' transition says nothing about the correction; `drift_corrected` is a one-second sample of the Deployment (`detail.call_ms` is the duration of the read, which is inside the resolution). `drift_detected` does not exist in push: the absence is the finding, not a missing record. The intervals of a scenario are the pairs of its chain that exist in the file (`events.py intervals`).
 
 The stretch `image_pushed` to `manifest_committed` includes the verification jobs of `build-images.yaml` (anonymous pull of every image, pull by a KIND cluster) because the tag job waits for the whole reusable workflow. It is the same in both scenarios.
 
@@ -93,7 +112,7 @@ $EV validate $F --complete && $EV intervals $F
 
 `argocd_events.py github` reads, without changing the pipeline: the job `Build images / build-images` (its start, and the end of the step `Build, smoke-test and publish`) and the job `Update dev overlays` (the end of the step `Commit the dev tags`) of `ci-pipeline.yaml`. It finds the **tag commit** `C2` (the revision ArgoCD must follow) by its message, `chore: update dev image tags to <C1> sources [skip ci]`, with `C1` the commit that triggered the run, and refuses none, more than one, or one that does not descend from `C1`.
 
-`argocd_events.py watch` records, with the arrival time in milliseconds on the host's clock, every event of `kubectl get applications --watch --output-watch-events` and nothing else: the name, the resource version, `status.sync.revision` and `status.sync.status`, `operation.sync.revision` (the operation request), `status.operationState.phase`, `startedAt`, `finishedAt`, `status.operationState.retryCount` and `syncResult.revision` (or the operation's own revision), the annotation `argocd.argoproj.io/refresh`, and `status.health.status`. ArgoCD keeps no timestamp for the moment it first sees a revision (`status.reconciledAt` and the `managedFields` times are overwritten by later work), so the watch is the only record of it. When the connection ends, the watch writes a **gap** record and starts again.
+`argocd_events.py watch` records, with the arrival time in milliseconds on the host's clock, every event of `kubectl get applications --watch --output-watch-events` and nothing else: the name, the resource version, `status.sync.revision` and `status.sync.status`, `operation.sync.revision` (the operation request), `status.operationState.phase`, `startedAt`, `finishedAt`, `status.operationState.retryCount` and `syncResult.revision` (or the operation's own revision), the annotation `argocd.argoproj.io/refresh`, `status.health.status` and `metadata.creationTimestamp` (spec 013b). ArgoCD keeps no timestamp for the moment it first sees a revision (`status.reconciledAt` and the `managedFields` times are overwritten by later work), so the watch is the only record of it. When the connection ends, the watch writes a **gap** record and starts again.
 
 `argocd_events.py events` then writes, for the applications of the change (`<app>-<env>`):
 - `change_detected`: the arrival of the first record that **names `C2`** (by the status, by the operation request or by the operation state; `detail.named_by` says which). It comes after ArgoCD resolved, rendered and compared the revision. `detail.trigger` is `refresh-annotation` if a refresh request (the webhook's) was on the Application between the change and that record, else `periodic`.
@@ -101,6 +120,27 @@ $EV validate $F --complete && $EV intervals $F
 - `apply_finished` per application: `status.operationState.finishedAt` of that operation; only the phase `Succeeded` (anything else, or an operation still `Running`, is an error). It is the end of ArgoCD's **sync operation** (the resources are applied), not readiness: `ready` comes from the pods as in the push scenario.
 
 It refuses, saying why: a gap between the change and the first record that names the revision (the true first record may be missing), a watch that started after the change, an application with no record naming `C2`, an operation of another revision, a missing time.
+
+`argocd_events.py events --created` is the same reading for Applications that the stimulus itself creates (a first deploy): no record can precede the stimulus, so the rule "the watch started before the change" is replaced by "the first record of each Application is `ADDED` and arrived within 2.5 s of its `metadata.creationTimestamp`" (1-s resolution plus delivery), which a watch that connected late cannot satisfy; an Application created before the stimulus, or a record without the creation time, is refused.
+
+`argocd_events.py drift --watch W --since TS --app APP ...` reads what the watch says about a live object that was changed by hand at `TS` (spec 013b): `drift_detected` is the arrival of the first record of the Application after `TS` that reports `OutOfSync`, a pending operation request, or an operation whose `startedAt` was not seen before `TS` (`detail.named_by`); `apply_started` and `apply_finished` are the start of the first and the end of the last of those operations (Succeeded only; `detail.operations` counts them). It writes only `drift_detected` and says so when no operation followed, and it refuses on a gap between `TS` and the detection, a watch that started after `TS`, an operation that failed or is still running. **Exit 3** means that no record after `TS` reports the drift at all: a finding about ArgoCD, not an error of the data (nothing is written).
+
+## Recording a first deploy and a drift
+
+```bash
+# first deploy: pull (the Applications do not exist yet; the watch is running)
+$AE watch --kubeconfig <dev kubeconfig> --env dev --out watch.jsonl &
+$EV emit $ARGS --event manual_action --source harness --env dev --detail '{"action":"argocd/root.sh"}'     # right before the person starts it
+argocd/root.sh ...                                                                                        # what the person does
+$AE events --created --watch watch.jsonl --revision <main> --since <ts of manual_action> $ARGS --app app1 --app app2 --app php-web-app
+$EV cluster $ARGS --kubeconfig <dev kubeconfig> --env dev --app app1 --app app2 --app php-web-app
+# first deploy: push: the same manual_action (detail "workflow_dispatch deploy-apps"), then
+scripts/events/push_events.py github --repo triplom/infrastructure-repo --commit <head of main> $ARGS --app app1 --app app2 --app php-web-app --workflow-run <id> --event workflow_dispatch
+# a drift
+$EV emit $ARGS --event drift_injected --source harness --env dev --app app1 --detail '{"kind":"scale","object":"deployment/app1"}'   # right after kubectl returned
+$AE drift --watch watch.jsonl --since <ts of drift_injected> $ARGS --app app1                              # pull only
+$EV emit $ARGS --event drift_corrected --source kubernetes-api --ts <the sample> --env dev --app app1      # the first sample that equals the baseline
+```
 
 ## Limits
 

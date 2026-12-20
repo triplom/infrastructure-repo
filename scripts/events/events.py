@@ -8,6 +8,7 @@ reading of the cluster, so that the two scenarios are measured with the same ins
   events.py clock-offset --file F --run-id R --scenario S --treatment T [--samples N] [--pause S] [--raw CSV]
   events.py cluster --kubeconfig K --env ENV --app APP [--app APP ...] --file F --run-id R --scenario S --treatment T [--expect-image REF ...]
   events.py vocabulary                                 the Markdown table of docs/events.md
+  events.py chains                                     the Markdown table of the chain of each scenario (docs/events.md)
 
 An event's true time lies in [ts, ts + resolution of its source) on its own clock; GitHub's clock is mapped to the host's with the measured offset interval. A sequence is rejected
 only when an event is PROVABLY before its cause. Exit codes: 0 | 1 invalid data or a failed read | 2 usage or a refused precondition.
@@ -26,7 +27,27 @@ import time
 SCHEMA = "gitops-events/1"
 CHAIN = ["change_pushed", "build_started", "image_pushed", "manifest_committed", "change_detected", "apply_started", "apply_finished", "ready", "all_ready"]
 META = ["clock_offset"]
+EXTRA = ["manual_action", "drift_injected", "drift_detected", "drift_corrected"]
+DRIFT_KINDS = ("scale", "edit", "delete")
+VOCABULARY = CHAIN + EXTRA + META
 PER_APP = ("apply_finished", "ready")
+# The chain of a scenario (spec 013b): its events in the order a cause precedes its effect, and whether each is required. A scenario that has none here has the chain of a delivery (CHAIN).
+DELIVERY = [("build_started", False), ("image_pushed", False), ("manifest_committed", False), ("change_detected", True), ("apply_started", True), ("apply_finished", True)]
+DRIFT = [("drift_injected", True), ("drift_detected", False), ("manual_action", False)] + [(n, False) for n, _ in DELIVERY] + [("drift_corrected", True)]
+SCENARIO_CHAINS = {
+    "first-deploy": [("manual_action", True)] + DELIVERY + [("ready", True), ("all_ready", True)],
+    "drift-scale": DRIFT,
+    "drift-edit": DRIFT,
+    "drift-delete": DRIFT,
+}
+DEFAULT_CHAIN_SCENARIOS = ("incremental-change", "rollback")
+DELIVERY_PAIRS = [("change_pushed", "build_started"), ("build_started", "image_pushed"), ("image_pushed", "manifest_committed"), ("manifest_committed", "change_detected"), ("change_detected", "apply_started"),
+                  ("apply_started", "apply_finished"), ("apply_finished", "all_ready"), ("manifest_committed", "all_ready"), ("change_pushed", "all_ready")]
+FIRST_DEPLOY_PAIRS = [("manual_action", "build_started"), ("build_started", "image_pushed"), ("image_pushed", "manifest_committed"), ("manifest_committed", "change_detected"), ("manual_action", "change_detected"),
+                      ("change_detected", "apply_started"), ("apply_started", "apply_finished"), ("apply_finished", "all_ready"), ("manual_action", "all_ready")]
+DRIFT_PAIRS = [("drift_injected", "drift_detected"), ("drift_detected", "apply_started"), ("apply_started", "apply_finished"), ("apply_finished", "drift_corrected"), ("drift_injected", "manual_action"),
+               ("manual_action", "drift_corrected"), ("drift_injected", "drift_corrected")]
+SCENARIO_PAIRS = {"first-deploy": FIRST_DEPLOY_PAIRS, "drift-scale": DRIFT_PAIRS, "drift-edit": DRIFT_PAIRS, "drift-delete": DRIFT_PAIRS}
 TREATMENTS = ("push", "pull-polling", "pull-webhook")
 ENVS = ("dev", "qa", "prod")
 # source -> (clock, resolution in seconds)
@@ -51,8 +72,20 @@ VOCAB = {
     "apply_finished": ("Per application: the last `APPLIED` line of the step's log (the server-side apply returned)", "Per application: its sync operation for the revision ended Succeeded (`status.operationState.finishedAt`): the resources are applied, not yet Ready"),
     "ready": ("Per application: the latest `Ready` transition of its pods, once the rollout is complete", "same"),
     "all_ready": ("The latest `ready` of the change", "same"),
+    "manual_action": ("What a person has to do after the stimulus, started by the harness: the dispatch of `deploy-apps` on `main` (the time before the request is sent); `detail.action` names it",
+                      "same, with the action of this treatment: `argocd/root.sh` for a first deploy; a drift needs none (self-heal), so the event does not exist there"),
+    "drift_injected": ("The harness changes a live object of dev by hand: the time the `kubectl` command (`scale`, `set image` or `delete` of a Deployment) returned; `detail.kind` and `detail.object`", "same"),
+    "drift_detected": ("Does not exist in push: nothing looks at the live objects between two applies (`docs/cd.md`, \"No continuous reconciliation\"); its absence is the finding",
+                       "The first record of the Application's watch after the injection that reports `OutOfSync` or an operation not seen before: the controller saw the live object differ from Git"),
+    "drift_corrected": ("The first one-second sample of the Deployment at which its replicas and image equal the baseline and the rollout is complete (after the apply of the manual action); `detail.call_ms` is the duration of the read",
+                        "same, after ArgoCD's self-heal"),
     "clock_offset": ("The interval in which GitHub's clock minus the host's lies (meta event, not part of the chain)", "same"),
 }
+
+
+def chain_of(scenario):
+    """[(event, required)] in order: the chain of the scenario, or the chain of a delivery."""
+    return SCENARIO_CHAINS.get(scenario) or [(n, True) for n in CHAIN]
 
 
 def fmt_ts(dt):
@@ -109,7 +142,7 @@ def check_event(e):
             out.append(f"{k} '{e[k]}' is not a plain token")
     if e["treatment"] not in TREATMENTS:
         out.append(f"treatment '{e['treatment']}' is not one of {', '.join(TREATMENTS)}")
-    if e["event"] not in CHAIN and e["event"] not in META:
+    if e["event"] not in VOCABULARY:
         out.append(f"the event '{e['event']}' is not in the vocabulary")
     if not isinstance(e["ts"], str) or not TS_RE.match(e["ts"]):
         out.append(f"ts '{e['ts']}' is not UTC with milliseconds (YYYY-MM-DDTHH:MM:SS.mmmZ)")
@@ -132,6 +165,14 @@ def check_event(e):
         d = e.get("detail") or {}
         if not all(isinstance(d.get(k), (int, float)) and not isinstance(d.get(k), bool) for k in ("lo_ms", "hi_ms", "samples")) or d["lo_ms"] > d["hi_ms"]:
             out.append("a clock_offset event needs detail {lo_ms, hi_ms, samples} with lo_ms <= hi_ms")
+    if e.get("event") == "manual_action" and not out:
+        action = (e.get("detail") or {}).get("action")
+        if not isinstance(action, str) or not action:
+            out.append("a manual_action event needs detail {action}: the text of what the person does")
+    if e.get("event") == "drift_injected" and not out:
+        d = e.get("detail") or {}
+        if d.get("kind") not in DRIFT_KINDS or not isinstance(d.get("object"), str) or not d["object"]:
+            out.append(f"a drift_injected event needs detail {{kind, object}} with kind one of {', '.join(DRIFT_KINDS)}")
     return out
 
 
@@ -165,10 +206,18 @@ def validate_events(rows, complete=False):
     for k in ("run_id", "scenario", "treatment"):
         if len({r[k] for r in rows}) > 1:
             out.append(f"the file mixes several values of {k}: {', '.join(sorted({r[k] for r in rows}))}")
+    chain_def = chain_of(rows[0]["scenario"])
+    names = [n for n, _ in chain_def]
+    for r in rows:
+        if r["event"] not in META and r["event"] not in names:
+            out.append(f"the event {label(r)} is not in the chain of the scenario {r['scenario']} (its chain: {', '.join(names)})")
+    for r in rows:
+        if r["event"] == "drift_injected" and r["scenario"].startswith("drift-") and r["detail"]["kind"] != r["scenario"][len("drift-"):]:
+            out.append(f"the kind of the drift ({r['detail']['kind']}) is not the one of the scenario {r['scenario']}")
     seen = set()
     for r in rows:
         key = (r["event"], r.get("app"))
-        if r["event"] in CHAIN and key in seen:
+        if r["event"] in names and key in seen:
             out.append(f"duplicate event {label(r)}")
         seen.add(key)
     off = offset_of(rows)
@@ -176,9 +225,9 @@ def validate_events(rows, complete=False):
         out.append("events on the GitHub clock need a clock_offset event (the two clocks cannot be compared without it)")
     if out:
         return out
-    chain = [r for r in rows if r["event"] in CHAIN]
-    for i, a_name in enumerate(CHAIN):
-        for b_name in CHAIN[i + 1:]:
+    chain = [r for r in rows if r["event"] in names]
+    for i, a_name in enumerate(names):
+        for b_name in names[i + 1:]:
             for a in (r for r in chain if r["event"] == a_name):
                 for b in (r for r in chain if r["event"] == b_name):
                     if "app" in a and "app" in b and a["app"] != b["app"]:
@@ -188,20 +237,21 @@ def validate_events(rows, complete=False):
                     if round(b_hi, 6) <= round(a_lo, 6):
                         out.append(f"{label(b)} ({b['ts']}) is before {label(a)} ({a['ts']}), its cause")
     if complete:
-        names = {r["event"] for r in chain}
-        for n in CHAIN:
-            if n not in names:
+        present = {r["event"] for r in chain}
+        for n, required in chain_def:
+            if required and n not in present:
                 out.append(f"the chain is incomplete: {n} is missing")
-        applied = {r["app"] for r in chain if r["event"] == "apply_finished" and "app" in r}
-        ready = {r["app"] for r in chain if r["event"] == "ready" and "app" in r}
-        for a in sorted(ready - applied):
-            out.append(f"the application {a} is ready but has no apply_finished")
-        for a in sorted(applied - ready):
-            out.append(f"the application {a} was applied but has no ready")
-        readies = [r for r in chain if r["event"] == "ready"]
-        alls = [r for r in chain if r["event"] == "all_ready"]
-        if readies and alls and alls[0]["ts"] != max(readies, key=lambda r: parse_ts(r["ts"]))["ts"]:
-            out.append(f"all_ready ({alls[0]['ts']}) is not the latest ready ({max(r['ts'] for r in readies)})")
+        if "ready" in names:
+            applied = {r["app"] for r in chain if r["event"] == "apply_finished" and "app" in r}
+            ready = {r["app"] for r in chain if r["event"] == "ready" and "app" in r}
+            for a in sorted(ready - applied):
+                out.append(f"the application {a} is ready but has no apply_finished")
+            for a in sorted(applied - ready):
+                out.append(f"the application {a} was applied but has no ready")
+            readies = [r for r in chain if r["event"] == "ready"]
+            alls = [r for r in chain if r["event"] == "all_ready"]
+            if readies and alls and alls[0]["ts"] != max(readies, key=lambda r: parse_ts(r["ts"]))["ts"]:
+                out.append(f"all_ready ({alls[0]['ts']}) is not the latest ready ({max(r['ts'] for r in readies)})")
     return out
 
 
@@ -239,14 +289,13 @@ def append(path, rows):
 def intervals(rows):
     """The standard intervals of a sequence: {event: 'a->b', seconds, plus_minus}. The latest instance of an event that exists per application stands for it."""
     off = offset_of(rows)
-    chain = [r for r in rows if r["event"] in CHAIN]
+    chain = [r for r in rows if r["event"] in VOCABULARY and r["event"] not in META]
 
     def local_mid(r):
         m = parse_ts(r["ts"]) + SOURCES[r["source"]][1] / 2
         return m - (off[0] + off[1]) / 2 if r["clock"] == "github" and off else m
 
-    pairs = [("change_pushed", "build_started"), ("build_started", "image_pushed"), ("image_pushed", "manifest_committed"), ("manifest_committed", "change_detected"), ("change_detected", "apply_started"),
-             ("apply_started", "apply_finished"), ("apply_finished", "all_ready"), ("manifest_committed", "all_ready"), ("change_pushed", "all_ready")]
+    pairs = SCENARIO_PAIRS.get(rows[0]["scenario"], DELIVERY_PAIRS) if rows else DELIVERY_PAIRS
     out = []
     for a_name, b_name in pairs:
         a_any = [r for r in chain if r["event"] == a_name]
@@ -349,10 +398,22 @@ def cluster_ready(kubeconfig, env, apps, expect_images=()):
 def vocabulary_table():
     rows = ["| Event | Push | Pull | Source (push) | Source (pull) |", "|---|---|---|---|---|"]
     srcs = {"change_pushed": "harness", "build_started": "github-api", "image_pushed": "github-api", "manifest_committed": "github-api", "change_detected": "github-api", "apply_started": "github-api",
-            "apply_finished": "github-log", "ready": "kubernetes-api", "all_ready": "kubernetes-api", "clock_offset": "harness"}
-    from_argocd = ("change_detected", "apply_started", "apply_finished")
-    for n in CHAIN + META:
-        rows.append(f"| `{n}` | {VOCAB[n][0]} | {VOCAB[n][1]} | `{srcs[n]}` | `{'argocd-api' if n in from_argocd else srcs[n]}` |")
+            "apply_finished": "github-log", "ready": "kubernetes-api", "all_ready": "kubernetes-api", "clock_offset": "harness", "manual_action": "harness", "drift_injected": "harness",
+            "drift_detected": None, "drift_corrected": "kubernetes-api"}
+    from_argocd = ("change_detected", "apply_started", "apply_finished", "drift_detected")
+    for n in VOCABULARY:
+        push = f"`{srcs[n]}`" if srcs[n] else "none"
+        rows.append(f"| `{n}` | {VOCAB[n][0]} | {VOCAB[n][1]} | {push} | `{'argocd-api' if n in from_argocd else srcs[n]}` |")
+    return "\n".join(rows)
+
+
+def chains_table():
+    """One row per scenario that has a chain: its events in order; an event that may be absent is marked."""
+    rows = ["| Scenario | Chain, in order (an event marked optional may be absent; every other one is required by `validate --complete`) |", "|---|---|"]
+    chains = {n: [(e, True) for e in CHAIN] for n in DEFAULT_CHAIN_SCENARIOS}
+    chains.update(SCENARIO_CHAINS)
+    for scenario, chain in chains.items():
+        rows.append(f"| `{scenario}` | " + ", ".join(f"`{e}`" + ("" if required else " (optional)") for e, required in chain) + " |")
     return "\n".join(rows)
 
 
@@ -391,6 +452,7 @@ def main(argv=None):
     p.add_argument("--app", action="append", required=True)
     p.add_argument("--expect-image", action="append", default=[])
     sub.add_parser("vocabulary")
+    sub.add_parser("chains")
     a = ap.parse_args(argv)
     try:
         if a.cmd == "emit":
@@ -429,6 +491,8 @@ def main(argv=None):
             append(a.file, rows)
         elif a.cmd == "vocabulary":
             print(vocabulary_table())
+        elif a.cmd == "chains":
+            print(chains_table())
     except Refused as e:
         print(f"REFUSED: {e}", file=sys.stderr)
         return 2
