@@ -40,8 +40,9 @@ SCENARIO_CHAINS = {
     "drift-edit": DRIFT,
     "drift-delete": DRIFT,
 }
-# Pairs of a chain that are not ordered: the correction of a drift is the effect of the operation, which the sampler sees while it runs, and the operation reports that it has finished later (found by
-# the first real runs of spec 013b: the log line that marks the end of a push apply comes after the object was applied).
+# Pairs of a chain that are not ordered: the correction of a drift is seen by an independent instrument (the one-second sampler) while the operation runs, and the line that marks the end of the
+# operation says nothing about when the object was patched (a push apply logs it when the apply of the application returns; ArgoCD's finishedAt has a resolution of one second). A design decision,
+# not something the data needed: in the eleven real runs of spec 013b the correction was seen after that line every time.
 NOT_ORDERED = {s: {("apply_finished", "drift_corrected")} for s in ("drift-scale", "drift-edit", "drift-delete")}
 DEFAULT_CHAIN_SCENARIOS = ("incremental-change", "rollback")
 DELIVERY_PAIRS = [("change_pushed", "build_started"), ("build_started", "image_pushed"), ("image_pushed", "manifest_committed"), ("manifest_committed", "change_detected"), ("change_detected", "apply_started"),
