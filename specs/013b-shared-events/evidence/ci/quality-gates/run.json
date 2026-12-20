@@ -1,0 +1,247 @@
+{
+    "branch": "013b-shared-events",
+    "commit": "376f9c93f78416f6226263ec5705dbe437beff71",
+    "conclusion": "success",
+    "created_utc": "2026-12-20T00:24:38Z",
+    "event": "pull_request",
+    "jobs": [
+        {
+            "completed_utc": "2026-12-20T00:28:14Z",
+            "conclusion": "success",
+            "name": "quality-gates",
+            "started_utc": "2026-12-20T00:24:59Z",
+            "steps": [
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Set up job",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Checkout with full history (gitleaks scans it)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Install pinned tools (SHA-256 verified)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Self-test (every gate must be able to fail)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Run gates",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Static checks of the KIND toolkit (pins, docs, port plan, script safety) and parity self-test",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Static checks of the images (pins, contract, overlays, build workflow) and their self-test",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Platform contract (specs 006a and 007), shared by both scenarios - the pinned Gateway API bundle, the route of every overlay, the script that installs the CRDs and the one that creates the Grafana Secret, each with a self-test",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Unit tests of the shared promotion script (pull spec 007) and proof that they fail when the script is defective",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Unit tests of the shared timing-events instrument (push spec 008; ArgoCD events are written in the same schema by pull spec 009) and proof that they fail when the code is defective",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Test of the CI-evidence collector (the job log through the API, an empty log is an error) and proof that it fails when the script is defective",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Upload report",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Post Checkout with full history (gitleaks scans it)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Complete job",
+                    "started_utc": null
+                }
+            ],
+            "url": "https://github.com/triplom/infrastructure-repo/actions/runs/50559098530/job/156005301185"
+        },
+        {
+            "completed_utc": "2026-12-20T00:33:11Z",
+            "conclusion": "success",
+            "name": "kind-lifecycle",
+            "started_utc": "2026-12-20T00:28:20Z",
+            "steps": [
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Set up job",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Install pinned tools (SHA-256 verified)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Lifecycle test of the KIND scripts (create, verify, re-run, force, teardown, decoy survives, re-create)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Post Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Complete job",
+                    "started_utc": null
+                }
+            ],
+            "url": "https://github.com/triplom/infrastructure-repo/actions/runs/50559098530/job/156006355152"
+        },
+        {
+            "completed_utc": "2026-12-20T00:29:52Z",
+            "conclusion": "success",
+            "name": "image-build-flow",
+            "started_utc": "2026-12-20T00:28:20Z",
+            "steps": [
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Set up job",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Install pinned tools (SHA-256 verified)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Build-flow test against a throw-away local registry (reuse, new tag, broken image, overwrite refusal)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Rehearsal of the dev overlay commit against a throw-away bare repository",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Post Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Complete job",
+                    "started_utc": null
+                }
+            ],
+            "url": "https://github.com/triplom/infrastructure-repo/actions/runs/50559098530/job/156006355164"
+        },
+        {
+            "completed_utc": "2026-12-20T00:29:18Z",
+            "conclusion": "success",
+            "name": "kind-smoke",
+            "started_utc": "2026-12-20T00:28:19Z",
+            "steps": [
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Set up job",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Install pinned tools (SHA-256 verified)",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Server-side dry run of rendered manifests on a throwaway KIND cluster",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Post Checkout",
+                    "started_utc": null
+                },
+                {
+                    "completed_utc": null,
+                    "conclusion": "success",
+                    "name": "Complete job",
+                    "started_utc": null
+                }
+            ],
+            "url": "https://github.com/triplom/infrastructure-repo/actions/runs/50559098530/job/156006355260"
+        }
+    ],
+    "run_id": 50559098530,
+    "status": "completed",
+    "updated_utc": "2026-12-20T00:33:12Z",
+    "url": "https://github.com/triplom/infrastructure-repo/actions/runs/50559098530"
+}
