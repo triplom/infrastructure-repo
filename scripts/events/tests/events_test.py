@@ -520,13 +520,26 @@ class ChainTest(unittest.TestCase):
             self.assertTrue(any(f"{event} is missing" in p for p in problems(without(drift_pull(), event), complete=True)), event)
         self.assertEqual(problems(without(drift_pull(), "drift_corrected")), [])
 
-    def test_nothing_in_a_drift_is_before_the_injection_and_the_correction_is_last(self):
+    def test_nothing_in_a_drift_is_before_the_injection_and_the_correction_is_after_the_start_of_the_operation(self):
         rows = moved(drift_pull(), "drift_detected", "2026-12-16T23:59:59.000Z")
         self.assertTrue(any("drift_detected" in p and "before drift_injected" in p for p in problems(rows, complete=True)))
-        rows = moved(drift_pull(), "drift_corrected", "2026-12-17T10:00:02.500Z")
-        self.assertTrue(any("drift_corrected" in p and "before apply_finished[app1]" in p for p in problems(rows, complete=True)))
+        rows = moved(drift_pull(), "drift_corrected", "2026-12-17T10:00:00.500Z")
+        self.assertTrue(any("drift_corrected" in p and "before apply_started" in p for p in problems(rows, complete=True)))
         rows = moved(drift_push(), "drift_corrected", "2026-12-17T10:03:00.000Z")
         self.assertTrue(any("drift_corrected" in p and "before manual_action" in p for p in problems(rows, complete=True)))
+        rows = moved(drift_push(), "drift_corrected", "2026-12-17T10:04:50.000Z")
+        self.assertTrue(any("drift_corrected" in p and "before apply_started" in p for p in problems(rows, complete=True)))
+
+    def test_the_correction_is_not_ordered_with_the_end_of_the_operation(self):
+        """The Deployment is corrected by the operation, and the sampler sees it while the operation runs: the operation reports that it has finished later (found by the first real runs, 013b)."""
+        for ts in ("2026-12-17T10:00:03.500Z", "2026-12-17T10:00:09.000Z"):
+            self.assertEqual(problems(moved(drift_pull(), "drift_corrected", ts), complete=True), [], ts)
+        for ts in ("2026-12-17T10:05:05.000Z", "2026-12-17T10:05:02.000Z", "2026-12-17T10:05:20.000Z"):
+            self.assertEqual(problems(moved(drift_push(), "drift_corrected", ts), complete=True), [], ts)
+
+    def test_the_end_of_the_operation_is_still_ordered_with_everything_else_in_a_drift(self):
+        rows = moved(drift_push(), "apply_finished", "2026-12-17T10:04:30.000Z", app="app1")
+        self.assertTrue(any("apply_finished[app1]" in p and "before apply_started" in p for p in problems(rows, complete=True)))
 
     def test_the_apply_of_another_application_does_not_order_the_correction_of_this_one(self):
         rows = moved(drift_push(), "apply_finished", "2026-12-17T10:05:25.000Z", app="php-web-app")
@@ -567,11 +580,15 @@ class ChainTest(unittest.TestCase):
 
     def test_the_drift_intervals_exist_for_the_events_that_exist(self):
         pull = {r["event"]: r for r in E.intervals(drift_pull())}
-        self.assertEqual(set(pull), {"drift_injected->drift_detected", "drift_detected->apply_started", "apply_started->apply_finished", "apply_finished->drift_corrected", "drift_injected->drift_corrected"})
+        self.assertEqual(set(pull), {"drift_injected->drift_detected", "drift_detected->apply_started", "apply_started->apply_finished", "apply_started->drift_corrected", "apply_finished->drift_corrected",
+                                     "drift_injected->drift_corrected"})
+        self.assertAlmostEqual(pull["apply_started->drift_corrected"]["seconds"], 4.0, delta=1.0)
         self.assertAlmostEqual(pull["drift_injected->drift_detected"]["seconds"], 2.0, delta=1.0)
         self.assertAlmostEqual(pull["drift_injected->drift_corrected"]["seconds"], 7.0, delta=1.0)
         push = {r["event"]: r for r in E.intervals(drift_push())}
-        self.assertEqual(set(push), {"drift_injected->manual_action", "manual_action->drift_corrected", "drift_injected->drift_corrected", "apply_started->apply_finished", "apply_finished->drift_corrected"})
+        self.assertEqual(set(push), {"drift_injected->manual_action", "manual_action->drift_corrected", "drift_injected->drift_corrected", "apply_started->apply_finished", "apply_started->drift_corrected",
+                                     "apply_finished->drift_corrected"})
+        self.assertAlmostEqual(push["apply_started->drift_corrected"]["seconds"], 20.0, delta=1.0)
         self.assertAlmostEqual(push["drift_injected->manual_action"]["seconds"], 240.0, delta=1.0)
 
     def test_the_intervals_of_a_delivery_are_the_nine_they_were(self):
@@ -595,6 +612,16 @@ class ChainTest(unittest.TestCase):
         row = next(line for line in table.splitlines() if line.startswith("| `drift-scale`"))
         self.assertLess(row.index("`drift_injected`"), row.index("`drift_corrected`"))
         self.assertIn("`drift_detected` (optional)", row)
+
+    def test_the_chain_table_names_the_pair_that_is_not_ordered(self):
+        lines = E.chains_table().splitlines()
+        self.assertTrue(lines[0].endswith("| Not ordered with each other |"), lines[0])
+        for scenario in ("drift-scale", "drift-edit", "drift-delete"):
+            row = next(line for line in lines if line.startswith(f"| `{scenario}`"))
+            self.assertTrue(row.endswith("| `apply_finished` and `drift_corrected` |"), row)
+        for scenario in ("incremental-change", "rollback", "first-deploy"):
+            row = next(line for line in lines if line.startswith(f"| `{scenario}`"))
+            self.assertTrue(row.endswith("| - |"), row)
 
 
 class ChainCliTest(unittest.TestCase):
@@ -854,6 +881,12 @@ DEFECTS = [
     ("the kind of a drift may differ from the scenario's", "events.py", 'r["scenario"].startswith("drift-") and r["detail"]["kind"] != r["scenario"][len("drift-"):]:', "False:"),
     ("the chain table does not mark an optional event", "events.py", '("" if required else " (optional)")', '""'),
     ("a source is invented for the push drift detection", "events.py", 'if srcs[n] else "none"', 'if True else "none"'),
+    ("the correction is ordered with the end of the operation again", "events.py", "            if (a_name, b_name) in NOT_ORDERED.get(rows[0][\"scenario\"], ()):\n                continue\n", ""),
+    ("every pair of a drift is unordered", "events.py", "NOT_ORDERED = {s: {(\"apply_finished\", \"drift_corrected\")} for s in", "NOT_ORDERED = {s: {(a, b) for a in VOCABULARY for b in VOCABULARY} for s in"),
+    ("the correction may be before the start of the operation", "events.py", "NOT_ORDERED = {s: {(\"apply_finished\", \"drift_corrected\")} for s in", "NOT_ORDERED = {s: {(\"apply_finished\", \"drift_corrected\"), (\"apply_started\", \"drift_corrected\")} for s in"),
+    ("the time from the start of the operation to the correction is not tabulated", "events.py", '("apply_started", "drift_corrected"), ("apply_finished", "drift_corrected")', '("apply_finished", "drift_corrected")'),
+    ("the chain table does not name the pair that is not ordered", "events.py", 'return "; ".join(f"`{a}` and `{b}`" for a, b in pairs) or "-"', 'return "-"'),
+    ("the pair that is not ordered is named for every scenario", "events.py", "pairs = sorted(NOT_ORDERED.get(scenario, ()))", 'pairs = sorted(NOT_ORDERED["drift-scale"])'),
 ]
 
 

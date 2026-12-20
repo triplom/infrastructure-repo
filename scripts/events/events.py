@@ -40,12 +40,16 @@ SCENARIO_CHAINS = {
     "drift-edit": DRIFT,
     "drift-delete": DRIFT,
 }
+# Pairs of a chain that are not ordered: the correction of a drift is seen by an independent instrument (the one-second sampler) while the operation runs, and the line that marks the end of the
+# operation says nothing about when the object was patched (a push apply logs it when the apply of the application returns; ArgoCD's finishedAt has a resolution of one second). A design decision,
+# not something the data needed: in the eleven real runs of spec 013b the correction was seen after that line every time.
+NOT_ORDERED = {s: {("apply_finished", "drift_corrected")} for s in ("drift-scale", "drift-edit", "drift-delete")}
 DEFAULT_CHAIN_SCENARIOS = ("incremental-change", "rollback")
 DELIVERY_PAIRS = [("change_pushed", "build_started"), ("build_started", "image_pushed"), ("image_pushed", "manifest_committed"), ("manifest_committed", "change_detected"), ("change_detected", "apply_started"),
                   ("apply_started", "apply_finished"), ("apply_finished", "all_ready"), ("manifest_committed", "all_ready"), ("change_pushed", "all_ready")]
 FIRST_DEPLOY_PAIRS = [("manual_action", "build_started"), ("build_started", "image_pushed"), ("image_pushed", "manifest_committed"), ("manifest_committed", "change_detected"), ("manual_action", "change_detected"),
                       ("change_detected", "apply_started"), ("apply_started", "apply_finished"), ("apply_finished", "all_ready"), ("manual_action", "all_ready")]
-DRIFT_PAIRS = [("drift_injected", "drift_detected"), ("drift_detected", "apply_started"), ("apply_started", "apply_finished"), ("apply_finished", "drift_corrected"), ("drift_injected", "manual_action"),
+DRIFT_PAIRS = [("drift_injected", "drift_detected"), ("drift_detected", "apply_started"), ("apply_started", "apply_finished"), ("apply_started", "drift_corrected"), ("apply_finished", "drift_corrected"), ("drift_injected", "manual_action"),
                ("manual_action", "drift_corrected"), ("drift_injected", "drift_corrected")]
 SCENARIO_PAIRS = {"first-deploy": FIRST_DEPLOY_PAIRS, "drift-scale": DRIFT_PAIRS, "drift-edit": DRIFT_PAIRS, "drift-delete": DRIFT_PAIRS}
 TREATMENTS = ("push", "pull-polling", "pull-webhook")
@@ -77,7 +81,7 @@ VOCAB = {
     "drift_injected": ("The harness changes a live object of dev by hand: the time the `kubectl` command (`scale`, `set image` or `delete` of a Deployment) returned; `detail.kind` and `detail.object`", "same"),
     "drift_detected": ("Does not exist in push: nothing looks at the live objects between two applies (`docs/cd.md`, \"No continuous reconciliation\"); its absence is the finding",
                        "The first record of the Application's watch after the injection that reports `OutOfSync` or an operation not seen before: the controller saw the live object differ from Git"),
-    "drift_corrected": ("The first one-second sample of the Deployment at which its replicas and image equal the baseline and the rollout is complete (after the apply of the manual action); `detail.call_ms` is the duration of the read",
+    "drift_corrected": ("The first one-second sample of the Deployment at which its replicas and image equal the baseline and the rollout is complete (during the apply of the manual action: the sampler does not wait for the run to end); `detail.call_ms` is the duration of the read",
                         "same, after ArgoCD's self-heal"),
     "clock_offset": ("The interval in which GitHub's clock minus the host's lies (meta event, not part of the chain)", "same"),
 }
@@ -228,6 +232,8 @@ def validate_events(rows, complete=False):
     chain = [r for r in rows if r["event"] in names]
     for i, a_name in enumerate(names):
         for b_name in names[i + 1:]:
+            if (a_name, b_name) in NOT_ORDERED.get(rows[0]["scenario"], ()):
+                continue
             for a in (r for r in chain if r["event"] == a_name):
                 for b in (r for r in chain if r["event"] == b_name):
                     if "app" in a and "app" in b and a["app"] != b["app"]:
@@ -407,13 +413,18 @@ def vocabulary_table():
     return "\n".join(rows)
 
 
+def not_ordered(scenario):
+    pairs = sorted(NOT_ORDERED.get(scenario, ()))
+    return "; ".join(f"`{a}` and `{b}`" for a, b in pairs) or "-"
+
+
 def chains_table():
-    """One row per scenario that has a chain: its events in order; an event that may be absent is marked."""
-    rows = ["| Scenario | Chain, in order (an event marked optional may be absent; every other one is required by `validate --complete`) |", "|---|---|"]
+    """One row per scenario that has a chain: its events in order; an event that may be absent is marked; the pair that is not ordered is named."""
+    rows = ["| Scenario | Chain, in order (an event marked optional may be absent; every other one is required by `validate --complete`) | Not ordered with each other |", "|---|---|---|"]
     chains = {n: [(e, True) for e in CHAIN] for n in DEFAULT_CHAIN_SCENARIOS}
     chains.update(SCENARIO_CHAINS)
     for scenario, chain in chains.items():
-        rows.append(f"| `{scenario}` | " + ", ".join(f"`{e}`" + ("" if required else " (optional)") for e, required in chain) + " |")
+        rows.append(f"| `{scenario}` | " + ", ".join(f"`{e}`" + ("" if required else " (optional)") for e, required in chain) + f" | {not_ordered(scenario)} |")
     return "\n".join(rows)
 
 
