@@ -1,0 +1,105 @@
+module	class	case
+events.py	ChainCliTest	emit accepts the new events with a fitting source
+events.py	ChainCliTest	the chains subcommand prints the table
+events.py	ChainCliTest	validate and intervals use the scenario of the file
+events.py	ChainTest	a drift injection names its kind and its object and the kind is the scenarios
+events.py	ChainTest	a drift is accepted in both treatments for every kind
+events.py	ChainTest	a drift needs its injection and its correction
+events.py	ChainTest	a drift that nothing detected or applied is a complete sequence too
+events.py	ChainTest	a duplicate of a new event is refused
+events.py	ChainTest	a first deploy is accepted in both treatments
+events.py	ChainTest	a first deploy needs every application applied and ready
+events.py	ChainTest	a first deploy needs the action of the person
+events.py	ChainTest	a manual action says what the person does
+events.py	ChainTest	a scenario without a chain of its own has the chain of a delivery
+events.py	ChainTest	all ready of a first deploy is the latest ready
+events.py	ChainTest	first deploy and the drifts have chains of their own
+events.py	ChainTest	nothing in a drift is before the injection and the correction is last
+events.py	ChainTest	nothing in a first deploy is before the action
+events.py	ChainTest	the apply of another application does not order the correction of this one
+events.py	ChainTest	the build events are optional in a first deploy but the detection is not
+events.py	ChainTest	the chain table lists every scenario with its events in order
+events.py	ChainTest	the drift intervals exist for the events that exist
+events.py	ChainTest	the first deploy intervals exist for the events that exist
+events.py	ChainTest	the four events are in the vocabulary
+events.py	ChainTest	the intervals of a delivery are the nine they were
+events.py	ChainTest	the new events are refused in a scenario whose chain does not have them
+events.py	ChainTest	the order of a chain is the order of its list
+events.py	ChainTest	the vocabulary says that push has no source for a drift detection
+events.py	ClusterTest	a kubeconfig of another cluster is refused
+events.py	ClusterTest	a kubeconfig that is not loopback is refused before any read of the cluster
+events.py	ClusterTest	a missing kubeconfig is refused
+events.py	ClusterTest	a pod that is not ready refuses
+events.py	ClusterTest	a rollout that is not complete is refused and nothing is written
+events.py	ClusterTest	a terminating pod is ignored
+events.py	ClusterTest	an application without a deployment is refused
+events.py	ClusterTest	every kubectl call names the kubeconfig
+events.py	ClusterTest	pods that run another image are refused
+events.py	ClusterTest	ready is the latest ready transition of the pods and all ready follows
+events.py	ClusterTest	two applications and all ready is the later one
+events.py	EmitTest	emit appends one valid line and keeps what is there
+events.py	EmitTest	emit refuses an invalid event and writes nothing
+events.py	EmitTest	the timestamp has exactly milliseconds
+events.py	EmitTest	the vocabulary table names every event
+events.py	IntervalsCliTest	the csv has one row per standard interval
+events.py	IntervalsTest	each interval has its uncertainty and the total spans the chain
+events.py	IntervalsTest	the deploy latency is the tag commit to all ready
+events.py	OffsetTest	a fake server whose clock is ahead gives an interval that holds it
+events.py	OffsetTest	inconsistent samples are an error not a number
+events.py	OffsetTest	one sample is as wide as a second and the round trip
+events.py	OffsetTest	the intersection of the windows
+events.py	ValidatorTest	a blank line is rejected
+events.py	ValidatorTest	a calendar impossible timestamp is rejected
+events.py	ValidatorTest	a chain event twice is rejected
+events.py	ValidatorTest	a chain missing events is fine without complete
+events.py	ValidatorTest	a clock offset must be an interval
+events.py	ValidatorTest	a complete ordered sequence is accepted
+events.py	ValidatorTest	a line that is not json is rejected
+events.py	ValidatorTest	a small inversion inside the uncertainty is accepted
+events.py	ValidatorTest	a timestamp must be utc with milliseconds
+events.py	ValidatorTest	a wide offset makes a larger inversion acceptable and a narrow one not
+events.py	ValidatorTest	all ready cannot be later than the latest ready
+events.py	ValidatorTest	all ready cannot precede a ready
+events.py	ValidatorTest	all ready is the latest ready
+events.py	ValidatorTest	an application that is ready must have been applied
+events.py	ValidatorTest	an empty file is rejected
+events.py	ValidatorTest	an event of the other clock cannot precede its cause beyond the uncertainty
+events.py	ValidatorTest	an event of the same clock cannot precede its cause
+events.py	ValidatorTest	an unknown event is rejected
+events.py	ValidatorTest	an unknown key is rejected
+events.py	ValidatorTest	an unknown source is rejected
+events.py	ValidatorTest	an unknown treatment is rejected
+events.py	ValidatorTest	clock offset may be measured twice
+events.py	ValidatorTest	complete needs every event of the chain
+events.py	ValidatorTest	detail must be an object
+events.py	ValidatorTest	events on the github clock need a clock offset
+events.py	ValidatorTest	every required key is required
+events.py	ValidatorTest	one run one scenario one treatment per file
+events.py	ValidatorTest	ready is ordered against the apply of the same application only
+events.py	ValidatorTest	run ids and names are plain tokens
+events.py	ValidatorTest	the clock must fit the source
+events.py	ValidatorTest	the command exits 0 for a good file and 1 for a bad one
+events.py	ValidatorTest	the schema version must match
+push_events.py	PipelineTest	the events of the commands make a complete valid sequence
+push_events.py	PushEventsTest	a log without applied lines for the application is an error
+push_events.py	PushEventsTest	a missing job is an error naming it
+push_events.py	PushEventsTest	a missing step is an error naming it
+push_events.py	PushEventsTest	a run id can be named and picks one of two runs
+push_events.py	PushEventsTest	a run that did not succeed is an error and nothing is written
+push_events.py	PushEventsTest	a step without times is an error
+push_events.py	PushEventsTest	an existing events file is extended and never rewritten
+push_events.py	PushEventsTest	apply finished is the last applied line of the application
+push_events.py	PushEventsTest	no run for the commit is an error
+push_events.py	PushEventsTest	the apply of an application that is not in the change is not an event
+push_events.py	PushEventsTest	the detail names the run the job the step and the commit
+push_events.py	PushEventsTest	the event of the run is part of the search
+push_events.py	PushEventsTest	the events come from the jobs the steps and the log
+push_events.py	PushEventsTest	the latest attempt of a rerun is read and named
+push_events.py	PushEventsTest	the log must end with result ok and name the commit that was applied
+push_events.py	PushEventsTest	the output validates with the events of the cluster and the harness
+push_events.py	PushEventsTest	two runs for the commit are an error
+push_events.py	StepSpansTest	a log without lines has no steps
+push_events.py	StepSpansTest	the steps run to the first line of the next one
+push_events.py	TablesTest	a drift has every event and how long it stood
+push_events.py	TablesTest	a first deploy has every event and the dispatch in its tables
+push_events.py	TablesTest	the tables are generated from the raw files
