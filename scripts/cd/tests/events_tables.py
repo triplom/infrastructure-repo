@@ -33,7 +33,8 @@ MEANING = {
     "manual_action->all_ready": "a first deploy: from the person's dispatch to Ready pods of every application",
     "drift_injected->manual_action": "how long the drift stood before a person acted (the observation window)",
     "manual_action->drift_corrected": "from the person's dispatch to the first sample at which the live object equals the baseline and is Ready",
-    "apply_finished->drift_corrected": "from the last server-side apply to the first sample at which the live object equals the baseline and is Ready",
+    "apply_started->drift_corrected": "from the start of the apply job to the first sample at which the live object equals the baseline and the rollout is complete: the correction as the sampler sees it",
+    "apply_finished->drift_corrected": "from the last server-side apply (the log line of the end of the apply) to that sample; negative when the sampler saw the correction before the log line (the two are not ordered)",
     "drift_injected->drift_corrected": "how long the live state differed from Git",
     "change_pushed->all_ready": "the total: from the push to Ready pods",
 }
