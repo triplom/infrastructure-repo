@@ -327,7 +327,21 @@ class TablesTest(unittest.TestCase):
         self.assertIn("how long the live state differed from Git", text)
 
 
+class RealRunTest(unittest.TestCase):
+    """The real run of spec 008, committed as evidence, is still a valid and complete sequence and its intervals are the ones committed (the schema grew in spec 013b; what was measured must not change)."""
+    DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "specs", "008-push-instrumentation", "evidence", "real"))
+
+    def test_the_real_sequence_is_still_valid_and_complete_and_its_intervals_are_the_ones_committed(self):
+        self.assertTrue(os.path.isfile(os.path.join(self.DIR, "events.jsonl")), self.DIR)
+        r = subprocess.run([sys.executable, EVENTS, "validate", "events.jsonl", "--complete"], cwd=self.DIR, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        r = subprocess.run([sys.executable, EVENTS, "intervals", "events.jsonl"], cwd=self.DIR, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout, cat(os.path.join(self.DIR, "intervals.csv")))
+
+
 DEFECTS = [
+    ("the seconds of an interval are rounded to a tenth", "events.py", '"seconds": round((b_lo + b_hi) / 2 - (a_lo + a_hi) / 2, 3)', '"seconds": round((b_lo + b_hi) / 2 - (a_lo + a_hi) / 2, 1)'),
     ("a log timestamp loses its milliseconds", "events.py", "(m.group(2) or '0')[:3].ljust(3, '0')", "(m.group(2) or '0')[:0].ljust(3, '0')"),
     ("apply_finished is the first APPLIED line", "push_events.py", "last[a.group(1)] = (ts, text[:80])", "last.setdefault(a.group(1), (ts, text[:80]))"),
     ("a run that did not succeed is read", "push_events.py", 'if run.get("status") != "completed" or run.get("conclusion") != "success":', "if False:"),
