@@ -1,0 +1,7 @@
+suite	exit
+events tests	0
+collector tests	0
+events self-test	0
+collector self-test	0
+static checks	0
+static checks self-test	0
