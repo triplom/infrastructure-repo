@@ -1,0 +1,59 @@
+ok   self-test: 'the validator does not check the order' is caught
+ok   self-test: 'the validator accepts an unknown event' is caught
+ok   self-test: 'the clock may be any clock for a source' is caught
+ok   self-test: 'the GitHub clock is used without an offset' is caught
+ok   self-test: 'the offset is not applied to the GitHub clock' is caught
+ok   self-test: 'a file may mix runs, scenarios and treatments' is caught
+ok   self-test: 'a chain event may be there twice' is caught
+ok   self-test: 'all_ready may be anything' is caught
+ok   self-test: 'an application is compared with the apply of another' is caught
+ok   self-test: 'the offset is the widest window, not the intersection' is caught
+ok   self-test: 'an empty intersection is returned as a number' is caught
+ok   self-test: 'an offset with its bounds the wrong way round is accepted' is caught
+ok   self-test: 'a detail may be anything' is caught
+ok   self-test: 'emit rewrites the file' is caught
+ok   self-test: 'the timestamp loses its milliseconds' is caught
+ok   self-test: 'the cluster may be on the network' is caught
+ok   self-test: 'the cluster may be another environment's' is caught
+ok   self-test: 'a rollout that is not complete is accepted' is caught
+ok   self-test: 'a pod that is not Ready is accepted' is caught
+ok   self-test: 'ready is the earliest transition' is caught
+ok   self-test: 'a terminating pod counts' is caught
+ok   self-test: 'the expected image is not checked' is caught
+ok   self-test: 'every scenario has the chain of a delivery' is caught
+ok   self-test: 'an event outside the chain of the scenario is accepted' is caught
+ok   self-test: 'a required event of the chain may be missing' is caught
+ok   self-test: 'an optional event of the chain is required' is caught
+ok   self-test: 'the rules of ready and all_ready apply to a chain that has none' is caught
+ok   self-test: 'the intervals of every scenario are those of a delivery' is caught
+ok   self-test: 'a manual action may be anonymous' is caught
+ok   self-test: 'a drift injection may have any kind or no object' is caught
+ok   self-test: 'the kind of a drift may differ from the scenario's' is caught
+ok   self-test: 'the chain table does not mark an optional event' is caught
+ok   self-test: 'a source is invented for the push drift detection' is caught
+ok   self-test: 'the correction is ordered with the end of the operation again' is caught
+ok   self-test: 'every pair of a drift is unordered' is caught
+ok   self-test: 'the correction may be before the start of the operation' is caught
+ok   self-test: 'the time from the start of the operation to the correction is not tabulated' is caught
+ok   self-test: 'the chain table does not name the pair that is not ordered' is caught
+ok   self-test: 'the pair that is not ordered is named for every scenario' is caught
+ok   self-test: 'the bad-image chain does not require the report' is caught
+ok   self-test: 'the bad-image chain allows a pod that became ready' is caught
+ok   self-test: 'the report may come before the end of the apply' is caught
+ok   self-test: 'a refused manifest may be applied' is caught
+ok   self-test: 'a refused manifest must have started its apply' is caught
+ok   self-test: 'the outage chain requires a report' is caught
+ok   self-test: 'the pause is optional in the outage chain' is caught
+ok   self-test: 'everything is unordered with the pause' is caught
+ok   self-test: 'the end of the delivery may precede the pause' is caught
+ok   self-test: 'a person may act before the node is back' is caught
+ok   self-test: 'the report of a refused apply is ordered with the end of the pause' is caught
+ok   self-test: 'the pause is ordered with the start of the apply' is caught
+ok   self-test: 'a report may name any signal' is caught
+ok   self-test: 'a pause may name no container' is caught
+ok   self-test: 'a pause may last any time' is caught
+ok   self-test: 'the intervals of a bad release are those of a delivery' is caught
+ok   self-test: 'the intervals of a refused manifest are those of a delivery' is caught
+ok   self-test: 'the duration of the pause is not tabulated' is caught
+ok   self-test: 'the time to the report is not tabulated' is caught
+ok   self-test: 'the vocabulary does not say that ArgoCD reports' is caught

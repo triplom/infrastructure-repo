@@ -36,6 +36,18 @@ MEANING = {
     "apply_started->drift_corrected": "from the start of the apply job to the first sample at which the live object equals the baseline and the rollout is complete: the correction as the sampler sees it",
     "apply_finished->drift_corrected": "from the last server-side apply (the log line of the end of the apply) to that sample; negative when the sampler saw the correction before the log line (the two are not ordered)",
     "drift_injected->drift_corrected": "how long the live state differed from Git",
+    "change_pushed->manual_action": "from the push of the invalid change to the person's dispatch of the workflow (the quiet time that was waited to show that nothing started by itself)",
+    "change_pushed->change_detected": "from the push of a change to the first record or log of the delivery that names it (a refused manifest has no tag commit)",
+    "change_detected->fault_reported": "from the first sign that the delivery has the change to the first signal that something is wrong",
+    "apply_started->fault_reported": "from the start of the apply or sync to the first signal that something is wrong",
+    "change_pushed->fault_reported": "from the push to the first signal: how long a person waits before the mechanism says that something is wrong",
+    "manual_action->fault_reported": "from the person's dispatch to the first signal that something is wrong",
+    "fault_reported->manual_action": "from the first signal to the person's dispatch again (the retry)",
+    "change_detected->outage_started": "from the first sign that the delivery has the change to the pause of the node: the lag of the live detection of the delivery moment",
+    "outage_started->outage_ended": "how long the node was paused (docker pause to docker unpause)",
+    "outage_ended->all_ready": "from the end of the pause to the last pod Ready: the recovery",
+    "outage_ended->manual_action": "from the end of the pause to the person's dispatch again",
+    "apply_finished->fault_reported": "from the last server-side apply of a run that failed to the end of the first failed step: the rollout that did not finish (the timeout of `--rollout-timeout`)",
     "change_pushed->all_ready": "the total: from the push to Ready pods",
 }
 

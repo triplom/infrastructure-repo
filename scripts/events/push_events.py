@@ -4,9 +4,15 @@ job) and written in the schema of scripts/events/events.py. Nothing of the pipel
 scripts/events/tests/static_checks.py enforces.
 
   push_events.py github --repo OWNER/REPO --commit SHA --file F --run-id R --scenario S --app APP [--app APP ...] [--env dev] [--workflow-run ID] [--event push|workflow_dispatch]
+                         [--failed] [--events A,B]
+  push_events.py fault   --repo OWNER/REPO --commit SHA --file F --run-id R --scenario S [--env dev] [--workflow-run ID] [--event push|workflow_dispatch]
 
 Writes build_started, image_pushed, manifest_committed, change_detected, apply_started and, per application, apply_finished (GitHub's clock; whole seconds from the API, milliseconds from
-the log). The events of the harness (change_pushed, clock_offset) and of the cluster (ready, all_ready: events.py cluster) come from their own commands. Exit 0 | 1 | 2.
+the log). The events of the harness (change_pushed, clock_offset) and of the cluster (ready, all_ready: events.py cluster) come from their own commands. Exit 0 | 1 | 2 | 3.
+
+`--failed` (spec 013c) reads a run whose conclusion is `failure` instead of one that succeeded and writes the events that exist: an apply refused before it applied has no APPLIED line, so no
+apply_finished. `--events A,B` writes only those events (the run of a manual retry adds the apply_finished that the first run lacks). `fault` writes fault_reported: the end of the first step of
+the run that failed; it exits 3, a finding and not an error, when the run succeeded.
 """
 import argparse
 import json
@@ -29,6 +35,10 @@ class Fail(Exception):
     pass
 
 
+class NotReported(Fail):
+    """The run succeeded: there is nothing to report, a finding about the treatment and not an error of the data (exit 3)."""
+
+
 def gh(*args):
     r = subprocess.run(["gh", "api", *args], capture_output=True, text=True, timeout=120)
     if r.returncode != 0:
@@ -47,7 +57,10 @@ def documents(text):
     return out
 
 
-def find_run(repo, commit, run_id, event="push"):
+COLLECTED = ("build_started", "image_pushed", "manifest_committed", "change_detected", "apply_started", "apply_finished")
+
+
+def find_run(repo, commit, run_id, event="push", accept=("success",)):
     runs = json.loads(gh(f"repos/{repo}/actions/workflows/{WORKFLOW}/runs?head_sha={commit}&event={event}&per_page=20")).get("workflow_runs", [])
     if run_id is not None:
         runs = [r for r in runs if str(r["id"]) == str(run_id)]
@@ -56,8 +69,9 @@ def find_run(repo, commit, run_id, event="push"):
     if len(runs) > 1:
         raise Fail(f"more than one run of {WORKFLOW} for the commit {commit[:7]} ({', '.join(str(r['id']) for r in runs)}): name one with --workflow-run")
     run = runs[0]
-    if run.get("status") != "completed" or run.get("conclusion") != "success":
-        raise Fail(f"the run {run['id']} is {run.get('status')}/{run.get('conclusion')}, not completed/success: a sequence is collected only from a run that succeeded")
+    if run.get("status") != "completed" or run.get("conclusion") not in accept:
+        why = "a sequence is collected only from a run that succeeded" if accept == ("success",) else "this reads a run that failed" if accept == ("failure",) else "a run that was cancelled or is not finished says nothing"
+        raise Fail(f"the run {run['id']} is {run.get('status')}/{run.get('conclusion')}, not completed/{' or '.join(accept)}: {why}")
     return run
 
 
@@ -74,8 +88,8 @@ def pick(jobs, name, step_prefix):
     return job, step
 
 
-def applied_times(log, apps):
-    """The timestamp of the last APPLIED line of every application, and the commit of the RESULT ok line."""
+def applied_times(log, apps, failed=False):
+    """The timestamp of the last APPLIED line of every application, and the commit of the RESULT ok line. For a run that failed only the lines that exist, and no commit."""
     last, commit = {}, None
     for line in log.splitlines():
         m = LOG_LINE.match(line)
@@ -88,6 +102,8 @@ def applied_times(log, apps):
         r = re.match(r"^RESULT ok env=\S+ commit=([0-9a-f]{40}) ", text)
         if r:
             commit = r.group(1)
+    if failed:
+        return last, commit
     if commit is None:
         raise Fail(f"the log of '{APPLY_JOB}' has no 'RESULT ok env=... commit=<40 hex>' line: the apply did not finish")
     for a in apps:
@@ -114,14 +130,14 @@ def step_seconds(log):
     return [(n, a, round(E.parse_ts(spans[i + 1][1] if i + 1 < len(spans) else b) - E.parse_ts(a), 1)) for i, (n, a, b) in enumerate(spans)]
 
 
-def collect(repo, commit, run_id, scenario, apps, env, workflow_run, event="push"):
-    run = find_run(repo, commit, workflow_run, event)
+def collect(repo, commit, run_id, scenario, apps, env, workflow_run, event="push", failed=False, only=None):
+    run = find_run(repo, commit, workflow_run, event, ("failure",) if failed else ("success",))
     attempt = run.get("run_attempt", 1)
     jobs = documents(gh("--paginate", f"repos/{repo}/actions/runs/{run['id']}/attempts/{attempt}/jobs?per_page=100", "--jq", ".jobs[]"))
     build, build_step = pick(jobs, BUILD_JOB, BUILD_STEP)
     tag, tag_step = pick(jobs, TAG_JOB, TAG_STEP)
     apply_job, apply_step = pick(jobs, APPLY_JOB, APPLY_STEP)
-    last, bot = applied_times(gh(f"repos/{repo}/actions/jobs/{apply_job['id']}/logs"), apps)
+    last, bot = applied_times(gh(f"repos/{repo}/actions/jobs/{apply_job['id']}/logs"), apps, failed)
     base = {"run": run["id"], "attempt": attempt}
 
     def api(event, job, step, ts):
@@ -135,9 +151,37 @@ def collect(repo, commit, run_id, scenario, apps, env, workflow_run, event="push
         api("apply_started", apply_job, apply_step, apply_step["started_at"]),
     ]
     for a in apps:
+        if a not in last:
+            continue
         ts, text = last[a]
-        rows.append(E.make(run_id, scenario, "push", "apply_finished", "github-log", E.from_github_ts(ts), env, a, dict(base, job=apply_job["name"], line=text, commit=bot)))
-    return rows
+        detail = dict(base, job=apply_job["name"], line=text)
+        if bot:
+            detail["commit"] = bot
+        rows.append(E.make(run_id, scenario, "push", "apply_finished", "github-log", E.from_github_ts(ts), env, a, detail))
+    return [r for r in rows if only is None or r["event"] in only]
+
+
+def fault(repo, commit, run_id, scenario, env, workflow_run, event="push"):
+    """fault_reported: the end of the first step of the run that failed (the API's whole seconds)."""
+    run = find_run(repo, commit, workflow_run, event, ("success", "failure"))
+    if run["conclusion"] == "success":
+        raise NotReported(f"the run {run['id']} succeeded: the pipeline reported no fault")
+    attempt = run.get("run_attempt", 1)
+    jobs = documents(gh("--paginate", f"repos/{repo}/actions/runs/{run['id']}/attempts/{attempt}/jobs?per_page=100", "--jq", ".jobs[]"))
+    failed = [(s["completed_at"], j, s) for j in jobs for s in j.get("steps", []) if s.get("conclusion") == "failure" and s.get("completed_at")]
+    if not failed:
+        raise Fail(f"the run {run['id']} failed but no step of its jobs failed (a job that failed without a failed step is not read as a report of a step)")
+    ts, job, step = min(failed, key=lambda f: f[0])
+    return [E.make(run_id, scenario, "push", "fault_reported", "github-api", E.from_github_ts(ts), env, None, {"signal": "step-failed", "run": run["id"], "attempt": attempt, "job": job["name"],
+                                                                                                                 "step": step["name"]})]
+
+
+def event_names(text):
+    names = text.split(",")
+    bad = [n for n in names if n not in COLLECTED]
+    if bad:
+        raise argparse.ArgumentTypeError(f"{', '.join(repr(n) for n in bad)} is not an event this collector writes ({', '.join(COLLECTED)})")
+    return names
 
 
 def main(argv=None):
@@ -153,10 +197,26 @@ def main(argv=None):
     p.add_argument("--env", default="dev")
     p.add_argument("--workflow-run")
     p.add_argument("--event", default="push", choices=("push", "workflow_dispatch"))
+    p.add_argument("--failed", action="store_true")
+    p.add_argument("--events", type=event_names)
+    p = sub.add_parser("fault")
+    for flag in ("--repo", "--commit", "--file", "--run-id", "--scenario"):
+        p.add_argument(flag, required=True)
+    p.add_argument("--env", default="dev", choices=E.ENVS)
+    p.add_argument("--workflow-run")
+    p.add_argument("--event", default="push", choices=("push", "workflow_dispatch"))
     a = ap.parse_args(argv)
     try:
-        rows = collect(a.repo, a.commit, a.run_id, a.scenario, a.app, a.env, a.workflow_run, a.event)
+        if a.cmd == "fault":
+            rows = fault(a.repo, a.commit, a.run_id, a.scenario, a.env, a.workflow_run, a.event)
+            E.append(a.file, rows)
+            print(f"collected {len(rows)} event of the run of {WORKFLOW} for {a.commit[:7]}: signal=step-failed, {rows[0]['detail']['job']} / {rows[0]['detail']['step'][:40]}")
+            return 0
+        rows = collect(a.repo, a.commit, a.run_id, a.scenario, a.app, a.env, a.workflow_run, a.event, a.failed, a.events)
         E.append(a.file, rows)
+    except NotReported as e:
+        print(f"ERROR: {e}", file=sys.stderr)
+        return 3
     except (Fail, ValueError, KeyError, OSError, subprocess.SubprocessError) as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 1

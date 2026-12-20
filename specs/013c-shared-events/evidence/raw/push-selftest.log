@@ -1,0 +1,26 @@
+ok   self-test: 'the seconds of an interval are rounded to a tenth' is caught
+ok   self-test: 'a log timestamp loses its milliseconds' is caught
+ok   self-test: 'apply_finished is the first APPLIED line' is caught
+ok   self-test: 'a run that did not succeed is read' is caught
+ok   self-test: 'two runs of a commit are accepted' is caught
+ok   self-test: 'a log without RESULT ok is accepted' is caught
+ok   self-test: 'the first attempt of a rerun is read' is caught
+ok   self-test: 'a step lasts only to its own last line' is caught
+ok   self-test: 'the first line of a step is its last' is caught
+ok   self-test: 'any step is taken for the named one' is caught
+ok   self-test: 'a job without times is accepted' is caught
+ok   self-test: 'a failed run is read without the flag' is caught
+ok   self-test: 'a run that succeeded is read as a failed one' is caught
+ok   self-test: 'a failed apply must have finished' is caught
+ok   self-test: 'the commit of an apply that did not finish is invented' is caught
+ok   self-test: '--events writes everything' is caught
+ok   self-test: '--events accepts any name' is caught
+ok   self-test: 'the report is the last step that failed' is caught
+ok   self-test: 'the report is the start of the step' is caught
+ok   self-test: 'a run that succeeded has a report' is caught
+ok   self-test: 'a run that was cancelled is read for a report' is caught
+ok   self-test: 'a job without a failed step is read as a step' is caught
+ok   self-test: 'nothing to report is an error' is caught
+ok   self-test: 'the report does not name its step' is caught
+ok   self-test: 'the dispatch run is searched as a push' is caught
+ok   self-test: 'the events of the faults are not in the new chains' is caught

@@ -434,6 +434,112 @@ def at(rows, event):
     return next(r for r in rows if r["event"] == event)
 
 
+def fault_detail(signal, app="app1"):
+    return {"signal": signal, "signals": [signal], "app": f"{app}-dev"}
+
+
+def bad_image_pull():
+    """A bad release in pull: built, tagged, detected, synced (the sync says Succeeded), the new pod never becomes ready, the health says Degraded after the progress deadline."""
+    rows = [OFFSET, ev("change_pushed", "2026-12-17T10:00:00.000Z", "local", "harness", env="dev"),
+            ev("build_started", "2026-12-17T10:00:05.000Z", "github", "github-api"),
+            ev("image_pushed", "2026-12-17T10:01:30.000Z", "github", "github-api"),
+            ev("manifest_committed", "2026-12-17T10:02:00.000Z", "github", "github-api"),
+            ev("change_detected", "2026-12-17T10:04:00.000Z", "local", "argocd-api", env="dev"),
+            ev("apply_started", "2026-12-17T10:04:02.000Z", "local", "argocd-api", env="dev"),
+            ev("apply_finished", "2026-12-17T10:04:05.000Z", "local", "argocd-api", env="dev", app="app1"),
+            ev("fault_reported", "2026-12-17T10:14:10.000Z", "local", "argocd-api", env="dev", app="app1", detail=fault_detail("health-degraded"))]
+    return with_scenario("bad-image", "pull-polling", rows)
+
+
+def bad_image_push():
+    """A bad release in push: the apply job applies it and the rollout wait fails after its timeout; the step that failed is the report."""
+    rows = [OFFSET, ev("change_pushed", "2026-12-17T10:00:00.000Z", "local", "harness", env="dev"),
+            ev("build_started", "2026-12-17T10:00:05.000Z", "github", "github-api"),
+            ev("image_pushed", "2026-12-17T10:01:30.000Z", "github", "github-api"),
+            ev("manifest_committed", "2026-12-17T10:03:00.000Z", "github", "github-api"),
+            ev("change_detected", "2026-12-17T10:03:08.000Z", "github", "github-api", env="dev"),
+            ev("apply_started", "2026-12-17T10:03:12.000Z", "github", "github-api", env="dev"),
+            ev("apply_finished", "2026-12-17T10:03:20.123Z", "github", "github-log", env="dev", app="app1"),
+            ev("fault_reported", "2026-12-17T10:08:25.000Z", "github", "github-api", env="dev", detail={"signal": "step-failed", "job": "Apply to dev", "step": "Apply the dev overlays"})]
+    return with_scenario("bad-image", "push", rows)
+
+
+def invalid_manifest_pull():
+    """An invalid manifest in pull: ArgoCD notices the commit, the sync fails and is retried; nothing is applied."""
+    rows = [OFFSET, ev("change_pushed", "2026-12-17T10:00:00.000Z", "local", "harness", env="dev"),
+            ev("change_detected", "2026-12-17T10:02:00.000Z", "local", "argocd-api", env="dev"),
+            ev("apply_started", "2026-12-17T10:02:01.000Z", "local", "argocd-api", env="dev"),
+            ev("fault_reported", "2026-12-17T10:02:06.500Z", "local", "argocd-api", env="dev", app="app1", detail=fault_detail("sync-retried"))]
+    return with_scenario("invalid-manifest", "pull-polling", rows)
+
+
+def invalid_manifest_push():
+    """An invalid manifest in push: no workflow starts; after a quiet minute a person dispatches deploy-apps; its apply job is refused before anything is applied."""
+    rows = [OFFSET, ev("change_pushed", "2026-12-17T10:00:00.000Z", "local", "harness", env="dev"),
+            ev("manual_action", "2026-12-17T10:01:05.000Z", "local", "harness", env="dev", detail={"action": "workflow_dispatch deploy-apps"}),
+            ev("build_started", "2026-12-17T10:01:10.000Z", "github", "github-api"),
+            ev("image_pushed", "2026-12-17T10:01:45.000Z", "github", "github-api"),
+            ev("manifest_committed", "2026-12-17T10:01:50.000Z", "github", "github-api"),
+            ev("change_detected", "2026-12-17T10:02:00.000Z", "github", "github-api", env="dev"),
+            ev("apply_started", "2026-12-17T10:02:05.000Z", "github", "github-api", env="dev"),
+            ev("fault_reported", "2026-12-17T10:02:20.000Z", "github", "github-api", env="dev", detail={"signal": "step-failed", "job": "Apply to dev", "step": "Apply the dev overlays"})]
+    return with_scenario("invalid-manifest", "push", rows)
+
+
+def outage(rows, treatment, scenario="api-outage"):
+    return with_scenario(scenario, treatment, rows)
+
+
+def api_outage_pull():
+    """A paused node in pull: the controller is frozen with the API server, and syncs when the node is back."""
+    rows = [OFFSET, ev("change_pushed", "2026-12-17T10:00:00.000Z", "local", "harness", env="dev"),
+            ev("build_started", "2026-12-17T10:00:05.000Z", "github", "github-api"),
+            ev("image_pushed", "2026-12-17T10:01:30.000Z", "github", "github-api"),
+            ev("manifest_committed", "2026-12-17T10:02:00.000Z", "github", "github-api"),
+            ev("change_detected", "2026-12-17T10:04:00.000Z", "local", "argocd-api", env="dev"),
+            ev("outage_started", "2026-12-17T10:04:01.000Z", "local", "harness", env="dev", detail={"seconds": 60, "container": "dev-cluster-control-plane"}),
+            ev("outage_ended", "2026-12-17T10:05:01.500Z", "local", "harness", env="dev", detail={"seconds": 60, "container": "dev-cluster-control-plane"}),
+            ev("apply_started", "2026-12-17T10:05:20.000Z", "local", "argocd-api", env="dev"),
+            ev("apply_finished", "2026-12-17T10:05:22.000Z", "local", "argocd-api", env="dev", app="app1"),
+            ev("ready", "2026-12-17T10:05:40.000Z", "local", "kubernetes-api", env="dev", app="app1"),
+            ev("all_ready", "2026-12-17T10:05:40.000Z", "local", "kubernetes-api", env="dev")]
+    return outage(rows, "pull-polling")
+
+
+def api_outage_push():
+    """A paused node in push, the apply waits and converges: the pause begins (the live detection) a little after the job started, and the apply starts after it ends."""
+    rows = [OFFSET, ev("change_pushed", "2026-12-17T10:00:00.000Z", "local", "harness", env="dev"),
+            ev("build_started", "2026-12-17T10:00:05.000Z", "github", "github-api"),
+            ev("image_pushed", "2026-12-17T10:01:30.000Z", "github", "github-api"),
+            ev("manifest_committed", "2026-12-17T10:03:00.000Z", "github", "github-api"),
+            ev("change_detected", "2026-12-17T10:03:08.000Z", "github", "github-api", env="dev"),
+            ev("outage_started", "2026-12-17T10:03:10.000Z", "local", "harness", env="dev", detail={"seconds": 60, "container": "dev-cluster-control-plane"}),
+            ev("outage_ended", "2026-12-17T10:04:10.500Z", "local", "harness", env="dev", detail={"seconds": 60, "container": "dev-cluster-control-plane"}),
+            ev("apply_started", "2026-12-17T10:03:12.000Z", "github", "github-api", env="dev"),
+            ev("apply_finished", "2026-12-17T10:04:20.123Z", "github", "github-log", env="dev", app="app1"),
+            ev("ready", "2026-12-17T10:04:27.000Z", "local", "kubernetes-api", env="dev", app="app1"),
+            ev("all_ready", "2026-12-17T10:04:27.000Z", "local", "kubernetes-api", env="dev")]
+    return outage(rows, "push")
+
+
+def api_outage_push_retried():
+    """A paused node in push, the apply is refused (the readiness probe of the cluster) and the run is red; after the node is back a person dispatches deploy-apps, whose apply finishes the job."""
+    rows = [OFFSET, ev("change_pushed", "2026-12-17T10:00:00.000Z", "local", "harness", env="dev"),
+            ev("build_started", "2026-12-17T10:00:05.000Z", "github", "github-api"),
+            ev("image_pushed", "2026-12-17T10:01:30.000Z", "github", "github-api"),
+            ev("manifest_committed", "2026-12-17T10:03:00.000Z", "github", "github-api"),
+            ev("change_detected", "2026-12-17T10:03:08.000Z", "github", "github-api", env="dev"),
+            ev("outage_started", "2026-12-17T10:03:10.000Z", "local", "harness", env="dev", detail={"seconds": 60, "container": "dev-cluster-control-plane"}),
+            ev("apply_started", "2026-12-17T10:03:12.000Z", "github", "github-api", env="dev"),
+            ev("fault_reported", "2026-12-17T10:03:40.000Z", "github", "github-api", env="dev", detail={"signal": "step-failed", "job": "Apply to dev", "step": "Apply the dev overlays"}),
+            ev("outage_ended", "2026-12-17T10:04:10.500Z", "local", "harness", env="dev", detail={"seconds": 60, "container": "dev-cluster-control-plane"}),
+            ev("manual_action", "2026-12-17T10:04:15.000Z", "local", "harness", env="dev", detail={"action": "workflow_dispatch deploy-apps"}),
+            ev("apply_finished", "2026-12-17T10:05:20.123Z", "github", "github-log", env="dev", app="app1"),
+            ev("ready", "2026-12-17T10:05:27.000Z", "local", "kubernetes-api", env="dev", app="app1"),
+            ev("all_ready", "2026-12-17T10:05:27.000Z", "local", "kubernetes-api", env="dev")]
+    return outage(rows, "push")
+
+
 DRIFTS = ("scale", "edit", "delete")
 
 
@@ -653,6 +759,244 @@ class ChainCliTest(unittest.TestCase):
                                     *(["--detail", details[event]] if event in details else [])], capture_output=True, text=True)
                 self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(len(cat(path).splitlines()), 4)
+
+
+FAULTS = ("bad-image", "invalid-manifest", "api-outage")
+FAULT_EVENTS = ("fault_reported", "outage_started", "outage_ended")
+UNSET = object()
+
+
+def altered(rows, event, **detail):
+    """A copy of the rows in which the detail of `event` is replaced (a key set to UNSET is removed)."""
+    out = []
+    for r in rows:
+        r = dict(r, detail=dict(r.get("detail") or {}))
+        if r["event"] == event:
+            r["detail"].update(detail)
+            for k in [k for k, v in r["detail"].items() if v is UNSET]:
+                del r["detail"][k]
+        out.append(r)
+    return out
+
+
+class FaultChainTest(unittest.TestCase):
+    """Spec 013c: the events of the faults and the chains of the three scenarios."""
+
+    def test_the_three_events_are_in_the_vocabulary(self):
+        for n in FAULT_EVENTS:
+            self.assertIn(n, E.VOCAB)
+            self.assertEqual(len(E.VOCAB[n]), 2, n)
+            self.assertIn(n, E.VOCABULARY)
+
+    def test_the_fault_scenarios_have_chains_of_their_own(self):
+        bad = dict(E.chain_of("bad-image"))
+        self.assertTrue(bad["change_pushed"] and bad["change_detected"] and bad["apply_started"] and bad["apply_finished"] and bad["fault_reported"])
+        self.assertFalse(bad["build_started"] or bad["image_pushed"] or bad["manifest_committed"])
+        self.assertNotIn("ready", bad)
+        self.assertNotIn("all_ready", bad)
+        inv = dict(E.chain_of("invalid-manifest"))
+        self.assertTrue(inv["change_pushed"] and inv["change_detected"] and inv["fault_reported"])
+        self.assertFalse(inv["manual_action"] or inv["apply_started"] or inv["build_started"])
+        for n in ("apply_finished", "ready", "all_ready"):
+            self.assertNotIn(n, inv)
+        out = dict(E.chain_of("api-outage"))
+        for n in E.CHAIN + ["outage_started", "outage_ended"]:
+            self.assertTrue(out[n], n)
+        self.assertFalse(out["fault_reported"] or out["manual_action"])
+
+    def test_the_order_of_the_outage_chain_puts_the_pause_after_the_detection_and_before_the_end_of_the_delivery(self):
+        names = [n for n, _ in E.chain_of("api-outage")]
+        self.assertLess(names.index("change_detected"), names.index("outage_started"))
+        self.assertLess(names.index("outage_started"), names.index("outage_ended"))
+        self.assertLess(names.index("outage_ended"), names.index("manual_action"))
+        self.assertLess(names.index("outage_ended"), names.index("all_ready"))
+
+    def test_the_chains_that_were_there_are_unchanged(self):
+        self.assertEqual(E.chain_of("incremental-change"), [(n, True) for n in E.CHAIN])
+        self.assertEqual(E.chain_of("rollback"), [(n, True) for n in E.CHAIN])
+        self.assertEqual(E.chain_of("drift-scale")[0], ("drift_injected", True))
+        self.assertEqual(E.chain_of("first-deploy")[0], ("manual_action", True))
+
+    def test_a_bad_release_is_accepted_in_both_treatments(self):
+        for rows in (bad_image_pull(), bad_image_push()):
+            self.assertEqual(problems(rows, complete=True), [], rows[1]["treatment"])
+
+    def test_a_bad_release_that_nothing_reported_is_a_valid_sequence_but_not_a_complete_one(self):
+        for rows in (bad_image_pull(), bad_image_push()):
+            rows = without(rows, "fault_reported")
+            self.assertEqual(problems(rows), [])
+            self.assertTrue(any("fault_reported is missing" in p for p in problems(rows, complete=True)))
+
+    def test_a_bad_release_has_no_ready_and_no_manual_action_and_no_outage(self):
+        for extra, detail in (("ready", {}), ("all_ready", {}), ("manual_action", {"action": "x"}), ("outage_started", {"seconds": 60, "container": "c"})):
+            rows = bad_image_pull() + [ev(extra, "2026-12-17T10:04:30.000Z", "local", "kubernetes-api" if "ready" in extra else "harness", scenario="bad-image", treatment="pull-polling", env="dev", detail=detail)]
+            self.assertTrue(any("not in the chain of the scenario" in p for p in problems(rows)), extra)
+
+    def test_the_report_of_a_fault_is_after_the_delivery_it_reports(self):
+        rows = moved(bad_image_pull(), "fault_reported", "2026-12-17T10:04:03.000Z")
+        self.assertTrue(any("fault_reported" in p and "before apply_finished" in p for p in problems(rows, complete=True)))
+        rows = moved(bad_image_push(), "fault_reported", "2026-12-17T10:03:10.000Z")
+        self.assertTrue(any("fault_reported" in p and "before apply_started" in p for p in problems(rows, complete=True)))
+
+    def test_an_invalid_manifest_is_accepted_in_both_treatments(self):
+        for rows in (invalid_manifest_pull(), invalid_manifest_push()):
+            self.assertEqual(problems(rows, complete=True), [], rows[1]["treatment"])
+
+    def test_an_invalid_manifest_is_detected_and_reported_and_is_never_applied(self):
+        for rows in (invalid_manifest_pull(), invalid_manifest_push()):
+            for event in ("change_detected", "fault_reported"):
+                self.assertTrue(any(f"{event} is missing" in p for p in problems(without(rows, event), complete=True)), event)
+            self.assertEqual(problems(without(rows, "apply_started"), complete=True), [])
+            extra = ev("apply_finished", "2026-12-17T10:02:10.000Z", "local", "argocd-api", scenario="invalid-manifest", treatment=rows[1]["treatment"], env="dev", app="app1")
+            self.assertTrue(any("not in the chain of the scenario" in p for p in problems(rows + [extra])))
+
+    def test_nothing_in_a_dispatch_after_an_invalid_manifest_is_before_the_action(self):
+        rows = moved(invalid_manifest_push(), "build_started", "2026-12-17T10:00:30.000Z")
+        self.assertTrue(any("build_started" in p and "before manual_action" in p for p in problems(rows, complete=True)))
+
+    def test_a_paused_node_is_accepted_in_every_shape(self):
+        for rows in (api_outage_pull(), api_outage_push(), api_outage_push_retried()):
+            self.assertEqual(problems(rows, complete=True), [], rows[1]["treatment"])
+
+    def test_the_pause_is_after_the_detection_and_before_the_end_of_the_delivery(self):
+        rows = moved(api_outage_pull(), "outage_started", "2026-12-17T10:03:50.000Z")
+        self.assertTrue(any("outage_started" in p and "before change_detected" in p for p in problems(rows, complete=True)))
+        rows = moved(api_outage_pull(), "outage_ended", "2026-12-17T10:04:00.500Z")
+        self.assertTrue(any("outage_ended" in p and "before outage_started" in p for p in problems(rows, complete=True)))
+        rows = moved(api_outage_pull(), "outage_started", "2026-12-17T10:06:00.000Z")
+        self.assertTrue(any("all_ready" in p and "before outage_started" in p for p in problems(rows, complete=True)), "an outage after the delivery finished tested nothing")
+        rows = moved(api_outage_pull(), "outage_ended", "2026-12-17T10:05:50.000Z")
+        self.assertTrue(any("all_ready" in p and "before outage_ended" in p for p in problems(rows, complete=True)))
+
+    def test_the_pause_is_not_ordered_with_the_apply_or_with_the_report_of_a_refused_apply(self):
+        for ts in ("2026-12-17T10:03:30.000Z", "2026-12-17T10:04:15.000Z"):
+            self.assertEqual(problems(moved(api_outage_push(), "apply_started", ts), complete=True), [], ts)
+        for ts in ("2026-12-17T10:03:30.000Z", "2026-12-17T10:04:05.000Z", "2026-12-17T10:04:20.000Z"):
+            self.assertEqual(problems(moved(api_outage_push(), "apply_finished", ts, app="app1"), complete=True), [], ts)
+        for ts in ("2026-12-17T10:03:30.000Z", "2026-12-17T10:04:12.000Z"):
+            self.assertEqual(problems(moved(api_outage_push_retried(), "fault_reported", ts), complete=True), [], ts)
+
+    def test_a_person_acts_after_the_node_is_back(self):
+        rows = moved(api_outage_push_retried(), "manual_action", "2026-12-17T10:04:00.000Z")
+        self.assertTrue(any("manual_action" in p and "before outage_ended" in p for p in problems(rows, complete=True)))
+
+    def test_a_person_acts_after_the_report_and_the_retry_is_after_the_action(self):
+        rows = moved(api_outage_push_retried(), "manual_action", "2026-12-17T10:03:30.000Z")
+        self.assertTrue(any("manual_action" in p and "before fault_reported" in p for p in problems(rows, complete=True)))
+        rows = moved(api_outage_push_retried(), "ready", "2026-12-17T10:04:12.000Z", app="app1")
+        self.assertTrue(any("ready[app1]" in p and "before manual_action" in p for p in problems(rows, complete=True)))
+
+    def test_the_end_of_the_apply_is_still_ordered_with_what_the_pause_does_not_concern(self):
+        rows = moved(api_outage_push(), "apply_finished", "2026-12-17T10:03:00.000Z", app="app1")
+        self.assertTrue(any("apply_finished[app1]" in p and "before change_detected" in p for p in problems(rows, complete=True)))
+
+    def test_a_duplicate_of_a_fault_event_is_refused(self):
+        for rows, event in ((bad_image_pull(), "fault_reported"), (api_outage_pull(), "outage_started"), (api_outage_pull(), "outage_ended")):
+            rows = rows + [dict(at(rows, event), ts="2026-12-17T10:05:30.000Z")]
+            self.assertTrue(any(f"duplicate event {event}" in p for p in problems(rows)), event)
+
+    def test_a_report_names_its_signal(self):
+        for rows, good_signal in ((bad_image_pull(), "health-degraded"), (invalid_manifest_pull(), "sync-retried"), (invalid_manifest_pull(), "operation-failed"), (bad_image_push(), "step-failed")):
+            self.assertEqual(problems(altered(rows, "fault_reported", signal=good_signal), complete=True), [], good_signal)
+        for bad in (UNSET, "", 3, "red", "step failed"):
+            self.assertTrue(any("fault_reported" in p and "signal" in p for p in problems(altered(bad_image_pull(), "fault_reported", signal=bad))), bad)
+        rows = bad_image_push()
+        del at(rows, "fault_reported")["detail"]
+        self.assertTrue(any("fault_reported" in p and "signal" in p for p in problems(rows)))
+
+    def test_a_pause_names_its_container_and_its_duration(self):
+        for rows in (api_outage_pull(),):
+            for bad in (UNSET, "", 3):
+                self.assertTrue(any("outage_started" in p and "container" in p for p in problems(altered(rows, "outage_started", container=bad))), bad)
+                self.assertTrue(any("outage_ended" in p and "container" in p for p in problems(altered(rows, "outage_ended", container=bad))), bad)
+            for bad in (UNSET, 0, -5, "60", True):
+                self.assertTrue(any("outage_started" in p and "seconds" in p for p in problems(altered(rows, "outage_started", seconds=bad))), bad)
+
+    def test_the_fault_intervals_exist_for_the_events_that_exist(self):
+        names = {r["event"] for r in E.intervals(bad_image_pull())}
+        for n in ("change_detected->apply_started", "apply_started->apply_finished", "apply_finished->fault_reported", "change_detected->fault_reported", "apply_started->fault_reported", "change_pushed->fault_reported"):
+            self.assertIn(n, names)
+        self.assertNotIn("apply_finished->all_ready", names)
+        names = {r["event"] for r in E.intervals(invalid_manifest_push())}
+        for n in ("change_pushed->manual_action", "manual_action->change_detected", "change_detected->apply_started", "apply_started->fault_reported", "manual_action->fault_reported", "change_pushed->fault_reported"):
+            self.assertIn(n, names)
+        names = {r["event"] for r in E.intervals(invalid_manifest_pull())}
+        self.assertIn("change_detected->fault_reported", names)
+        self.assertNotIn("change_pushed->manual_action", names)
+
+    def test_the_outage_intervals_exist_for_the_events_that_exist(self):
+        names = {r["event"] for r in E.intervals(api_outage_pull())}
+        for n in ("change_detected->outage_started", "outage_started->outage_ended", "outage_ended->all_ready", "change_pushed->all_ready", "apply_finished->all_ready"):
+            self.assertIn(n, names)
+        names = {r["event"] for r in E.intervals(api_outage_push_retried())}
+        for n in ("outage_ended->manual_action", "manual_action->all_ready", "change_detected->fault_reported", "fault_reported->manual_action"):
+            self.assertIn(n, names)
+
+    def test_the_pause_lasts_what_was_asked_within_the_resolution_of_the_clock(self):
+        row = next(r for r in E.intervals(api_outage_pull()) if r["event"] == "outage_started->outage_ended")
+        self.assertAlmostEqual(row["seconds"], 60.5, delta=0.01)
+
+    def test_the_intervals_of_a_delivery_and_of_the_drifts_are_what_they_were(self):
+        self.assertEqual([r["event"] for r in E.intervals(good())], ["change_pushed->build_started", "build_started->image_pushed", "image_pushed->manifest_committed", "manifest_committed->change_detected",
+                                                                     "change_detected->apply_started", "apply_started->apply_finished", "apply_finished->all_ready", "manifest_committed->all_ready", "change_pushed->all_ready"])
+        names = {r["event"] for r in E.intervals(drift_pull())}
+        self.assertIn("drift_injected->drift_corrected", names)
+
+    def test_the_chain_table_lists_the_fault_scenarios_and_names_the_pairs_that_are_not_ordered(self):
+        lines = E.chains_table().splitlines()
+        for scenario in FAULTS:
+            row = next(line for line in lines if line.startswith(f"| `{scenario}`"))
+            self.assertIn("`fault_reported`", row)
+        bad = next(line for line in lines if line.startswith("| `bad-image`"))
+        self.assertNotIn("`all_ready`", bad)
+        self.assertTrue(bad.endswith("| - |"), bad)
+        out = next(line for line in lines if line.startswith("| `api-outage`"))
+        self.assertLess(out.index("`change_detected`"), out.index("`outage_started`"))
+        self.assertLess(out.index("`outage_started`"), out.index("`outage_ended`"))
+        self.assertIn("`fault_reported` (optional)", out)
+        self.assertIn("`manual_action` (optional)", out)
+        for pair in ("`outage_started` and `apply_started`", "`outage_ended` and `apply_finished`", "`fault_reported` and `apply_finished`", "`manual_action` and `apply_started`", "`outage_ended` and `fault_reported`"):
+            self.assertIn(pair, out)
+        self.assertNotIn("`outage_started` and `outage_ended`", out)
+        self.assertNotIn("`change_detected` and `outage_started`", out)
+
+    def test_validate_and_intervals_use_the_scenario_of_the_file_for_the_faults(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "e.jsonl")
+            for rows in (bad_image_push(), invalid_manifest_pull(), api_outage_push_retried()):
+                write(path, rows)
+                r = subprocess.run([sys.executable, EVENTS, "validate", path, "--complete"], capture_output=True, text=True)
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                r = subprocess.run([sys.executable, EVENTS, "intervals", path], capture_output=True, text=True)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertIn("->fault_reported" if rows[1]["scenario"] != "api-outage" else "outage_started->outage_ended", r.stdout)
+
+    def test_emit_accepts_the_new_events_with_a_fitting_source(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "e.jsonl")
+            cases = (("outage_started", "harness", '{"seconds": 60, "container": "dev-cluster-control-plane"}'), ("outage_ended", "harness", '{"seconds": 60, "container": "dev-cluster-control-plane"}'),
+                     ("fault_reported", "github-api", '{"signal": "step-failed", "job": "Apply to dev", "step": "Apply the dev overlays"}'), ("fault_reported", "argocd-api", '{"signal": "operation-failed"}'))
+            for event, source, detail in cases:
+                if os.path.exists(path):
+                    os.remove(path)
+                r = subprocess.run([sys.executable, EVENTS, "emit", "--file", path, "--run-id", RUN, "--scenario", "api-outage", "--treatment", "pull-polling", "--event", event, "--source", source,
+                                    "--detail", detail], capture_output=True, text=True)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertEqual(len(cat(path).splitlines()), 1)
+            r = subprocess.run([sys.executable, EVENTS, "emit", "--file", path, "--run-id", RUN, "--scenario", "api-outage", "--treatment", "pull-polling", "--event", "outage_started", "--source",
+                                "harness", "--detail", '{"container": "c"}'], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+
+    def test_the_vocabulary_table_names_the_new_events_and_where_each_comes_from(self):
+        table = E.vocabulary_table()
+        for n in FAULT_EVENTS:
+            self.assertIn(f"`{n}`", table)
+        row = next(line for line in table.splitlines() if line.startswith("| `fault_reported`"))
+        self.assertIn("`github-api`", row)
+        self.assertIn("`argocd-api`", row)
+        row = next(line for line in table.splitlines() if line.startswith("| `outage_started`"))
+        self.assertTrue(row.endswith("| `harness` | `harness` |"), row)
+
 
 
 class EmitTest(unittest.TestCase):
@@ -887,6 +1231,26 @@ DEFECTS = [
     ("the time from the start of the operation to the correction is not tabulated", "events.py", '("apply_started", "drift_corrected"), ("apply_finished", "drift_corrected")', '("apply_finished", "drift_corrected")'),
     ("the chain table does not name the pair that is not ordered", "events.py", 'return "; ".join(f"`{a}` and `{b}`" for a, b in pairs) or "-"', 'return "-"'),
     ("the pair that is not ordered is named for every scenario", "events.py", "pairs = sorted(NOT_ORDERED.get(scenario, ()))", 'pairs = sorted(NOT_ORDERED["drift-scale"])'),
+    ('the bad-image chain does not require the report', "events.py", '("apply_finished", True),\n             ("fault_reported", True)]', '("apply_finished", True),\n             ("fault_reported", False)]'),
+    ('the bad-image chain allows a pod that became ready', "events.py", '("apply_finished", True),\n             ("fault_reported", True)]', '("apply_finished", True),\n             ("ready", False), ("fault_reported", True)]'),
+    ('the report may come before the end of the apply', "events.py", '("apply_finished", True),\n             ("fault_reported", True)]', '("fault_reported", True),\n             ("apply_finished", True)]'),
+    ('a refused manifest may be applied', "events.py", '("apply_started", False), ("fault_reported", True)]', '("apply_started", False), ("apply_finished", False), ("fault_reported", True)]'),
+    ('a refused manifest must have started its apply', "events.py", '("apply_started", False), ("fault_reported", True)]', '("apply_started", True), ("fault_reported", True)]'),
+    ('the outage chain requires a report', "events.py", '("fault_reported", False), ("manual_action", False)] + [(n, True) for n in CHAIN[5:]]', '("fault_reported", True), ("manual_action", False)] + [(n, True) for n in CHAIN[5:]]'),
+    ('the pause is optional in the outage chain', "events.py", '[("outage_started", True), ("outage_ended", True),', '[("outage_started", False), ("outage_ended", False),'),
+    ('everything is unordered with the pause', "events.py", 'NOT_ORDERED["api-outage"] = {(a, b) for a in ("outage_started", "outage_ended", "fault_reported", "manual_action") for b in ("apply_started", "apply_finished")}', 'NOT_ORDERED["api-outage"] = {(a, b) for a in VOCABULARY for b in VOCABULARY}'),
+    ('the end of the delivery may precede the pause', "events.py", '| {("outage_ended", "fault_reported")}', '| {("outage_ended", "fault_reported"), ("outage_ended", "all_ready"), ("outage_started", "all_ready")}'),
+    ('a person may act before the node is back', "events.py", '| {("outage_ended", "fault_reported")}', '| {("outage_ended", "fault_reported"), ("outage_ended", "manual_action")}'),
+    ('the report of a refused apply is ordered with the end of the pause', "events.py", '| {("outage_ended", "fault_reported")}', '| set()'),
+    ('the pause is ordered with the start of the apply', "events.py", 'for b in ("apply_started", "apply_finished")}', 'for b in ("apply_finished",)}'),
+    ('a report may name any signal', "events.py", 'if signal not in FAULT_SIGNALS:', 'if False:'),
+    ('a pause may name no container', "events.py", 'if not isinstance(d.get("container"), str) or not d["container"]:', 'if False:'),
+    ('a pause may last any time', "events.py", 'if e["event"] == "outage_started" and (not isinstance(seconds, (int, float)) or isinstance(seconds, bool) or seconds <= 0):', 'if False:'),
+    ('the intervals of a bad release are those of a delivery', "events.py", '"bad-image": BAD_IMAGE_PAIRS, ', ''),
+    ('the intervals of a refused manifest are those of a delivery', "events.py", '"invalid-manifest": INVALID_MANIFEST_PAIRS,', ''),
+    ('the duration of the pause is not tabulated', "events.py", '("outage_started", "outage_ended"), ("outage_ended", "all_ready"),', '("outage_ended", "all_ready"),'),
+    ('the time to the report is not tabulated', "events.py", '("apply_finished", "fault_reported"), ("change_detected", "fault_reported"), ("apply_started", "fault_reported"), ("change_pushed", "fault_reported")]', '("change_pushed", "fault_reported")]'),
+    ('the vocabulary does not say that ArgoCD reports', "events.py", '"drift_detected", "fault_reported")', '"drift_detected")'),
 ]
 
 

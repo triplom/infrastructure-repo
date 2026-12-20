@@ -63,6 +63,11 @@ def check_doc(h, root, res):
     res.check("No Prometheus metric is an instrument" in doc and "provably before its cause" in doc and "intersect" in doc, "docs/events.md states that no metric is an instrument, the order rule and the offset method", "docs/events.md must state: no Prometheus metric is an instrument, the order rule (provably before its cause) and the intersection of the offset windows")
 
 
+    words = ("push_events.py github --failed", "push_events.py github --events", "push_events.py fault", "step-failed", "outage_started", "progressDeadlineSeconds")
+    gone = [w for w in words if w not in doc]
+    res.check(not gone, "docs/events.md documents `github --failed`, `github --events`, `fault`, the signal of a failed step and the pause of the node (spec 013c)", f"docs/events.md must name {gone}")
+
+
 def check_no_unproduced_metrics(h, root, res):
     hits = []
     for d in SCAN_DIRS:
@@ -97,6 +102,9 @@ def check_contract(h, root, res):
         res.check(jm is not None and jm.group(1).strip() == c.get(job_key), f"deploy-apps.yaml names the job '{c.get(job_key)}' as push_events.py reads it", f"deploy-apps.yaml: the job {wf_job} must be named {c.get(job_key)!r} (push_events.py {job_key})")
         res.check(re.search(rf"^      - name: {re.escape(c.get(step_key) or '@@')}", deploy, re.M) is not None, f"deploy-apps.yaml has a step starting '{c.get(step_key)}' in the job {wf_job}", f"deploy-apps.yaml has no step starting {c.get(step_key)!r} (push_events.py {step_key})")
     res.check('log "APPLIED ' in ae and 'log "ROLLOUT ok ' in ae and 'log "RESULT ok env=${ENV_NAME} commit=${COMMIT} ' in ae, "apply-env.sh prints the APPLIED, ROLLOUT ok and RESULT ok lines that the collector reads", "scripts/cd/apply-env.sh must keep log \"APPLIED <app> ...\", log \"ROLLOUT ok ...\" and log \"RESULT ok env=... commit=... \" (the contract of push_events.py)")
+    for word in ('add_parser("fault")', '"--failed"', '"--events"', "completed_at", "step-failed", "NotReported"):
+        res.check(word in push, f"push_events.py has {word} (spec 013c: the report of a failed run)", f"push_events.py must contain {word}")
+    res.check("--rollout-timeout 300" in deploy, "deploy-apps.yaml gives the rollout 300 s: the interval apply_finished to fault_reported of a bad release is bounded by it", "deploy-apps.yaml must run apply-env.sh with --rollout-timeout 300 (docs/events.md and the validation matrix state it)")
     res.check("events" not in h.code(deploy).lower() and "events.py" not in ae, "the pipeline is not instrumented: deploy-apps.yaml and apply-env.sh do not call the events code (decision D1)", "deploy-apps.yaml and apply-env.sh must not call scripts/events (decision D1: observe from outside)")
 
 
@@ -161,6 +169,15 @@ def mutations(sub, append, create, remove):
         ("the tag job is renamed", sub(DEPLOY, r"^    name: Commit the dev tags$", "    name: Tag the dev overlays")),
         ("the apply job is renamed", sub(DEPLOY, r"^    name: Apply to dev$", "    name: Deploy to dev")),
         ("the apply step is renamed", sub(DEPLOY, r"- name: Apply the dev overlays", "- name: Run the apply")),
+        ("the collector loses the fault command", sub(PUSH, r'add_parser\("fault"\)', 'add_parser("faults")')),
+        ("the collector loses the flag that reads a failed run", sub(PUSH, r'"--failed"', '"--fail"')),
+        ("the collector loses the flag that selects events", sub(PUSH, r'"--events"', '"--only"')),
+        ("the collector reads the start of the step", sub(PUSH, r"completed_at", "started_at", count=0)),
+        ("the document forgets the command that reads a failed run", sub(DOC, r"push_events\.py github --failed", "push_events.py github", count=0)),
+        ("the document forgets the command that selects events", sub(DOC, r"push_events\.py github --events", "push_events.py github", count=0)),
+        ("the document forgets the pause of the node", sub(DOC, r"`outage_started`", "the start", count=0)),
+        ("the document forgets the progress deadline", sub(DOC, r"`progressDeadlineSeconds`", "the deadline", count=0)),
+        ("the workflow gives the rollout another timeout", sub(DEPLOY, r"--rollout-timeout 300", "--rollout-timeout 30")),
         ("the collector reads another apply job", sub(PUSH, r'^APPLY_JOB, APPLY_STEP = "Apply to dev"', 'APPLY_JOB, APPLY_STEP = "Apply to prod"')),
         ("apply-env.sh stops printing APPLIED", sub(APPLY_ENV, r'log "APPLIED ', 'log "DONE ')),
         ("apply-env.sh stops printing RESULT ok", sub(APPLY_ENV, r'log "RESULT ok ', 'log "RESULT done ')),

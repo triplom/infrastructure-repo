@@ -207,6 +207,219 @@ class PushEventsTest(unittest.TestCase):
         self.assertGreater(len(rows), 1)
 
 
+REFUSED_LOG = ("\ufeff2026-12-17T10:03:12.1000000Z the first line of the step\n"
+               "2026-12-17T10:03:29.0000000Z ERROR: app1: the server-side dry run refused the manifests\n")
+STUCK_LOG = ("\ufeff2026-12-17T10:03:12.1000000Z the first line of the step\n"
+             "2026-12-17T10:03:19.5000000Z APPLIED app1 deployment.apps/app1 serverside-applied\n"
+             "2026-12-17T10:03:19.7123456Z APPLIED app1 service/app1 serverside-applied\n"
+             "2026-12-17T10:08:25.0000000Z ERROR: app1: deployment/app1 in app1-dev did not finish its rollout within 300s\n")
+
+
+def failing_records(d, log, fails="apply", conclusion="failure", apply_end="2026-12-17T10:08:25Z", extra_failed_step=None):
+    """The records of a run whose apply job failed: the apply step (or no step) has the conclusion failure and ends at `apply_end`; the log is the job's."""
+    github_records(d)
+    jobs = [json.loads(line) for line in cat(os.path.join(d, "jobs.jsonl")).splitlines()]
+    for j in jobs:
+        if j["name"] == "Apply to dev":
+            j["conclusion"] = "failure"
+            j["completed_at"] = apply_end
+            for st in j["steps"]:
+                if st["name"].startswith("Apply the dev overlays"):
+                    st["started_at"] = j["steps"][1]["started_at"]
+                    if fails == "apply":
+                        st["conclusion"], st["completed_at"] = "failure", apply_end
+                    elif fails == "none":
+                        st["completed_at"] = apply_end
+            if extra_failed_step:
+                j["steps"].append({"name": "Clean up", "number": 9, "status": "completed", "conclusion": "failure", "started_at": apply_end, "completed_at": extra_failed_step})
+    run = {"workflow_runs": [{"id": 777, "run_attempt": 1, "status": "completed", "conclusion": conclusion, "head_sha": COMMIT, "event": "push", "created_at": "2026-12-17T10:00:00Z"}]}
+    dump(os.path.join(d, "runs.json"), run)
+    write(os.path.join(d, "jobs.jsonl"), jobs)
+    touch(os.path.join(d, "job-14.log"), log)
+
+
+class FailedRunTest(unittest.TestCase):
+    """Spec 013c: `github --failed`, `github --events` and `fault`: what GitHub's records say about a run whose apply did not go to Ready."""
+
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        fake_bin(self.d, "gh", FAKE_GH)
+        github_records(self.d)
+
+    def tearDown(self):
+        shutil.rmtree(self.d)
+
+    def run_cmd(self, cmd, *extra, scenario="bad-image", apps=("app1",)):
+        env = dict(os.environ, PATH=self.d + os.pathsep + os.environ["PATH"], FAKE_GH_DIR=self.d)
+        args = [sys.executable, PUSH, cmd, "--repo", "triplom/infrastructure-repo", "--commit", COMMIT, "--file", os.path.join(self.d, "e.jsonl"), "--run-id", RUN, "--scenario", scenario]
+        if cmd == "github":
+            for a in apps:
+                args += ["--app", a]
+        return subprocess.run(args + list(extra), capture_output=True, text=True, env=env)
+
+    def events(self):
+        p = os.path.join(self.d, "e.jsonl")
+        return {(e["event"], e.get("app")): e for e in (json.loads(line) for line in cat(p).splitlines())} if os.path.exists(p) else {}
+
+    # github --failed
+    def test_a_failed_run_is_refused_without_the_flag_and_read_with_it(self):
+        failing_records(self.d, STUCK_LOG)
+        r = self.run_cmd("github")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("not completed/success", r.stderr)
+        self.assertEqual(self.events(), {})
+        r = self.run_cmd("github", "--failed")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        e = self.events()
+        self.assertEqual(sorted(k[0] for k in e), ["apply_finished", "apply_started", "build_started", "change_detected", "image_pushed", "manifest_committed"])
+        self.assertEqual(e[("apply_started", None)]["ts"], "2026-12-17T10:03:12.000Z")
+        self.assertEqual(e[("apply_finished", "app1")]["ts"], "2026-12-17T10:03:19.712Z")
+        self.assertNotIn("commit", e[("apply_finished", "app1")]["detail"])
+
+    def test_an_apply_that_was_refused_before_it_applied_has_no_end_of_the_apply(self):
+        failing_records(self.d, REFUSED_LOG, apply_end="2026-12-17T10:03:30Z")
+        r = self.run_cmd("github", "--failed", scenario="invalid-manifest")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(sorted(k[0] for k in self.events()), ["apply_started", "build_started", "change_detected", "image_pushed", "manifest_committed"])
+
+    def test_only_the_applications_with_an_applied_line_get_an_end_when_the_apply_stopped_halfway(self):
+        failing_records(self.d, STUCK_LOG)
+        r = self.run_cmd("github", "--failed", apps=("app1", "app2"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual([k for k in self.events() if k[0] == "apply_finished"], [("apply_finished", "app1")])
+
+    def test_the_flag_refuses_a_run_that_did_not_fail(self):
+        for status, conclusion in (("completed", "success"), ("completed", "cancelled"), ("in_progress", None)):
+            failing_records(self.d, STUCK_LOG, conclusion=conclusion)
+            run = {"workflow_runs": [{"id": 777, "run_attempt": 1, "status": status, "conclusion": conclusion, "head_sha": COMMIT}]}
+            dump(os.path.join(self.d, "runs.json"), run)
+            r = self.run_cmd("github", "--failed")
+            self.assertEqual(r.returncode, 1, (status, conclusion))
+            self.assertIn("not completed/failure", r.stderr)
+            self.assertEqual(self.events(), {})
+
+    def test_the_flag_changes_nothing_for_a_run_that_succeeded_but_that_run_is_refused_by_it(self):
+        r = self.run_cmd("github", scenario="incremental-change")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        plain = cat(os.path.join(self.d, "e.jsonl"))
+        os.remove(os.path.join(self.d, "e.jsonl"))
+        r = self.run_cmd("github", "--failed", scenario="incremental-change")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("not completed/failure", r.stderr)
+        self.assertTrue(plain)
+
+    def test_a_failed_run_still_needs_its_jobs_and_the_apply_step(self):
+        failing_records(self.d, STUCK_LOG)
+        original = [json.loads(line) for line in cat(os.path.join(self.d, "jobs.jsonl")).splitlines()]
+        for gone in ("Build images / build-images", "Commit the dev tags", "Apply to dev"):
+            write(os.path.join(self.d, "jobs.jsonl"), [j for j in original if j["name"] != gone])
+            r = self.run_cmd("github", "--failed")
+            self.assertEqual(r.returncode, 1, gone)
+            self.assertIn(gone, r.stderr)
+            self.assertEqual(self.events(), {})
+
+    # github --events
+    def test_events_writes_only_the_named_ones(self):
+        r = self.run_cmd("github", "--events", "apply_finished", scenario="incremental-change")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(list(self.events()), [("apply_finished", "app1")])
+        os.remove(os.path.join(self.d, "e.jsonl"))
+        r = self.run_cmd("github", "--events", "build_started,image_pushed", scenario="incremental-change")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(sorted(k[0] for k in self.events()), ["build_started", "image_pushed"])
+
+    def test_events_refuses_a_name_that_the_collector_does_not_write(self):
+        self.assertEqual(self.run_cmd("github", "--events", "apply_finished", scenario="incremental-change").returncode, 0)
+        os.remove(os.path.join(self.d, "e.jsonl"))
+        for bad in ("ready", "apply_finished,nonsense", "", "fault_reported"):
+            r = self.run_cmd("github", "--events", bad, scenario="incremental-change")
+            self.assertEqual(r.returncode, 2, bad)
+            self.assertEqual(self.events(), {})
+
+    def test_events_with_the_flag_of_a_failed_run_writes_the_ones_that_exist(self):
+        failing_records(self.d, REFUSED_LOG, apply_end="2026-12-17T10:03:30Z")
+        r = self.run_cmd("github", "--failed", "--events", "apply_started,apply_finished", scenario="invalid-manifest")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(list(self.events()), [("apply_started", None)])
+
+    # fault
+    def test_the_report_of_a_stuck_rollout_is_the_end_of_the_apply_step(self):
+        failing_records(self.d, STUCK_LOG)
+        r = self.run_cmd("fault")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        e = self.events()
+        self.assertEqual(list(e), [("fault_reported", None)])
+        f = e[("fault_reported", None)]
+        self.assertEqual(f["ts"], "2026-12-17T10:08:25.000Z")
+        self.assertEqual((f["clock"], f["source"], f["treatment"], f["env"], f["scenario"]), ("github", "github-api", "push", "dev", "bad-image"))
+        self.assertEqual((f["detail"]["signal"], f["detail"]["job"], f["detail"]["run"], f["detail"]["attempt"]), ("step-failed", "Apply to dev", 777, 1))
+        self.assertTrue(f["detail"]["step"].startswith("Apply the dev overlays"))
+
+    def test_the_report_of_a_refused_apply_is_the_end_of_the_apply_step_too(self):
+        failing_records(self.d, REFUSED_LOG, apply_end="2026-12-17T10:03:30Z")
+        r = self.run_cmd("fault", scenario="invalid-manifest")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.events()[("fault_reported", None)]["ts"], "2026-12-17T10:03:30.000Z")
+
+    def test_the_first_step_that_failed_is_the_report_not_the_cleanup_after_it(self):
+        failing_records(self.d, STUCK_LOG, extra_failed_step="2026-12-17T10:08:40Z")
+        r = self.run_cmd("fault")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        f = self.events()[("fault_reported", None)]
+        self.assertEqual(f["ts"], "2026-12-17T10:08:25.000Z")
+        self.assertTrue(f["detail"]["step"].startswith("Apply the dev overlays"))
+
+    def test_a_run_that_succeeded_has_no_report_and_that_is_a_finding(self):
+        r = self.run_cmd("fault", scenario="api-outage")
+        self.assertEqual(r.returncode, 3, r.stderr)
+        self.assertIn("succeeded", r.stderr)
+        self.assertEqual(self.events(), {})
+
+    def test_a_run_that_is_not_finished_or_was_cancelled_is_an_error_not_a_finding(self):
+        for status, conclusion in (("in_progress", None), ("completed", "cancelled")):
+            failing_records(self.d, STUCK_LOG, conclusion=conclusion)
+            dump(os.path.join(self.d, "runs.json"), {"workflow_runs": [{"id": 777, "run_attempt": 1, "status": status, "conclusion": conclusion, "head_sha": COMMIT}]})
+            r = self.run_cmd("fault")
+            self.assertEqual(r.returncode, 1, (status, conclusion))
+            self.assertIn("not completed/", r.stderr)
+            self.assertEqual(self.events(), {})
+
+    def test_a_failed_job_without_a_failed_step_is_not_read_as_a_step_report(self):
+        failing_records(self.d, STUCK_LOG, fails="none")
+        r = self.run_cmd("fault")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("no step", r.stderr)
+        self.assertEqual(self.events(), {})
+
+    def test_the_arguments_of_fault_are_checked_and_the_dispatch_run_is_found_by_its_event(self):
+        failing_records(self.d, STUCK_LOG)
+        r = self.run_cmd("fault", "--env", "prod2")
+        self.assertEqual(r.returncode, 2)
+        r = self.run_cmd("fault", "--event", "schedule")
+        self.assertEqual(r.returncode, 2)
+        r = self.run_cmd("fault", "--event", "workflow_dispatch", "--workflow-run", "777")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with open(os.path.join(self.d, "calls.log")) as f:
+            self.assertIn("event=workflow_dispatch", f.read())
+
+    def test_the_events_of_a_failed_run_make_a_valid_complete_sequence_of_the_chain(self):
+        for scenario, log, end in (("bad-image", STUCK_LOG, "2026-12-17T10:08:25Z"), ("invalid-manifest", REFUSED_LOG, "2026-12-17T10:03:30Z")):
+            failing_records(self.d, log, apply_end=end)
+            f = os.path.join(self.d, "all.jsonl")
+            for name in (f, os.path.join(self.d, "e.jsonl")):
+                if os.path.exists(name):
+                    os.remove(name)
+            self.assertEqual(self.run_cmd("github", "--failed", scenario=scenario).returncode, 0)
+            self.assertEqual(self.run_cmd("fault", scenario=scenario).returncode, 0)
+            rows = [json.loads(line) for line in cat(os.path.join(self.d, "e.jsonl")).splitlines()]
+            head = [dict(T.OFFSET, scenario=scenario, treatment="push"), dict(T.ev("change_pushed", "2026-12-17T10:00:00.000Z", "local", "harness", env="dev"), scenario=scenario, treatment="push")]
+            if scenario == "invalid-manifest":
+                head.append(dict(T.ev("manual_action", "2026-12-17T10:00:04.000Z", "local", "harness", env="dev", detail={"action": "workflow_dispatch deploy-apps"}), scenario=scenario, treatment="push"))
+            write(f, head + rows)
+            self.assertEqual(E.validate_file(f, complete=True), [], scenario)
+            self.assertIn("apply_started->fault_reported", {r["event"] for r in E.intervals(head + rows)}, scenario)
+
+
 class PipelineTest(unittest.TestCase):
     """The commands together, as the harness uses them: the harness, the clock, the collector, the cluster, then the validation of the whole file."""
 
@@ -344,7 +557,7 @@ DEFECTS = [
     ("the seconds of an interval are rounded to a tenth", "events.py", '"seconds": round((b_lo + b_hi) / 2 - (a_lo + a_hi) / 2, 3)', '"seconds": round((b_lo + b_hi) / 2 - (a_lo + a_hi) / 2, 1)'),
     ("a log timestamp loses its milliseconds", "events.py", "(m.group(2) or '0')[:3].ljust(3, '0')", "(m.group(2) or '0')[:0].ljust(3, '0')"),
     ("apply_finished is the first APPLIED line", "push_events.py", "last[a.group(1)] = (ts, text[:80])", "last.setdefault(a.group(1), (ts, text[:80]))"),
-    ("a run that did not succeed is read", "push_events.py", 'if run.get("status") != "completed" or run.get("conclusion") != "success":', "if False:"),
+    ("a run that did not succeed is read", "push_events.py", 'if run.get("status") != "completed" or run.get("conclusion") not in accept:', "if False:"),
     ("two runs of a commit are accepted", "push_events.py", "if len(runs) > 1:", "if False:"),
     ("a log without RESULT ok is accepted", "push_events.py", "if commit is None:", "if False:"),
     ("the first attempt of a rerun is read", "push_events.py", 'attempt = run.get("run_attempt", 1)', "attempt = 1"),
@@ -352,6 +565,21 @@ DEFECTS = [
     ("the first line of a step is its last", "push_events.py", "span = spans.setdefault(parts[1], [m.group(1), m.group(1)])", "span = spans[parts[1]] = [m.group(1), m.group(1)]"),
     ("any step is taken for the named one", "push_events.py", 's["name"].startswith(step_prefix)', "True"),
     ("a job without times is accepted", "push_events.py", 'if not job.get(k) or not step.get(k):', "if False:"),
+    ('a failed run is read without the flag', 'push_events.py', '("failure",) if failed else ("success",)', '("success",)'),
+    ('a run that succeeded is read as a failed one', 'push_events.py', '("failure",) if failed else ("success",)', '("failure", "success") if failed else ("success",)'),
+    ('a failed apply must have finished', 'push_events.py', '    if failed:\n        return last, commit\n', '    if False:\n        return last, commit\n'),
+    ('the commit of an apply that did not finish is invented', 'push_events.py', '        if bot:\n            detail["commit"] = bot', '        if True:\n            detail["commit"] = bot'),
+    ('--events writes everything', 'push_events.py', 'return [r for r in rows if only is None or r["event"] in only]', 'return rows'),
+    ('--events accepts any name', 'push_events.py', '    if bad:\n        raise argparse.ArgumentTypeError', '    if False:\n        raise argparse.ArgumentTypeError'),
+    ('the report is the last step that failed', 'push_events.py', 'min(failed, key=lambda f: f[0])', 'max(failed, key=lambda f: f[0])'),
+    ('the report is the start of the step', 'push_events.py', '[(s["completed_at"], j, s) for j in jobs', '[(s["started_at"], j, s) for j in jobs'),
+    ('a run that succeeded has a report', 'push_events.py', 'if run["conclusion"] == "success":', 'if False:'),
+    ('a run that was cancelled is read for a report', 'push_events.py', 'find_run(repo, commit, workflow_run, event, ("success", "failure"))', 'find_run(repo, commit, workflow_run, event, ("success", "failure", "cancelled"))'),
+    ('a job without a failed step is read as a step', 'push_events.py', '    if not failed:\n        raise Fail(f"the run {run[\'id\']} failed but no step', '    if False:\n        raise Fail(f"the run {run[\'id\']} failed but no step'),
+    ('nothing to report is an error', 'push_events.py', '    except NotReported as e:', '    except KeyError as e:'),
+    ('the report does not name its step', 'push_events.py', '"step": step["name"]})]', '"step": None})]'),
+    ('the dispatch run is searched as a push', 'push_events.py', 'find_run(repo, commit, workflow_run, event, ("success", "failure"))', 'find_run(repo, commit, workflow_run, "push", ("success", "failure"))'),
+    ('the events of the faults are not in the new chains', 'events.py', '"bad-image": BAD_IMAGE,\n', ''),
 ]
 
 
