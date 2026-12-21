@@ -506,6 +506,23 @@ def api_outage_pull():
     return outage(rows, "pull-polling")
 
 
+def api_outage_pull_after_the_apply():
+    """The control plane paused a second after the sync finished (the first real cell, spec 013c): the worker nodes carry on, the pod becomes ready on its node during the pause, and the API server
+    learns of it when it is back."""
+    rows = [OFFSET, ev("change_pushed", "2026-12-17T10:00:00.000Z", "local", "harness", env="dev"),
+            ev("build_started", "2026-12-17T10:00:05.000Z", "github", "github-api"),
+            ev("image_pushed", "2026-12-17T10:01:30.000Z", "github", "github-api"),
+            ev("manifest_committed", "2026-12-17T10:02:00.000Z", "github", "github-api"),
+            ev("change_detected", "2026-12-17T10:04:00.200Z", "local", "argocd-api", env="dev"),
+            ev("apply_started", "2026-12-17T10:04:00.000Z", "local", "argocd-api", env="dev"),
+            ev("apply_finished", "2026-12-17T10:04:01.000Z", "local", "argocd-api", env="dev", app="app1"),
+            ev("outage_started", "2026-12-17T10:04:02.300Z", "local", "harness", env="dev", detail={"seconds": 60, "container": "dev-cluster-control-plane"}),
+            ev("ready", "2026-12-17T10:04:18.000Z", "local", "kubernetes-api", env="dev", app="app1"),
+            ev("all_ready", "2026-12-17T10:04:18.000Z", "local", "kubernetes-api", env="dev"),
+            ev("outage_ended", "2026-12-17T10:05:02.600Z", "local", "harness", env="dev", detail={"seconds": 60, "container": "dev-cluster-control-plane"})]
+    return outage(rows, "pull-polling")
+
+
 def api_outage_push():
     """A paused node in push, the apply waits and converges: the pause begins (the live detection) a little after the job started, and the apply starts after it ends."""
     rows = [OFFSET, ev("change_pushed", "2026-12-17T10:00:00.000Z", "local", "harness", env="dev"),
@@ -855,8 +872,18 @@ class FaultChainTest(unittest.TestCase):
         self.assertTrue(any("build_started" in p and "before manual_action" in p for p in problems(rows, complete=True)))
 
     def test_a_paused_node_is_accepted_in_every_shape(self):
-        for rows in (api_outage_pull(), api_outage_push(), api_outage_push_retried()):
+        for rows in (api_outage_pull(), api_outage_pull_after_the_apply(), api_outage_push(), api_outage_push_retried()):
             self.assertEqual(problems(rows, complete=True), [], rows[1]["treatment"])
+
+    def test_the_pods_that_the_control_plane_made_just_before_its_pause_become_ready_during_it(self):
+        """Only the control plane is paused: the kubelets of the worker nodes go on, so `ready` may be before `outage_ended` (it is the time of the kubelet's transition; the API server learns of it later)."""
+        rows = api_outage_pull_after_the_apply()
+        self.assertEqual(problems(rows, complete=True), [])
+        self.assertLess(at(rows, "all_ready")["ts"], at(rows, "outage_ended")["ts"])
+        for pair in (("outage_ended", "ready"), ("outage_ended", "all_ready")):
+            self.assertIn(pair, E.NOT_ORDERED["api-outage"])
+        self.assertTrue(any("all_ready" in p and "before outage_started" in p for p in problems(moved(rows, "outage_started", "2026-12-17T10:04:30.000Z"), complete=True)),
+                        "an outage that began after the delivery finished tested nothing: still refused")
 
     def test_the_pause_is_after_the_detection_and_before_the_end_of_the_delivery(self):
         rows = moved(api_outage_pull(), "outage_started", "2026-12-17T10:03:50.000Z")
@@ -866,7 +893,7 @@ class FaultChainTest(unittest.TestCase):
         rows = moved(api_outage_pull(), "outage_started", "2026-12-17T10:06:00.000Z")
         self.assertTrue(any("all_ready" in p and "before outage_started" in p for p in problems(rows, complete=True)), "an outage after the delivery finished tested nothing")
         rows = moved(api_outage_pull(), "outage_ended", "2026-12-17T10:05:50.000Z")
-        self.assertTrue(any("all_ready" in p and "before outage_ended" in p for p in problems(rows, complete=True)))
+        self.assertEqual(problems(rows, complete=True), [], "the workers carry on during the pause: the pods may be ready before it ends")
 
     def test_the_pause_is_not_ordered_with_the_apply_or_with_the_report_of_a_refused_apply(self):
         for ts in ("2026-12-17T10:03:30.000Z", "2026-12-17T10:04:15.000Z"):
@@ -1238,7 +1265,8 @@ DEFECTS = [
     ('a refused manifest must have started its apply', "events.py", '("apply_started", False), ("fault_reported", True)]', '("apply_started", True), ("fault_reported", True)]'),
     ('the outage chain requires a report', "events.py", '("fault_reported", False), ("manual_action", False)] + [(n, True) for n in CHAIN[5:]]', '("fault_reported", True), ("manual_action", False)] + [(n, True) for n in CHAIN[5:]]'),
     ('the pause is optional in the outage chain', "events.py", '[("outage_started", True), ("outage_ended", True),', '[("outage_started", False), ("outage_ended", False),'),
-    ('everything is unordered with the pause', "events.py", 'NOT_ORDERED["api-outage"] = {(a, b) for a in ("outage_started", "outage_ended", "fault_reported", "manual_action") for b in ("apply_started", "apply_finished")}', 'NOT_ORDERED["api-outage"] = {(a, b) for a in VOCABULARY for b in VOCABULARY}'),
+    ('everything is unordered with the pause', "events.py", 'NOT_ORDERED["api-outage"] = ({(a, b) for a in ("outage_started", "outage_ended", "fault_reported", "manual_action") for b in ("apply_started", "apply_finished")}', 'NOT_ORDERED["api-outage"] = ({(a, b) for a in VOCAB for b in VOCAB}'),
+    ('a pod that is ready before the control plane is back is a sequence that cannot be', "events.py", '                             | {("outage_ended", "ready"), ("outage_ended", "all_ready")})', '                             )'),
     ('the end of the delivery may precede the pause', "events.py", '| {("outage_ended", "fault_reported")}', '| {("outage_ended", "fault_reported"), ("outage_ended", "all_ready"), ("outage_started", "all_ready")}'),
     ('a person may act before the node is back', "events.py", '| {("outage_ended", "fault_reported")}', '| {("outage_ended", "fault_reported"), ("outage_ended", "manual_action")}'),
     ('the report of a refused apply is ordered with the end of the pause', "events.py", '| {("outage_ended", "fault_reported")}', '| set()'),
