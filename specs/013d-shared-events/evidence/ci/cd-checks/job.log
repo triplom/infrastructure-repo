@@ -1,0 +1,995 @@
+2026-12-22T15:34:50.8249693Z Current runner version: '2.338.2'
+2026-12-22T15:34:50.8274144Z ##[group]Runner Image Provisioner
+2026-12-22T15:34:50.8275044Z Hosted Compute Agent
+2026-12-22T15:34:50.8275721Z Version: 20261207.648
+2026-12-22T15:34:50.8276412Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-22T15:34:50.8277119Z Build Date: 2026-12-07T12:11:09Z
+2026-12-22T15:34:50.8277776Z Worker ID: {f2e933b5-1083-4efd-97c4-17a49c4eed67}
+2026-12-22T15:34:50.8278468Z Region: westus2
+2026-12-22T15:34:50.8278989Z Cloud: Azure
+2026-12-22T15:34:50.8279556Z ##[endgroup]
+2026-12-22T15:34:50.8281291Z ##[group]Operating System
+2026-12-22T15:34:50.8281907Z Ubuntu
+2026-12-22T15:34:50.8282459Z 26.04.1
+2026-12-22T15:34:50.8282947Z LTS
+2026-12-22T15:34:50.8283528Z ##[endgroup]
+2026-12-22T15:34:50.8284054Z ##[group]Runner Image
+2026-12-22T15:34:50.8284611Z Image: ubuntu-26.04
+2026-12-22T15:34:50.8285184Z Version: 20261214.36.1
+2026-12-22T15:34:50.8286407Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-22T15:34:50.8287882Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-22T15:34:50.8288787Z ##[endgroup]
+2026-12-22T15:34:50.8290098Z ##[group]GITHUB_TOKEN Permissions
+2026-12-22T15:34:50.8292546Z Contents: read
+2026-12-22T15:34:50.8293165Z Metadata: read
+2026-12-22T15:34:50.8293723Z ##[endgroup]
+2026-12-22T15:34:50.8296035Z Secret source: Actions
+2026-12-22T15:34:50.8297030Z Cache mode: write
+2026-12-22T15:34:50.8297753Z Prepare workflow directory
+2026-12-22T15:34:50.8686580Z Prepare all required actions
+2026-12-22T15:34:50.8737941Z Getting action download info
+2026-12-22T15:34:51.2924227Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-22T15:34:51.6068085Z Complete job name: cd-checks
+2026-12-22T15:34:51.6886420Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-22T15:34:51.6887399Z with:
+2026-12-22T15:34:51.6888044Z   repository: triplom/infrastructure-repo
+2026-12-22T15:34:51.6892436Z   token: ***
+2026-12-22T15:34:51.6893004Z   ssh-strict: true
+2026-12-22T15:34:51.6893524Z   ssh-user: git
+2026-12-22T15:34:51.6894025Z   persist-credentials: true
+2026-12-22T15:34:51.6894612Z   clean: true
+2026-12-22T15:34:51.6895132Z   sparse-checkout-cone-mode: true
+2026-12-22T15:34:51.6895719Z   fetch-depth: 1
+2026-12-22T15:34:51.6896251Z   fetch-tags: false
+2026-12-22T15:34:51.6896766Z   show-progress: true
+2026-12-22T15:34:51.6897304Z   lfs: false
+2026-12-22T15:34:51.6897823Z   submodules: false
+2026-12-22T15:34:51.6898719Z   set-safe-directory: true
+2026-12-22T15:34:51.6899353Z   allow-unsafe-pr-checkout: false
+2026-12-22T15:34:51.6900179Z ##[endgroup]
+2026-12-22T15:34:51.7954132Z Syncing repository: triplom/infrastructure-repo
+2026-12-22T15:34:51.7957313Z ##[group]Getting Git version info
+2026-12-22T15:34:51.7958674Z Working directory is '/home/runner/work/infrastructure-repo/infrastructure-repo'
+2026-12-22T15:34:51.7960865Z [command]/usr/bin/git version
+2026-12-22T15:34:51.7961705Z git version 2.56.1
+2026-12-22T15:34:51.7964385Z ##[endgroup]
+2026-12-22T15:34:51.7987188Z Temporarily overriding HOME='/home/runner/work/_temp/7e6262b4-4291-4b66-9ad9-6dd8fca27ef5' before making global git config changes
+2026-12-22T15:34:51.8007689Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-22T15:34:51.8009900Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo/infrastructure-repo
+2026-12-22T15:34:51.8075667Z Deleting the contents of '/home/runner/work/infrastructure-repo/infrastructure-repo'
+2026-12-22T15:34:51.8079657Z ##[group]Determining repository object format
+2026-12-22T15:34:51.8081647Z ##[endgroup]
+2026-12-22T15:34:51.8083374Z ##[group]Initializing the repository
+2026-12-22T15:34:51.8087980Z [command]/usr/bin/git init /home/runner/work/infrastructure-repo/infrastructure-repo
+2026-12-22T15:34:51.8403180Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-22T15:34:51.8405077Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-22T15:34:51.8406888Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-22T15:34:51.8408070Z hint: call:
+2026-12-22T15:34:51.8408789Z hint:
+2026-12-22T15:34:51.8410104Z hint: 	git config --global init.defaultBranch <name>
+2026-12-22T15:34:51.8411206Z hint:
+2026-12-22T15:34:51.8412220Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-22T15:34:51.8413596Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-22T15:34:51.8414654Z hint:
+2026-12-22T15:34:51.8415344Z hint: 	git branch -m <name>
+2026-12-22T15:34:51.8416185Z hint:
+2026-12-22T15:34:51.8417169Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-22T15:34:51.8419100Z Initialized empty Git repository in /home/runner/work/infrastructure-repo/infrastructure-repo/.git/
+2026-12-22T15:34:51.8455007Z [command]/usr/bin/git remote add origin https://github.com/triplom/infrastructure-repo
+2026-12-22T15:34:51.8524317Z ##[endgroup]
+2026-12-22T15:34:51.8525855Z ##[group]Disabling automatic garbage collection
+2026-12-22T15:34:51.8528248Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-22T15:34:51.8566279Z ##[endgroup]
+2026-12-22T15:34:51.8567565Z ##[group]Setting up auth
+2026-12-22T15:34:51.8568454Z Removing SSH command configuration
+2026-12-22T15:34:51.8572845Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-22T15:34:51.8607731Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-22T15:34:51.9004224Z Removing HTTP extra header
+2026-12-22T15:34:51.9011464Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-22T15:34:51.9038934Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-22T15:34:51.9273989Z Removing includeIf entries pointing to credentials config files
+2026-12-22T15:34:51.9280146Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-22T15:34:51.9309745Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-22T15:34:51.9544509Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-facbf1d4-69a5-4780-b2f5-ea6cce69fe66.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-22T15:34:51.9576800Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git.path /home/runner/work/_temp/git-credentials-facbf1d4-69a5-4780-b2f5-ea6cce69fe66.config
+2026-12-22T15:34:51.9636596Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-facbf1d4-69a5-4780-b2f5-ea6cce69fe66.config
+2026-12-22T15:34:51.9672862Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-facbf1d4-69a5-4780-b2f5-ea6cce69fe66.config
+2026-12-22T15:34:51.9701129Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-facbf1d4-69a5-4780-b2f5-ea6cce69fe66.config
+2026-12-22T15:34:51.9728372Z ##[endgroup]
+2026-12-22T15:34:51.9729676Z ##[group]Fetching the repository
+2026-12-22T15:34:51.9735925Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +a7c30033e0b4bdf66f0fe2f2d3083442badee2ff:refs/remotes/pull/60/merge
+2026-12-22T15:34:53.2575853Z From https://github.com/triplom/infrastructure-repo
+2026-12-22T15:34:53.2579059Z  * [new ref]         a7c30033e0b4bdf66f0fe2f2d3083442badee2ff -> pull/60/merge
+2026-12-22T15:34:53.2586669Z ##[endgroup]
+2026-12-22T15:34:53.2589030Z ##[group]Determining the checkout info
+2026-12-22T15:34:53.2591982Z ##[endgroup]
+2026-12-22T15:34:53.2593494Z [command]/usr/bin/git sparse-checkout disable
+2026-12-22T15:34:53.2643561Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-22T15:34:53.2677199Z ##[group]Checking out the ref
+2026-12-22T15:34:53.2680155Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/60/merge
+2026-12-22T15:34:53.3605872Z Note: switching to 'refs/remotes/pull/60/merge'.
+2026-12-22T15:34:53.3607436Z 
+2026-12-22T15:34:53.3608642Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-22T15:34:53.3611783Z changes and commit them, and you can discard any commits you make in this
+2026-12-22T15:34:53.3614988Z state without impacting any branches by switching back to a branch.
+2026-12-22T15:34:53.3616410Z 
+2026-12-22T15:34:53.3617283Z If you want to create a new branch to retain commits you create, you may
+2026-12-22T15:34:53.3619396Z do so (now or later) by using -c with the switch command. Example:
+2026-12-22T15:34:53.3620985Z 
+2026-12-22T15:34:53.3621836Z   git switch -c <new-branch-name>
+2026-12-22T15:34:53.3622971Z 
+2026-12-22T15:34:53.3623581Z Or undo this operation with:
+2026-12-22T15:34:53.3624568Z 
+2026-12-22T15:34:53.3625382Z   git switch -
+2026-12-22T15:34:53.3626255Z 
+2026-12-22T15:34:53.3627361Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-22T15:34:53.3628864Z 
+2026-12-22T15:34:53.3630804Z HEAD is now at a7c3003 Merge a729361932665fe3cfa7d86dde1dfce319fa6301 into c739a1927cd52c2a074b910342fa45c0819fb9bb
+2026-12-22T15:34:53.3637239Z ##[endgroup]
+2026-12-22T15:34:53.3670571Z [command]/usr/bin/git log -1 --format=%H
+2026-12-22T15:34:53.3694777Z a7c30033e0b4bdf66f0fe2f2d3083442badee2ff
+2026-12-22T15:34:53.3974954Z ##[group]Run scripts/ci/install-tools.sh all
+2026-12-22T15:34:53.3976800Z [36;1mscripts/ci/install-tools.sh all[0m
+2026-12-22T15:34:53.4010468Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-22T15:34:53.4012344Z ##[endgroup]
+2026-12-22T15:34:53.7317689Z installed shellcheck 0.12.0 (sha256 verified)
+2026-12-22T15:34:53.8755290Z installed actionlint 1.7.12 (sha256 verified)
+2026-12-22T15:34:54.2032179Z installed kustomize 5.8.3 (sha256 verified)
+2026-12-22T15:34:54.3974633Z installed kubeconform 0.8.0 (sha256 verified)
+2026-12-22T15:34:54.6454281Z installed gitleaks 8.30.1 (sha256 verified)
+2026-12-22T15:34:55.0298339Z installed helm 3.22.2 (sha256 verified)
+2026-12-22T15:34:58.0586832Z installed yamllint 1.38.0 (pip, version pinned)
+2026-12-22T15:34:58.4426365Z installed kubectl 1.32.13 (sha256 verified)
+2026-12-22T15:34:58.7106568Z installed kind 0.27.0 (sha256 verified)
+2026-12-22T15:34:58.7107933Z tools directory: /home/runner/work/infrastructure-repo/infrastructure-repo/.tools/bin
+2026-12-22T15:34:58.7451256Z ##[group]Run scripts/cd/tests/static-checks.sh
+2026-12-22T15:34:58.7451803Z [36;1mscripts/cd/tests/static-checks.sh[0m
+2026-12-22T15:34:58.7452272Z [36;1mscripts/cd/tests/static-checks.sh --self-test[0m
+2026-12-22T15:34:58.7478389Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-22T15:34:58.7478877Z ##[endgroup]
+2026-12-22T15:34:59.0058543Z ok   deploy-apps.yaml: no simulation mode
+2026-12-22T15:34:59.0059412Z ok   deploy-apps.yaml: no masked failure
+2026-12-22T15:34:59.0060444Z ok   deploy-apps.yaml: no context switch
+2026-12-22T15:34:59.0061067Z ok   deploy-apps.yaml: no kubeconfig secret
+2026-12-22T15:34:59.0061947Z ok   deploy-apps.yaml: no personal token
+2026-12-22T15:34:59.0062609Z ok   deploy-apps.yaml: no mutable image reference
+2026-12-22T15:34:59.0063504Z ok   deploy-apps.yaml: no the ArgoCD CLI
+2026-12-22T15:34:59.0064204Z ok   deploy-apps.yaml: no secret other than the workflow token
+2026-12-22T15:34:59.0065144Z ok   deploy-apps.yaml: actions pinned by commit SHA
+2026-12-22T15:34:59.0066429Z ok   deploy-apps.yaml: no expression inside a run script (inputs and outputs reach scripts through the environment)
+2026-12-22T15:34:59.0067446Z ok   deploy-apps.yaml: the workflow calls scripts only, never kubectl or kustomize build itself
+2026-12-22T15:34:59.0068146Z ok   deploy-apps.yaml: top-level permissions contents: read
+2026-12-22T15:34:59.0068841Z ok   deploy-apps.yaml: no pull-request, workflow_run or schedule trigger
+2026-12-22T15:34:59.0069554Z ok   deploy-apps.yaml job tag: explicit timeout-minutes
+2026-12-22T15:34:59.0070180Z ok   deploy-apps.yaml job tag: a hosted job never mentions a kubeconfig
+2026-12-22T15:34:59.0071061Z ok   deploy-apps.yaml job tag: a hosted job needs no Environment
+2026-12-22T15:34:59.0071709Z ok   deploy-apps.yaml job apply: explicit timeout-minutes
+2026-12-22T15:34:59.0072394Z ok   deploy-apps.yaml job apply: self-hosted and in an Environment
+2026-12-22T15:34:59.0073209Z ok   .github/workflows/deploy-apps.yaml: triggered by a push to main and by hand only
+2026-12-22T15:34:59.0073986Z ok   .github/workflows/deploy-apps.yaml: jobs build, tag, apply
+2026-12-22T15:34:59.0074913Z ok   .github/workflows/deploy-apps.yaml: build is the shared image workflow
+2026-12-22T15:34:59.0075887Z ok   .github/workflows/deploy-apps.yaml: tag runs hosted after build with contents: write only
+2026-12-22T15:34:59.0077024Z ok   .github/workflows/deploy-apps.yaml: apply needs tag, runs on the runner in Environment dev with contents: read only
+2026-12-22T15:34:59.0078466Z ok   .github/workflows/deploy-apps.yaml: apply checks out the commit that holds the tags (the tag job's output), without persisting credentials
+2026-12-22T15:34:59.0079747Z ok   .github/workflows/deploy-apps.yaml: apply calls scripts/cd/apply-env.sh for dev
+2026-12-22T15:34:59.0080969Z ok   .github/workflows/deploy-apps.yaml: tag and apply run only from main
+2026-12-22T15:34:59.0082069Z ok   .github/workflows/deploy-apps.yaml: one deploy per environment at a time, never cancelled
+2026-12-22T15:34:59.0082935Z ok   promote-apps.yaml: no simulation mode
+2026-12-22T15:34:59.0083409Z ok   promote-apps.yaml: no masked failure
+2026-12-22T15:34:59.0083799Z ok   promote-apps.yaml: no context switch
+2026-12-22T15:34:59.0084207Z ok   promote-apps.yaml: no kubeconfig secret
+2026-12-22T15:34:59.0084635Z ok   promote-apps.yaml: no personal token
+2026-12-22T15:34:59.0085038Z ok   promote-apps.yaml: no mutable image reference
+2026-12-22T15:34:59.0085461Z ok   promote-apps.yaml: no the ArgoCD CLI
+2026-12-22T15:34:59.0085913Z ok   promote-apps.yaml: no secret other than the workflow token
+2026-12-22T15:34:59.0086439Z ok   promote-apps.yaml: actions pinned by commit SHA
+2026-12-22T15:34:59.0087104Z ok   promote-apps.yaml: no expression inside a run script (inputs and outputs reach scripts through the environment)
+2026-12-22T15:34:59.0087851Z ok   promote-apps.yaml: the workflow calls scripts only, never kubectl or kustomize build itself
+2026-12-22T15:34:59.0088719Z ok   promote-apps.yaml: top-level permissions contents: read
+2026-12-22T15:34:59.0089261Z ok   promote-apps.yaml: no pull-request, workflow_run or schedule trigger
+2026-12-22T15:34:59.0089821Z ok   promote-apps.yaml job promote: explicit timeout-minutes
+2026-12-22T15:34:59.0090531Z ok   promote-apps.yaml job promote: self-hosted and in an Environment
+2026-12-22T15:34:59.0091276Z ok   .github/workflows/promote-apps.yaml: only workflow_dispatch triggers it (a promotion is a deliberate act)
+2026-12-22T15:34:59.0092037Z ok   .github/workflows/promote-apps.yaml: inputs source (dev, qa), target (qa, prod), applications
+2026-12-22T15:34:59.0092805Z ok   .github/workflows/promote-apps.yaml: one job, so that approval, commit and apply cannot be separated
+2026-12-22T15:34:59.0093638Z ok   .github/workflows/promote-apps.yaml: the job runs on the runner in the Environment of the target (the approval gate)
+2026-12-22T15:34:59.0094432Z ok   .github/workflows/promote-apps.yaml: the job has contents: write only (it commits the promotion)
+2026-12-22T15:34:59.0095203Z ok   .github/workflows/promote-apps.yaml: the workflow token and the inputs reach the script through the environment
+2026-12-22T15:34:59.0096072Z ok   .github/workflows/promote-apps.yaml: checks out main without persisting credentials
+2026-12-22T15:34:59.0096810Z ok   .github/workflows/promote-apps.yaml: calls scripts/cd/promote-apply.sh with --verify-registry
+2026-12-22T15:34:59.0097396Z ok   .github/workflows/promote-apps.yaml: no [skip ci]
+2026-12-22T15:34:59.0097988Z ok   .github/workflows/promote-apps.yaml: one promotion per target at a time, never cancelled
+2026-12-22T15:34:59.0098539Z ok   scripts/cd/lib.sh: no masked failure
+2026-12-22T15:34:59.0098913Z ok   scripts/cd/lib.sh: no context switch
+2026-12-22T15:34:59.0099367Z ok   scripts/cd/lib.sh: no kubeconfig secret
+2026-12-22T15:34:59.0099788Z ok   scripts/cd/lib.sh: no mutable image reference
+2026-12-22T15:34:59.0100508Z ok   scripts/cd/lib.sh: never pushes with force and never stages everything
+2026-12-22T15:34:59.0101077Z ok   scripts/cd/lib.sh: never reads or sets the KUBECONFIG variable
+2026-12-22T15:34:59.0101651Z ok   scripts/cd/lib.sh: every kubectl call goes through kc() (an explicit kubeconfig file)
+2026-12-22T15:34:59.0102255Z ok   scripts/cd/apply-env.sh: set -euo pipefail
+2026-12-22T15:34:59.0102682Z ok   scripts/cd/apply-env.sh: no masked failure
+2026-12-22T15:34:59.0103102Z ok   scripts/cd/apply-env.sh: no context switch
+2026-12-22T15:34:59.0103536Z ok   scripts/cd/apply-env.sh: no kubeconfig secret
+2026-12-22T15:34:59.0104044Z ok   scripts/cd/apply-env.sh: no mutable image reference
+2026-12-22T15:34:59.0104659Z ok   scripts/cd/apply-env.sh: never pushes with force and never stages everything
+2026-12-22T15:34:59.0105271Z ok   scripts/cd/apply-env.sh: never reads or sets the KUBECONFIG variable
+2026-12-22T15:34:59.0105997Z ok   scripts/cd/apply-env.sh: every kubectl call goes through kc() (an explicit kubeconfig file)
+2026-12-22T15:34:59.0106576Z ok   scripts/cd/promote-apply.sh: set -euo pipefail
+2026-12-22T15:34:59.0107030Z ok   scripts/cd/promote-apply.sh: no masked failure
+2026-12-22T15:34:59.0107511Z ok   scripts/cd/promote-apply.sh: no context switch
+2026-12-22T15:34:59.0107984Z ok   scripts/cd/promote-apply.sh: no kubeconfig secret
+2026-12-22T15:34:59.0108452Z ok   scripts/cd/promote-apply.sh: no mutable image reference
+2026-12-22T15:34:59.0109110Z ok   scripts/cd/promote-apply.sh: never pushes with force and never stages everything
+2026-12-22T15:34:59.0109738Z ok   scripts/cd/promote-apply.sh: never reads or sets the KUBECONFIG variable
+2026-12-22T15:34:59.0110534Z ok   scripts/cd/promote-apply.sh: every kubectl call goes through kc() (an explicit kubeconfig file)
+2026-12-22T15:34:59.0111124Z ok   scripts/cd/lib.sh: kc() names the kubeconfig file
+2026-12-22T15:34:59.0111803Z ok   scripts/cd/promote-apply.sh: pushes HEAD to the branch only, the token is never in the push command line
+2026-12-22T15:34:59.0112648Z ok   scripts/cd/promote-apply.sh: the token is used only to build the environment of one git process
+2026-12-22T15:34:59.0113440Z ok   scripts/cd/apply-env.sh: refuses a state that is not committed and published
+2026-12-22T15:34:59.0114034Z ok   scripts/cd/apply-env.sh: checks the identity of the cluster
+2026-12-22T15:34:59.0114600Z ok   scripts/cd/apply-env.sh: validates on the server before it applies
+2026-12-22T15:34:59.0115124Z ok   scripts/cd/apply-env.sh: waits for the rollouts with a timeout
+2026-12-22T15:34:59.0115641Z ok   scripts/cd/apply-env.sh: applies server side
+2026-12-22T15:34:59.0116185Z ok   scripts/cd/apply-env.sh: nothing is pruned (decision D-2)
+2026-12-22T15:34:59.0116661Z ok   scripts/cd/tests/real-runs.sh: set -euo pipefail
+2026-12-22T15:34:59.0117156Z ok   scripts/cd/tests/real-runs.sh: no masked failure
+2026-12-22T15:34:59.0117573Z ok   scripts/cd/tests/real-runs.sh: no context switch
+2026-12-22T15:34:59.0118054Z ok   scripts/cd/tests/real-runs.sh: no kubeconfig secret
+2026-12-22T15:34:59.0118712Z ok   scripts/cd/tests/real-runs.sh: never approves anything (the owner approves the production job in the UI)
+2026-12-22T15:34:59.0119555Z ok   scripts/cd/tests/real-runs.sh refuses to run without --github, before it creates anything (exit 2)
+2026-12-22T15:34:59.0120191Z ok   scripts/cd/tests/real-platform-runs.sh: set -euo pipefail
+2026-12-22T15:34:59.0120950Z ok   scripts/cd/tests/real-platform-runs.sh: no masked failure
+2026-12-22T15:34:59.0121504Z ok   scripts/cd/tests/real-platform-runs.sh: no context switch
+2026-12-22T15:34:59.0122030Z ok   scripts/cd/tests/real-platform-runs.sh: no kubeconfig secret
+2026-12-22T15:34:59.0122744Z ok   scripts/cd/tests/real-platform-runs.sh: never approves anything (the owner approves the production job in the UI)
+2026-12-22T15:34:59.0123597Z ok   scripts/cd/tests/real-platform-runs.sh refuses to run without --github, before it creates anything (exit 2)
+2026-12-22T15:34:59.0124243Z ok   scripts/cd/tests/real-monitoring-runs.sh: set -euo pipefail
+2026-12-22T15:34:59.0124779Z ok   scripts/cd/tests/real-monitoring-runs.sh: no masked failure
+2026-12-22T15:34:59.0125321Z ok   scripts/cd/tests/real-monitoring-runs.sh: no context switch
+2026-12-22T15:34:59.0125883Z ok   scripts/cd/tests/real-monitoring-runs.sh: no kubeconfig secret
+2026-12-22T15:34:59.0126772Z ok   scripts/cd/tests/real-monitoring-runs.sh: never approves anything (the owner approves the production job in the UI)
+2026-12-22T15:34:59.0127639Z ok   scripts/cd/tests/real-monitoring-runs.sh refuses to run without --github, before it creates anything (exit 2)
+2026-12-22T15:34:59.0128429Z ok   scripts/cd/tests/grafana_window.py: listens on loopback only, and so does its port-forward
+2026-12-22T15:34:59.0129149Z ok   scripts/cd/tests/grafana_window.py: refuses a kubeconfig whose API server is not loopback
+2026-12-22T15:34:59.0129783Z ok   scripts/cd/tests/grafana_window.py: the password is never printed or written
+2026-12-22T15:34:59.0130590Z ok   scripts/cd/tests/grafana_window.py: stops by itself
+2026-12-22T15:34:59.0131275Z ok   scripts/cd/tests/acceptance.sh installs the pinned Gateway API CRDs on every cluster
+2026-12-22T15:34:59.0132076Z ok   scripts/cd/tests/real-runs.sh installs the pinned Gateway API CRDs on every cluster
+2026-12-22T15:34:59.0132758Z ok   the legacy list of the runner checks no longer holds deploy-apps and promote-apps
+2026-12-22T15:34:59.0133281Z ok   the tests, the CI workflow and the documents exist
+2026-12-22T15:34:59.0133925Z ok   cd-checks.yaml runs the static checks, the stub test with their self-tests and the acceptance test
+2026-12-22T15:34:59.0134713Z ok   docs/cd.md covers the scripts, the failure model, the limits (no pruning, no reconciliation) and the CRD prerequisite
+2026-12-22T15:34:59.0135377Z ok   versions.env pins the cert-manager chart version (v1.20.5)
+2026-12-22T15:34:59.0135975Z ok   versions.env: the cert-manager chart repository is an https URL
+2026-12-22T15:34:59.0136491Z ok   versions.env: the cert-manager chart archive is pinned by a full SHA-256
+2026-12-22T15:34:59.0137530Z ok   docs/versions.md names the cert-manager chart and its digest
+2026-12-22T15:34:59.0138148Z ok   versions.env pins the traefik chart version (42.4.3)
+2026-12-22T15:34:59.0138670Z ok   versions.env: the traefik chart repository is an https URL
+2026-12-22T15:34:59.0139202Z ok   versions.env: the traefik chart archive is pinned by a full SHA-256
+2026-12-22T15:34:59.0139720Z ok   docs/versions.md names the traefik chart and its digest
+2026-12-22T15:34:59.0140201Z ok   cert-manager values: the chart installs its CRDs
+2026-12-22T15:34:59.0141175Z ok   cert-manager values: the Gateway API support is enabled the way the v1alpha1 configuration of cert-manager 1.20 reads it (config.enableGatewayAPI)
+2026-12-22T15:34:59.0141970Z ok   cert-manager values: every component has a memory limit
+2026-12-22T15:34:59.0142616Z ok   traefik values: Gateway API provider on, Ingress provider off, the Gateway is not generated by the chart
+2026-12-22T15:34:59.0143281Z ok   traefik values: hostPort 80 and 443 (the ports the KIND nodes publish)
+2026-12-22T15:34:59.0143980Z ok   traefik values: scheduled on the control-plane node (the one that publishes the ports) with its toleration
+2026-12-22T15:34:59.0144785Z ok   traefik values: one replica (one node binds the ports), a ClusterIP Service, a memory limit
+2026-12-22T15:34:59.0145408Z ok   issuers: the kustomization lists issuers.yaml only
+2026-12-22T15:34:59.0145906Z ok   issuers: selfsigned-bootstrap is a self-signed ClusterIssuer
+2026-12-22T15:34:59.0146528Z ok   issuers: the CA Certificate is signed by the bootstrap issuer and stored in Secret gitops-local-ca
+2026-12-22T15:34:59.0147165Z ok   issuers: ClusterIssuer gitops-local-ca issues from that CA
+2026-12-22T15:34:59.0147668Z ok   Let's Encrypt is an example that no kustomization applies
+2026-12-22T15:34:59.0148300Z ok   gateway: gitops-gateway in namespace traefik, class traefik (the contract of docs/app-contract.md)
+2026-12-22T15:34:59.0149005Z ok   gateway: listener http on entry point 8000, routes of its own namespace only
+2026-12-22T15:34:59.0149866Z ok   gateway: listener https on 8443, wildcard *.gitops.local, TLS terminated with Secret gitops-gateway-tls, routes from all namespaces
+2026-12-22T15:34:59.0150961Z ok   gateway: cert-manager issues its certificate from gitops-local-ca (the annotation is the only link)
+2026-12-22T15:34:59.0151693Z ok   gateway: the redirect route attaches to the http listener and redirects to https (301)
+2026-12-22T15:34:59.0152265Z ok   gateway: the base lists the Gateway and the redirect
+2026-12-22T15:34:59.0152888Z ok   gateway overlay dev: the redirect goes to host port 8443, the one kind/clusters publishes for 443
+2026-12-22T15:34:59.0153576Z ok   gateway overlay qa: the redirect goes to host port 9443, the one kind/clusters publishes for 443
+2026-12-22T15:34:59.0154273Z ok   gateway overlay prod: the redirect goes to host port 10443, the one kind/clusters publishes for 443
+2026-12-22T15:34:59.0155047Z ok   the legacy ingress-nginx and cert-manager directories are gone
+2026-12-22T15:34:59.0155619Z ok   nothing under infrastructure/ mentions ingress-nginx or an Ingress
+2026-12-22T15:34:59.0156249Z ok   the ratchet baseline has no entry for the legacy deploy-infrastructure workflow
+2026-12-22T15:34:59.0156828Z ok   the runner checks no longer exempt deploy-infrastructure.yaml
+2026-12-22T15:34:59.0157500Z ok   scripts/cd/apply-platform.sh: set -euo pipefail (with errtrace)
+2026-12-22T15:34:59.0158201Z ok   scripts/cd/apply-platform.sh: no masked failure and no simulation mode
+2026-12-22T15:34:59.0159170Z ok   scripts/cd/apply-platform.sh: never switches the context, no `helm repo add`, only `helm upgrade --install`
+2026-12-22T15:34:59.0160467Z ok   scripts/cd/apply-platform.sh is executable
+2026-12-22T15:34:59.0161227Z ok   scripts/cd/apply-platform.sh: refuses an unpublished state and a kubeconfig that is not the environment's
+2026-12-22T15:34:59.0162031Z ok   scripts/cd/apply-platform.sh: Helm keeps its state in a private directory (helm_private of scripts/cd/lib.sh)
+2026-12-22T15:34:59.0163156Z ok   scripts/cd/apply-platform.sh: charts are pulled and checked by SHA-256 (scripts/cd/lib.sh), installed with --atomic --wait, every Helm call names the kubeconfig
+2026-12-22T15:34:59.0164102Z ok   scripts/cd/apply-platform.sh: the order is CRDs, cert-manager, issuers, Traefik, Gateway, certificate
+2026-12-22T15:34:59.0164799Z ok   scripts/cd/apply-platform.sh: every chart is verified before the first step
+2026-12-22T15:34:59.0165325Z ok   deploy-infrastructure.yaml: no simulation mode
+2026-12-22T15:34:59.0165861Z ok   deploy-infrastructure.yaml: no masked failure
+2026-12-22T15:34:59.0166328Z ok   deploy-infrastructure.yaml: no context switch
+2026-12-22T15:34:59.0166766Z ok   deploy-infrastructure.yaml: no kubeconfig secret
+2026-12-22T15:34:59.0167227Z ok   deploy-infrastructure.yaml: no personal token
+2026-12-22T15:34:59.0167678Z ok   deploy-infrastructure.yaml: no mutable image reference
+2026-12-22T15:34:59.0168117Z ok   deploy-infrastructure.yaml: no the ArgoCD CLI
+2026-12-22T15:34:59.0168668Z ok   deploy-infrastructure.yaml: no secret other than the workflow token
+2026-12-22T15:34:59.0169207Z ok   deploy-infrastructure.yaml: actions pinned by commit SHA
+2026-12-22T15:34:59.0170035Z ok   deploy-infrastructure.yaml: no expression inside a run script (inputs and outputs reach scripts through the environment)
+2026-12-22T15:34:59.0171060Z ok   deploy-infrastructure.yaml: the workflow calls scripts only, never kubectl or kustomize build itself
+2026-12-22T15:34:59.0171698Z ok   deploy-infrastructure.yaml: top-level permissions contents: read
+2026-12-22T15:34:59.0172337Z ok   deploy-infrastructure.yaml: no pull-request, workflow_run or schedule trigger
+2026-12-22T15:34:59.0172921Z ok   deploy-infrastructure.yaml job apply: explicit timeout-minutes
+2026-12-22T15:34:59.0173481Z ok   deploy-infrastructure.yaml job apply: self-hosted and in an Environment
+2026-12-22T15:34:59.0174164Z ok   .github/workflows/deploy-infrastructure.yaml: a push to main that changes its files, or by hand
+2026-12-22T15:34:59.0175000Z ok   .github/workflows/deploy-infrastructure.yaml: the manual input is the environment (dev, qa, prod)
+2026-12-22T15:34:59.0175842Z ok   .github/workflows/deploy-infrastructure.yaml: one job, so that the approval and the apply cannot be separated
+2026-12-22T15:34:59.0176775Z ok   .github/workflows/deploy-infrastructure.yaml: the job runs on the runner in the Environment it targets (the approval gate), contents: read only
+2026-12-22T15:34:59.0177655Z ok   .github/workflows/deploy-infrastructure.yaml: one change per environment at a time, never cancelled
+2026-12-22T15:34:59.0178579Z ok   .github/workflows/deploy-infrastructure.yaml: the environment reaches the script through the environment, not through an expression in a script
+2026-12-22T15:34:59.0179735Z ok   .github/workflows/deploy-infrastructure.yaml: checks out the commit that triggered it without persisting credentials (the full history: the script checks that it is on origin/main)
+2026-12-22T15:34:59.0181024Z ok   .github/workflows/deploy-infrastructure.yaml: installs the pinned tools and calls scripts/cd/apply-platform.sh
+2026-12-22T15:34:59.0181787Z ok   scripts/parity-files.txt shares the values, issuers and Gateway with the pull repository
+2026-12-22T15:34:59.0182418Z ok   cd-checks.yaml runs the platform stub test and its self-test
+2026-12-22T15:34:59.0183077Z ok   the acceptance test installs the platform, probes every application over HTTPS and tests the refusals
+2026-12-22T15:34:59.0183751Z ok   docs/platform.md exists
+2026-12-22T15:34:59.0184151Z ok   docs/decisions/006-gateway-api.md exists
+2026-12-22T15:34:59.0184638Z ok   versions.env pins the kube-prometheus-stack chart version (92.22.0)
+2026-12-22T15:34:59.0185247Z ok   versions.env: the kube-prometheus-stack chart repository is an https URL
+2026-12-22T15:34:59.0185868Z ok   versions.env: the kube-prometheus-stack chart archive is pinned by a full SHA-256
+2026-12-22T15:34:59.0186499Z ok   docs/versions.md names the kube-prometheus-stack chart and its digest
+2026-12-22T15:34:59.0187058Z ok   versions.env pins the metrics-server chart version (3.14.0)
+2026-12-22T15:34:59.0187659Z ok   versions.env: the metrics-server chart repository is an https URL
+2026-12-22T15:34:59.0188214Z ok   versions.env: the metrics-server chart archive is pinned by a full SHA-256
+2026-12-22T15:34:59.0188799Z ok   docs/versions.md names the metrics-server chart and its digest
+2026-12-22T15:34:59.0189609Z ok   values: no Alertmanager, no node-exporter, no scrape of the KIND control plane (listens on loopback of its node), no default rule set
+2026-12-22T15:34:59.0190528Z ok   values: scrape interval 15 s, evaluation interval 30 s, retention 12 h (decision D4)
+2026-12-22T15:34:59.0191211Z ok   values: Prometheus selects the ServiceMonitors, PodMonitors and rules of every namespace
+2026-12-22T15:34:59.0191914Z ok   values: no persistent volume (Prometheus keeps 12 hours in an emptyDir)
+2026-12-22T15:34:59.0192436Z ok   values: every component has a memory limit
+2026-12-22T15:34:59.0193052Z ok   values: the Grafana admin credentials come from the Secret grafana-admin, no password in the file
+2026-12-22T15:34:59.0193946Z ok   values: dashboards come from labelled ConfigMaps in Git; the chart's default dashboards are off; nothing is downloaded from grafana.com
+2026-12-22T15:34:59.0194748Z ok   values: no datasource for the Alertmanager that is not installed
+2026-12-22T15:34:59.0195482Z ok   metrics-server values: --kubelet-insecure-tls (the kubelets of KIND have self-signed certificates), a memory limit
+2026-12-22T15:34:59.0196411Z ok   manifests: namespace monitoring; the base lists the rules and the Grafana route
+2026-12-22T15:34:59.0197235Z ok   manifests: every dashboard file (cluster-resources.json, gitops-apps.json) is a ConfigMap with the label grafana_dashboard
+2026-12-22T15:34:59.0198081Z ok   dashboard cluster-resources.json: uid, title, at least four panels, all on the datasource prometheus
+2026-12-22T15:34:59.0198899Z ok   dashboard cluster-resources.json: every query uses a metric of the application contract, kube-state-metrics or the kubelet
+2026-12-22T15:34:59.0199590Z ok   dashboard cluster-resources.json: not imported from grafana.com
+2026-12-22T15:34:59.0200376Z ok   dashboard gitops-apps.json: uid, title, at least four panels, all on the datasource prometheus
+2026-12-22T15:34:59.0201184Z ok   dashboard gitops-apps.json: every query uses a metric of the application contract, kube-state-metrics or the kubelet
+2026-12-22T15:34:59.0201888Z ok   dashboard gitops-apps.json: not imported from grafana.com
+2026-12-22T15:34:59.0202489Z ok   rules: PrometheusRule gitops-apps with the 5 alerts, each with a query, a severity and a summary
+2026-12-22T15:34:59.0203199Z ok   rules: they use the metrics of the application contract (app_request_*), not the ones of the legacy file
+2026-12-22T15:34:59.0204028Z ok   route: Grafana attaches to gitops-gateway/traefik listener https, backend kube-prometheus-stack-grafana:80
+2026-12-22T15:34:59.0204648Z ok   overlay dev: Grafana at grafana-dev.gitops.local
+2026-12-22T15:34:59.0205094Z ok   overlay qa: Grafana at grafana-qa.gitops.local
+2026-12-22T15:34:59.0205542Z ok   overlay prod: Grafana at grafana.gitops.local
+2026-12-22T15:34:59.0206048Z ok   the legacy monitoring directories and the two kind/ scripts are gone
+2026-12-22T15:34:59.0206595Z ok   the Makefile does not call the removed scripts
+2026-12-22T15:34:59.0207066Z ok   the ratchet baseline has no entry for the legacy monitoring files
+2026-12-22T15:34:59.0207581Z ok   the runner checks no longer exempt deploy-monitoring.yaml
+2026-12-22T15:34:59.0208116Z ok   scripts/cd/apply-monitoring.sh: set -euo pipefail (with errtrace)
+2026-12-22T15:34:59.0208685Z ok   scripts/cd/apply-monitoring.sh: no masked failure and no simulation mode
+2026-12-22T15:34:59.0209417Z ok   scripts/cd/apply-monitoring.sh: never switches the context, no `helm repo add`, only `helm upgrade --install`
+2026-12-22T15:34:59.0210028Z ok   scripts/cd/apply-monitoring.sh is executable
+2026-12-22T15:34:59.0210975Z ok   scripts/cd/apply-monitoring.sh: refuses an unpublished state and a kubeconfig that is not the environment's; Helm keeps its state in a private directory
+2026-12-22T15:34:59.0212073Z ok   scripts/cd/apply-monitoring.sh: Helm installs with --atomic --wait and names the kubeconfig; the Grafana Secret comes from the shared script
+2026-12-22T15:34:59.0212844Z ok   scripts/cd/apply-monitoring.sh: the password never touches this script
+2026-12-22T15:34:59.0213597Z ok   scripts/cd/apply-monitoring.sh: the order is Secret, kube-prometheus-stack, metrics-server, manifests, readiness
+2026-12-22T15:34:59.0214298Z ok   scripts/cd/apply-monitoring.sh: both charts are verified before the first step
+2026-12-22T15:34:59.0214801Z ok   deploy-monitoring.yaml: no simulation mode
+2026-12-22T15:34:59.0215280Z ok   deploy-monitoring.yaml: no masked failure
+2026-12-22T15:34:59.0215721Z ok   deploy-monitoring.yaml: no context switch
+2026-12-22T15:34:59.0216152Z ok   deploy-monitoring.yaml: no kubeconfig secret
+2026-12-22T15:34:59.0216567Z ok   deploy-monitoring.yaml: no personal token
+2026-12-22T15:34:59.0216983Z ok   deploy-monitoring.yaml: no mutable image reference
+2026-12-22T15:34:59.0217439Z ok   deploy-monitoring.yaml: no the ArgoCD CLI
+2026-12-22T15:34:59.0217993Z ok   deploy-monitoring.yaml: no secret other than the workflow token
+2026-12-22T15:34:59.0218500Z ok   deploy-monitoring.yaml: actions pinned by commit SHA
+2026-12-22T15:34:59.0219215Z ok   deploy-monitoring.yaml: no expression inside a run script (inputs and outputs reach scripts through the environment)
+2026-12-22T15:34:59.0219982Z ok   deploy-monitoring.yaml: the workflow calls scripts only, never kubectl or kustomize build itself
+2026-12-22T15:34:59.0220788Z ok   deploy-monitoring.yaml: top-level permissions contents: read
+2026-12-22T15:34:59.0221629Z ok   deploy-monitoring.yaml: no pull-request, workflow_run or schedule trigger
+2026-12-22T15:34:59.0222183Z ok   deploy-monitoring.yaml job apply: explicit timeout-minutes
+2026-12-22T15:34:59.0222731Z ok   deploy-monitoring.yaml job apply: self-hosted and in an Environment
+2026-12-22T15:34:59.0223375Z ok   .github/workflows/deploy-monitoring.yaml: a push to main that changes its files, or by hand
+2026-12-22T15:34:59.0224136Z ok   .github/workflows/deploy-monitoring.yaml: the manual input is the environment (dev, qa, prod)
+2026-12-22T15:34:59.0224903Z ok   .github/workflows/deploy-monitoring.yaml: one job, so that the approval and the apply cannot be separated
+2026-12-22T15:34:59.0225784Z ok   .github/workflows/deploy-monitoring.yaml: the job runs on the runner in the Environment it targets (the approval gate), contents: read only
+2026-12-22T15:34:59.0226636Z ok   .github/workflows/deploy-monitoring.yaml: one change per environment at a time, never cancelled
+2026-12-22T15:34:59.0227623Z ok   .github/workflows/deploy-monitoring.yaml: the environment reaches the script through the environment, not through an expression in a script
+2026-12-22T15:34:59.0228758Z ok   .github/workflows/deploy-monitoring.yaml: checks out the commit that triggered it without persisting credentials (the full history: the script checks that it is on origin/main)
+2026-12-22T15:34:59.0229825Z ok   .github/workflows/deploy-monitoring.yaml: installs the pinned tools and calls scripts/cd/apply-monitoring.sh
+2026-12-22T15:34:59.0230762Z ok   scripts/parity-files.txt shares the monitoring values and manifests with the pull repository
+2026-12-22T15:34:59.0231403Z ok   cd-checks.yaml runs the monitoring stub test and its self-test
+2026-12-22T15:34:59.0232166Z ok   the acceptance test installs the monitoring, observes the applications and Grafana, measures the footprint, and uses the real ServiceMonitor CRD
+2026-12-22T15:34:59.0233169Z ok   the acceptance test installs the stack of qa and prod one at a time and releases it (three full stacks beside three clusters exceed the 16 GB host)
+2026-12-22T15:34:59.0233979Z ok   the three-cluster acceptance run refuses a busy host before it creates anything
+2026-12-22T15:34:59.0234505Z ok   docs/monitoring.md exists
+2026-12-22T15:34:59.0234883Z ok   docs/decisions/007-monitoring.md exists
+2026-12-22T15:34:59.0235484Z ok   the schema, the validator, the collector, their tests, the documents and the spec exist
+2026-12-22T15:34:59.0236057Z ok   docs/events.md names the schema version
+2026-12-22T15:34:59.0236552Z ok   the vocabulary table of docs/events.md is the one `events.py vocabulary` prints
+2026-12-22T15:34:59.0237114Z ok   the chain table of docs/events.md is the one `events.py chains` prints
+2026-12-22T15:34:59.0237750Z ok   docs/events.md lists every query of Appendix D that nothing produces and what replaces it
+2026-12-22T15:34:59.0238417Z ok   docs/events.md states that no metric is an instrument, the order rule and the offset method
+2026-12-22T15:34:59.0239308Z ok   docs/events.md documents `github --failed`, `github --events`, `fault`, the signal of a failed step and the pause of the node (spec 013c)
+2026-12-22T15:34:59.0240083Z ok   no file of the repository uses a metric name that nothing produces (Appendix D of v13)
+2026-12-22T15:34:59.0240893Z ok   push_events.py reads the build job 'Build images / build-images', which is what the API calls it
+2026-12-22T15:34:59.0241580Z ok   the step push_events.py reads in the build job exists in build-images.yaml
+2026-12-22T15:34:59.0242248Z ok   deploy-apps.yaml names the job 'Commit the dev tags' as push_events.py reads it
+2026-12-22T15:34:59.0242870Z ok   deploy-apps.yaml has a step starting 'Commit the dev tags' in the job tag
+2026-12-22T15:34:59.0243501Z ok   deploy-apps.yaml names the job 'Apply to dev' as push_events.py reads it
+2026-12-22T15:34:59.0244075Z ok   deploy-apps.yaml has a step starting 'Apply the dev overlays' in the job apply
+2026-12-22T15:34:59.0244732Z ok   apply-env.sh prints the APPLIED, ROLLOUT ok and RESULT ok lines that the collector reads
+2026-12-22T15:34:59.0245359Z ok   push_events.py has add_parser("fault") (spec 013c: the report of a failed run)
+2026-12-22T15:34:59.0245972Z ok   push_events.py has "--failed" (spec 013c: the report of a failed run)
+2026-12-22T15:34:59.0246516Z ok   push_events.py has "--events" (spec 013c: the report of a failed run)
+2026-12-22T15:34:59.0247064Z ok   push_events.py has completed_at (spec 013c: the report of a failed run)
+2026-12-22T15:34:59.0247675Z ok   push_events.py has step-failed (spec 013c: the report of a failed run)
+2026-12-22T15:34:59.0248222Z ok   push_events.py has NotReported (spec 013c: the report of a failed run)
+2026-12-22T15:34:59.0249058Z ok   deploy-apps.yaml gives the rollout 300 s: the interval apply_finished to fault_reported of a bad release is bounded by it
+2026-12-22T15:34:59.0249899Z ok   the pipeline is not instrumented: deploy-apps.yaml and apply-env.sh do not call the events code (decision D1)
+2026-12-22T15:34:59.0250809Z ok   the events code and the real-run script have no shell=True, masked failure, context switch or approval
+2026-12-22T15:34:59.0251443Z ok   every kubectl call of events.py names its kubeconfig file
+2026-12-22T15:34:59.0251975Z ok   events.py refuses a cluster that is not the loopback kind-<env>-cluster
+2026-12-22T15:34:59.0252541Z ok   real-events-run.sh refuses to run without --github
+2026-12-22T15:34:59.0253195Z ok   real-events-run.sh asserts ~/.kube/config unchanged, reverts the change and validates the collected sequence
+2026-12-22T15:34:59.0253935Z ok   real-events-run.sh checks the host's clock against GitHub's before it creates anything
+2026-12-22T15:34:59.0254584Z ok   real-events-run.sh pushes nothing when the clock cannot be compared with GitHub's
+2026-12-22T15:34:59.0255278Z ok   scripts/parity-files.txt shares the events code, its tests and the document with the pull repository
+2026-12-22T15:34:59.0255964Z ok   cd-checks.yaml runs the events tests, the collector's tests and their self-tests
+2026-12-22T15:34:59.0256576Z ok   docs/cd.md points to the timing events and names the log lines they read
+2026-12-22T15:34:59.0257079Z cd static checks: all passed
+2026-12-22T15:35:37.9887238Z ok   self-test: the unmodified copy passes
+2026-12-22T15:35:37.9887929Z ok   self-test: 'deploy has a pull_request trigger' is caught
+2026-12-22T15:35:37.9888781Z ok   self-test: 'promote has an automatic trigger' is caught
+2026-12-22T15:35:37.9889779Z ok   self-test: 'apply job on a hosted runner' is caught
+2026-12-22T15:35:37.9890688Z ok   self-test: 'apply job without an environment' is caught
+2026-12-22T15:35:37.9891487Z ok   self-test: 'apply applies a commit other than the one with the tags' is caught
+2026-12-22T15:35:37.9892302Z ok   self-test: 'tag job with wider permissions' is caught
+2026-12-22T15:35:37.9892760Z ok   self-test: 'apply job may write' is caught
+2026-12-22T15:35:37.9893200Z ok   self-test: 'deploy without a timeout' is caught
+2026-12-22T15:35:37.9893705Z ok   self-test: 'deploy without a concurrency group' is caught
+2026-12-22T15:35:37.9894160Z ok   self-test: 'deploy masks a failure' is caught
+2026-12-22T15:35:37.9894710Z ok   self-test: 'deploy in simulation mode' is caught
+2026-12-22T15:35:37.9895302Z ok   self-test: 'deploy uses use-context' is caught
+2026-12-22T15:35:37.9895860Z ok   self-test: 'deploy with a kubeconfig secret' is caught
+2026-12-22T15:35:37.9896368Z ok   self-test: 'deploy puts an output in a script' is caught
+2026-12-22T15:35:37.9896829Z ok   self-test: 'deploy action unpinned' is caught
+2026-12-22T15:35:37.9897448Z ok   self-test: 'deploy applies from a branch other than main' is caught
+2026-12-22T15:35:37.9897992Z ok   self-test: 'promote with a personal token' is caught
+2026-12-22T15:35:37.9898433Z ok   self-test: 'promote carries [skip ci]' is caught
+2026-12-22T15:35:37.9898937Z ok   self-test: 'promote without the registry check' is caught
+2026-12-22T15:35:37.9899408Z ok   self-test: 'promote puts an input in a script' is caught
+2026-12-22T15:35:37.9899898Z ok   self-test: 'promote splits approval from the apply' is caught
+2026-12-22T15:35:37.9900673Z ok   self-test: 'promote with the wrong target environment' is caught
+2026-12-22T15:35:37.9901255Z ok   self-test: 'promote may write more' is caught
+2026-12-22T15:35:37.9901705Z ok   self-test: 'promote without a concurrency group' is caught
+2026-12-22T15:35:37.9902399Z ok   self-test: 'apply-env masks a failure' is caught
+2026-12-22T15:35:37.9902831Z ok   self-test: 'apply-env switches the context' is caught
+2026-12-22T15:35:37.9903327Z ok   self-test: 'apply-env calls kubectl without kc' is caught
+2026-12-22T15:35:37.9903797Z ok   self-test: 'apply-env uses the KUBECONFIG variable' is caught
+2026-12-22T15:35:37.9904251Z ok   self-test: 'apply-env prunes' is caught
+2026-12-22T15:35:37.9904737Z ok   self-test: 'apply-env without the published-state check' is caught
+2026-12-22T15:35:37.9905238Z ok   self-test: 'apply-env without the server dry run' is caught
+2026-12-22T15:35:37.9905729Z ok   self-test: 'promote-apply forces the push' is caught
+2026-12-22T15:35:37.9906171Z ok   self-test: 'promote-apply stages everything' is caught
+2026-12-22T15:35:37.9906678Z ok   self-test: 'promote-apply puts the token in an argument' is caught
+2026-12-22T15:35:37.9907185Z ok   self-test: 'legacy deploy-apps back in the runner list' is caught
+2026-12-22T15:35:37.9907683Z ok   self-test: 'acceptance does not install the Gateway API CRDs' is caught
+2026-12-22T15:35:37.9908270Z ok   self-test: 'real-runs does not install the Gateway API CRDs' is caught
+2026-12-22T15:35:37.9908824Z ok   self-test: 'real-runs approves the production job' is caught
+2026-12-22T15:35:37.9909344Z ok   self-test: 'real-platform-runs approves the production job' is caught
+2026-12-22T15:35:37.9909869Z ok   self-test: 'real-platform-runs runs without --github' is caught
+2026-12-22T15:35:37.9910529Z ok   self-test: 'real-monitoring-runs approves the production job' is caught
+2026-12-22T15:35:37.9911128Z ok   self-test: 'real-monitoring-runs runs without --github' is caught
+2026-12-22T15:35:37.9911643Z ok   self-test: 'real-monitoring-runs masks a failure' is caught
+2026-12-22T15:35:37.9912286Z ok   self-test: 'the Grafana window listens on every interface' is caught
+2026-12-22T15:35:37.9912838Z ok   self-test: 'the Grafana window prints the password' is caught
+2026-12-22T15:35:37.9913279Z ok   self-test: 'real-runs runs without --github' is caught
+2026-12-22T15:35:37.9913880Z ok   self-test: 'docs without the failure model' is caught
+2026-12-22T15:35:37.9914325Z ok   self-test: 'CI without the acceptance test' is caught
+2026-12-22T15:35:37.9914811Z ok   self-test: 'the cert-manager chart is not pinned to a version' is caught
+2026-12-22T15:35:37.9915328Z ok   self-test: 'the cert-manager digest is truncated' is caught
+2026-12-22T15:35:37.9915792Z ok   self-test: 'the Traefik repository is not https' is caught
+2026-12-22T15:35:37.9916289Z ok   self-test: 'the Traefik digest is missing' is caught
+2026-12-22T15:35:37.9916779Z ok   self-test: 'docs/versions.md forgets the Traefik chart' is caught
+2026-12-22T15:35:37.9917355Z ok   self-test: 'cert-manager does not install its CRDs' is caught
+2026-12-22T15:35:37.9917918Z ok   self-test: 'cert-manager uses the nested Gateway API switch of a newer release' is caught
+2026-12-22T15:35:37.9918499Z ok   self-test: 'cert-manager without resource limits' is caught
+2026-12-22T15:35:37.9918971Z ok   self-test: 'Traefik serves Ingress objects again' is caught
+2026-12-22T15:35:37.9919441Z ok   self-test: 'Traefik without the Gateway API provider' is caught
+2026-12-22T15:35:37.9919977Z ok   self-test: 'Traefik generates its own Gateway' is caught
+2026-12-22T15:35:37.9920701Z ok   self-test: 'Traefik without hostPort 443' is caught
+2026-12-22T15:35:37.9921213Z ok   self-test: 'Traefik not on the control-plane node' is caught
+2026-12-22T15:35:37.9921671Z ok   self-test: 'Traefik with two replicas' is caught
+2026-12-22T15:35:37.9922102Z ok   self-test: 'Traefik Service of type LoadBalancer' is caught
+2026-12-22T15:35:37.9922555Z ok   self-test: 'the bootstrap issuer is not self-signed' is caught
+2026-12-22T15:35:37.9923047Z ok   self-test: 'the CA certificate is not a CA' is caught
+2026-12-22T15:35:37.9923505Z ok   self-test: 'the CA issuer reads another secret' is caught
+2026-12-22T15:35:37.9924006Z ok   self-test: 'a kustomization applies the Let's Encrypt example' is caught
+2026-12-22T15:35:37.9924511Z ok   self-test: 'the Gateway has another name' is caught
+2026-12-22T15:35:37.9924977Z ok   self-test: 'the Gateway lives in another namespace' is caught
+2026-12-22T15:35:37.9925472Z ok   self-test: 'the https listener has no wildcard' is caught
+2026-12-22T15:35:37.9925957Z ok   self-test: 'the https listener does not terminate TLS' is caught
+2026-12-22T15:35:37.9926446Z ok   self-test: 'the Gateway has no cert-manager annotation' is caught
+2026-12-22T15:35:37.9926921Z ok   self-test: 'the Gateway asks another issuer' is caught
+2026-12-22T15:35:37.9927413Z ok   self-test: 'the plain listener accepts routes of every namespace' is caught
+2026-12-22T15:35:37.9927946Z ok   self-test: 'the redirect leaves the http listener' is caught
+2026-12-22T15:35:37.9928464Z ok   self-test: 'the qa redirect goes to the dev port' is caught
+2026-12-22T15:35:37.9928916Z ok   self-test: 'the prod overlay is missing' is caught
+2026-12-22T15:35:37.9929341Z ok   self-test: 'ingress-nginx comes back' is caught
+2026-12-22T15:35:37.9929755Z ok   self-test: 'a deploy.sh comes back' is caught
+2026-12-22T15:35:37.9930241Z ok   self-test: 'the legacy workflow is back in the ratchet baseline' is caught
+2026-12-22T15:35:37.9931087Z ok   self-test: 'the runner list exempts the platform workflow again' is caught
+2026-12-22T15:35:37.9931576Z ok   self-test: 'apply-platform masks a failure' is caught
+2026-12-22T15:35:37.9932123Z ok   self-test: 'apply-platform switches the context' is caught
+2026-12-22T15:35:37.9932637Z ok   self-test: 'apply-platform adds a Helm repository' is caught
+2026-12-22T15:35:37.9933174Z ok   self-test: 'apply-platform keeps Helm state in the home directory' is caught
+2026-12-22T15:35:37.9933732Z ok   self-test: 'apply-platform does not use --atomic' is caught
+2026-12-22T15:35:37.9934197Z ok   self-test: 'apply-platform does not verify the charts' is caught
+2026-12-22T15:35:37.9934744Z ok   self-test: 'apply-platform skips the published-state check' is caught
+2026-12-22T15:35:37.9935254Z ok   self-test: 'workflow with a pull_request trigger' is caught
+2026-12-22T15:35:37.9935780Z ok   self-test: 'workflow on a hosted runner' is caught
+2026-12-22T15:35:37.9936248Z ok   self-test: 'workflow without an Environment' is caught
+2026-12-22T15:35:37.9936733Z ok   self-test: 'workflow puts the input in a script' is caught
+2026-12-22T15:35:37.9937204Z ok   self-test: 'workflow masks a failure' is caught
+2026-12-22T15:35:37.9937616Z ok   self-test: 'workflow in simulation mode' is caught
+2026-12-22T15:35:37.9938064Z ok   self-test: 'workflow with a kubeconfig secret' is caught
+2026-12-22T15:35:37.9938573Z ok   self-test: 'workflow without the platform path filter' is caught
+2026-12-22T15:35:37.9939032Z ok   self-test: 'workflow action unpinned' is caught
+2026-12-22T15:35:37.9939485Z ok   self-test: 'workflow without a concurrency group' is caught
+2026-12-22T15:35:37.9939944Z ok   self-test: 'the parity list forgets the Gateway' is caught
+2026-12-22T15:35:37.9940650Z ok   self-test: 'cd-checks forgets the platform stub test' is caught
+2026-12-22T15:35:37.9941140Z ok   self-test: 'the platform document is missing' is caught
+2026-12-22T15:35:37.9941617Z ok   self-test: 'the acceptance test does not probe HTTPS' is caught
+2026-12-22T15:35:37.9942241Z ok   self-test: 'the stack chart is not pinned to a version' is caught
+2026-12-22T15:35:37.9942707Z ok   self-test: 'the stack digest is truncated' is caught
+2026-12-22T15:35:37.9943178Z ok   self-test: 'the metrics-server repository is not https' is caught
+2026-12-22T15:35:37.9943739Z ok   self-test: 'docs/versions.md forgets the metrics-server chart' is caught
+2026-12-22T15:35:37.9944226Z ok   self-test: 'Alertmanager is installed' is caught
+2026-12-22T15:35:37.9944692Z ok   self-test: 'node-exporter is installed' is caught
+2026-12-22T15:35:37.9945100Z ok   self-test: 'the etcd scrape is on' is caught
+2026-12-22T15:35:37.9945514Z ok   self-test: 'the default rule set is on' is caught
+2026-12-22T15:35:37.9945958Z ok   self-test: 'the scrape interval is 60 s' is caught
+2026-12-22T15:35:37.9946360Z ok   self-test: 'the retention is 10 days' is caught
+2026-12-22T15:35:37.9946827Z ok   self-test: 'Prometheus selects only its own ServiceMonitors' is caught
+2026-12-22T15:35:37.9947329Z ok   self-test: 'Prometheus gets a volume' is caught
+2026-12-22T15:35:37.9947787Z ok   self-test: 'Prometheus without a memory limit' is caught
+2026-12-22T15:35:37.9948829Z ok   self-test: 'Grafana with a password in the file' is caught
+2026-12-22T15:35:37.9949286Z ok   self-test: 'Grafana reads another Secret' is caught
+2026-12-22T15:35:37.9949759Z ok   self-test: 'Grafana imports a dashboard from grafana.com' is caught
+2026-12-22T15:35:37.9950387Z ok   self-test: 'the chart's default dashboards are on' is caught
+2026-12-22T15:35:37.9950912Z ok   self-test: 'a datasource for the missing Alertmanager' is caught
+2026-12-22T15:35:37.9951445Z ok   self-test: 'metrics-server without --kubelet-insecure-tls' is caught
+2026-12-22T15:35:37.9951977Z ok   self-test: 'a dashboard is not listed in the kustomization' is caught
+2026-12-22T15:35:37.9952544Z ok   self-test: 'a dashboard ConfigMap without the sidecar label' is caught
+2026-12-22T15:35:37.9953095Z ok   self-test: 'a dashboard queries a metric that nothing emits' is caught
+2026-12-22T15:35:37.9953623Z ok   self-test: 'a dashboard imported from grafana.com' is caught
+2026-12-22T15:35:37.9954103Z ok   self-test: 'a dashboard on another datasource' is caught
+2026-12-22T15:35:37.9954523Z ok   self-test: 'an alert is missing' is caught
+2026-12-22T15:35:37.9954922Z ok   self-test: 'an alert uses the legacy metric' is caught
+2026-12-22T15:35:37.9955382Z ok   self-test: 'an alert without a severity' is caught
+2026-12-22T15:35:37.9955855Z ok   self-test: 'the route attaches to another Gateway' is caught
+2026-12-22T15:35:37.9956377Z ok   self-test: 'the route points at another Service' is caught
+2026-12-22T15:35:37.9956816Z ok   self-test: 'the qa host is the dev host' is caught
+2026-12-22T15:35:37.9957205Z ok   self-test: 'the prod overlay is missing' is caught
+2026-12-22T15:35:37.9957647Z ok   self-test: 'the legacy base comes back' is caught
+2026-12-22T15:35:37.9958184Z ok   self-test: 'the legacy kind script comes back' is caught
+2026-12-22T15:35:37.9958649Z ok   self-test: 'the Makefile calls the removed script' is caught
+2026-12-22T15:35:37.9959171Z ok   self-test: 'the legacy workflow is back in the ratchet baseline' is caught
+2026-12-22T15:35:37.9959722Z ok   self-test: 'the runner list exempts the monitoring workflow again' is caught
+2026-12-22T15:35:37.9960396Z ok   self-test: 'apply-monitoring masks a failure' is caught
+2026-12-22T15:35:37.9960867Z ok   self-test: 'apply-monitoring switches the context' is caught
+2026-12-22T15:35:37.9961356Z ok   self-test: 'apply-monitoring adds a Helm repository' is caught
+2026-12-22T15:35:37.9961860Z ok   self-test: 'apply-monitoring does not use --atomic' is caught
+2026-12-22T15:35:37.9962355Z ok   self-test: 'apply-monitoring handles the password itself' is caught
+2026-12-22T15:35:37.9962924Z ok   self-test: 'apply-monitoring skips the published-state check' is caught
+2026-12-22T15:35:37.9963502Z ok   self-test: 'apply-monitoring installs metrics-server before the stack' is caught
+2026-12-22T15:35:37.9964176Z ok   self-test: 'apply-monitoring verifies only one chart' is caught
+2026-12-22T15:35:37.9964705Z ok   self-test: 'the monitoring workflow has a pull_request trigger' is caught
+2026-12-22T15:35:37.9965232Z ok   self-test: 'the monitoring workflow runs on a hosted runner' is caught
+2026-12-22T15:35:37.9965805Z ok   self-test: 'the monitoring workflow puts the input in a script' is caught
+2026-12-22T15:35:37.9966316Z ok   self-test: 'the monitoring workflow masks a failure' is caught
+2026-12-22T15:35:37.9966797Z ok   self-test: 'the monitoring workflow without the path filter' is caught
+2026-12-22T15:35:37.9967329Z ok   self-test: 'the parity list forgets the monitoring files' is caught
+2026-12-22T15:35:37.9967823Z ok   self-test: 'cd-checks forgets the monitoring stub test' is caught
+2026-12-22T15:35:37.9968469Z ok   self-test: 'the acceptance test applies the stub of the ServiceMonitor CRD again' is caught
+2026-12-22T15:35:37.9969062Z ok   self-test: 'the acceptance test keeps all three stacks at once' is caught
+2026-12-22T15:35:37.9969596Z ok   self-test: 'the acceptance test forgets the stack of qa and prod' is caught
+2026-12-22T15:35:37.9970138Z ok   self-test: 'the acceptance test runs on a busy host' is caught
+2026-12-22T15:35:37.9970694Z ok   self-test: 'the monitoring document is missing' is caught
+2026-12-22T15:35:37.9971172Z ok   self-test: 'the events document is missing' is caught
+2026-12-22T15:35:37.9971651Z ok   self-test: 'the vocabulary table of the document drifts' is caught
+2026-12-22T15:35:37.9972145Z ok   self-test: 'the chain table of the document drifts' is caught
+2026-12-22T15:35:37.9972675Z ok   self-test: 'the document forgets one query of Appendix D' is caught
+2026-12-22T15:35:37.9973154Z ok   self-test: 'the document drops the order rule' is caught
+2026-12-22T15:35:37.9973690Z ok   self-test: 'a metric that nothing produces comes back in the rules' is caught
+2026-12-22T15:35:37.9974246Z ok   self-test: 'a metric that nothing produces comes back in a doc' is caught
+2026-12-22T15:35:37.9974720Z ok   self-test: 'the build job is renamed' is caught
+2026-12-22T15:35:37.9975149Z ok   self-test: 'the publish step is renamed' is caught
+2026-12-22T15:35:37.9975558Z ok   self-test: 'the tag job is renamed' is caught
+2026-12-22T15:35:37.9976028Z ok   self-test: 'the apply job is renamed' is caught
+2026-12-22T15:35:37.9976446Z ok   self-test: 'the apply step is renamed' is caught
+2026-12-22T15:35:37.9976888Z ok   self-test: 'the collector loses the fault command' is caught
+2026-12-22T15:35:37.9977410Z ok   self-test: 'the collector loses the flag that reads a failed run' is caught
+2026-12-22T15:35:37.9977988Z ok   self-test: 'the collector loses the flag that selects events' is caught
+2026-12-22T15:35:37.9978510Z ok   self-test: 'the collector reads the start of the step' is caught
+2026-12-22T15:35:37.9979063Z ok   self-test: 'the document forgets the command that reads a failed run' is caught
+2026-12-22T15:35:37.9979686Z ok   self-test: 'the document forgets the command that selects events' is caught
+2026-12-22T15:35:37.9980269Z ok   self-test: 'the document forgets the pause of the node' is caught
+2026-12-22T15:35:37.9981099Z ok   self-test: 'the document forgets the progress deadline' is caught
+2026-12-22T15:35:37.9981585Z ok   self-test: 'the workflow gives the rollout another timeout' is caught
+2026-12-22T15:35:37.9982118Z ok   self-test: 'the collector reads another apply job' is caught
+2026-12-22T15:35:37.9982588Z ok   self-test: 'apply-env.sh stops printing APPLIED' is caught
+2026-12-22T15:35:37.9983078Z ok   self-test: 'apply-env.sh stops printing RESULT ok' is caught
+2026-12-22T15:35:37.9983575Z ok   self-test: 'the pipeline is instrumented' is caught
+2026-12-22T15:35:37.9984019Z ok   self-test: 'apply-env.sh calls the events code' is caught
+2026-12-22T15:35:37.9984515Z ok   self-test: 'the events code uses a shell' is caught
+2026-12-22T15:35:37.9984942Z ok   self-test: 'the events code masks a failure' is caught
+2026-12-22T15:35:37.9985399Z ok   self-test: 'the events code switches the context' is caught
+2026-12-22T15:35:37.9985986Z ok   self-test: 'the kubectl helper forgets the kubeconfig' is caught
+2026-12-22T15:35:37.9986451Z ok   self-test: 'the cluster check forgets loopback' is caught
+2026-12-22T15:35:37.9986933Z ok   self-test: 'the real run approves the production job' is caught
+2026-12-22T15:35:37.9987405Z ok   self-test: 'the real run runs without --github' is caught
+2026-12-22T15:35:37.9987894Z ok   self-test: 'the real run forgets to revert' is caught
+2026-12-22T15:35:37.9988361Z ok   self-test: 'the real run does not validate' is caught
+2026-12-22T15:35:37.9988785Z ok   self-test: 'the real run masks a failure' is caught
+2026-12-22T15:35:37.9989344Z ok   self-test: 'the real run does not check the clock in the pre-flight' is caught
+2026-12-22T15:35:37.9990104Z ok   self-test: 'the real run pushes although the clock check failed' is caught
+2026-12-22T15:35:37.9990884Z ok   self-test: 'the parity list forgets the events document' is caught
+2026-12-22T15:35:37.9991481Z ok   self-test: 'cd-checks forgets the events self-test' is caught
+2026-12-22T15:35:37.9991958Z ok   self-test: 'cd-checks forgets the collector's tests' is caught
+2026-12-22T15:35:37.9992484Z ok   self-test: 'the collector's tests are missing' is caught
+2026-12-22T15:35:37.9992962Z ok   self-test: 'docs/cd.md forgets the collector's contract' is caught
+2026-12-22T15:35:37.9993401Z ok   self-test: 'the spec is missing' is caught
+2026-12-22T15:35:37.9993877Z ok   self-test: 'the evidence script is missing' is caught
+2026-12-22T15:35:38.0047187Z ##[group]Run python3 scripts/cd/tests/stub_test.py
+2026-12-22T15:35:38.0047683Z [36;1mpython3 scripts/cd/tests/stub_test.py[0m
+2026-12-22T15:35:38.0048138Z [36;1mpython3 scripts/cd/tests/stub_test.py --self-test[0m
+2026-12-22T15:35:38.0072924Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-22T15:35:38.0073431Z ##[endgroup]
+2026-12-22T15:35:38.8273993Z test_every_call_names_the_kubeconfig_file (__main__.Apply.test_every_call_names_the_kubeconfig_file) ... ok
+2026-12-22T15:35:39.5557661Z test_namespaces_are_created_only_when_missing (__main__.Apply.test_namespaces_are_created_only_when_missing) ... ok
+2026-12-22T15:35:40.0733196Z test_nothing_is_applied_before_every_application_is_validated (__main__.Apply.test_nothing_is_applied_before_every_application_is_validated) ... ok
+2026-12-22T15:35:40.4277586Z test_one_application_only (__main__.Apply.test_one_application_only) ... ok
+2026-12-22T15:35:41.1376898Z test_the_digest_of_the_running_image_is_checked (__main__.Apply.test_the_digest_of_the_running_image_is_checked) ... ok
+2026-12-22T15:35:41.8716841Z test_the_order_of_the_calls (__main__.Apply.test_the_order_of_the_calls) ... ok
+2026-12-22T15:35:42.1651697Z test_a_missing_crd_names_the_kind (__main__.Failures.test_a_missing_crd_names_the_kind) ... ok
+2026-12-22T15:35:42.6621114Z test_a_rejected_manifest_fails_the_server_dry_run (__main__.Failures.test_a_rejected_manifest_fails_the_server_dry_run) ... ok
+2026-12-22T15:35:43.3086877Z test_a_rollout_that_does_not_finish_fails_the_job (__main__.Failures.test_a_rollout_that_does_not_finish_fails_the_job) ... ok
+2026-12-22T15:35:43.5639244Z test_a_tag_that_is_not_in_the_registry (__main__.Failures.test_a_tag_that_is_not_in_the_registry) ... ok
+2026-12-22T15:35:43.8610149Z test_an_invalid_manifest_fails_the_client_dry_run (__main__.Failures.test_an_invalid_manifest_fails_the_client_dry_run) ... ok
+2026-12-22T15:35:44.1298431Z test_an_unreachable_or_stale_cluster (__main__.Failures.test_an_unreachable_or_stale_cluster) ... ok
+2026-12-22T15:35:45.2024081Z test_a_commit_that_landed_on_main_meanwhile_is_rebased_over (__main__.Promote.test_a_commit_that_landed_on_main_meanwhile_is_rebased_over) ... ok
+2026-12-22T15:35:46.7900950Z test_a_failed_apply_after_the_push_leaves_git_ahead_and_a_rerun_converges (__main__.Promote.test_a_failed_apply_after_the_push_leaves_git_ahead_and_a_rerun_converges) ... ok
+2026-12-22T15:35:47.0234741Z test_a_refused_promotion_changes_nothing (__main__.Promote.test_a_refused_promotion_changes_nothing) ... ok
+2026-12-22T15:35:48.0471866Z test_commit_then_push_then_apply (__main__.Promote.test_commit_then_push_then_apply) ... ok
+2026-12-22T15:35:48.9173721Z test_nothing_to_promote_still_applies (__main__.Promote.test_nothing_to_promote_still_applies) ... ok
+2026-12-22T15:35:49.7100696Z test_the_applications_option_of_the_workflow (__main__.Promote.test_the_applications_option_of_the_workflow) ... ok
+2026-12-22T15:35:50.7391472Z test_the_applied_manifests_are_those_of_the_commit (__main__.Promote.test_the_applied_manifests_are_those_of_the_commit) ... ok
+2026-12-22T15:35:50.9066339Z test_the_target_cluster_is_checked_after_the_commit_is_not_made_for_the_wrong_one (__main__.Promote.test_the_target_cluster_is_checked_after_the_commit_is_not_made_for_the_wrong_one) ... ok
+2026-12-22T15:35:50.9847990Z test_a_branch_that_does_not_exist (__main__.Refusals.test_a_branch_that_does_not_exist) ... ok
+2026-12-22T15:35:51.0732746Z test_a_commit_that_is_not_published (__main__.Refusals.test_a_commit_that_is_not_published) ... ok
+2026-12-22T15:35:51.1473524Z test_a_dirty_tree (__main__.Refusals.test_a_dirty_tree) ... ok
+2026-12-22T15:35:51.2340479Z test_a_kubeconfig_that_is_not_readable (__main__.Refusals.test_a_kubeconfig_that_is_not_readable) ... ok
+2026-12-22T15:35:51.3658727Z test_a_server_that_is_not_loopback (__main__.Refusals.test_a_server_that_is_not_loopback) ... ok
+2026-12-22T15:35:51.5729021Z test_an_image_that_is_not_in_the_list (__main__.Refusals.test_an_image_that_is_not_in_the_list) ... ok
+2026-12-22T15:35:52.2911131Z test_mutable_tags_are_refused_before_any_cluster_call (__main__.Refusals.test_mutable_tags_are_refused_before_any_cluster_call) ... ok
+2026-12-22T15:35:52.3986913Z test_the_kubeconfig_of_another_environment (__main__.Refusals.test_the_kubeconfig_of_another_environment) ... ok
+2026-12-22T15:35:52.5474322Z test_usage (__main__.Refusals.test_usage) ... ok
+2026-12-22T15:35:52.5474762Z 
+2026-12-22T15:35:52.5474968Z ----------------------------------------------------------------------
+2026-12-22T15:35:52.5475564Z Ran 29 tests in 14.483s
+2026-12-22T15:35:52.5475734Z 
+2026-12-22T15:35:52.5475905Z OK
+2026-12-22T15:38:07.9611639Z ok   self-test: 'a dirty tree is applied' is caught
+2026-12-22T15:38:07.9612672Z ok   self-test: 'a commit that is not published is applied' is caught
+2026-12-22T15:38:07.9613396Z ok   self-test: 'a mutable tag is accepted' is caught
+2026-12-22T15:38:07.9614289Z ok   self-test: 'an application is applied before the others are validated' is caught
+2026-12-22T15:38:07.9615114Z ok   self-test: 'the rollout failure is swallowed' is caught
+2026-12-22T15:38:07.9615866Z ok   self-test: 'the cluster identity is not checked' is caught
+2026-12-22T15:38:07.9616519Z ok   self-test: 'the registry is not asked' is caught
+2026-12-22T15:38:07.9617141Z ok   self-test: 'the promotion commit is not pushed' is caught
+2026-12-22T15:38:07.9617849Z ok   self-test: 'a promotion commit carries [skip ci]' is caught
+2026-12-22T15:38:07.9794643Z ##[group]Run python3 scripts/cd/tests/platform_stub_test.py
+2026-12-22T15:38:07.9795304Z [36;1mpython3 scripts/cd/tests/platform_stub_test.py[0m
+2026-12-22T15:38:07.9795833Z [36;1mpython3 scripts/cd/tests/platform_stub_test.py --self-test[0m
+2026-12-22T15:38:07.9820469Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-22T15:38:07.9820921Z ##[endgroup]
+2026-12-22T15:38:08.8522036Z test_a_second_run_repeats_the_same_steps (__main__.Apply.test_a_second_run_repeats_the_same_steps) ... ok
+2026-12-22T15:38:09.2774751Z test_every_call_names_the_kubeconfig_file_and_helm_is_atomic (__main__.Apply.test_every_call_names_the_kubeconfig_file_and_helm_is_atomic) ... ok
+2026-12-22T15:38:11.7386765Z test_the_certificate_that_appears_late_is_waited_for (__main__.Apply.test_the_certificate_that_appears_late_is_waited_for) ... ok
+2026-12-22T15:38:13.0678575Z test_the_gateway_overlay_follows_the_environment (__main__.Apply.test_the_gateway_overlay_follows_the_environment) ... ok
+2026-12-22T15:38:13.4911230Z test_the_order_of_the_steps (__main__.Apply.test_the_order_of_the_steps) ... ok
+2026-12-22T15:38:13.6278349Z test_a_chart_that_cannot_be_downloaded_is_an_error (__main__.Charts.test_a_chart_that_cannot_be_downloaded_is_an_error) ... ok
+2026-12-22T15:38:13.7939413Z test_a_chart_that_does_not_match_its_pin_is_refused_and_nothing_is_installed (__main__.Charts.test_a_chart_that_does_not_match_its_pin_is_refused_and_nothing_is_installed) ... ok
+2026-12-22T15:38:14.2181088Z test_helm_state_is_private (__main__.Charts.test_helm_state_is_private) ... ok
+2026-12-22T15:38:14.4269341Z test_cert_manager_does_not_install (__main__.Failures.test_cert_manager_does_not_install) ... ok
+2026-12-22T15:38:14.8588921Z test_the_certificate_is_not_ready (__main__.Failures.test_the_certificate_is_not_ready) ... ok
+2026-12-22T15:38:18.3347614Z test_the_certificate_never_appears (__main__.Failures.test_the_certificate_never_appears) ... ok
+2026-12-22T15:38:18.5286431Z test_the_crds_fail (__main__.Failures.test_the_crds_fail) ... ok
+2026-12-22T15:38:18.9212922Z test_the_gateway_is_not_programmed (__main__.Failures.test_the_gateway_is_not_programmed) ... ok
+2026-12-22T15:38:19.2855001Z test_the_gatewayclass_is_not_accepted (__main__.Failures.test_the_gatewayclass_is_not_accepted) ... ok
+2026-12-22T15:38:19.6081067Z test_the_issuers_do_not_become_ready (__main__.Failures.test_the_issuers_do_not_become_ready) ... ok
+2026-12-22T15:38:20.0207576Z test_the_redirect_route_is_not_accepted (__main__.Failures.test_the_redirect_route_is_not_accepted) ... ok
+2026-12-22T15:38:20.2746653Z test_the_webhook_does_not_roll_out (__main__.Failures.test_the_webhook_does_not_roll_out) ... ok
+2026-12-22T15:38:20.6129129Z test_traefik_does_not_install (__main__.Failures.test_traefik_does_not_install) ... ok
+2026-12-22T15:38:20.6969933Z test_a_commit_that_is_not_published_is_refused (__main__.Refusals.test_a_commit_that_is_not_published_is_refused) ... ok
+2026-12-22T15:38:20.7643942Z test_a_dirty_tree_is_refused_before_any_call (__main__.Refusals.test_a_dirty_tree_is_refused_before_any_call) ... ok
+2026-12-22T15:38:20.8778772Z test_a_server_that_is_not_loopback_is_refused (__main__.Refusals.test_a_server_that_is_not_loopback_is_refused) ... ok
+2026-12-22T15:38:20.9545377Z test_bad_arguments_are_refused (__main__.Refusals.test_bad_arguments_are_refused) ... ok
+2026-12-22T15:38:21.0497723Z test_the_kubeconfig_of_another_cluster_is_refused (__main__.Refusals.test_the_kubeconfig_of_another_cluster_is_refused) ... ok
+2026-12-22T15:38:21.0499172Z 
+2026-12-22T15:38:21.0499686Z ----------------------------------------------------------------------
+2026-12-22T15:38:21.0500640Z Ran 23 tests in 13.013s
+2026-12-22T15:38:21.0500990Z 
+2026-12-22T15:38:21.0501366Z OK
+2026-12-22T15:40:53.5098513Z ok   self-test: 'a dirty tree is applied' is caught
+2026-12-22T15:40:53.5100521Z ok   self-test: 'a commit that is not published is applied' is caught
+2026-12-22T15:40:53.5101468Z ok   self-test: 'the cluster identity is not checked' is caught
+2026-12-22T15:40:53.5102612Z ok   self-test: 'a chart that does not match its pin is installed' is caught
+2026-12-22T15:40:53.5103429Z ok   self-test: 'only the first chart is verified' is caught
+2026-12-22T15:40:53.5104239Z ok   self-test: 'Helm installs without --atomic' is caught
+2026-12-22T15:40:53.5104981Z ok   self-test: 'Helm does not name the kubeconfig' is caught
+2026-12-22T15:40:53.5105707Z ok   self-test: 'Helm keeps its state in the home directory' is caught
+2026-12-22T15:40:53.5106289Z ok   self-test: 'a failed step does not fail the job' is caught
+2026-12-22T15:40:53.5106869Z ok   self-test: 'every environment gets the dev Gateway' is caught
+2026-12-22T15:40:53.5107384Z ok   self-test: 'Traefik is installed before cert-manager' is caught
+2026-12-22T15:40:53.5107874Z ok   self-test: 'the certificate is not waited for' is caught
+2026-12-22T15:40:53.5108305Z ok   self-test: 'the CRDs are not installed' is caught
+2026-12-22T15:40:53.5241770Z ##[group]Run python3 scripts/cd/tests/monitoring_stub_test.py
+2026-12-22T15:40:53.5242378Z [36;1mpython3 scripts/cd/tests/monitoring_stub_test.py[0m
+2026-12-22T15:40:53.5243043Z [36;1mpython3 scripts/cd/tests/monitoring_stub_test.py --self-test[0m
+2026-12-22T15:40:53.5267139Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-22T15:40:53.5267562Z ##[endgroup]
+2026-12-22T15:40:54.3033972Z test_a_second_run_repeats_the_same_steps (__main__.Apply.test_a_second_run_repeats_the_same_steps) ... ok
+2026-12-22T15:41:06.7592426Z test_a_stack_that_answers_late_is_waited_for (__main__.Apply.test_a_stack_that_answers_late_is_waited_for) ... ok
+2026-12-22T15:41:07.1317385Z test_every_call_names_the_kubeconfig_file_and_helm_is_atomic (__main__.Apply.test_every_call_names_the_kubeconfig_file_and_helm_is_atomic) ... ok
+2026-12-22T15:41:08.3164026Z test_the_grafana_host_follows_the_environment (__main__.Apply.test_the_grafana_host_follows_the_environment) ... ok
+2026-12-22T15:41:08.6977290Z test_the_order_of_the_steps (__main__.Apply.test_the_order_of_the_steps) ... ok
+2026-12-22T15:41:09.0571986Z test_grafana_does_not_roll_out (__main__.Failures.test_grafana_does_not_roll_out) ... ok
+2026-12-22T15:41:12.4571807Z test_kubectl_top_never_works (__main__.Failures.test_kubectl_top_never_works) ... ok
+2026-12-22T15:41:12.7603833Z test_metrics_server_does_not_install (__main__.Failures.test_metrics_server_does_not_install) ... ok
+2026-12-22T15:41:13.1508574Z test_prometheus_is_not_available (__main__.Failures.test_prometheus_is_not_available) ... ok
+2026-12-22T15:41:16.5348630Z test_prometheus_never_answers_with_data (__main__.Failures.test_prometheus_never_answers_with_data) ... ok
+2026-12-22T15:41:16.9111497Z test_the_manifests_are_not_applied (__main__.Failures.test_the_manifests_are_not_applied) ... ok
+2026-12-22T15:41:17.3115235Z test_the_metrics_api_is_not_available (__main__.Failures.test_the_metrics_api_is_not_available) ... ok
+2026-12-22T15:41:17.6413254Z test_the_route_is_not_accepted (__main__.Failures.test_the_route_is_not_accepted) ... ok
+2026-12-22T15:41:17.9044132Z test_the_secret_cannot_be_created (__main__.Failures.test_the_secret_cannot_be_created) ... ok
+2026-12-22T15:41:18.1843275Z test_the_stack_does_not_install (__main__.Failures.test_the_stack_does_not_install) ... ok
+2026-12-22T15:41:18.3461599Z test_a_chart_that_does_not_match_its_pin_is_refused_and_nothing_is_installed (__main__.Prerequisites.test_a_chart_that_does_not_match_its_pin_is_refused_and_nothing_is_installed) ... ok
+2026-12-22T15:41:18.8014479Z test_a_cluster_without_the_platform_is_refused_before_any_change (__main__.Prerequisites.test_a_cluster_without_the_platform_is_refused_before_any_change) ... ok
+2026-12-22T15:41:19.1777371Z test_helm_state_is_private (__main__.Prerequisites.test_helm_state_is_private) ... ok
+2026-12-22T15:41:19.2596660Z test_a_commit_that_is_not_published_is_refused (__main__.Refusals.test_a_commit_that_is_not_published_is_refused) ... ok
+2026-12-22T15:41:19.3284288Z test_a_dirty_tree_is_refused_before_any_call (__main__.Refusals.test_a_dirty_tree_is_refused_before_any_call) ... ok
+2026-12-22T15:41:19.4371501Z test_a_server_that_is_not_loopback_is_refused (__main__.Refusals.test_a_server_that_is_not_loopback_is_refused) ... ok
+2026-12-22T15:41:19.5132095Z test_bad_arguments_are_refused (__main__.Refusals.test_bad_arguments_are_refused) ... ok
+2026-12-22T15:41:19.6068356Z test_the_kubeconfig_of_another_cluster_is_refused (__main__.Refusals.test_the_kubeconfig_of_another_cluster_is_refused) ... ok
+2026-12-22T15:41:19.6069184Z 
+2026-12-22T15:41:19.6069642Z ----------------------------------------------------------------------
+2026-12-22T15:41:19.6070598Z Ran 23 tests in 26.021s
+2026-12-22T15:41:19.6070934Z 
+2026-12-22T15:41:19.6071150Z OK
+2026-12-22T15:47:26.1018106Z ok   self-test: 'a dirty tree is applied' is caught
+2026-12-22T15:47:26.1018797Z ok   self-test: 'a commit that is not published is applied' is caught
+2026-12-22T15:47:26.1021858Z ok   self-test: 'the cluster identity is not checked' is caught
+2026-12-22T15:47:26.1022563Z ok   self-test: 'a chart that does not match its pin is installed' is caught
+2026-12-22T15:47:26.1023123Z ok   self-test: 'only the first chart is verified' is caught
+2026-12-22T15:47:26.1023729Z ok   self-test: 'a cluster without the platform is accepted' is caught
+2026-12-22T15:47:26.1024224Z ok   self-test: 'Helm installs without --atomic' is caught
+2026-12-22T15:47:26.1024720Z ok   self-test: 'Helm does not name the kubeconfig' is caught
+2026-12-22T15:47:26.1025202Z ok   self-test: 'Helm keeps its state in the home directory' is caught
+2026-12-22T15:47:26.1025772Z ok   self-test: 'a failure says nothing about the events and the container states' is caught
+2026-12-22T15:47:26.1026364Z ok   self-test: 'a failed step does not fail the job' is caught
+2026-12-22T15:47:26.1026828Z ok   self-test: 'every environment gets the dev route' is caught
+2026-12-22T15:47:26.1027371Z ok   self-test: 'metrics-server is installed before the stack' is caught
+2026-12-22T15:47:26.1027857Z ok   self-test: 'the Secret is not created' is caught
+2026-12-22T15:47:26.1028298Z ok   self-test: 'readiness is not checked' is caught
+2026-12-22T15:47:26.1028727Z ok   self-test: 'Prometheus is not asked for data' is caught
+2026-12-22T15:47:26.1163037Z ##[group]Run python3 scripts/events/tests/events_test.py
+2026-12-22T15:47:26.1163524Z [36;1mpython3 scripts/events/tests/events_test.py[0m
+2026-12-22T15:47:26.1163975Z [36;1mpython3 scripts/events/tests/events_test.py --self-test[0m
+2026-12-22T15:47:26.1164487Z [36;1mpython3 scripts/events/tests/push_events_test.py[0m
+2026-12-22T15:47:26.1164967Z [36;1mpython3 scripts/events/tests/push_events_test.py --self-test[0m
+2026-12-22T15:47:26.1188080Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-22T15:47:26.1188531Z ##[endgroup]
+2026-12-22T15:47:30.7094462Z .......................................................................................................................
+2026-12-22T15:47:30.7095213Z ----------------------------------------------------------------------
+2026-12-22T15:47:30.7095843Z Ran 119 tests in 4.512s
+2026-12-22T15:47:30.7096076Z 
+2026-12-22T15:47:30.7096193Z OK
+2026-12-22T15:52:20.8273581Z ok   self-test: 'the scale scenarios have no chain of their own' is caught
+2026-12-22T15:52:20.8274760Z ok   self-test: 'the scale scenarios have the chain of a delivery' is caught
+2026-12-22T15:52:20.8275610Z ok   self-test: 'the scale scenarios have no pairs of their own' is caught
+2026-12-22T15:52:20.8276414Z ok   self-test: 'the scale of ten applications is not a scenario' is caught
+2026-12-22T15:52:20.8277238Z ok   self-test: 'the validator does not check the order' is caught
+2026-12-22T15:52:20.8277722Z ok   self-test: 'the validator accepts an unknown event' is caught
+2026-12-22T15:52:20.8278196Z ok   self-test: 'the clock may be any clock for a source' is caught
+2026-12-22T15:52:20.8278673Z ok   self-test: 'the GitHub clock is used without an offset' is caught
+2026-12-22T15:52:20.8279151Z ok   self-test: 'the offset is not applied to the GitHub clock' is caught
+2026-12-22T15:52:20.8279674Z ok   self-test: 'a file may mix runs, scenarios and treatments' is caught
+2026-12-22T15:52:20.8280157Z ok   self-test: 'a chain event may be there twice' is caught
+2026-12-22T15:52:20.8280870Z ok   self-test: 'all_ready may be anything' is caught
+2026-12-22T15:52:20.8281367Z ok   self-test: 'an application is compared with the apply of another' is caught
+2026-12-22T15:52:20.8281906Z ok   self-test: 'the offset is the widest window, not the intersection' is caught
+2026-12-22T15:52:20.8282469Z ok   self-test: 'an empty intersection is returned as a number' is caught
+2026-12-22T15:52:20.8283000Z ok   self-test: 'an offset with its bounds the wrong way round is accepted' is caught
+2026-12-22T15:52:20.8283481Z ok   self-test: 'a detail may be anything' is caught
+2026-12-22T15:52:20.8283895Z ok   self-test: 'emit rewrites the file' is caught
+2026-12-22T15:52:20.8284315Z ok   self-test: 'the timestamp loses its milliseconds' is caught
+2026-12-22T15:52:20.8284873Z ok   self-test: 'the cluster may be on the network' is caught
+2026-12-22T15:52:20.8285332Z ok   self-test: 'the cluster may be another environment's' is caught
+2026-12-22T15:52:20.8286081Z ok   self-test: 'a rollout that is not complete is accepted' is caught
+2026-12-22T15:52:20.8286582Z ok   self-test: 'a pod that is not Ready is accepted' is caught
+2026-12-22T15:52:20.8287024Z ok   self-test: 'ready is the earliest transition' is caught
+2026-12-22T15:52:20.8287472Z ok   self-test: 'a terminating pod counts' is caught
+2026-12-22T15:52:20.8287890Z ok   self-test: 'the expected image is not checked' is caught
+2026-12-22T15:52:20.8288351Z ok   self-test: 'every scenario has the chain of a delivery' is caught
+2026-12-22T15:52:20.8288905Z ok   self-test: 'an event outside the chain of the scenario is accepted' is caught
+2026-12-22T15:52:20.8289424Z ok   self-test: 'a required event of the chain may be missing' is caught
+2026-12-22T15:52:20.8289931Z ok   self-test: 'an optional event of the chain is required' is caught
+2026-12-22T15:52:20.8290672Z ok   self-test: 'the rules of ready and all_ready apply to a chain that has none' is caught
+2026-12-22T15:52:20.8291428Z ok   self-test: 'the intervals of every scenario are those of a delivery' is caught
+2026-12-22T15:52:20.8291957Z ok   self-test: 'a manual action may be anonymous' is caught
+2026-12-22T15:52:20.8292452Z ok   self-test: 'a drift injection may have any kind or no object' is caught
+2026-12-22T15:52:20.8293016Z ok   self-test: 'the kind of a drift may differ from the scenario's' is caught
+2026-12-22T15:52:20.8293536Z ok   self-test: 'the chain table does not mark an optional event' is caught
+2026-12-22T15:52:20.8294052Z ok   self-test: 'a source is invented for the push drift detection' is caught
+2026-12-22T15:52:20.8294635Z ok   self-test: 'the correction is ordered with the end of the operation again' is caught
+2026-12-22T15:52:20.8295179Z ok   self-test: 'every pair of a drift is unordered' is caught
+2026-12-22T15:52:20.8295663Z ok   self-test: 'the correction may be before the start of the operation' is caught
+2026-12-22T15:52:20.8296310Z ok   self-test: 'the time from the start of the operation to the correction is not tabulated' is caught
+2026-12-22T15:52:20.8296956Z ok   self-test: 'the chain table does not name the pair that is not ordered' is caught
+2026-12-22T15:52:20.8297524Z ok   self-test: 'the pair that is not ordered is named for every scenario' is caught
+2026-12-22T15:52:20.8298072Z ok   self-test: 'the bad-image chain does not require the report' is caught
+2026-12-22T15:52:20.8298569Z ok   self-test: 'the bad-image chain allows a pod that became ready' is caught
+2026-12-22T15:52:20.8299122Z ok   self-test: 'the report may come before the end of the apply' is caught
+2026-12-22T15:52:20.8299602Z ok   self-test: 'a refused manifest may be applied' is caught
+2026-12-22T15:52:20.8300087Z ok   self-test: 'a refused manifest must have started its apply' is caught
+2026-12-22T15:52:20.8301001Z ok   self-test: 'the outage chain requires a report' is caught
+2026-12-22T15:52:20.8301590Z ok   self-test: 'the pause is optional in the outage chain' is caught
+2026-12-22T15:52:20.8302197Z ok   self-test: 'everything is unordered with the pause' is caught
+2026-12-22T15:52:20.8302982Z ok   self-test: 'a pod that is ready before the control plane is back is a sequence that cannot be' is caught
+2026-12-22T15:52:20.8303800Z ok   self-test: 'the end of the delivery may precede the pause' is caught
+2026-12-22T15:52:20.8304429Z ok   self-test: 'a person may act before the node is back' is caught
+2026-12-22T15:52:20.8305095Z ok   self-test: 'the report of a refused apply is ordered with the end of the pause' is caught
+2026-12-22T15:52:20.8305805Z ok   self-test: 'the pause is ordered with the start of the apply' is caught
+2026-12-22T15:52:20.8306440Z ok   self-test: 'a report may name any signal' is caught
+2026-12-22T15:52:20.8306866Z ok   self-test: 'a pause may name no container' is caught
+2026-12-22T15:52:20.8307311Z ok   self-test: 'a pause may last any time' is caught
+2026-12-22T15:52:20.8307791Z ok   self-test: 'the intervals of a bad release are those of a delivery' is caught
+2026-12-22T15:52:20.8308370Z ok   self-test: 'the intervals of a refused manifest are those of a delivery' is caught
+2026-12-22T15:52:20.8309085Z ok   self-test: 'the duration of the pause is not tabulated' is caught
+2026-12-22T15:52:20.8309541Z ok   self-test: 'the time to the report is not tabulated' is caught
+2026-12-22T15:52:20.8310117Z ok   self-test: 'the vocabulary does not say that ArgoCD reports' is caught
+2026-12-22T15:52:26.8792538Z .........................................
+2026-12-22T15:52:26.8793283Z ----------------------------------------------------------------------
+2026-12-22T15:52:26.8794230Z Ran 41 tests in 5.964s
+2026-12-22T15:52:26.8794472Z 
+2026-12-22T15:52:26.8794663Z OK
+2026-12-22T15:55:03.7673907Z ok   self-test: 'the seconds of an interval are rounded to a tenth' is caught
+2026-12-22T15:55:03.7674588Z ok   self-test: 'a log timestamp loses its milliseconds' is caught
+2026-12-22T15:55:03.7675719Z ok   self-test: 'apply_finished is the first APPLIED line' is caught
+2026-12-22T15:55:03.7676296Z ok   self-test: 'a run that did not succeed is read' is caught
+2026-12-22T15:55:03.7677112Z ok   self-test: 'two runs of a commit are accepted' is caught
+2026-12-22T15:55:03.7677602Z ok   self-test: 'a log without RESULT ok is accepted' is caught
+2026-12-22T15:55:03.7678068Z ok   self-test: 'the first attempt of a rerun is read' is caught
+2026-12-22T15:55:03.7678532Z ok   self-test: 'a step lasts only to its own last line' is caught
+2026-12-22T15:55:03.7679060Z ok   self-test: 'the first line of a step is its last' is caught
+2026-12-22T15:55:03.7679520Z ok   self-test: 'any step is taken for the named one' is caught
+2026-12-22T15:55:03.7680024Z ok   self-test: 'a job without times is accepted' is caught
+2026-12-22T15:55:03.7680691Z ok   self-test: 'a failed run is read without the flag' is caught
+2026-12-22T15:55:03.7681173Z ok   self-test: 'a run that succeeded is read as a failed one' is caught
+2026-12-22T15:55:03.7681720Z ok   self-test: 'a failed apply must have finished' is caught
+2026-12-22T15:55:03.7682230Z ok   self-test: 'the commit of an apply that did not finish is invented' is caught
+2026-12-22T15:55:03.7682744Z ok   self-test: '--events writes everything' is caught
+2026-12-22T15:55:03.7683177Z ok   self-test: '--events accepts any name' is caught
+2026-12-22T15:55:03.7683625Z ok   self-test: 'the report is the last step that failed' is caught
+2026-12-22T15:55:03.7684169Z ok   self-test: 'the report is the start of the step' is caught
+2026-12-22T15:55:03.7684616Z ok   self-test: 'a run that succeeded has a report' is caught
+2026-12-22T15:55:03.7685091Z ok   self-test: 'a run that was cancelled is read for a report' is caught
+2026-12-22T15:55:03.7685612Z ok   self-test: 'a job without a failed step is read as a step' is caught
+2026-12-22T15:55:03.7686087Z ok   self-test: 'nothing to report is an error' is caught
+2026-12-22T15:55:03.7686566Z ok   self-test: 'the report does not name its step' is caught
+2026-12-22T15:55:03.7687023Z ok   self-test: 'the dispatch run is searched as a push' is caught
+2026-12-22T15:55:03.7687512Z ok   self-test: 'the events of the faults are not in the new chains' is caught
+2026-12-22T15:55:03.7831024Z ##[group]Run scripts/cd/tests/acceptance.sh
+2026-12-22T15:55:03.7831479Z [36;1mscripts/cd/tests/acceptance.sh[0m
+2026-12-22T15:55:03.7855352Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-22T15:55:03.7855847Z ##[endgroup]
+2026-12-22T15:55:03.8216673Z == push CD acceptance test (dev), ArgoCD-free, a7c3003 (2026-12-22T15:55Z)
+2026-12-22T15:55:03.8218551Z -- 1. three throw-away clusters (spec 002), the pinned Gateway API CRDs (spec 006a), a local origin with a baseline: dev runs the current tags, qa and prod an older real release of app2 (sha-9422a87)
+2026-12-22T15:56:02.4575477Z ok   dev: kind/setup-kind.sh creates the cluster (exit 0)
+2026-12-22T15:56:04.8921504Z ok   dev: scripts/platform/gateway-api-crds.sh --apply installs the pinned, verified Gateway API bundle (exit 0)
+2026-12-22T15:56:04.9771855Z ok   the current tag of app2 in dev (sha-2b010fa) is an immutable tag and differs from the baseline sha-9422a87
+2026-12-22T15:56:04.9789411Z -- 1b. the platform of every environment (spec 006): scripts/cd/apply-platform.sh from the published commit; both charts are checked against their pins before anything is installed
+2026-12-22T15:56:46.7896169Z ok   dev: apply-platform.sh exits 0, prints the commit, finds both charts equal to their pins and ends with RESULT ok
+2026-12-22T15:56:46.9118363Z ok   dev: Helm reports cert-manager and traefik deployed
+2026-12-22T15:56:47.0698456Z ok   dev: the Gateway is Programmed, the wildcard certificate Ready and its issuer the local CA
+2026-12-22T15:56:47.0702264Z -- 1c. the monitoring (spec 007): scripts/cd/apply-monitoring.sh from the published commit on dev (both charts checked against their pins); qa and prod get the real ServiceMonitor CRD of the pinned chart now and their whole stack in step 8b, one stack at a time
+2026-12-22T15:58:11.8830567Z ok   dev: apply-monitoring.sh exits 0, prints the commit, finds both charts equal to their pins and ends with RESULT ok
+2026-12-22T15:58:12.0322845Z ok   dev: Helm reports kube-prometheus-stack and metrics-server deployed
+2026-12-22T15:58:12.0899283Z ok   dev: the ServiceMonitor CRD is the real one of the chart (its schema types the interval of an endpoint: a stub does not)
+2026-12-22T15:58:12.0902959Z -- 2. apply dev from the published commit: rollout finished, every running image is the registry's digest of the tag Git says
+2026-12-22T15:58:30.6887623Z ok   dev: apply-env.sh exits 0 and prints the commit it applied
+2026-12-22T15:58:32.8471927Z ok   baseline dev/app1: the running digest is the registry digest of app1:sha-9d2ac38
+2026-12-22T15:58:34.0849708Z ok   baseline dev/app2: the running digest is the registry digest of app2:sha-2b010fa
+2026-12-22T15:58:34.0851303Z -- 3. idempotence: a second apply changes no specification and still succeeds
+2026-12-22T15:58:37.0125924Z ok   dev: the repeat exits 0 and the specification fingerprint is unchanged
+2026-12-22T15:58:37.0126631Z -- 3b. platform idempotence: a second run succeeds and changes nothing (the same pods, the same CA)
+2026-12-22T15:58:45.3064454Z ok   dev: the repeat exits 0 and the pods of cert-manager and Traefik and the CA secret are the same objects
+2026-12-22T15:58:45.3065928Z -- 3b2. monitoring idempotence on dev: a second run succeeds and changes nothing (the same pods, the same Grafana Secret)
+2026-12-22T15:58:57.8395319Z ok   dev: the repeat exits 0 and the pods of the monitoring namespace and the Grafana Secret are the same objects (the password was not regenerated)
+2026-12-22T15:58:57.8396773Z -- 3c. HTTPS through the Gateway (spec 006): every application, name resolved to loopback, certificate verified against the CA of the cluster; the plain port redirects; an unknown host is a 404; every route is accepted by the controller
+2026-12-22T15:58:57.9258387Z ok   dev/app1: https://app1-dev.gitops.local:8443/health answers 200 'ok', the certificate verifies against the CA of the cluster (status 200, verify result 0, issuer CN=gitops-local-ca); http://app1-dev.gitops.local:8080/ answers 301 to https (status 301)
+2026-12-22T15:58:58.0103962Z ok   dev/app2: https://app2-dev.gitops.local:8443/health answers 200 'ok', the certificate verifies against the CA of the cluster (status 200, verify result 0, issuer CN=gitops-local-ca); http://app2-dev.gitops.local:8080/ answers 301 to https (status 301)
+2026-12-22T15:58:58.0944567Z ok   dev/php-web-app: https://php-web-app-dev.gitops.local:8443/health answers 200 'ok', the certificate verifies against the CA of the cluster (status 200, verify result 0, issuer CN=gitops-local-ca); http://php-web-app-dev.gitops.local:8080/ answers 301 to https (status 301)
+2026-12-22T15:58:58.1061723Z ok   dev: a request for an unknown host name is answered 404 (nothing else is exposed)
+2026-12-22T15:58:58.1714151Z ok   every cluster holds the three HTTPRoutes of the applications (app1, app2, php-web-app): 3 in all
+2026-12-22T15:58:58.1759878Z ok   every route attaches to traefik/gitops-gateway:https and is Accepted and ResolvedRefs by the controller (in spec 006a, before the platform, none had a status)
+2026-12-22T15:58:58.1762589Z -- 3d. the applications are observed on dev (spec 007): ServiceMonitor targets up, application metrics and rules in Prometheus, Grafana over HTTPS with the Secret's password, the dashboards from Git, kubectl top
+2026-12-22T15:58:59.2281379Z ok   dev: Prometheus scrapes app1 and app2 through their ServiceMonitors (2 of 2 targets up, one per replica) and holds the application metrics (2 series, 9 requests counted)
+2026-12-22T15:58:59.2282875Z ok   dev: the rule group gitops-apps holds its five rules, all healthy (5)
+2026-12-22T15:58:59.2299761Z ok   dev: Grafana over HTTPS through the Gateway: health 200; the Secret's password is accepted (200) and another is refused (401)
+2026-12-22T15:58:59.2316538Z ok   dev: the dashboards of Git are loaded (gitops-apps+gitops-resources) and the only datasource is Prometheus (Prometheus, status 200): none for the Alertmanager that is not installed
+2026-12-22T15:58:59.2318028Z ok   dev: kubectl top nodes and kubectl top pods work (metrics-server)
+2026-12-22T15:58:59.2946025Z ok   dev: the Grafana password is in no file of the repository clone and in no evidence file
+2026-12-22T15:58:59.3474272Z -- 4. negative tests on dev: each fails with its exit code and leaves the cluster specification unchanged
+2026-12-22T15:59:00.9984670Z ok   an invalid manifest fails before anything is applied: exit 1 (expected 1) and the cluster specification is unchanged
+2026-12-22T15:59:01.3968619Z ok   a mutable tag (latest) is refused before any cluster call: exit 2 (expected 2) and the cluster specification is unchanged
+2026-12-22T15:59:02.2556355Z ok   a tag that is not in the registry is refused (--verify-registry) before anything is applied: exit 1 (expected 1) and the cluster specification is unchanged
+2026-12-22T15:59:02.5242929Z ok   the kubeconfig of dev used for qa is refused: exit 2 (expected 2) and the cluster specification is unchanged
+2026-12-22T15:59:03.0173175Z ok   a kubeconfig whose certificate does not match the cluster (a re-created cluster) fails loudly: exit 1 (expected 1) and the cluster specification is unchanged
+2026-12-22T15:59:03.2079237Z ok   a dirty working tree is refused: exit 2 (expected 2) and the cluster specification is unchanged
+2026-12-22T15:59:03.4178561Z ok   a commit that is not on origin/main is refused: exit 2 (expected 2) and the cluster specification is unchanged
+2026-12-22T15:59:34.8111595Z ok   a nonexistent tag: the rollout times out and the job fails (exit 1, expected 1); the Deployment spec did change, the pods cannot start
+2026-12-22T15:59:35.9921702Z ok   the next apply of the good commit recovers the environment (exit 0, app1 ready)
+2026-12-22T15:59:35.9923833Z -- 4b. negative tests of the platform on dev: each fails with its exit code and the platform stays as it was
+2026-12-22T15:59:37.5535845Z ok   a chart whose SHA-256 differs from the pin is refused and nothing is installed: exit 1 (expected 1) and the platform is unchanged
+2026-12-22T15:59:37.5573061Z ok   the refusal names the chart, the downloaded digest and the pin
+2026-12-22T15:59:38.0244655Z ok   a dirty working tree is refused: exit 2 (expected 2) and the platform is unchanged
+2026-12-22T15:59:38.5314161Z ok   a commit that is not on origin/main is refused: exit 2 (expected 2) and the platform is unchanged
+2026-12-22T15:59:39.0566821Z ok   the kubeconfig of dev used for qa is refused: exit 2 (expected 2) and the platform is unchanged
+2026-12-22T15:59:39.0567991Z -- 4c. negative tests of the monitoring on dev: each fails with its exit code and the monitoring stays as it was
+2026-12-22T15:59:41.6447865Z ok   a chart whose SHA-256 differs from the pin is refused and nothing is installed: exit 1 (expected 1) and the monitoring is unchanged
+2026-12-22T15:59:41.6482668Z ok   the refusal names the chart, the downloaded digest and the pin
+2026-12-22T15:59:42.0639690Z ok   a dirty working tree is refused: exit 2 (expected 2) and the monitoring is unchanged
+2026-12-22T15:59:42.4776693Z ok   a commit that is not on origin/main is refused: exit 2 (expected 2) and the monitoring is unchanged
+2026-12-22T15:59:42.9427782Z ok   the kubeconfig of dev used for qa is refused: exit 2 (expected 2) and the monitoring is unchanged
+2026-12-22T15:59:42.9431830Z -- 9. nothing left behind
+2026-12-22T15:59:52.9779642Z ok   the clusters created by the test are removed
+2026-12-22T15:59:52.9815096Z ok   the sandbox kubeconfig is byte-identical
+2026-12-22T15:59:52.9833646Z ok   the user's real ~/.kube/config is byte-identical
+2026-12-22T15:59:52.9834203Z == push CD acceptance test: 49 checks, 0 failed
+2026-12-22T15:59:58.0767977Z Post job cleanup.
+2026-12-22T15:59:58.1631291Z [command]/usr/bin/git version
+2026-12-22T15:59:58.1682511Z git version 2.56.1
+2026-12-22T15:59:58.1721144Z Temporarily overriding HOME='/home/runner/work/_temp/4e3e72f4-167f-4437-879a-580b6fcd2a94' before making global git config changes
+2026-12-22T15:59:58.1722915Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-22T15:59:58.1733201Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/infrastructure-repo/infrastructure-repo
+2026-12-22T15:59:58.1768344Z Removing SSH command configuration
+2026-12-22T15:59:58.1774560Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-22T15:59:58.1811145Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-22T15:59:58.2085238Z Removing HTTP extra header
+2026-12-22T15:59:58.2086232Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-22T15:59:58.2140124Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-22T15:59:58.2425459Z Removing includeIf entries pointing to credentials config files
+2026-12-22T15:59:58.2432148Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-22T15:59:58.2467331Z includeif.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git.path
+2026-12-22T15:59:58.2472927Z includeif.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path
+2026-12-22T15:59:58.2473850Z includeif.gitdir:/github/workspace/.git.path
+2026-12-22T15:59:58.2474458Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-22T15:59:58.2483681Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git.path
+2026-12-22T15:59:58.2496624Z /home/runner/work/_temp/git-credentials-facbf1d4-69a5-4780-b2f5-ea6cce69fe66.config
+2026-12-22T15:59:58.2505997Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-facbf1d4\-69a5\-4780\-b2f5\-ea6cce69fe66\.config
+2026-12-22T15:59:58.2560797Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path
+2026-12-22T15:59:58.2584341Z /home/runner/work/_temp/git-credentials-facbf1d4-69a5-4780-b2f5-ea6cce69fe66.config
+2026-12-22T15:59:58.2594598Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/infrastructure-repo/infrastructure-repo/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-facbf1d4\-69a5\-4780\-b2f5\-ea6cce69fe66\.config
+2026-12-22T15:59:58.2637933Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-22T15:59:58.2658481Z /github/runner_temp/git-credentials-facbf1d4-69a5-4780-b2f5-ea6cce69fe66.config
+2026-12-22T15:59:58.2666608Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-facbf1d4\-69a5\-4780\-b2f5\-ea6cce69fe66\.config
+2026-12-22T15:59:58.2700101Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-22T15:59:58.2719697Z /github/runner_temp/git-credentials-facbf1d4-69a5-4780-b2f5-ea6cce69fe66.config
+2026-12-22T15:59:58.2726883Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-facbf1d4\-69a5\-4780\-b2f5\-ea6cce69fe66\.config
+2026-12-22T15:59:58.2763873Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-22T15:59:58.2985002Z Removing credentials config '/home/runner/work/_temp/git-credentials-facbf1d4-69a5-4780-b2f5-ea6cce69fe66.config'
+2026-12-22T15:59:58.3137823Z Cleaning up orphan processes
+2026-12-22T15:59:58.3606958Z Terminate orphan process: pid (133033) (sleep)
