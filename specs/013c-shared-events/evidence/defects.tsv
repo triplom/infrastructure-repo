@@ -46,6 +46,7 @@ events.py	a refused manifest must have started its apply	caught
 events.py	the outage chain requires a report	caught
 events.py	the pause is optional in the outage chain	caught
 events.py	everything is unordered with the pause	caught
+events.py	a pod that is ready before the control plane is back is a sequence that cannot be	caught
 events.py	the end of the delivery may precede the pause	caught
 events.py	a person may act before the node is back	caught
 events.py	the report of a refused apply is ordered with the end of the pause	caught

@@ -68,6 +68,8 @@ test_the_outage_intervals_exist_for_the_events_that_exist (__main__.FaultChainTe
 test_the_pause_is_after_the_detection_and_before_the_end_of_the_delivery (__main__.FaultChainTest.test_the_pause_is_after_the_detection_and_before_the_end_of_the_delivery) ... ok
 test_the_pause_is_not_ordered_with_the_apply_or_with_the_report_of_a_refused_apply (__main__.FaultChainTest.test_the_pause_is_not_ordered_with_the_apply_or_with_the_report_of_a_refused_apply) ... ok
 test_the_pause_lasts_what_was_asked_within_the_resolution_of_the_clock (__main__.FaultChainTest.test_the_pause_lasts_what_was_asked_within_the_resolution_of_the_clock) ... ok
+test_the_pods_that_the_control_plane_made_just_before_its_pause_become_ready_during_it (__main__.FaultChainTest.test_the_pods_that_the_control_plane_made_just_before_its_pause_become_ready_during_it)
+Only the control plane is paused: the kubelets of the worker nodes go on, so `ready` may be before `outage_ended` (it is the time of the kubelet's transition; the API server learns of it later). ... ok
 test_the_report_of_a_fault_is_after_the_delivery_it_reports (__main__.FaultChainTest.test_the_report_of_a_fault_is_after_the_delivery_it_reports) ... ok
 test_the_three_events_are_in_the_vocabulary (__main__.FaultChainTest.test_the_three_events_are_in_the_vocabulary) ... ok
 test_the_vocabulary_table_names_the_new_events_and_where_each_comes_from (__main__.FaultChainTest.test_the_vocabulary_table_names_the_new_events_and_where_each_comes_from) ... ok
@@ -113,6 +115,6 @@ test_the_command_exits_0_for_a_good_file_and_1_for_a_bad_one (__main__.Validator
 test_the_schema_version_must_match (__main__.ValidatorTest.test_the_schema_version_must_match) ... ok
 
 ----------------------------------------------------------------------
-Ran 112 tests in 4.054s
+Ran 113 tests in 5.126s
 
 OK

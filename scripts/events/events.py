@@ -36,7 +36,7 @@ PER_APP = ("apply_finished", "ready")
 # The chain of a scenario (spec 013b): its events in the order a cause precedes its effect, and whether each is required. A scenario that has none here has the chain of a delivery (CHAIN).
 DELIVERY = [("build_started", False), ("image_pushed", False), ("manifest_committed", False), ("change_detected", True), ("apply_started", True), ("apply_finished", True)]
 DRIFT = [("drift_injected", True), ("drift_detected", False), ("manual_action", False)] + [(n, False) for n, _ in DELIVERY] + [("drift_corrected", True)]
-# The faults (spec 013c). A bad release is delivered (the sync or the apply says so) and never becomes ready; a refused manifest is detected and never applied; a paused node is a delivery with two more events.
+# The faults (spec 013c). A bad release is delivered (the sync or the apply says so) and never becomes ready; a refused manifest is detected and never applied; a pause of the control plane is a delivery with two more events.
 BAD_IMAGE = [("change_pushed", True), ("build_started", False), ("image_pushed", False), ("manifest_committed", False), ("change_detected", True), ("apply_started", True), ("apply_finished", True),
              ("fault_reported", True)]
 INVALID_MANIFEST = [("change_pushed", True), ("manual_action", False), ("build_started", False), ("image_pushed", False), ("manifest_committed", False), ("change_detected", True),
@@ -55,8 +55,10 @@ SCENARIO_CHAINS = {
 # operation says nothing about when the object was patched (a push apply logs it when the apply of the application returns; ArgoCD's finishedAt has a resolution of one second). A design decision,
 # not something the data needed: in the eleven real runs of spec 013b the correction was seen after that line every time.
 NOT_ORDERED = {s: {("apply_finished", "drift_corrected")} for s in ("drift-scale", "drift-edit", "drift-delete")}
-# The pause of the node begins (the live detection) before or after the apply starts, a refused apply reports during the pause, and the apply that finally applies comes after the retry of a person.
-NOT_ORDERED["api-outage"] = {(a, b) for a in ("outage_started", "outage_ended", "fault_reported", "manual_action") for b in ("apply_started", "apply_finished")} | {("outage_ended", "fault_reported")}
+# The pause of the control plane begins (the live detection) before or after the apply starts, a refused apply reports during the pause, the apply that finally applies comes after the retry of a person,
+# and a pod that the control plane made just before the pause becomes ready on its worker node during it (the time is the kubelet's; the API server learns of it when it is back).
+NOT_ORDERED["api-outage"] = ({(a, b) for a in ("outage_started", "outage_ended", "fault_reported", "manual_action") for b in ("apply_started", "apply_finished")} | {("outage_ended", "fault_reported")}
+                             | {("outage_ended", "ready"), ("outage_ended", "all_ready")})
 DEFAULT_CHAIN_SCENARIOS = ("incremental-change", "rollback")
 DELIVERY_PAIRS = [("change_pushed", "build_started"), ("build_started", "image_pushed"), ("image_pushed", "manifest_committed"), ("manifest_committed", "change_detected"), ("change_detected", "apply_started"),
                   ("apply_started", "apply_finished"), ("apply_finished", "all_ready"), ("manifest_committed", "all_ready"), ("change_pushed", "all_ready")]
@@ -106,8 +108,8 @@ VOCAB = {
                         "same, after ArgoCD's self-heal"),
     "fault_reported": ("The first moment the run says that something is wrong: the end (`completed_at`) of the first step of the run that failed, whole seconds from GitHub's API (`detail.signal` is `step-failed`; `detail.job` and `detail.step` name it); a run that succeeded has none",
                        "The first record of the Application, after the stimulus and once it names the revision, that shows a signal (`detail.signal`, and `detail.signals` for every one the record shows): `operation-failed` (the sync operation ended Failed or Error), `sync-retried` (`retryCount` of at least 1: an attempt failed and another is scheduled) or `health-degraded` (for a Deployment, `progressDeadlineSeconds` passed without progress). A sync that succeeded and a health that is Progressing are no signal"),
-    "outage_started": ("The harness pauses the node container of the throw-away cluster (`docker pause`) at the delivery moment of the treatment: the time the command returned; `detail.seconds` is the requested duration, `detail.container` the container. The API server, the kubelet and every controller in the cluster stop; the runner of this treatment, outside the cluster, does not",
-                       "same: the pause also freezes ArgoCD, which runs in the node"),
+    "outage_started": ("The harness pauses the control-plane node container of the throw-away cluster (`docker pause`) at the delivery moment of the treatment: the time the command returned; `detail.seconds` is the requested duration, `detail.container` the container. The API server, etcd, the scheduler and the controller manager stop; the worker nodes, their kubelets and the pods on them go on, and so does the runner of this treatment, outside the cluster, which finds the API unreachable",
+                       "same: ArgoCD runs on the worker nodes and goes on, but every read and write of the API server fails until the pause ends"),
     "outage_ended": ("The time `docker unpause` of the same container returned", "same"),
     "clock_offset": ("The interval in which GitHub's clock minus the host's lies (meta event, not part of the chain)", "same"),
 }

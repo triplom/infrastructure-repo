@@ -68,6 +68,7 @@ events.py	FaultChainTest	the outage intervals exist for the events that exist
 events.py	FaultChainTest	the pause is after the detection and before the end of the delivery
 events.py	FaultChainTest	the pause is not ordered with the apply or with the report of a refused apply
 events.py	FaultChainTest	the pause lasts what was asked within the resolution of the clock
+events.py	FaultChainTest	the pods that the control plane made just before its pause become ready during it
 events.py	FaultChainTest	the report of a fault is after the delivery it reports
 events.py	FaultChainTest	the three events are in the vocabulary
 events.py	FaultChainTest	the vocabulary table names the new events and where each comes from

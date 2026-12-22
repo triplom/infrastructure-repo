@@ -41,6 +41,6 @@ test_a_first_deploy_has_every_event_and_the_dispatch_in_its_tables (__main__.Tab
 test_the_tables_are_generated_from_the_raw_files (__main__.TablesTest.test_the_tables_are_generated_from_the_raw_files) ... ok
 
 ----------------------------------------------------------------------
-Ran 41 tests in 5.886s
+Ran 41 tests in 5.454s
 
 OK

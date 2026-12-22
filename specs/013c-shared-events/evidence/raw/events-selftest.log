@@ -45,6 +45,7 @@ ok   self-test: 'a refused manifest must have started its apply' is caught
 ok   self-test: 'the outage chain requires a report' is caught
 ok   self-test: 'the pause is optional in the outage chain' is caught
 ok   self-test: 'everything is unordered with the pause' is caught
+ok   self-test: 'a pod that is ready before the control plane is back is a sequence that cannot be' is caught
 ok   self-test: 'the end of the delivery may precede the pause' is caught
 ok   self-test: 'a person may act before the node is back' is caught
 ok   self-test: 'the report of a refused apply is ordered with the end of the pause' is caught
