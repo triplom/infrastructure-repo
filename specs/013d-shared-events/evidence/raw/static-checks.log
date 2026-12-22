@@ -1,0 +1,290 @@
+ok   deploy-apps.yaml: no simulation mode
+ok   deploy-apps.yaml: no masked failure
+ok   deploy-apps.yaml: no context switch
+ok   deploy-apps.yaml: no kubeconfig secret
+ok   deploy-apps.yaml: no personal token
+ok   deploy-apps.yaml: no mutable image reference
+ok   deploy-apps.yaml: no the ArgoCD CLI
+ok   deploy-apps.yaml: no secret other than the workflow token
+ok   deploy-apps.yaml: actions pinned by commit SHA
+ok   deploy-apps.yaml: no expression inside a run script (inputs and outputs reach scripts through the environment)
+ok   deploy-apps.yaml: the workflow calls scripts only, never kubectl or kustomize build itself
+ok   deploy-apps.yaml: top-level permissions contents: read
+ok   deploy-apps.yaml: no pull-request, workflow_run or schedule trigger
+ok   deploy-apps.yaml job tag: explicit timeout-minutes
+ok   deploy-apps.yaml job tag: a hosted job never mentions a kubeconfig
+ok   deploy-apps.yaml job tag: a hosted job needs no Environment
+ok   deploy-apps.yaml job apply: explicit timeout-minutes
+ok   deploy-apps.yaml job apply: self-hosted and in an Environment
+ok   .github/workflows/deploy-apps.yaml: triggered by a push to main and by hand only
+ok   .github/workflows/deploy-apps.yaml: jobs build, tag, apply
+ok   .github/workflows/deploy-apps.yaml: build is the shared image workflow
+ok   .github/workflows/deploy-apps.yaml: tag runs hosted after build with contents: write only
+ok   .github/workflows/deploy-apps.yaml: apply needs tag, runs on the runner in Environment dev with contents: read only
+ok   .github/workflows/deploy-apps.yaml: apply checks out the commit that holds the tags (the tag job's output), without persisting credentials
+ok   .github/workflows/deploy-apps.yaml: apply calls scripts/cd/apply-env.sh for dev
+ok   .github/workflows/deploy-apps.yaml: tag and apply run only from main
+ok   .github/workflows/deploy-apps.yaml: one deploy per environment at a time, never cancelled
+ok   promote-apps.yaml: no simulation mode
+ok   promote-apps.yaml: no masked failure
+ok   promote-apps.yaml: no context switch
+ok   promote-apps.yaml: no kubeconfig secret
+ok   promote-apps.yaml: no personal token
+ok   promote-apps.yaml: no mutable image reference
+ok   promote-apps.yaml: no the ArgoCD CLI
+ok   promote-apps.yaml: no secret other than the workflow token
+ok   promote-apps.yaml: actions pinned by commit SHA
+ok   promote-apps.yaml: no expression inside a run script (inputs and outputs reach scripts through the environment)
+ok   promote-apps.yaml: the workflow calls scripts only, never kubectl or kustomize build itself
+ok   promote-apps.yaml: top-level permissions contents: read
+ok   promote-apps.yaml: no pull-request, workflow_run or schedule trigger
+ok   promote-apps.yaml job promote: explicit timeout-minutes
+ok   promote-apps.yaml job promote: self-hosted and in an Environment
+ok   .github/workflows/promote-apps.yaml: only workflow_dispatch triggers it (a promotion is a deliberate act)
+ok   .github/workflows/promote-apps.yaml: inputs source (dev, qa), target (qa, prod), applications
+ok   .github/workflows/promote-apps.yaml: one job, so that approval, commit and apply cannot be separated
+ok   .github/workflows/promote-apps.yaml: the job runs on the runner in the Environment of the target (the approval gate)
+ok   .github/workflows/promote-apps.yaml: the job has contents: write only (it commits the promotion)
+ok   .github/workflows/promote-apps.yaml: the workflow token and the inputs reach the script through the environment
+ok   .github/workflows/promote-apps.yaml: checks out main without persisting credentials
+ok   .github/workflows/promote-apps.yaml: calls scripts/cd/promote-apply.sh with --verify-registry
+ok   .github/workflows/promote-apps.yaml: no [skip ci]
+ok   .github/workflows/promote-apps.yaml: one promotion per target at a time, never cancelled
+ok   scripts/cd/lib.sh: no masked failure
+ok   scripts/cd/lib.sh: no context switch
+ok   scripts/cd/lib.sh: no kubeconfig secret
+ok   scripts/cd/lib.sh: no mutable image reference
+ok   scripts/cd/lib.sh: never pushes with force and never stages everything
+ok   scripts/cd/lib.sh: never reads or sets the KUBECONFIG variable
+ok   scripts/cd/lib.sh: every kubectl call goes through kc() (an explicit kubeconfig file)
+ok   scripts/cd/apply-env.sh: set -euo pipefail
+ok   scripts/cd/apply-env.sh: no masked failure
+ok   scripts/cd/apply-env.sh: no context switch
+ok   scripts/cd/apply-env.sh: no kubeconfig secret
+ok   scripts/cd/apply-env.sh: no mutable image reference
+ok   scripts/cd/apply-env.sh: never pushes with force and never stages everything
+ok   scripts/cd/apply-env.sh: never reads or sets the KUBECONFIG variable
+ok   scripts/cd/apply-env.sh: every kubectl call goes through kc() (an explicit kubeconfig file)
+ok   scripts/cd/promote-apply.sh: set -euo pipefail
+ok   scripts/cd/promote-apply.sh: no masked failure
+ok   scripts/cd/promote-apply.sh: no context switch
+ok   scripts/cd/promote-apply.sh: no kubeconfig secret
+ok   scripts/cd/promote-apply.sh: no mutable image reference
+ok   scripts/cd/promote-apply.sh: never pushes with force and never stages everything
+ok   scripts/cd/promote-apply.sh: never reads or sets the KUBECONFIG variable
+ok   scripts/cd/promote-apply.sh: every kubectl call goes through kc() (an explicit kubeconfig file)
+ok   scripts/cd/lib.sh: kc() names the kubeconfig file
+ok   scripts/cd/promote-apply.sh: pushes HEAD to the branch only, the token is never in the push command line
+ok   scripts/cd/promote-apply.sh: the token is used only to build the environment of one git process
+ok   scripts/cd/apply-env.sh: refuses a state that is not committed and published
+ok   scripts/cd/apply-env.sh: checks the identity of the cluster
+ok   scripts/cd/apply-env.sh: validates on the server before it applies
+ok   scripts/cd/apply-env.sh: waits for the rollouts with a timeout
+ok   scripts/cd/apply-env.sh: applies server side
+ok   scripts/cd/apply-env.sh: nothing is pruned (decision D-2)
+ok   scripts/cd/tests/real-runs.sh: set -euo pipefail
+ok   scripts/cd/tests/real-runs.sh: no masked failure
+ok   scripts/cd/tests/real-runs.sh: no context switch
+ok   scripts/cd/tests/real-runs.sh: no kubeconfig secret
+ok   scripts/cd/tests/real-runs.sh: never approves anything (the owner approves the production job in the UI)
+ok   scripts/cd/tests/real-runs.sh refuses to run without --github, before it creates anything (exit 2)
+ok   scripts/cd/tests/real-platform-runs.sh: set -euo pipefail
+ok   scripts/cd/tests/real-platform-runs.sh: no masked failure
+ok   scripts/cd/tests/real-platform-runs.sh: no context switch
+ok   scripts/cd/tests/real-platform-runs.sh: no kubeconfig secret
+ok   scripts/cd/tests/real-platform-runs.sh: never approves anything (the owner approves the production job in the UI)
+ok   scripts/cd/tests/real-platform-runs.sh refuses to run without --github, before it creates anything (exit 2)
+ok   scripts/cd/tests/real-monitoring-runs.sh: set -euo pipefail
+ok   scripts/cd/tests/real-monitoring-runs.sh: no masked failure
+ok   scripts/cd/tests/real-monitoring-runs.sh: no context switch
+ok   scripts/cd/tests/real-monitoring-runs.sh: no kubeconfig secret
+ok   scripts/cd/tests/real-monitoring-runs.sh: never approves anything (the owner approves the production job in the UI)
+ok   scripts/cd/tests/real-monitoring-runs.sh refuses to run without --github, before it creates anything (exit 2)
+ok   scripts/cd/tests/grafana_window.py: listens on loopback only, and so does its port-forward
+ok   scripts/cd/tests/grafana_window.py: refuses a kubeconfig whose API server is not loopback
+ok   scripts/cd/tests/grafana_window.py: the password is never printed or written
+ok   scripts/cd/tests/grafana_window.py: stops by itself
+ok   scripts/cd/tests/acceptance.sh installs the pinned Gateway API CRDs on every cluster
+ok   scripts/cd/tests/real-runs.sh installs the pinned Gateway API CRDs on every cluster
+ok   the legacy list of the runner checks no longer holds deploy-apps and promote-apps
+ok   the tests, the CI workflow and the documents exist
+ok   cd-checks.yaml runs the static checks, the stub test with their self-tests and the acceptance test
+ok   docs/cd.md covers the scripts, the failure model, the limits (no pruning, no reconciliation) and the CRD prerequisite
+ok   versions.env pins the cert-manager chart version (v1.20.5)
+ok   versions.env: the cert-manager chart repository is an https URL
+ok   versions.env: the cert-manager chart archive is pinned by a full SHA-256
+ok   docs/versions.md names the cert-manager chart and its digest
+ok   versions.env pins the traefik chart version (42.4.3)
+ok   versions.env: the traefik chart repository is an https URL
+ok   versions.env: the traefik chart archive is pinned by a full SHA-256
+ok   docs/versions.md names the traefik chart and its digest
+ok   cert-manager values: the chart installs its CRDs
+ok   cert-manager values: the Gateway API support is enabled the way the v1alpha1 configuration of cert-manager 1.20 reads it (config.enableGatewayAPI)
+ok   cert-manager values: every component has a memory limit
+ok   traefik values: Gateway API provider on, Ingress provider off, the Gateway is not generated by the chart
+ok   traefik values: hostPort 80 and 443 (the ports the KIND nodes publish)
+ok   traefik values: scheduled on the control-plane node (the one that publishes the ports) with its toleration
+ok   traefik values: one replica (one node binds the ports), a ClusterIP Service, a memory limit
+ok   issuers: the kustomization lists issuers.yaml only
+ok   issuers: selfsigned-bootstrap is a self-signed ClusterIssuer
+ok   issuers: the CA Certificate is signed by the bootstrap issuer and stored in Secret gitops-local-ca
+ok   issuers: ClusterIssuer gitops-local-ca issues from that CA
+ok   Let's Encrypt is an example that no kustomization applies
+ok   gateway: gitops-gateway in namespace traefik, class traefik (the contract of docs/app-contract.md)
+ok   gateway: listener http on entry point 8000, routes of its own namespace only
+ok   gateway: listener https on 8443, wildcard *.gitops.local, TLS terminated with Secret gitops-gateway-tls, routes from all namespaces
+ok   gateway: cert-manager issues its certificate from gitops-local-ca (the annotation is the only link)
+ok   gateway: the redirect route attaches to the http listener and redirects to https (301)
+ok   gateway: the base lists the Gateway and the redirect
+ok   gateway overlay dev: the redirect goes to host port 8443, the one kind/clusters publishes for 443
+ok   gateway overlay qa: the redirect goes to host port 9443, the one kind/clusters publishes for 443
+ok   gateway overlay prod: the redirect goes to host port 10443, the one kind/clusters publishes for 443
+ok   the legacy ingress-nginx and cert-manager directories are gone
+ok   nothing under infrastructure/ mentions ingress-nginx or an Ingress
+ok   the ratchet baseline has no entry for the legacy deploy-infrastructure workflow
+ok   the runner checks no longer exempt deploy-infrastructure.yaml
+ok   scripts/cd/apply-platform.sh: set -euo pipefail (with errtrace)
+ok   scripts/cd/apply-platform.sh: no masked failure and no simulation mode
+ok   scripts/cd/apply-platform.sh: never switches the context, no `helm repo add`, only `helm upgrade --install`
+ok   scripts/cd/apply-platform.sh is executable
+ok   scripts/cd/apply-platform.sh: refuses an unpublished state and a kubeconfig that is not the environment's
+ok   scripts/cd/apply-platform.sh: Helm keeps its state in a private directory (helm_private of scripts/cd/lib.sh)
+ok   scripts/cd/apply-platform.sh: charts are pulled and checked by SHA-256 (scripts/cd/lib.sh), installed with --atomic --wait, every Helm call names the kubeconfig
+ok   scripts/cd/apply-platform.sh: the order is CRDs, cert-manager, issuers, Traefik, Gateway, certificate
+ok   scripts/cd/apply-platform.sh: every chart is verified before the first step
+ok   deploy-infrastructure.yaml: no simulation mode
+ok   deploy-infrastructure.yaml: no masked failure
+ok   deploy-infrastructure.yaml: no context switch
+ok   deploy-infrastructure.yaml: no kubeconfig secret
+ok   deploy-infrastructure.yaml: no personal token
+ok   deploy-infrastructure.yaml: no mutable image reference
+ok   deploy-infrastructure.yaml: no the ArgoCD CLI
+ok   deploy-infrastructure.yaml: no secret other than the workflow token
+ok   deploy-infrastructure.yaml: actions pinned by commit SHA
+ok   deploy-infrastructure.yaml: no expression inside a run script (inputs and outputs reach scripts through the environment)
+ok   deploy-infrastructure.yaml: the workflow calls scripts only, never kubectl or kustomize build itself
+ok   deploy-infrastructure.yaml: top-level permissions contents: read
+ok   deploy-infrastructure.yaml: no pull-request, workflow_run or schedule trigger
+ok   deploy-infrastructure.yaml job apply: explicit timeout-minutes
+ok   deploy-infrastructure.yaml job apply: self-hosted and in an Environment
+ok   .github/workflows/deploy-infrastructure.yaml: a push to main that changes its files, or by hand
+ok   .github/workflows/deploy-infrastructure.yaml: the manual input is the environment (dev, qa, prod)
+ok   .github/workflows/deploy-infrastructure.yaml: one job, so that the approval and the apply cannot be separated
+ok   .github/workflows/deploy-infrastructure.yaml: the job runs on the runner in the Environment it targets (the approval gate), contents: read only
+ok   .github/workflows/deploy-infrastructure.yaml: one change per environment at a time, never cancelled
+ok   .github/workflows/deploy-infrastructure.yaml: the environment reaches the script through the environment, not through an expression in a script
+ok   .github/workflows/deploy-infrastructure.yaml: checks out the commit that triggered it without persisting credentials (the full history: the script checks that it is on origin/main)
+ok   .github/workflows/deploy-infrastructure.yaml: installs the pinned tools and calls scripts/cd/apply-platform.sh
+ok   scripts/parity-files.txt shares the values, issuers and Gateway with the pull repository
+ok   cd-checks.yaml runs the platform stub test and its self-test
+ok   the acceptance test installs the platform, probes every application over HTTPS and tests the refusals
+ok   docs/platform.md exists
+ok   docs/decisions/006-gateway-api.md exists
+ok   versions.env pins the kube-prometheus-stack chart version (92.22.0)
+ok   versions.env: the kube-prometheus-stack chart repository is an https URL
+ok   versions.env: the kube-prometheus-stack chart archive is pinned by a full SHA-256
+ok   docs/versions.md names the kube-prometheus-stack chart and its digest
+ok   versions.env pins the metrics-server chart version (3.14.0)
+ok   versions.env: the metrics-server chart repository is an https URL
+ok   versions.env: the metrics-server chart archive is pinned by a full SHA-256
+ok   docs/versions.md names the metrics-server chart and its digest
+ok   values: no Alertmanager, no node-exporter, no scrape of the KIND control plane (listens on loopback of its node), no default rule set
+ok   values: scrape interval 15 s, evaluation interval 30 s, retention 12 h (decision D4)
+ok   values: Prometheus selects the ServiceMonitors, PodMonitors and rules of every namespace
+ok   values: no persistent volume (Prometheus keeps 12 hours in an emptyDir)
+ok   values: every component has a memory limit
+ok   values: the Grafana admin credentials come from the Secret grafana-admin, no password in the file
+ok   values: dashboards come from labelled ConfigMaps in Git; the chart's default dashboards are off; nothing is downloaded from grafana.com
+ok   values: no datasource for the Alertmanager that is not installed
+ok   metrics-server values: --kubelet-insecure-tls (the kubelets of KIND have self-signed certificates), a memory limit
+ok   manifests: namespace monitoring; the base lists the rules and the Grafana route
+ok   manifests: every dashboard file (cluster-resources.json, gitops-apps.json) is a ConfigMap with the label grafana_dashboard
+ok   dashboard cluster-resources.json: uid, title, at least four panels, all on the datasource prometheus
+ok   dashboard cluster-resources.json: every query uses a metric of the application contract, kube-state-metrics or the kubelet
+ok   dashboard cluster-resources.json: not imported from grafana.com
+ok   dashboard gitops-apps.json: uid, title, at least four panels, all on the datasource prometheus
+ok   dashboard gitops-apps.json: every query uses a metric of the application contract, kube-state-metrics or the kubelet
+ok   dashboard gitops-apps.json: not imported from grafana.com
+ok   rules: PrometheusRule gitops-apps with the 5 alerts, each with a query, a severity and a summary
+ok   rules: they use the metrics of the application contract (app_request_*), not the ones of the legacy file
+ok   route: Grafana attaches to gitops-gateway/traefik listener https, backend kube-prometheus-stack-grafana:80
+ok   overlay dev: Grafana at grafana-dev.gitops.local
+ok   overlay qa: Grafana at grafana-qa.gitops.local
+ok   overlay prod: Grafana at grafana.gitops.local
+ok   the legacy monitoring directories and the two kind/ scripts are gone
+ok   the Makefile does not call the removed scripts
+ok   the ratchet baseline has no entry for the legacy monitoring files
+ok   the runner checks no longer exempt deploy-monitoring.yaml
+ok   scripts/cd/apply-monitoring.sh: set -euo pipefail (with errtrace)
+ok   scripts/cd/apply-monitoring.sh: no masked failure and no simulation mode
+ok   scripts/cd/apply-monitoring.sh: never switches the context, no `helm repo add`, only `helm upgrade --install`
+ok   scripts/cd/apply-monitoring.sh is executable
+ok   scripts/cd/apply-monitoring.sh: refuses an unpublished state and a kubeconfig that is not the environment's; Helm keeps its state in a private directory
+ok   scripts/cd/apply-monitoring.sh: Helm installs with --atomic --wait and names the kubeconfig; the Grafana Secret comes from the shared script
+ok   scripts/cd/apply-monitoring.sh: the password never touches this script
+ok   scripts/cd/apply-monitoring.sh: the order is Secret, kube-prometheus-stack, metrics-server, manifests, readiness
+ok   scripts/cd/apply-monitoring.sh: both charts are verified before the first step
+ok   deploy-monitoring.yaml: no simulation mode
+ok   deploy-monitoring.yaml: no masked failure
+ok   deploy-monitoring.yaml: no context switch
+ok   deploy-monitoring.yaml: no kubeconfig secret
+ok   deploy-monitoring.yaml: no personal token
+ok   deploy-monitoring.yaml: no mutable image reference
+ok   deploy-monitoring.yaml: no the ArgoCD CLI
+ok   deploy-monitoring.yaml: no secret other than the workflow token
+ok   deploy-monitoring.yaml: actions pinned by commit SHA
+ok   deploy-monitoring.yaml: no expression inside a run script (inputs and outputs reach scripts through the environment)
+ok   deploy-monitoring.yaml: the workflow calls scripts only, never kubectl or kustomize build itself
+ok   deploy-monitoring.yaml: top-level permissions contents: read
+ok   deploy-monitoring.yaml: no pull-request, workflow_run or schedule trigger
+ok   deploy-monitoring.yaml job apply: explicit timeout-minutes
+ok   deploy-monitoring.yaml job apply: self-hosted and in an Environment
+ok   .github/workflows/deploy-monitoring.yaml: a push to main that changes its files, or by hand
+ok   .github/workflows/deploy-monitoring.yaml: the manual input is the environment (dev, qa, prod)
+ok   .github/workflows/deploy-monitoring.yaml: one job, so that the approval and the apply cannot be separated
+ok   .github/workflows/deploy-monitoring.yaml: the job runs on the runner in the Environment it targets (the approval gate), contents: read only
+ok   .github/workflows/deploy-monitoring.yaml: one change per environment at a time, never cancelled
+ok   .github/workflows/deploy-monitoring.yaml: the environment reaches the script through the environment, not through an expression in a script
+ok   .github/workflows/deploy-monitoring.yaml: checks out the commit that triggered it without persisting credentials (the full history: the script checks that it is on origin/main)
+ok   .github/workflows/deploy-monitoring.yaml: installs the pinned tools and calls scripts/cd/apply-monitoring.sh
+ok   scripts/parity-files.txt shares the monitoring values and manifests with the pull repository
+ok   cd-checks.yaml runs the monitoring stub test and its self-test
+ok   the acceptance test installs the monitoring, observes the applications and Grafana, measures the footprint, and uses the real ServiceMonitor CRD
+ok   the acceptance test installs the stack of qa and prod one at a time and releases it (three full stacks beside three clusters exceed the 16 GB host)
+ok   the three-cluster acceptance run refuses a busy host before it creates anything
+ok   docs/monitoring.md exists
+ok   docs/decisions/007-monitoring.md exists
+ok   the schema, the validator, the collector, their tests, the documents and the spec exist
+ok   docs/events.md names the schema version
+ok   the vocabulary table of docs/events.md is the one `events.py vocabulary` prints
+ok   the chain table of docs/events.md is the one `events.py chains` prints
+ok   docs/events.md lists every query of Appendix D that nothing produces and what replaces it
+ok   docs/events.md states that no metric is an instrument, the order rule and the offset method
+ok   docs/events.md documents `github --failed`, `github --events`, `fault`, the signal of a failed step and the pause of the node (spec 013c)
+ok   no file of the repository uses a metric name that nothing produces (Appendix D of v13)
+ok   push_events.py reads the build job 'Build images / build-images', which is what the API calls it
+ok   the step push_events.py reads in the build job exists in build-images.yaml
+ok   deploy-apps.yaml names the job 'Commit the dev tags' as push_events.py reads it
+ok   deploy-apps.yaml has a step starting 'Commit the dev tags' in the job tag
+ok   deploy-apps.yaml names the job 'Apply to dev' as push_events.py reads it
+ok   deploy-apps.yaml has a step starting 'Apply the dev overlays' in the job apply
+ok   apply-env.sh prints the APPLIED, ROLLOUT ok and RESULT ok lines that the collector reads
+ok   push_events.py has add_parser("fault") (spec 013c: the report of a failed run)
+ok   push_events.py has "--failed" (spec 013c: the report of a failed run)
+ok   push_events.py has "--events" (spec 013c: the report of a failed run)
+ok   push_events.py has completed_at (spec 013c: the report of a failed run)
+ok   push_events.py has step-failed (spec 013c: the report of a failed run)
+ok   push_events.py has NotReported (spec 013c: the report of a failed run)
+ok   deploy-apps.yaml gives the rollout 300 s: the interval apply_finished to fault_reported of a bad release is bounded by it
+ok   the pipeline is not instrumented: deploy-apps.yaml and apply-env.sh do not call the events code (decision D1)
+ok   the events code and the real-run script have no shell=True, masked failure, context switch or approval
+ok   every kubectl call of events.py names its kubeconfig file
+ok   events.py refuses a cluster that is not the loopback kind-<env>-cluster
+ok   real-events-run.sh refuses to run without --github
+ok   real-events-run.sh asserts ~/.kube/config unchanged, reverts the change and validates the collected sequence
+ok   real-events-run.sh checks the host's clock against GitHub's before it creates anything
+ok   real-events-run.sh pushes nothing when the clock cannot be compared with GitHub's
+ok   scripts/parity-files.txt shares the events code, its tests and the document with the pull repository
+ok   cd-checks.yaml runs the events tests, the collector's tests and their self-tests
+ok   docs/cd.md points to the timing events and names the log lines they read
+cd static checks: all passed
