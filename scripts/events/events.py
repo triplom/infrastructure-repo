@@ -51,6 +51,9 @@ SCENARIO_CHAINS = {
     "invalid-manifest": INVALID_MANIFEST,
     "api-outage": API_OUTAGE,
 }
+# The scale scenarios (spec 013d) are first deploys of 3, 5 and 10 applications: the chain of `first-deploy` under their own names (the raw data name the scenario that was run, and the harness groups by it).
+SCALES = (3, 5, 10)
+SCENARIO_CHAINS.update({f"scale-{n}": SCENARIO_CHAINS["first-deploy"] for n in SCALES})
 # Pairs of a chain that are not ordered: the correction of a drift is seen by an independent instrument (the one-second sampler) while the operation runs, and the line that marks the end of the
 # operation says nothing about when the object was patched (a push apply logs it when the apply of the application returns; ArgoCD's finishedAt has a resolution of one second). A design decision,
 # not something the data needed: in the eleven real runs of spec 013b the correction was seen after that line every time.
@@ -75,6 +78,7 @@ API_OUTAGE_PAIRS = DELIVERY_PAIRS + [("change_detected", "outage_started"), ("ou
                                      ("change_detected", "fault_reported"), ("fault_reported", "manual_action")]
 SCENARIO_PAIRS = {"first-deploy": FIRST_DEPLOY_PAIRS, "drift-scale": DRIFT_PAIRS, "drift-edit": DRIFT_PAIRS, "drift-delete": DRIFT_PAIRS, "bad-image": BAD_IMAGE_PAIRS, "invalid-manifest": INVALID_MANIFEST_PAIRS,
                   "api-outage": API_OUTAGE_PAIRS}
+SCENARIO_PAIRS.update({f"scale-{n}": FIRST_DEPLOY_PAIRS for n in SCALES})
 TREATMENTS = ("push", "pull-polling", "pull-webhook")
 ENVS = ("dev", "qa", "prod")
 # source -> (clock, resolution in seconds)
