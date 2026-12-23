@@ -1481,25 +1481,39 @@ DEFECTS = [
 
 
 def run_self_test(defects, test_path, files):
-    """Mutate a copy of `files` one way at a time; the test file `test_path` must fail for each defect (and pass on the unmodified code)."""
+    """Mutate a copy of `files` one way at a time; the test file `test_path` must fail for each defect (and pass on the unmodified code, in a copy as well as in place). A pattern that occurs N times is N
+    defects, one for each place: replacing only the first would test one place and call the other N-1 tested."""
     ok = True
     base = subprocess.run([sys.executable, test_path], capture_output=True, text=True, env=dict(os.environ, EVENTS_SCRIPTS=SCRIPTS))
     if base.returncode != 0:
         print("FAIL self-test: the tests fail on the unmodified code, so no defect could be told apart\n" + base.stderr[-600:])
         return 1
+    cases = [("the unmodified copy", None, None, None, 0)]
     for name, fname, old, new in defects:
+        places = max(1, cat(os.path.join(SCRIPTS, fname)).count(old))
+        cases += [(name if places == 1 else f"{name} (place {k + 1} of {places})", fname, old, new, k) for k in range(places)]
+    for name, fname, old, new, k in cases:
         d = tempfile.mkdtemp()
         try:
             for f in files:
                 shutil.copy(os.path.join(SCRIPTS, f), os.path.join(d, f))
-            src = cat(os.path.join(d, fname))
-            if src.count(old) < 1:
-                print(f"FAIL self-test: cannot apply the defect '{name}' (pattern not found in {fname})")
-                ok = False
-                continue
-            touch(os.path.join(d, fname), src.replace(old, new, 1))
+            if fname is not None:
+                src = cat(os.path.join(d, fname))
+                at = -1
+                for _ in range(k + 1):
+                    at = src.find(old, at + len(old) if at >= 0 else 0)
+                if at < 0:
+                    print(f"FAIL self-test: cannot apply the defect '{name}' (pattern not found in {fname})")
+                    ok = False
+                    continue
+                touch(os.path.join(d, fname), src[:at] + new + src[at + len(old):])
             r = subprocess.run([sys.executable, test_path], capture_output=True, text=True, env=dict(os.environ, EVENTS_SCRIPTS=d))
-            if r.returncode == 0:
+            if fname is None:
+                if r.returncode != 0:
+                    print("FAIL self-test: the tests fail in an UNMODIFIED copy of the code, so every defect would be 'caught' for no reason\n" + r.stderr[-600:])
+                    return 1
+                print("ok   self-test: the tests pass in an unmodified copy")
+            elif r.returncode == 0:
                 print(f"FAIL self-test: the tests did not catch '{name}'")
                 ok = False
             else:

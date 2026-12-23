@@ -215,7 +215,7 @@ STUCK_LOG = ("\ufeff2026-12-17T10:03:12.1000000Z the first line of the step\n"
              "2026-12-17T10:08:25.0000000Z ERROR: app1: deployment/app1 in app1-dev did not finish its rollout within 300s\n")
 
 
-def failing_records(d, log, fails="apply", conclusion="failure", apply_end="2026-12-17T10:08:25Z", extra_failed_step=None):
+def failing_records(d, log, fails="apply", conclusion="failure", apply_end="2026-12-17T10:08:25Z", extra_failed_step=None, attempts=1):
     """The records of a run whose apply job failed: the apply step (or no step) has the conclusion failure and ends at `apply_end`; the log is the job's."""
     github_records(d)
     jobs = [json.loads(line) for line in cat(os.path.join(d, "jobs.jsonl")).splitlines()]
@@ -232,7 +232,7 @@ def failing_records(d, log, fails="apply", conclusion="failure", apply_end="2026
                         st["completed_at"] = apply_end
             if extra_failed_step:
                 j["steps"].append({"name": "Clean up", "number": 9, "status": "completed", "conclusion": "failure", "started_at": apply_end, "completed_at": extra_failed_step})
-    run = {"workflow_runs": [{"id": 777, "run_attempt": 1, "status": "completed", "conclusion": conclusion, "head_sha": COMMIT, "event": "push", "created_at": "2026-12-17T10:00:00Z"}]}
+    run = {"workflow_runs": [{"id": 777, "run_attempt": attempts, "status": "completed", "conclusion": conclusion, "head_sha": COMMIT, "event": "push", "created_at": "2026-12-17T10:00:00Z"}]}
     dump(os.path.join(d, "runs.json"), run)
     write(os.path.join(d, "jobs.jsonl"), jobs)
     touch(os.path.join(d, "job-14.log"), log)
@@ -355,6 +355,13 @@ class FailedRunTest(unittest.TestCase):
         self.assertEqual((f["detail"]["signal"], f["detail"]["job"], f["detail"]["run"], f["detail"]["attempt"]), ("step-failed", "Apply to dev", 777, 1))
         self.assertTrue(f["detail"]["step"].startswith("Apply the dev overlays"))
 
+    def test_the_report_of_a_rerun_that_failed_names_its_attempt_and_reads_the_jobs_of_it(self):
+        failing_records(self.d, STUCK_LOG, attempts=2)
+        r = self.run_cmd("fault")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("attempts/2/jobs", cat(os.path.join(self.d, "calls.log")))
+        self.assertEqual(self.events()[("fault_reported", None)]["detail"]["attempt"], 2)
+
     def test_the_report_of_a_refused_apply_is_the_end_of_the_apply_step_too(self):
         failing_records(self.d, REFUSED_LOG, apply_end="2026-12-17T10:03:30Z")
         r = self.run_cmd("fault", scenario="invalid-manifest")
@@ -463,9 +470,9 @@ PROMOTE_STEP = "Promote, commit to main, push, apply the target overlays and wai
 PROMOTED = "d" * 40
 
 
-def promotion_records(d, run=None, jobs=None, log=None, name="Promote all dev to qa", conclusion="success"):
+def promotion_records(d, run=None, jobs=None, log=None, name="Promote all dev to qa", conclusion="success", attempts=1):
     """The records of a run of promote-apps.yaml (spec 013e): ONE job whose name is built from the inputs; the apply is a step of it, so the API gives no time for the commit or the apply and the log does."""
-    run = run if run is not None else {"workflow_runs": [{"id": 888, "run_attempt": 1, "status": "completed", "conclusion": conclusion, "head_sha": COMMIT, "event": "workflow_dispatch", "created_at": "2026-12-17T10:00:03Z"}]}
+    run = run if run is not None else {"workflow_runs": [{"id": 888, "run_attempt": attempts, "status": "completed", "conclusion": conclusion, "head_sha": COMMIT, "event": "workflow_dispatch", "created_at": "2026-12-17T10:00:03Z"}]}
     dump(os.path.join(d, "runs.json"), run)
     jobs = jobs if jobs is not None else [
         job(21, name, "2026-12-17T10:00:09Z", "2026-12-17T10:00:52Z",
@@ -525,6 +532,13 @@ class PromotionCollectorTest(unittest.TestCase):
         self.assertEqual((e[("apply_started", None)]["ts"], e[("apply_started", None)]["source"]), ("2026-12-17T10:00:36.250Z", "github-log"))
         self.assertEqual((e[("apply_finished", "app2")]["ts"], e[("apply_finished", "app2")]["source"]), ("2026-12-17T10:00:41.123Z", "github-log"))
         self.assertTrue(all(x["treatment"] == "push" and x["run_id"] == RUN and x["scenario"] == "promotion" and x["env"] == "qa" and x["clock"] == "github" for x in e.values()))
+
+    def test_the_latest_attempt_of_a_rerun_of_the_promotion_is_read_and_named(self):
+        promotion_records(self.d, attempts=2)
+        r = self.promotion()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("attempts/2/jobs", cat(os.path.join(self.d, "calls.log")))
+        self.assertEqual(self.events()[("apply_started", None)]["detail"]["attempt"], 2)
 
     def test_a_promotion_builds_nothing(self):
         self.assertEqual(self.promotion().returncode, 0)
