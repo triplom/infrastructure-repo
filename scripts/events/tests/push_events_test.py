@@ -6,6 +6,7 @@ usage: push_events_test.py [--report FILE] | --self-test   (--self-test mutates 
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -705,12 +706,15 @@ class TablesTest(unittest.TestCase):
             shutil.rmtree(d)
 
 
-    def render(self, rows):
+    def render(self, rows, extra=None):
         tables = os.path.join(SCRIPTS, "..", "cd", "tests", "events_tables.py")
         if not os.path.exists(tables):
             self.skipTest("events_tables.py is part of the push repository only")
         with tempfile.TemporaryDirectory() as d:
             write(os.path.join(d, "events.jsonl"), rows)
+            for rel, text in (extra or {}).items():
+                os.makedirs(os.path.dirname(os.path.join(d, rel)), exist_ok=True)
+                touch(os.path.join(d, rel), text)
             with open(os.path.join(d, "intervals.csv"), "w") as f:
                 f.write("interval,seconds,plus_minus_seconds\n")
                 for r in E.intervals(rows):
@@ -726,6 +730,49 @@ class TablesTest(unittest.TestCase):
             self.assertIn(f"`{name}`", text, name)
         self.assertIn("the person's action: workflow_dispatch deploy-apps", text)
         self.assertIn("a first deploy: from the person's dispatch to Ready pods of every application", text)
+
+    @staticmethod
+    def meanings(text):
+        """interval -> its 'What it covers' cell, read from the markdown table of the intervals."""
+        out = {}
+        for line in text.splitlines():
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if len(cells) == 4 and re.fullmatch(r"`\w+->\w+`", cells[0]):
+                out[cells[0].strip("`")] = cells[3]
+        return out
+
+    def test_a_promotion_describes_each_of_its_intervals_as_a_promotion_and_not_as_a_first_deploy(self):
+        rows = T.promotion_push()
+        text = self.render(rows)
+        got = self.meanings(text)
+        for interval in (i["event"] for i in E.intervals(rows)):
+            self.assertTrue(got.get(interval), f"no description for {interval}")
+        self.assertNotIn("first deploy", text.lower())
+        self.assertNotIn("build", text.lower())
+        self.assertIn("the person's action: workflow_dispatch promote-apps", text)
+        self.assertIn("promote-apps.yaml", got["manual_action->manifest_committed"])
+        self.assertIn("push", got["manual_action->manifest_committed"])
+        self.assertIn("commit", got["change_detected->apply_started"])
+        self.assertIn("same job", got["manifest_committed->apply_started"])
+        self.assertIn("promotion", got["manual_action->all_ready"])
+
+    def test_a_first_deploy_keeps_its_descriptions_when_a_promotion_has_its_own(self):
+        text = self.render(T.first_deploy_push(), extra={"state.csv": "what,value\nbase_commit,abc\n"})
+        got = self.meanings(text)
+        self.assertIn("Main and the cluster: the baseline, the change, the revert and the end state.", text)
+        self.assertNotIn("the preparation, the promotion", text)
+        self.assertTrue(got["manual_action->all_ready"].startswith("a first deploy"))
+
+    def test_a_promotion_run_has_the_job_of_its_workflow_run_with_its_steps_and_a_caption_of_a_promotion(self):
+        run = {"run_id": 77, "event": "workflow_dispatch", "conclusion": "success", "jobs": [{"name": "Promote all dev to qa", "started_utc": "2026-12-17T10:00:05Z", "completed_utc": "2026-12-17T10:00:45Z", "conclusion": "success"}]}
+        extra = {"ci/run-promotion/run.json": json.dumps(run), "ci/run-promotion/job.log": StepSpansTest.LOG, "state.csv": "what,value\nbase_commit,abc\npreparation_commit,def\npromotion_commit,123\n"}
+        text = self.render(T.promotion_push(), extra=extra)
+        self.assertIn("The jobs of the real promotion workflow run (run 77, event `workflow_dispatch`, conclusion `success`)", text)
+        self.assertIn("| Promote all dev to qa | 2026-12-17T10:00:05Z | 2026-12-17T10:00:45Z | 40 | success |", text)
+        self.assertIn("Where the time of the job goes in the promotion run", text)
+        self.assertIn("| Install pinned tools | 2026-12-17T10:03:11.500Z | 30.0 |", text)
+        self.assertIn("the preparation, the promotion and the end state", text)
+        self.assertNotIn("`deploy-apps`", text)
 
     def test_a_drift_has_every_event_and_how_long_it_stood(self):
         rows = T.drift_push()

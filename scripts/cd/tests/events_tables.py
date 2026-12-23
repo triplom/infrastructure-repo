@@ -3,7 +3,7 @@
 (constitution principle VII).
 
 usage: events_tables.py DIR
-Inputs in DIR: events.jsonl, intervals.csv, clock.csv, checks.tsv, state.csv, host.csv, ci/run-change/{run.json,images.json}, ci/run-revert/{run.json,images.json}, settings-*.json.
+Inputs in DIR: events.jsonl, intervals.csv, clock.csv, checks.tsv, state.csv, host.csv, ci/run-change/{run.json,images.json}, ci/run-revert/{run.json,images.json}, ci/run-promotion/{run.json,job.log}, settings-*.json.
 Output: DIR/tables.md
 """
 import collections
@@ -51,6 +51,23 @@ MEANING = {
     "change_pushed->all_ready": "the total: from the push to Ready pods",
 }
 
+# What differs in a promotion (spec 013e): ONE job of promote-apps.yaml starts (change_detected), commits the tags to main (the PUSHED line: manifest_committed), applies the target overlays (the TARGET
+# line: apply_started) and waits for the rollouts.
+MEANING_OF = {
+    "promotion": {
+        "manual_action->manifest_committed": "from the person's dispatch of promote-apps.yaml to the push of the promotion commit to main by the job (the `PUSHED` line of its log)",
+        "change_detected->apply_started": "from the start of the job to the start of the apply of the target overlays (the `TARGET` line): the job's set-up, the checkout, the pinned tools, the plan, the commit and its push",
+        "manifest_committed->apply_started": "from the push of the promotion commit to the start of the apply of the target overlays, in the same job",
+        "manual_action->all_ready": "the promotion end to end: from the person's dispatch to Ready pods of the promoted application",
+    },
+}
+
+
+def meaning(rows, interval):
+    """What an interval covers: the text of the scenario of the run where it has one, else the general one."""
+    scenario = rows[0]["scenario"] if rows else ""
+    return MEANING_OF.get(scenario, {}).get(interval) or MEANING.get(interval, "")
+
 
 def seconds(a, b):
     f = lambda s: datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
@@ -95,7 +112,7 @@ def main(d):
     iv = read_csv(d / "intervals.csv")
     if iv:
         add("The intervals of the sequence with their uncertainty (half of the sum of the widths of the two windows; the window of an event on GitHub's clock is widened by the width of the clock-offset interval when it is mapped to the host's clock, so the offset adds half of its width).",
-            table(["Interval", "Seconds", "+- seconds", "What it covers"], [[f"`{r['interval']}`", r["seconds"], r["plus_minus_seconds"], MEANING.get(r["interval"], "")] for r in iv]), "`intervals.csv`")
+            table(["Interval", "Seconds", "+- seconds", "What it covers"], [[f"`{r['interval']}`", r["seconds"], r["plus_minus_seconds"], meaning(rows, r["interval"])] for r in iv]), "`intervals.csv`")
     clock = read_csv(d / "clock.csv")
     if clock:
         meas = collections.OrderedDict()
@@ -107,21 +124,22 @@ def main(d):
             body.append([k.split("@", 1)[1], len(v), min(int(r["rtt_ms"]) for r in v), max(int(r["rtt_ms"]) for r in v), lo, hi, hi - lo])
         add("The clock offset (GitHub's clock minus the host's), measured before and after the run: the intersection of the windows of the samples of the `Date` header.",
             table(["Measured at (UTC)", "Samples", "Round trip min (ms)", "Round trip max (ms)", "Offset from (ms)", "Offset to (ms)", "Width (ms)"], body), "`clock.csv`")
-    for label, title in (("run-change", "the change"), ("run-revert", "its revert")):
+    for label, title in (("run-change", "the change"), ("run-revert", "its revert"), ("run-promotion", "the promotion")):
+        promotion = label == "run-promotion"
         rj = load(d / "ci" / label / "run.json")
         if rj:
             body = [[j["name"], j["started_utc"], j["completed_utc"], seconds(j["started_utc"], j["completed_utc"]), j["conclusion"]] for j in rj["jobs"]]
-            add(f"The jobs of the real `deploy-apps` run that {title} started (run {rj['run_id']}, event `{rj['event']}`, conclusion `{rj['conclusion']}`).", table(["Job", "Started (UTC)", "Completed (UTC)", "Seconds", "Conclusion"], body), f"`ci/{label}/run.json`")
+            add(f"The jobs of the real {'promotion workflow' if promotion else '`deploy-apps`'} run{'' if promotion else f' that {title} started'} (run {rj['run_id']}, event `{rj['event']}`, conclusion `{rj['conclusion']}`).", table(["Job", "Started (UTC)", "Completed (UTC)", "Seconds", "Conclusion"], body), f"`ci/{label}/run.json`")
         jl = d / "ci" / label / "job.log"
         if jl.exists():
-            add(f"Where the time of the apply job goes in the run that {title} started: the steps of the job, from the time stamps of its log (a step lasts until the next one starts).",
+            add("Where the time of the job goes in the promotion run: the steps of the job, from the time stamps of its log (a step lasts until the next one starts)." if promotion else f"Where the time of the apply job goes in the run that {title} started: the steps of the job, from the time stamps of its log (a step lasts until the next one starts).",
                 table(["Step", "First log line (UTC)", "Seconds"], [list(r) for r in P.step_seconds(jl.read_text(encoding="utf-8"))]), f"`ci/{label}/job.log`")
         im = load(d / "ci" / label / "images.json")
         if im:
             add(f"The images the build reported for the run of {title}.", table(["Image", "Tag", "State", "Digest"], [[i["name"], i["tag"], i["state"], (i.get("digest") or "-")[:19]] for i in im]), f"`ci/{label}/images.json`")
     state = read_csv(d / "state.csv")
     if state:
-        add("Main and the cluster: the baseline, the change, the revert and the end state.", table(["What", "Value"], [[r["what"], f"`{r['value']}`"] for r in state]), "`state.csv`")
+        add("Main and the cluster: the baseline, the preparation, the promotion and the end state." if rows and rows[0]["scenario"] == "promotion" else "Main and the cluster: the baseline, the change, the revert and the end state.", table(["What", "Value"], [[r["what"], f"`{r['value']}`"] for r in state]), "`state.csv`")
     host = read_csv(d / "host.csv")
     if host:
         add("Memory available and load of the host while the run was in progress.", table(["When", "Time (UTC)", "MemAvailable (MiB)", "Load (1 min)"], [[r["phase"], r["time_utc"], r["mem_available_mib"], r["load1"]] for r in host]), "`host.csv`")
