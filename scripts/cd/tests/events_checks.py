@@ -19,6 +19,8 @@ TABLES = "scripts/cd/tests/events_tables.py"
 DEPLOY = ".github/workflows/deploy-apps.yaml"
 BUILD = ".github/workflows/build-images.yaml"
 APPLY_ENV = "scripts/cd/apply-env.sh"
+PROMOTE = ".github/workflows/promote-apps.yaml"
+PROMOTE_APPLY = "scripts/cd/promote-apply.sh"
 SHARED = (EV, TEST, DOC)
 UNPRODUCED = ("deployment_duration_seconds", "pipeline_duration_seconds", "recovery_duration_seconds", "deployment_status_total", "argocd_app_synchronisation_total", "argocd_app_reconcile_count", "deployment_method")
 SCAN_DIRS = ("infrastructure", "apps", "kind", "scripts", ".github", "runner", "docs")
@@ -66,6 +68,9 @@ def check_doc(h, root, res):
     words = ("push_events.py github --failed", "push_events.py github --events", "push_events.py fault", "step-failed", "outage_started", "progressDeadlineSeconds")
     gone = [w for w in words if w not in doc]
     res.check(not gone, "docs/events.md documents `github --failed`, `github --events`, `fault`, the signal of a failed step and the pause of the node (spec 013c)", f"docs/events.md must name {gone}")
+    words = ("push_events.py promotion", "promote-apps.yaml", "PUSHED", "TARGET")
+    gone = [w for w in words if w not in doc]
+    res.check(not gone, "docs/events.md documents `push_events.py promotion` and the lines of the log it reads (spec 013e)", f"docs/events.md must name {gone}")
 
 
 def check_no_unproduced_metrics(h, root, res):
@@ -106,6 +111,24 @@ def check_contract(h, root, res):
         res.check(word in push, f"push_events.py has {word} (spec 013c: the report of a failed run)", f"push_events.py must contain {word}")
     res.check("--rollout-timeout 300" in deploy, "deploy-apps.yaml gives the rollout 300 s: the interval apply_finished to fault_reported of a bad release is bounded by it", "deploy-apps.yaml must run apply-env.sh with --rollout-timeout 300 (docs/events.md and the validation matrix state it)")
     res.check("events" not in h.code(deploy).lower() and "events.py" not in ae, "the pipeline is not instrumented: deploy-apps.yaml and apply-env.sh do not call the events code (decision D1)", "deploy-apps.yaml and apply-env.sh must not call scripts/events (decision D1: observe from outside)")
+
+
+def check_promotion_contract(h, root, res):
+    """Spec 013e: the collector reads a run of promote-apps.yaml; the job and step names and the log lines are a contract with the pipeline."""
+    push = h.read(root, PUSH) if h.exists(root, PUSH) else ""
+    c = consts(push)
+    wf = h.read(root, PROMOTE) if h.exists(root, PROMOTE) else ""
+    pa = h.read(root, PROMOTE_APPLY) if h.exists(root, PROMOTE_APPLY) else ""
+    ae = h.read(root, APPLY_ENV) if h.exists(root, APPLY_ENV) else ""
+    res.check(c.get("PROMOTE_WORKFLOW") == "promote-apps.yaml" and h.exists(root, PROMOTE), f"push_events.py reads the workflow '{c.get('PROMOTE_WORKFLOW')}' for a promotion, and it exists", f"push_events.py PROMOTE_WORKFLOW ({c.get('PROMOTE_WORKFLOW')!r}) must be promote-apps.yaml, a file of .github/workflows")
+    expected = (c.get("PROMOTE_JOB") or "@@").replace("{applications}", "${{ inputs.applications }}").replace("{source}", "${{ inputs.source }}").replace("{target}", "${{ inputs.target }}")
+    jm = re.search(r"^  promote:\n    name: (.+)$", wf, re.M)
+    res.check(jm is not None and jm.group(1).strip() == expected, f"promote-apps.yaml names its job '{c.get('PROMOTE_JOB')}' (built from the inputs) as push_events.py reads it", f"promote-apps.yaml: the job promote must be named {expected!r} (push_events.py PROMOTE_JOB {c.get('PROMOTE_JOB')!r})")
+    res.check(re.search(rf"^      - name: {re.escape(c.get('PROMOTE_STEP') or '@@')}", wf, re.M) is not None, f"promote-apps.yaml has a step starting '{c.get('PROMOTE_STEP')}'", f"promote-apps.yaml has no step starting {c.get('PROMOTE_STEP')!r}")
+    res.check('log "PUSHED ' in pa and 'log "TARGET ' in ae and 'log "APPLIED ' in ae and 'log "RESULT ok env=${ENV_NAME} commit=${COMMIT} ' in ae, "promote-apply.sh prints PUSHED, and apply-env.sh TARGET, APPLIED and RESULT ok, the lines that the collector reads for a promotion", "scripts/cd/promote-apply.sh must print the PUSHED line and scripts/cd/apply-env.sh the TARGET, APPLIED and RESULT ok lines (events.md, `push_events.py promotion`)")
+    for word in ('add_parser("promotion")', "PUSHED", "TARGET"):
+        res.check(word in push, f"push_events.py has {word} (spec 013e: the collector of a promotion)", f"push_events.py must contain {word}")
+    res.check("events" not in h.code(wf).lower() and "events.py" not in pa, "the promotion pipeline is not instrumented: promote-apps.yaml and promote-apply.sh do not call the events code (decision D1)", "promote-apps.yaml and promote-apply.sh must not call scripts/events/")
 
 
 def check_code_safety(h, root, res):
@@ -150,6 +173,7 @@ def check_all(h, root, res, common):
     check_doc(h, root, res)
     check_no_unproduced_metrics(h, root, res)
     check_contract(h, root, res)
+    check_promotion_contract(h, root, res)
     check_code_safety(h, root, res)
     check_real_run(h, root, res)
     check_wiring(h, root, res)
@@ -169,6 +193,15 @@ def mutations(sub, append, create, remove):
         ("the tag job is renamed", sub(DEPLOY, r"^    name: Commit the dev tags$", "    name: Tag the dev overlays")),
         ("the apply job is renamed", sub(DEPLOY, r"^    name: Apply to dev$", "    name: Deploy to dev")),
         ("the apply step is renamed", sub(DEPLOY, r"- name: Apply the dev overlays", "- name: Run the apply")),
+        ("the promotion job is renamed", sub(PROMOTE, r"^    name: Promote \$\{\{ inputs\.applications \}\} ", "    name: Move ${{ inputs.applications }} ")),
+        ("the promotion step is renamed", sub(PROMOTE, r"- name: Promote, commit to main, push", "- name: Promote and apply")),
+        ("promote-apply.sh stops printing PUSHED", sub(PROMOTE_APPLY, r'log "PUSHED ', 'log "DONE ')),
+        ("apply-env.sh stops printing TARGET", sub(APPLY_ENV, r'log "TARGET ', 'log "DESTINATION ')),
+        ("the collector reads another workflow for a promotion", sub(PUSH, r'^PROMOTE_WORKFLOW = "promote-apps.yaml"', 'PROMOTE_WORKFLOW = "promote.yaml"')),
+        ("the collector reads another job for a promotion", sub(PUSH, r'^PROMOTE_JOB = "Promote \{applications\}', 'PROMOTE_JOB = "Move {applications}')),
+        ("the collector loses the promotion command", sub(PUSH, r'add_parser\("promotion"\)', 'add_parser("promote")')),
+        ("the document forgets the promotion command", sub(DOC, r"push_events\.py promotion", "push_events.py promote", count=0)),
+        ("the promotion pipeline is instrumented", append(PROMOTE_APPLY, "\nscripts/events/events.py emit --event apply_started\n")),
         ("the collector loses the fault command", sub(PUSH, r'add_parser\("fault"\)', 'add_parser("faults")')),
         ("the collector loses the flag that reads a failed run", sub(PUSH, r'"--failed"', '"--fail"')),
         ("the collector loses the flag that selects events", sub(PUSH, r'"--events"', '"--only"')),

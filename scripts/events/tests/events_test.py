@@ -1094,6 +1094,121 @@ class ScaleChainTest(unittest.TestCase):
             shutil.rmtree(d)
 
 
+def promotion_push():
+    """A promotion in push (spec 013e): a person dispatches promote-apps.yaml; ONE job starts on the runner (change_detected), commits the tags to main (the PUSHED line), applies the target overlays
+    (the TARGET line, the APPLIED lines) and waits for the rollouts. Only the promoted application is applied and ready in the events: the others did not change."""
+    rows = [OFFSET, ev("manual_action", "2026-12-17T10:00:00.000Z", "local", "harness", env="qa", detail={"action": "workflow_dispatch promote-apps"}),
+            ev("change_detected", "2026-12-17T10:00:09.000Z", "github", "github-api", env="qa"),
+            ev("manifest_committed", "2026-12-17T10:00:30.500Z", "github", "github-log", env="qa"),
+            ev("apply_started", "2026-12-17T10:00:36.250Z", "github", "github-log", env="qa"),
+            ev("apply_finished", "2026-12-17T10:00:41.000Z", "github", "github-log", env="qa", app="app2"),
+            ev("ready", "2026-12-17T10:00:50.000Z", "local", "kubernetes-api", env="qa", app="app2"),
+            ev("all_ready", "2026-12-17T10:00:50.000Z", "local", "kubernetes-api", env="qa")]
+    return with_scenario("promotion", "push", rows)
+
+
+def promotion_pull():
+    """A promotion in pull: a person dispatches promote.yaml and merges the pull request it opens (the merge, GitHub's clock); ArgoCD, which follows the base branch, notices the merge commit,
+    syncs the Application of qa, and the pods become Ready (every other clock is the host's)."""
+    rows = [OFFSET, ev("manual_action", "2026-12-17T10:00:00.000Z", "local", "harness", env="qa", detail={"action": "workflow_dispatch promote.yaml"}),
+            ev("manifest_committed", "2026-12-17T10:00:38.000Z", "github", "github-api", env="qa"),
+            ev("change_detected", "2026-12-17T10:00:52.000Z", "local", "argocd-api", env="qa"),
+            ev("apply_started", "2026-12-17T10:00:54.000Z", "local", "argocd-api", env="qa"),
+            ev("apply_finished", "2026-12-17T10:00:58.000Z", "local", "argocd-api", env="qa", app="app2"),
+            ev("ready", "2026-12-17T10:01:08.000Z", "local", "kubernetes-api", env="qa", app="app2"),
+            ev("all_ready", "2026-12-17T10:01:08.000Z", "local", "kubernetes-api", env="qa")]
+    return with_scenario("promotion", "pull-polling", rows)
+
+
+def swapped(rows, first, second):
+    """The rows with the times of two events exchanged (what a wrong order looks like)."""
+    out = [dict(r) for r in rows]
+    a = next(r for r in out if r["event"] == first)
+    b = next(r for r in out if r["event"] == second)
+    a["ts"], b["ts"] = b["ts"], a["ts"]
+    a["clock"], b["clock"] = b["clock"], a["clock"]
+    a["source"], b["source"] = b["source"], a["source"]
+    return out
+
+
+class PromotionChainTest(unittest.TestCase):
+    """The scenario `promotion` of spec 013e (dev to qa): the chain of `first-deploy`; in push the one job starts (change_detected) BEFORE it commits the tags (manifest_committed), in pull the
+    merge comes BEFORE ArgoCD notices it, so the pair is not ordered in push and is ordered in pull."""
+
+    def test_it_has_the_chain_and_the_pairs_of_the_first_deploy_and_two_more(self):
+        self.assertEqual(E.chain_of("promotion"), E.chain_of("first-deploy"))
+        pairs = E.SCENARIO_PAIRS["promotion"]
+        self.assertEqual(pairs, E.SCENARIO_PAIRS["first-deploy"] + [("manual_action", "manifest_committed"), ("manifest_committed", "apply_started")])
+
+    def test_the_pair_is_not_ordered_in_push_only(self):
+        self.assertEqual(E.NOT_ORDERED_IN_PUSH, {"promotion": {("manifest_committed", "change_detected")}})
+        self.assertNotIn(("manifest_committed", "change_detected"), E.NOT_ORDERED.get("promotion", set()))
+        self.assertNotIn("first-deploy", E.NOT_ORDERED_IN_PUSH)
+
+    def test_a_promotion_of_each_treatment_is_valid_and_complete(self):
+        for rows in (promotion_push(), promotion_pull()):
+            self.assertEqual(problems(rows, complete=True), [], rows[0]["treatment"])
+
+    def test_the_pull_order_is_ordered(self):
+        rows = swapped(promotion_pull(), "manifest_committed", "change_detected")
+        self.assertTrue(any("change_detected" in p and "is before manifest_committed" in p for p in problems(rows)), problems(rows))
+
+    def test_the_push_order_is_not_a_first_deploy(self):
+        rows = with_scenario("first-deploy", "push", promotion_push())
+        self.assertTrue(any("change_detected" in p and "is before manifest_committed" in p for p in problems(rows)), problems(rows))
+
+    def test_a_promotion_in_push_keeps_every_other_pair_ordered(self):
+        for first, second in (("change_detected", "apply_started"), ("manifest_committed", "apply_started"), ("apply_started", "apply_finished"), ("apply_finished", "ready")):
+            rows = swapped(promotion_push(), first, second)
+            self.assertTrue(problems(rows), (first, second))
+
+    def test_all_ready_before_apply_finished_is_refused(self):
+        for rows in (promotion_push(), promotion_pull()):
+            rows = [dict(r) for r in rows]
+            for r in rows:
+                if r["event"] == "all_ready":
+                    r["ts"] = "2026-12-17T10:00:20.000Z"
+            self.assertTrue(problems(rows), rows[0]["treatment"])
+
+    def test_it_refuses_what_a_first_deploy_refuses(self):
+        for rows in (promotion_push(), promotion_pull()):
+            extra = ev("change_pushed", "2026-12-17T09:59:00.000Z", "local", "harness", scenario="promotion", treatment=rows[0]["treatment"])
+            self.assertTrue(any(p.startswith("the event change_pushed is not in the chain of the scenario promotion") for p in problems([extra] + rows)), rows[0]["treatment"])
+            self.assertTrue(problems([r for r in rows if r["event"] != "manual_action"], complete=True))
+            self.assertTrue(problems([r for r in rows if r["event"] != "all_ready"], complete=True))
+
+    def test_a_scenario_of_another_name_has_no_such_exemption(self):
+        rows = with_scenario("promotion-x", "push", [r for r in promotion_push() if r["event"] != "manual_action"])
+        self.assertNotIn("promotion-x", E.NOT_ORDERED_IN_PUSH)
+        self.assertTrue(any("is before" in p for p in problems(rows)), problems(rows))
+
+    def test_the_chain_table_has_the_row_and_names_the_pair_that_is_not_ordered_in_push(self):
+        lines = E.chains_table().splitlines()
+        first = next(line for line in lines if line.startswith("| `first-deploy`")).split(" | ")
+        row = next(line for line in lines if line.startswith("| `promotion`")).split(" | ")
+        self.assertEqual(row[1], first[1])
+        self.assertIn("`manifest_committed` and `change_detected` (push only)", row[2])
+        self.assertEqual(first[2].strip(" |"), "-")
+
+    def test_the_intervals_of_a_promotion_leave_out_the_pair_that_is_not_ordered(self):
+        d = tempfile.mkdtemp()
+        try:
+            got = {}
+            for name, rows in (("push", promotion_push()), ("pull", promotion_pull())):
+                f = os.path.join(d, name + ".jsonl")
+                write(f, rows)
+                r = subprocess.run([sys.executable, EVENTS, "intervals", f], capture_output=True, text=True)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                got[name] = r.stdout
+            for name in ("push", "pull"):
+                for pair in ("manual_action->manifest_committed", "manifest_committed->apply_started", "apply_started->apply_finished", "manual_action->all_ready"):
+                    self.assertIn(pair, got[name], name)
+            self.assertNotIn("manifest_committed->change_detected", got["push"])
+            self.assertIn("manifest_committed->change_detected", got["pull"])
+        finally:
+            shutil.rmtree(d)
+
+
 class EmitTest(unittest.TestCase):
     def test_emit_appends_one_valid_line_and_keeps_what_is_there(self):
         d = tempfile.mkdtemp()
@@ -1291,6 +1406,17 @@ DEFECTS = [
     ("the scale scenarios have the chain of a delivery", "events.py", 'SCENARIO_CHAINS.update({f"scale-{n}": SCENARIO_CHAINS["first-deploy"] for n in SCALES})', 'SCENARIO_CHAINS.update({f"scale-{n}": [(c, True) for c in CHAIN] for n in SCALES})'),
     ("the scale scenarios have no pairs of their own", "events.py", 'SCENARIO_PAIRS.update({f"scale-{n}": FIRST_DEPLOY_PAIRS for n in SCALES})', "pass"),
     ("the scale of ten applications is not a scenario", "events.py", "SCALES = (3, 5, 10)", "SCALES = (3, 5)"),
+    ("promotion has no chain of its own", "events.py", 'SCENARIO_CHAINS["promotion"] = SCENARIO_CHAINS["first-deploy"]', "pass"),
+    ("promotion has the chain of a delivery", "events.py", 'SCENARIO_CHAINS["promotion"] = SCENARIO_CHAINS["first-deploy"]', 'SCENARIO_CHAINS["promotion"] = [(c, True) for c in CHAIN]'),
+    ("promotion has no pairs of its own", "events.py", 'SCENARIO_PAIRS["promotion"] = FIRST_DEPLOY_PAIRS + [("manual_action", "manifest_committed"), ("manifest_committed", "apply_started")]', "pass"),
+    ("promotion has no interval from the request to the commit", "events.py", '+ [("manual_action", "manifest_committed"), ("manifest_committed", "apply_started")]', '+ [("manifest_committed", "apply_started")]'),
+    ("the pair of a promotion is ordered in push", "events.py", 'NOT_ORDERED_IN_PUSH = {"promotion": {("manifest_committed", "change_detected")}}', "NOT_ORDERED_IN_PUSH = {}"),
+    ("another pair of a promotion is not ordered in push", "events.py", 'NOT_ORDERED_IN_PUSH = {"promotion": {("manifest_committed", "change_detected")}}', 'NOT_ORDERED_IN_PUSH = {"promotion": {("change_detected", "apply_started")}}'),
+    ("the pair of a promotion is not ordered in pull either", "events.py", '    if treatment == "push":\n        pairs |= NOT_ORDERED_IN_PUSH', '    if True:\n        pairs |= NOT_ORDERED_IN_PUSH'),
+    ("the pair of every scenario is not ordered in push", "events.py", "pairs |= NOT_ORDERED_IN_PUSH.get(scenario, set())", 'pairs |= NOT_ORDERED_IN_PUSH["promotion"]'),
+    ("the validator does not know the pair of push", "events.py", 'if (a_name, b_name) in not_ordered_pairs(rows[0]["scenario"], rows[0]["treatment"]):', 'if (a_name, b_name) in NOT_ORDERED.get(rows[0]["scenario"], ()):'),
+    ("the intervals of push keep the pair that is not ordered", "events.py", 'if rows and rows[0]["treatment"] == "push" and (a_name, b_name) in NOT_ORDERED_IN_PUSH', 'if False and (a_name, b_name) in NOT_ORDERED_IN_PUSH'),
+    ("the chain table does not say that the pair is for push only", "events.py", '" (push only)"', '""'),
     ("the validator does not check the order", "events.py", 'if round(b_hi, 6) <= round(a_lo, 6):', "if False:"),
     ("the validator accepts an unknown event", "events.py", 'if e["event"] not in VOCABULARY:', "if False:"),
     ("the clock may be any clock for a source", "events.py", 'elif e["clock"] != SOURCES[e["source"]][0]:', "elif False:"),
@@ -1324,12 +1450,12 @@ DEFECTS = [
     ("the kind of a drift may differ from the scenario's", "events.py", 'r["scenario"].startswith("drift-") and r["detail"]["kind"] != r["scenario"][len("drift-"):]:', "False:"),
     ("the chain table does not mark an optional event", "events.py", '("" if required else " (optional)")', '""'),
     ("a source is invented for the push drift detection", "events.py", 'if srcs[n] else "none"', 'if True else "none"'),
-    ("the correction is ordered with the end of the operation again", "events.py", "            if (a_name, b_name) in NOT_ORDERED.get(rows[0][\"scenario\"], ()):\n                continue\n", ""),
+    ("the correction is ordered with the end of the operation again", "events.py", "            if (a_name, b_name) in not_ordered_pairs(rows[0][\"scenario\"], rows[0][\"treatment\"]):\n                continue\n", ""),
     ("every pair of a drift is unordered", "events.py", "NOT_ORDERED = {s: {(\"apply_finished\", \"drift_corrected\")} for s in", "NOT_ORDERED = {s: {(a, b) for a in VOCABULARY for b in VOCABULARY} for s in"),
     ("the correction may be before the start of the operation", "events.py", "NOT_ORDERED = {s: {(\"apply_finished\", \"drift_corrected\")} for s in", "NOT_ORDERED = {s: {(\"apply_finished\", \"drift_corrected\"), (\"apply_started\", \"drift_corrected\")} for s in"),
     ("the time from the start of the operation to the correction is not tabulated", "events.py", '("apply_started", "drift_corrected"), ("apply_finished", "drift_corrected")', '("apply_finished", "drift_corrected")'),
-    ("the chain table does not name the pair that is not ordered", "events.py", 'return "; ".join(f"`{a}` and `{b}`" for a, b in pairs) or "-"', 'return "-"'),
-    ("the pair that is not ordered is named for every scenario", "events.py", "pairs = sorted(NOT_ORDERED.get(scenario, ()))", 'pairs = sorted(NOT_ORDERED["drift-scale"])'),
+    ("the chain table does not name the pair that is not ordered", "events.py", 'return "; ".join(f"`{a}` and `{b}`{note}" for a, b, note in pairs) or "-"', 'return "-"'),
+    ("the pair that is not ordered is named for every scenario", "events.py", 'pairs = [(a, b, "") for a, b in sorted(NOT_ORDERED.get(scenario, ()))]', 'pairs = [(a, b, "") for a, b in sorted(NOT_ORDERED["drift-scale"])]'),
     ('the bad-image chain does not require the report', "events.py", '("apply_finished", True),\n             ("fault_reported", True)]', '("apply_finished", True),\n             ("fault_reported", False)]'),
     ('the bad-image chain allows a pod that became ready', "events.py", '("apply_finished", True),\n             ("fault_reported", True)]', '("apply_finished", True),\n             ("ready", False), ("fault_reported", True)]'),
     ('the report may come before the end of the apply', "events.py", '("apply_finished", True),\n             ("fault_reported", True)]', '("fault_reported", True),\n             ("apply_finished", True)]'),
@@ -1355,25 +1481,39 @@ DEFECTS = [
 
 
 def run_self_test(defects, test_path, files):
-    """Mutate a copy of `files` one way at a time; the test file `test_path` must fail for each defect (and pass on the unmodified code)."""
+    """Mutate a copy of `files` one way at a time; the test file `test_path` must fail for each defect (and pass on the unmodified code, in a copy as well as in place). A pattern that occurs N times is N
+    defects, one for each place: replacing only the first would test one place and call the other N-1 tested."""
     ok = True
     base = subprocess.run([sys.executable, test_path], capture_output=True, text=True, env=dict(os.environ, EVENTS_SCRIPTS=SCRIPTS))
     if base.returncode != 0:
         print("FAIL self-test: the tests fail on the unmodified code, so no defect could be told apart\n" + base.stderr[-600:])
         return 1
+    cases = [("the unmodified copy", None, None, None, 0)]
     for name, fname, old, new in defects:
+        places = max(1, cat(os.path.join(SCRIPTS, fname)).count(old))
+        cases += [(name if places == 1 else f"{name} (place {k + 1} of {places})", fname, old, new, k) for k in range(places)]
+    for name, fname, old, new, k in cases:
         d = tempfile.mkdtemp()
         try:
             for f in files:
                 shutil.copy(os.path.join(SCRIPTS, f), os.path.join(d, f))
-            src = cat(os.path.join(d, fname))
-            if src.count(old) < 1:
-                print(f"FAIL self-test: cannot apply the defect '{name}' (pattern not found in {fname})")
-                ok = False
-                continue
-            touch(os.path.join(d, fname), src.replace(old, new, 1))
+            if fname is not None:
+                src = cat(os.path.join(d, fname))
+                at = -1
+                for _ in range(k + 1):
+                    at = src.find(old, at + len(old) if at >= 0 else 0)
+                if at < 0:
+                    print(f"FAIL self-test: cannot apply the defect '{name}' (pattern not found in {fname})")
+                    ok = False
+                    continue
+                touch(os.path.join(d, fname), src[:at] + new + src[at + len(old):])
             r = subprocess.run([sys.executable, test_path], capture_output=True, text=True, env=dict(os.environ, EVENTS_SCRIPTS=d))
-            if r.returncode == 0:
+            if fname is None:
+                if r.returncode != 0:
+                    print("FAIL self-test: the tests fail in an UNMODIFIED copy of the code, so every defect would be 'caught' for no reason\n" + r.stderr[-600:])
+                    return 1
+                print("ok   self-test: the tests pass in an unmodified copy")
+            elif r.returncode == 0:
                 print(f"FAIL self-test: the tests did not catch '{name}'")
                 ok = False
             else:

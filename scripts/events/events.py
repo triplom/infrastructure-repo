@@ -54,10 +54,15 @@ SCENARIO_CHAINS = {
 # The scale scenarios (spec 013d) are first deploys of 3, 5 and 10 applications: the chain of `first-deploy` under their own names (the raw data name the scenario that was run, and the harness groups by it).
 SCALES = (3, 5, 10)
 SCENARIO_CHAINS.update({f"scale-{n}": SCENARIO_CHAINS["first-deploy"] for n in SCALES})
+# The promotion of dev to qa (spec 013e) has the chain of a first deploy: a person's action, a commit that moves the tags, the delivery of it, the Ready pods. The one thing that differs between the two
+# mechanisms is the order of two events: in push the ONE job of `promote-apps` starts (change_detected, the runner picks it up) and then commits the tags (manifest_committed, the PUSHED line), in pull
+# the merge of the pull request (manifest_committed) comes first and ArgoCD notices it afterwards (change_detected). The pair is therefore not ordered in push, and is ordered in pull.
+SCENARIO_CHAINS["promotion"] = SCENARIO_CHAINS["first-deploy"]
 # Pairs of a chain that are not ordered: the correction of a drift is seen by an independent instrument (the one-second sampler) while the operation runs, and the line that marks the end of the
 # operation says nothing about when the object was patched (a push apply logs it when the apply of the application returns; ArgoCD's finishedAt has a resolution of one second). A design decision,
 # not something the data needed: in the eleven real runs of spec 013b the correction was seen after that line every time.
 NOT_ORDERED = {s: {("apply_finished", "drift_corrected")} for s in ("drift-scale", "drift-edit", "drift-delete")}
+NOT_ORDERED_IN_PUSH = {"promotion": {("manifest_committed", "change_detected")}}
 # The pause of the control plane begins (the live detection) before or after the apply starts, a refused apply reports during the pause, the apply that finally applies comes after the retry of a person,
 # and a pod that the control plane made just before the pause becomes ready on its worker node during it (the time is the kubelet's; the API server learns of it when it is back).
 NOT_ORDERED["api-outage"] = ({(a, b) for a in ("outage_started", "outage_ended", "fault_reported", "manual_action") for b in ("apply_started", "apply_finished")} | {("outage_ended", "fault_reported")}
@@ -79,6 +84,7 @@ API_OUTAGE_PAIRS = DELIVERY_PAIRS + [("change_detected", "outage_started"), ("ou
 SCENARIO_PAIRS = {"first-deploy": FIRST_DEPLOY_PAIRS, "drift-scale": DRIFT_PAIRS, "drift-edit": DRIFT_PAIRS, "drift-delete": DRIFT_PAIRS, "bad-image": BAD_IMAGE_PAIRS, "invalid-manifest": INVALID_MANIFEST_PAIRS,
                   "api-outage": API_OUTAGE_PAIRS}
 SCENARIO_PAIRS.update({f"scale-{n}": FIRST_DEPLOY_PAIRS for n in SCALES})
+SCENARIO_PAIRS["promotion"] = FIRST_DEPLOY_PAIRS + [("manual_action", "manifest_committed"), ("manifest_committed", "apply_started")]
 TREATMENTS = ("push", "pull-polling", "pull-webhook")
 ENVS = ("dev", "qa", "prod")
 # source -> (clock, resolution in seconds)
@@ -97,14 +103,15 @@ VOCAB = {
     "change_pushed": ("The commit of the change reaches `origin/main`: the harness records the time `git push` returns", "same"),
     "build_started": ("The build job of `build-images.yaml` starts (GitHub-hosted runner)", "same: the pull repository calls the same workflow"),
     "image_pushed": ("The step `Build, smoke-test and publish` ends: every image is in GHCR", "same"),
-    "manifest_committed": ("The step that commits the new tags to the dev overlays ends: the commit is on `origin/main` (after the verification jobs of `build-images.yaml`)", "same"),
-    "change_detected": ("The runner picks up the apply job (`started_at` of the job)", "ArgoCD has resolved, rendered and compared the new revision: the first record of the Application's watch that names it (its status, its operation request or its operation state); polling: ArgoCD's next refresh finds it; webhook: the refresh that the relay asks for (`detail.trigger`)"),
-    "apply_started": ("The apply step starts: `scripts/cd/apply-env.sh` begins, and its validation is part of the interval", "ArgoCD's sync operation for the revision starts (`status.operationState.startedAt`; the earliest of the applications of the change)"),
-    "apply_finished": ("Per application: the last `APPLIED` line of the step's log (the server-side apply returned)", "Per application: its sync operation for the revision ended Succeeded (`status.operationState.finishedAt`): the resources are applied, not yet Ready"),
+    "manifest_committed": ("The step that commits the new tags to the dev overlays ends: the commit is on `origin/main` (after the verification jobs of `build-images.yaml`); a promotion (`promote-apps.yaml`): the `PUSHED` line of the log of its one job (millisecond time stamp)",
+                           "same; a promotion: the merge of the pull request that `promote.yaml` opened (`merged_at`, whole seconds from GitHub's API)"),
+    "change_detected": ("The runner picks up the apply job (`started_at` of the job); a promotion: the start of its one job, which is before it commits the tags", "ArgoCD has resolved, rendered and compared the new revision: the first record of the Application's watch that names it (its status, its operation request or its operation state); polling: ArgoCD's next refresh finds it; webhook: the refresh that the relay asks for (`detail.trigger`)"),
+    "apply_started": ("The apply step starts: `scripts/cd/apply-env.sh` begins, and its validation is part of the interval; a promotion: the `TARGET` line of the log (the same moment, from the log)", "ArgoCD's sync operation for the revision starts (`status.operationState.startedAt`; the earliest of the applications of the change)"),
+    "apply_finished": ("Per application: the last `APPLIED` line of the step's log (the server-side apply returned; a promotion: of the job's log)", "Per application: its sync operation for the revision ended Succeeded (`status.operationState.finishedAt`): the resources are applied, not yet Ready"),
     "ready": ("Per application: the latest `Ready` transition of its pods, once the rollout is complete", "same"),
     "all_ready": ("The latest `ready` of the change", "same"),
-    "manual_action": ("What a person has to do after the stimulus, started by the harness: the dispatch of `deploy-apps` on `main` (the time before the request is sent); `detail.action` names it",
-                      "same, with the action of this treatment: `argocd/root.sh` for a first deploy; a drift needs none (self-heal), so the event does not exist there"),
+    "manual_action": ("What a person has to do after the stimulus, started by the harness: the dispatch of `deploy-apps` on `main` (the time before the request is sent); a promotion: the dispatch of `promote-apps`; `detail.action` names it",
+                      "same, with the action of this treatment: `argocd/root.sh` for a first deploy, the dispatch of `promote.yaml` for a promotion (the merge of its pull request is a second action, recorded in `result.json` and not an event of its own); a drift needs none (self-heal), so the event does not exist there"),
     "drift_injected": ("The harness changes a live object of dev by hand: the time the `kubectl` command (`scale`, `set image` or `delete` of a Deployment) returned; `detail.kind` and `detail.object`", "same"),
     "drift_detected": ("Does not exist in push: nothing looks at the live objects between two applies (`docs/cd.md`, \"No continuous reconciliation\"); its absence is the finding",
                        "The first record of the Application's watch after the injection that reports `OutOfSync` or an operation not seen before: the controller saw the live object differ from Git"),
@@ -242,6 +249,14 @@ def label(e):
     return e["event"] + (f"[{e['app']}]" if "app" in e else "")
 
 
+def not_ordered_pairs(scenario, treatment):
+    """The pairs of a chain that are not ordered for this scenario and treatment (the events of the pair are of two independent instruments, or the mechanism makes one come first)."""
+    pairs = set(NOT_ORDERED.get(scenario, ()))
+    if treatment == "push":
+        pairs |= NOT_ORDERED_IN_PUSH.get(scenario, set())
+    return pairs
+
+
 def validate_events(rows, complete=False):
     out = []
     for i, e in enumerate(rows, 1):
@@ -275,7 +290,7 @@ def validate_events(rows, complete=False):
     chain = [r for r in rows if r["event"] in names]
     for i, a_name in enumerate(names):
         for b_name in names[i + 1:]:
-            if (a_name, b_name) in NOT_ORDERED.get(rows[0]["scenario"], ()):
+            if (a_name, b_name) in not_ordered_pairs(rows[0]["scenario"], rows[0]["treatment"]):
                 continue
             for a in (r for r in chain if r["event"] == a_name):
                 for b in (r for r in chain if r["event"] == b_name):
@@ -347,6 +362,8 @@ def intervals(rows):
     pairs = SCENARIO_PAIRS.get(rows[0]["scenario"], DELIVERY_PAIRS) if rows else DELIVERY_PAIRS
     out = []
     for a_name, b_name in pairs:
+        if rows and rows[0]["treatment"] == "push" and (a_name, b_name) in NOT_ORDERED_IN_PUSH.get(rows[0]["scenario"], ()):
+            continue
         a_any = [r for r in chain if r["event"] == a_name]
         b_any = [r for r in chain if r["event"] == b_name]
         if not a_any or not b_any:
@@ -457,8 +474,8 @@ def vocabulary_table():
 
 
 def not_ordered(scenario):
-    pairs = sorted(NOT_ORDERED.get(scenario, ()))
-    return "; ".join(f"`{a}` and `{b}`" for a, b in pairs) or "-"
+    pairs = [(a, b, "") for a, b in sorted(NOT_ORDERED.get(scenario, ()))] + [(a, b, " (push only)") for a, b in sorted(NOT_ORDERED_IN_PUSH.get(scenario, ()))]
+    return "; ".join(f"`{a}` and `{b}`{note}" for a, b, note in pairs) or "-"
 
 
 def chains_table():
