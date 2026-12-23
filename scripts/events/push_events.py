@@ -6,6 +6,7 @@ scripts/events/tests/static_checks.py enforces.
   push_events.py github --repo OWNER/REPO --commit SHA --file F --run-id R --scenario S --app APP [--app APP ...] [--env dev] [--workflow-run ID] [--event push|workflow_dispatch]
                          [--failed] [--events A,B]
   push_events.py fault   --repo OWNER/REPO --commit SHA --file F --run-id R --scenario S [--env dev] [--workflow-run ID] [--event push|workflow_dispatch]
+  push_events.py promotion --repo OWNER/REPO --commit SHA --file F --run-id R --scenario S --source dev|qa --env qa|prod --app APP [--app APP ...] [--applications all] [--workflow-run ID]
 
 Writes build_started, image_pushed, manifest_committed, change_detected, apply_started and, per application, apply_finished (GitHub's clock; whole seconds from the API, milliseconds from
 the log). The events of the harness (change_pushed, clock_offset) and of the cluster (ready, all_ready: events.py cluster) come from their own commands. Exit 0 | 1 | 2 | 3.
@@ -13,6 +14,11 @@ the log). The events of the harness (change_pushed, clock_offset) and of the clu
 `--failed` (spec 013c) reads a run whose conclusion is `failure` instead of one that succeeded and writes the events that exist: an apply refused before it applied has no APPLIED line, so no
 apply_finished. `--events A,B` writes only those events (the run of a manual retry adds the apply_finished that the first run lacks). `fault` writes fault_reported: the end of the first step of
 the run that failed; it exits 3, a finding and not an error, when the run succeeded.
+
+`promotion` (spec 013e) reads a run of `promote-apps.yaml`: ONE job (`Promote <applications> <source> to <target>`) that commits the tags to main and applies them, so the API has no step times for
+the commit or the apply and the log of the job has them. change_detected is the start of the job (API), manifest_committed the `PUSHED` line, apply_started the `TARGET` line and apply_finished,
+per named application, its last `APPLIED` line (the lines carry GitHub's millisecond time stamps). A run whose log has no `PUSHED` line promoted nothing, and one whose `RESULT ok` names another
+commit than the one that was pushed applied something else: both are refused and nothing is written.
 """
 import argparse
 import json
@@ -28,6 +34,10 @@ WORKFLOW = "deploy-apps.yaml"
 BUILD_JOB, BUILD_STEP = "Build images / build-images", "Build, smoke-test and publish"
 TAG_JOB, TAG_STEP = "Commit the dev tags", "Commit the dev tags"
 APPLY_JOB, APPLY_STEP = "Apply to dev", "Apply the dev overlays"
+PROMOTE_WORKFLOW = "promote-apps.yaml"
+PROMOTE_JOB = "Promote {applications} {source} to {target}"
+PROMOTE_STEP = "Promote, commit to main, push, apply the target overlays"
+PROMOTIONS = (("dev", "qa"), ("qa", "prod"))
 LOG_LINE = re.compile(r"^\ufeff?(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z) (.*)$")
 
 
@@ -60,14 +70,14 @@ def documents(text):
 COLLECTED = ("build_started", "image_pushed", "manifest_committed", "change_detected", "apply_started", "apply_finished")
 
 
-def find_run(repo, commit, run_id, event="push", accept=("success",)):
-    runs = json.loads(gh(f"repos/{repo}/actions/workflows/{WORKFLOW}/runs?head_sha={commit}&event={event}&per_page=20")).get("workflow_runs", [])
+def find_run(repo, commit, run_id, event="push", accept=("success",), workflow=WORKFLOW):
+    runs = json.loads(gh(f"repos/{repo}/actions/workflows/{workflow}/runs?head_sha={commit}&event={event}&per_page=20")).get("workflow_runs", [])
     if run_id is not None:
         runs = [r for r in runs if str(r["id"]) == str(run_id)]
     if not runs:
-        raise Fail(f"no run of {WORKFLOW} for the commit {commit[:7]}" + (f" with the id {run_id}" if run_id is not None else ""))
+        raise Fail(f"no run of {workflow} for the commit {commit[:7]}" + (f" with the id {run_id}" if run_id is not None else ""))
     if len(runs) > 1:
-        raise Fail(f"more than one run of {WORKFLOW} for the commit {commit[:7]} ({', '.join(str(r['id']) for r in runs)}): name one with --workflow-run")
+        raise Fail(f"more than one run of {workflow} for the commit {commit[:7]} ({', '.join(str(r['id']) for r in runs)}): name one with --workflow-run")
     run = runs[0]
     if run.get("status") != "completed" or run.get("conclusion") not in accept:
         why = "a sequence is collected only from a run that succeeded" if accept == ("success",) else "this reads a run that failed" if accept == ("failure",) else "a run that was cancelled or is not finished says nothing"
@@ -161,6 +171,62 @@ def collect(repo, commit, run_id, scenario, apps, env, workflow_run, event="push
     return [r for r in rows if only is None or r["event"] in only]
 
 
+def promotion_lines(log, apps):
+    """(time of the PUSHED line, its commit, time of the TARGET line, its text, {app: (time, text) of its last APPLIED line}, commit of the RESULT ok line) of the log of a promotion job."""
+    pushed = target = result = None
+    last = {}
+    for line in log.splitlines():
+        m = LOG_LINE.match(line)
+        if not m:
+            continue
+        ts, text = m.groups()
+        p = re.match(r"^PUSHED ([0-9a-f]{40}) ", text)
+        if p and pushed is None:
+            pushed = (ts, p.group(1))
+        if re.match(r"^TARGET \S+ \S+ ", text) and target is None:
+            target = (ts, text[:80])
+        a = re.match(r"^APPLIED (\S+) ", text)
+        if a and a.group(1) in apps:
+            last[a.group(1)] = (ts, text[:80])
+        r = re.match(r"^RESULT ok env=\S+ commit=([0-9a-f]{40}) ", text)
+        if r:
+            result = r.group(1)
+    if pushed is None:
+        raise Fail("the log of the promotion has no 'PUSHED <40 hex> ...' line: nothing was promoted (the target already had the tags of the source)")
+    if target is None:
+        raise Fail("the log of the promotion has no TARGET line: the apply did not begin")
+    for a in apps:
+        if a not in last:
+            raise Fail(f"the log of the promotion has no APPLIED line for {a}")
+    if result is None:
+        raise Fail("the log of the promotion has no 'RESULT ok env=... commit=<40 hex>' line: the apply did not finish")
+    if result != pushed[1]:
+        raise Fail(f"the commit that was applied ({result[:7]}) is not the commit that was pushed ({pushed[1][:7]})")
+    return pushed[0], pushed[1], target[0], target[1], last, result
+
+
+def promotion(repo, commit, run_id, scenario, apps, source, env, applications, workflow_run):
+    """The events of a run of promote-apps.yaml: the job starts, the tags are pushed, the apply to the target begins, each application is applied."""
+    run = find_run(repo, commit, workflow_run, "workflow_dispatch", ("success",), PROMOTE_WORKFLOW)
+    attempt = run.get("run_attempt", 1)
+    jobs = documents(gh("--paginate", f"repos/{repo}/actions/runs/{run['id']}/attempts/{attempt}/jobs?per_page=100", "--jq", ".jobs[]"))
+    name = PROMOTE_JOB.format(applications=applications, source=source, target=env)
+    job_, step = pick(jobs, name, PROMOTE_STEP)
+    pushed_ts, sha, target_ts, target_line, last, result = promotion_lines(gh(f"repos/{repo}/actions/jobs/{job_['id']}/logs"), apps)
+    base = {"run": run["id"], "attempt": attempt, "job": job_["name"]}
+
+    def make(event, source_, ts, app, detail):
+        return E.make(run_id, scenario, "push", event, source_, E.from_github_ts(ts), env, app, dict(base, **detail))
+
+    rows = [make("change_detected", "github-api", job_["started_at"], None, {}),
+            make("manifest_committed", "github-log", pushed_ts, None, {"commit": sha}),
+            make("apply_started", "github-log", target_ts, None, {"line": target_line})]
+    for a in apps:
+        ts, text = last[a]
+        rows.append(make("apply_finished", "github-log", ts, a, {"line": text, "commit": result}))
+    return rows
+
+
 def fault(repo, commit, run_id, scenario, env, workflow_run, event="push"):
     """fault_reported: the end of the first step of the run that failed (the API's whole seconds)."""
     run = find_run(repo, commit, workflow_run, event, ("success", "failure"))
@@ -205,8 +271,22 @@ def main(argv=None):
     p.add_argument("--env", default="dev", choices=E.ENVS)
     p.add_argument("--workflow-run")
     p.add_argument("--event", default="push", choices=("push", "workflow_dispatch"))
+    p = sub.add_parser("promotion")
+    for flag in ("--repo", "--commit", "--file", "--run-id", "--scenario", "--source"):
+        p.add_argument(flag, required=True)
+    p.add_argument("--app", action="append", required=True)
+    p.add_argument("--env", default="qa", choices=E.ENVS)
+    p.add_argument("--applications", default="all")
+    p.add_argument("--workflow-run")
     a = ap.parse_args(argv)
+    if a.cmd == "promotion" and (a.source, a.env) not in PROMOTIONS:
+        ap.error(f"promotion {a.source} -> {a.env} is not one: only dev -> qa and qa -> prod")
     try:
+        if a.cmd == "promotion":
+            rows = promotion(a.repo, a.commit, a.run_id, a.scenario, a.app, a.source, a.env, a.applications, a.workflow_run)
+            E.append(a.file, rows)
+            print(f"collected {len(rows)} events of the run of {PROMOTE_WORKFLOW} for {a.commit[:7]}: {a.source} -> {a.env}")
+            return 0
         if a.cmd == "fault":
             rows = fault(a.repo, a.commit, a.run_id, a.scenario, a.env, a.workflow_run, a.event)
             E.append(a.file, rows)
