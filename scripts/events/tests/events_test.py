@@ -1026,6 +1026,74 @@ class FaultChainTest(unittest.TestCase):
 
 
 
+def first_deploy_of(n, treatment):
+    """A first deploy of `n` applications (spec 013d): the first deploy of the three real ones with the per-application events of `n` names."""
+    names = list(APPS) + [f"synth-{i:02d}" for i in range(1, n - len(APPS) + 1)] if n >= len(APPS) else list(APPS[:n])
+    base = first_deploy_pull() if treatment == "pull-polling" else first_deploy_push()
+    rows = [r for r in base if r["event"] not in ("apply_finished", "ready", "all_ready")]
+    pull = treatment == "pull-polling"
+    rows += [ev("apply_finished", f"2026-12-17T10:01:{10 + i:02d}.000Z", "local" if pull else "github", "argocd-api" if pull else "github-log", env="dev", app=a) for i, a in enumerate(names)]
+    rows += [ev("ready", f"2026-12-17T10:01:{30 + i:02d}.000Z", "local", "kubernetes-api", env="dev", app=a) for i, a in enumerate(names)]
+    rows.append(ev("all_ready", f"2026-12-17T10:01:{30 + len(names) - 1:02d}.000Z", "local", "kubernetes-api", env="dev"))
+    return rows, names
+
+
+class ScaleChainTest(unittest.TestCase):
+    """The scale scenarios of spec 013d are first deploys of 3, 5 and 10 applications: they have the chain and the pairs of `first-deploy` under their own names (the raw data name the scenario that was run)."""
+
+    SCALES = (3, 5, 10)
+
+    def test_the_scale_scenarios_have_the_chain_and_the_pairs_of_the_first_deploy(self):
+        for n in self.SCALES:
+            name = f"scale-{n}"
+            self.assertEqual(E.chain_of(name), E.chain_of("first-deploy"), name)
+            self.assertEqual(E.SCENARIO_PAIRS[name], E.SCENARIO_PAIRS["first-deploy"], name)
+            self.assertEqual(E.NOT_ORDERED.get(name, set()), E.NOT_ORDERED.get("first-deploy", set()), name)
+
+    def test_a_scale_that_the_matrix_does_not_name_has_no_chain_of_its_own(self):
+        self.assertEqual(E.chain_of("scale-4"), [(n, True) for n in E.CHAIN])
+        self.assertNotIn("scale-4", E.SCENARIO_PAIRS)
+
+    def test_a_first_deploy_of_n_applications_is_valid_and_complete_under_the_name_of_its_scale(self):
+        for n in self.SCALES:
+            for treatment in ("pull-polling", "push"):
+                rows, names = first_deploy_of(n, treatment)
+                self.assertEqual(len(names), n)
+                self.assertEqual(problems(with_scenario(f"scale-{n}", treatment, rows), complete=True), [], (n, treatment))
+
+    def test_the_scale_names_refuse_what_a_first_deploy_refuses(self):
+        rows, _ = first_deploy_of(5, "pull-polling")
+        rows = with_scenario("scale-5", "pull-polling", rows)
+        extra = ev("change_pushed", "2026-12-17T09:59:00.000Z", "local", "harness", scenario="scale-5", treatment="pull-polling")
+        self.assertTrue(any("change_pushed" in p and "not in the chain of the scenario" in p for p in problems([extra] + rows)), "a first deploy has no commit that is pushed")
+        without_end = [r for r in rows if r["event"] != "all_ready"]
+        self.assertTrue(problems(without_end, complete=True))
+        without_action = [r for r in rows if r["event"] != "manual_action"]
+        self.assertTrue(problems(without_action, complete=True))
+
+    def test_the_chain_table_lists_the_scale_scenarios_like_the_first_deploy(self):
+        lines = E.chains_table().splitlines()
+        first = next(line for line in lines if line.startswith("| `first-deploy`")).split(" | ", 1)[1]
+        for n in self.SCALES:
+            row = next(line for line in lines if line.startswith(f"| `scale-{n}`"))
+            self.assertEqual(row.split(" | ", 1)[1], first, n)
+
+    def test_the_intervals_of_a_scale_are_those_of_the_first_deploy(self):
+        rows, _ = first_deploy_of(10, "pull-polling")
+        d = tempfile.mkdtemp()
+        try:
+            a, b = os.path.join(d, "a.jsonl"), os.path.join(d, "b.jsonl")
+            write(a, with_scenario("scale-10", "pull-polling", rows))
+            write(b, with_scenario("first-deploy", "pull-polling", rows))
+            ra = subprocess.run([sys.executable, EVENTS, "intervals", a], capture_output=True, text=True)
+            rb = subprocess.run([sys.executable, EVENTS, "intervals", b], capture_output=True, text=True)
+            self.assertEqual((ra.returncode, rb.returncode), (0, 0), ra.stderr + rb.stderr)
+            self.assertEqual(ra.stdout, rb.stdout)
+            self.assertIn("manual_action->all_ready", ra.stdout)
+        finally:
+            shutil.rmtree(d)
+
+
 class EmitTest(unittest.TestCase):
     def test_emit_appends_one_valid_line_and_keeps_what_is_there(self):
         d = tempfile.mkdtemp()
@@ -1219,6 +1287,10 @@ def report(path, module=None):
 
 
 DEFECTS = [
+    ("the scale scenarios have no chain of their own", "events.py", 'SCENARIO_CHAINS.update({f"scale-{n}": SCENARIO_CHAINS["first-deploy"] for n in SCALES})', "pass"),
+    ("the scale scenarios have the chain of a delivery", "events.py", 'SCENARIO_CHAINS.update({f"scale-{n}": SCENARIO_CHAINS["first-deploy"] for n in SCALES})', 'SCENARIO_CHAINS.update({f"scale-{n}": [(c, True) for c in CHAIN] for n in SCALES})'),
+    ("the scale scenarios have no pairs of their own", "events.py", 'SCENARIO_PAIRS.update({f"scale-{n}": FIRST_DEPLOY_PAIRS for n in SCALES})', "pass"),
+    ("the scale of ten applications is not a scenario", "events.py", "SCALES = (3, 5, 10)", "SCALES = (3, 5)"),
     ("the validator does not check the order", "events.py", 'if round(b_hi, 6) <= round(a_lo, 6):', "if False:"),
     ("the validator accepts an unknown event", "events.py", 'if e["event"] not in VOCABULARY:', "if False:"),
     ("the clock may be any clock for a source", "events.py", 'elif e["clock"] != SOURCES[e["source"]][0]:', "elif False:"),
