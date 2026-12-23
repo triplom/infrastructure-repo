@@ -459,6 +459,189 @@ class PipelineTest(unittest.TestCase):
             shutil.rmtree(d)
 
 
+PROMOTE_STEP = "Promote, commit to main, push, apply the target overlays and wait for the rollouts"
+PROMOTED = "d" * 40
+
+
+def promotion_records(d, run=None, jobs=None, log=None, name="Promote all dev to qa", conclusion="success"):
+    """The records of a run of promote-apps.yaml (spec 013e): ONE job whose name is built from the inputs; the apply is a step of it, so the API gives no time for the commit or the apply and the log does."""
+    run = run if run is not None else {"workflow_runs": [{"id": 888, "run_attempt": 1, "status": "completed", "conclusion": conclusion, "head_sha": COMMIT, "event": "workflow_dispatch", "created_at": "2026-12-17T10:00:03Z"}]}
+    dump(os.path.join(d, "runs.json"), run)
+    jobs = jobs if jobs is not None else [
+        job(21, name, "2026-12-17T10:00:09Z", "2026-12-17T10:00:52Z",
+            [("Set up job", "2026-12-17T10:00:09Z", "2026-12-17T10:00:10Z"), ("Checkout main", "2026-12-17T10:00:11Z", "2026-12-17T10:00:13Z"),
+             ("Install pinned kubectl and kustomize (SHA-256 verified)", "2026-12-17T10:00:14Z", "2026-12-17T10:00:22Z"), (PROMOTE_STEP, "2026-12-17T10:00:23Z", "2026-12-17T10:00:51Z")]),
+    ]
+    with open(os.path.join(d, "jobs.jsonl"), "w") as f:
+        for j in jobs:
+            f.write(json.dumps(j) + "\n")
+    log = log if log is not None else (
+        "\ufeff2026-12-17T10:00:23.1000000Z the first line of the step\n"
+        "2026-12-17T10:00:25.0000000Z CHANGE app2 ghcr.io/triplom/app2 sha-9422a87 -> sha-2b010fa\n"
+        "2026-12-17T10:00:25.2000000Z RESULT promoted=1 from=dev to=qa apps=app1,app2,php-web-app\n"
+        "2026-12-17T10:00:30.5000000Z PUSHED " + PROMOTED + " origin/main dev->qa sha-2b010fa\n"
+        "2026-12-17T10:00:31.0000000Z COMMIT " + PROMOTED + "\n"
+        "2026-12-17T10:00:36.2500000Z TARGET qa kind-qa-cluster kubeconfig=qa-cluster.kubeconfig\n"
+        "2026-12-17T10:00:39.0000000Z APPLIED app1 deployment.apps/app1 serverside-applied\n"
+        "2026-12-17T10:00:40.5000000Z APPLIED app2 deployment.apps/app2 serverside-applied\n"
+        "2026-12-17T10:00:41.1234567Z APPLIED app2 service/app2 serverside-applied\n"
+        "2026-12-17T10:00:42.0000000Z APPLIED php-web-app deployment.apps/php-web-app serverside-applied\n"
+        "2026-12-17T10:00:48.0000000Z ROLLOUT ok deployment/app2 app2-qa 7s\n"
+        "2026-12-17T10:00:50.0000000Z RESULT ok env=qa commit=" + PROMOTED + " apps=app1,app2,php-web-app\n")
+    touch(os.path.join(d, "job-21.log"), log)
+
+
+class PromotionCollectorTest(unittest.TestCase):
+    """`push_events.py promotion` (spec 013e) reads a run of promote-apps.yaml: the job starts (change_detected), the log says when the tags were pushed (manifest_committed), when the apply to the
+    target began (apply_started) and when each application was applied (apply_finished)."""
+
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        fake_bin(self.d, "gh", FAKE_GH)
+        promotion_records(self.d)
+
+    def tearDown(self):
+        shutil.rmtree(self.d)
+
+    def promotion(self, *extra, apps=("app2",), source="dev", env="qa"):
+        e = dict(os.environ, PATH=self.d + os.pathsep + os.environ["PATH"], FAKE_GH_DIR=self.d)
+        args = [sys.executable, PUSH, "promotion", "--repo", "triplom/infrastructure-repo", "--commit", COMMIT, "--file", os.path.join(self.d, "e.jsonl"), "--run-id", RUN, "--scenario", "promotion",
+                "--source", source, "--env", env]
+        for a in apps:
+            args += ["--app", a]
+        return subprocess.run(args + list(extra), capture_output=True, text=True, env=e)
+
+    def events(self):
+        p = os.path.join(self.d, "e.jsonl")
+        return {(e["event"], e.get("app")): e for e in (json.loads(line) for line in cat(p).splitlines())} if os.path.exists(p) else {}
+
+    def test_the_events_come_from_the_job_and_the_lines_of_its_log(self):
+        r = self.promotion()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        e = self.events()
+        self.assertEqual(sorted(k for k in e), [("apply_finished", "app2"), ("apply_started", None), ("change_detected", None), ("manifest_committed", None)])
+        self.assertEqual((e[("change_detected", None)]["ts"], e[("change_detected", None)]["source"]), ("2026-12-17T10:00:09.000Z", "github-api"))
+        self.assertEqual((e[("manifest_committed", None)]["ts"], e[("manifest_committed", None)]["source"]), ("2026-12-17T10:00:30.500Z", "github-log"))
+        self.assertEqual((e[("apply_started", None)]["ts"], e[("apply_started", None)]["source"]), ("2026-12-17T10:00:36.250Z", "github-log"))
+        self.assertEqual((e[("apply_finished", "app2")]["ts"], e[("apply_finished", "app2")]["source"]), ("2026-12-17T10:00:41.123Z", "github-log"))
+        self.assertTrue(all(x["treatment"] == "push" and x["run_id"] == RUN and x["scenario"] == "promotion" and x["env"] == "qa" and x["clock"] == "github" for x in e.values()))
+
+    def test_a_promotion_builds_nothing(self):
+        self.assertEqual(self.promotion().returncode, 0)
+        self.assertTrue(self.events())
+        self.assertFalse({"build_started", "image_pushed"} & {k[0] for k in self.events()})
+
+    def test_the_run_is_the_dispatch_of_promote_apps(self):
+        self.promotion()
+        calls = cat(os.path.join(self.d, "calls.log"))
+        self.assertIn("workflows/promote-apps.yaml/runs?head_sha=" + COMMIT + "&event=workflow_dispatch", calls)
+        self.assertNotIn("deploy-apps.yaml", calls)
+
+    def test_the_other_collector_still_reads_deploy_apps(self):
+        github_records(self.d)
+        e = dict(os.environ, PATH=self.d + os.pathsep + os.environ["PATH"], FAKE_GH_DIR=self.d)
+        r = subprocess.run([sys.executable, PUSH, "github", "--repo", "triplom/infrastructure-repo", "--commit", COMMIT, "--file", os.path.join(self.d, "x.jsonl"), "--run-id", RUN, "--scenario", "incremental-change",
+                            "--app", "app1"], capture_output=True, text=True, env=e)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("workflows/deploy-apps.yaml/runs?head_sha=" + COMMIT + "&event=push", cat(os.path.join(self.d, "calls.log")))
+
+    def test_the_detail_names_the_run_the_job_the_commit_and_no_path(self):
+        self.promotion()
+        e = self.events()
+        self.assertEqual(e[("manifest_committed", None)]["detail"]["commit"], PROMOTED)
+        self.assertEqual((e[("change_detected", None)]["detail"]["run"], e[("change_detected", None)]["detail"]["job"]), (888, "Promote all dev to qa"))
+        self.assertEqual(e[("apply_started", None)]["detail"]["line"], "TARGET qa kind-qa-cluster kubeconfig=qa-cluster.kubeconfig")
+        self.assertEqual(e[("apply_finished", "app2")]["detail"]["commit"], PROMOTED)
+        self.assertNotIn("/", json.dumps(e[("apply_started", None)]["detail"]["line"]))
+
+    def test_the_apply_of_an_application_that_is_not_named_is_not_an_event(self):
+        self.assertEqual(self.promotion().returncode, 0)
+        self.assertIn(("apply_finished", "app2"), self.events())
+        self.assertNotIn(("apply_finished", "app1"), self.events())
+
+    def test_the_first_pushed_line_and_the_first_target_line_stand(self):
+        log = cat(os.path.join(self.d, "job-21.log")) + ("2026-12-17T10:00:49.0000000Z PUSHED " + PROMOTED + " origin/main dev->qa sha-2b010fa\n"
+                                                         "2026-12-17T10:00:49.5000000Z TARGET qa kind-qa-cluster kubeconfig=qa-cluster.kubeconfig\n")
+        touch(os.path.join(self.d, "job-21.log"), log)
+        self.assertEqual(self.promotion().returncode, 0)
+        e = self.events()
+        self.assertEqual(e[("manifest_committed", None)]["ts"], "2026-12-17T10:00:30.500Z")
+        self.assertEqual(e[("apply_started", None)]["ts"], "2026-12-17T10:00:36.250Z")
+
+    def test_the_job_is_named_from_the_inputs(self):
+        promotion_records(self.d, name="Promote app2 dev to qa")
+        r = self.promotion("--applications", "app2")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.events()[("change_detected", None)]["detail"]["job"], "Promote app2 dev to qa")
+
+    def test_a_job_of_another_name_is_an_error_that_names_the_jobs(self):
+        promotion_records(self.d, name="Promote app2 dev to qa")
+        r = self.promotion()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("Promote all dev to qa", r.stderr)
+        self.assertIn("Promote app2 dev to qa", r.stderr)
+        self.assertEqual(self.events(), {})
+
+    def test_a_job_without_the_promote_step_is_an_error(self):
+        promotion_records(self.d, jobs=[job(21, "Promote all dev to qa", "2026-12-17T10:00:09Z", "2026-12-17T10:00:52Z", [("Set up job", "2026-12-17T10:00:09Z", "2026-12-17T10:00:10Z")])])
+        r = self.promotion()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("Promote, commit to main", r.stderr)
+
+    def test_a_run_without_a_pushed_line_promoted_nothing_and_writes_nothing(self):
+        log = "".join(line + "\n" for line in cat(os.path.join(self.d, "job-21.log")).splitlines() if " PUSHED " not in line)
+        touch(os.path.join(self.d, "job-21.log"), log)
+        r = self.promotion()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("PUSHED", r.stderr)
+        self.assertEqual(self.events(), {})
+
+    def test_a_missing_line_is_an_error_and_nothing_is_written(self):
+        for word in (" TARGET ", " APPLIED app2 ", " RESULT ok "):
+            promotion_records(self.d)
+            log = "".join(line + "\n" for line in cat(os.path.join(self.d, "job-21.log")).splitlines() if word not in line)
+            touch(os.path.join(self.d, "job-21.log"), log)
+            r = self.promotion()
+            self.assertEqual(r.returncode, 1, word)
+            self.assertIn(word.split()[0], r.stderr, word)
+            self.assertEqual(self.events(), {}, word)
+
+    def test_the_commit_that_was_applied_is_the_commit_that_was_pushed(self):
+        log = cat(os.path.join(self.d, "job-21.log")).replace("RESULT ok env=qa commit=" + PROMOTED, "RESULT ok env=qa commit=" + "e" * 40)
+        touch(os.path.join(self.d, "job-21.log"), log)
+        r = self.promotion()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("pushed", r.stderr)
+        self.assertEqual(self.events(), {})
+
+    def test_a_run_that_did_not_succeed_is_an_error(self):
+        promotion_records(self.d, conclusion="failure")
+        r = self.promotion()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("not completed/success", r.stderr)
+
+    def test_two_runs_are_an_error_unless_one_is_named(self):
+        run = {"workflow_runs": [{"id": 888, "run_attempt": 1, "status": "completed", "conclusion": "success", "head_sha": COMMIT}, {"id": 889, "run_attempt": 1, "status": "completed", "conclusion": "success", "head_sha": COMMIT}]}
+        promotion_records(self.d, run=run)
+        self.assertIn("more than one", self.promotion().stderr)
+        self.assertEqual(self.promotion("--workflow-run", "888").returncode, 0)
+
+    def test_only_dev_to_qa_and_qa_to_prod_are_promotions(self):
+        for source, env in (("dev", "prod"), ("qa", "qa"), ("prod", "qa"), ("dev", "dev")):
+            r = self.promotion(source=source, env=env)
+            self.assertEqual(r.returncode, 2, (source, env))
+            self.assertIn("dev -> qa and qa -> prod", r.stderr, (source, env))
+        self.assertEqual(self.events(), {})
+        self.assertEqual(self.promotion().returncode, 0)
+
+    def test_the_output_validates_with_the_events_of_the_cluster_and_the_harness(self):
+        self.assertEqual(self.promotion().returncode, 0)
+        rows = [json.loads(line) for line in cat(os.path.join(self.d, "e.jsonl")).splitlines()]
+        keep = [r for r in T.promotion_push() if r["event"] in ("clock_offset", "manual_action", "ready", "all_ready")]
+        write(os.path.join(self.d, "all.jsonl"), keep + rows)
+        self.assertEqual(E.validate_file(os.path.join(self.d, "all.jsonl"), complete=True), [])
+
+
 class StepSpansTest(unittest.TestCase):
     LOG = ("Apply to dev\tSet up job\t\ufeff2026-12-17T10:03:09.1000000Z a\n"
            "Apply to dev\tSet up job\t2026-12-17T10:03:10.0000000Z b\n"
