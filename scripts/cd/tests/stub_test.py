@@ -9,6 +9,7 @@ usage: stub_test.py [--report FILE] | --self-test   (--self-test mutates a copy 
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -174,7 +175,6 @@ class Base(unittest.TestCase):
     def set_tag(self, app, env, tag, push=True):
         p = os.path.join(self.clone, OVERLAY.format(app=app, env=env))
         t = open(p).read()
-        import re
         open(p, "w").write(re.sub(r"(newTag:\s*)\S+", lambda m: m.group(1) + tag, t))
         git(self.clone, "commit", "-q", "-am", f"{app} {env} {tag}")
         if push:
@@ -229,7 +229,6 @@ class Apply(Base):
         self.assertIn("digest", err)
 
     def tag(self, app, env="dev"):
-        import re
         return re.search(r"newTag:\s*(\S+)", open(os.path.join(self.clone, OVERLAY.format(app=app, env=env))).read()).group(1)
 
 
@@ -355,7 +354,27 @@ class Promote(Base):
         self.assertIn("namespace: app1-qa", applied)
         self.assertNotIn("sha-0000001", applied)
 
+    def qa_as_dev(self):
+        """qa on the tags of dev in the clone, whatever the repository holds: the experiment of spec 013e commits a qa that lags (one release behind on one application) to main, and a test that
+        assumed 'qa equals dev' turned red on that commit."""
+        for app in sorted(os.listdir(os.path.join(self.clone, "apps"))):
+            dev, qa = (re.search(r"newTag:\s*(\S+)", open(os.path.join(self.clone, OVERLAY.format(app=app, env=env))).read()).group(1) for env in ("dev", "qa"))
+            if dev != qa:
+                self.set_tag(app, "qa", dev)
+
+    def test_a_qa_that_lags_on_one_application_is_one_commit_of_one_file(self):
+        self.qa_as_dev()
+        self.set_tag("app2", "qa", "sha-0000002")
+        before = self.origin_head()
+        rc, out, err = self.promote()
+        self.assertEqual(rc, 0, out + err)
+        after = self.origin_head()
+        self.assertNotEqual(before, after)
+        self.assertEqual(git(self.origin, "diff", "--name-only", before, after).split(), ["apps/app2/overlays/qa/kustomization.yaml"])
+        self.assertEqual(git(self.origin, "diff", "--numstat", before, after).split()[:2], ["1", "1"])
+
     def test_nothing_to_promote_still_applies(self):
+        self.qa_as_dev()
         before = self.origin_head()
         rc, out, err = self.promote()
         self.assertEqual(rc, 0, out + err)
