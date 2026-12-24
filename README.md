@@ -122,6 +122,8 @@ What push CD guarantees, and what it does not (no reconciliation, no pruning): [
 
 ## Local Setup
 
+The environment as the CD builds it (and as the experiment measures it) is described in [docs/bootstrap.md](docs/bootstrap.md). The steps below apply manifests by hand, for development only.
+
 ### Prerequisites
 
 ```bash
