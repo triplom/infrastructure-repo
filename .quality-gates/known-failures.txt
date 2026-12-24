@@ -1,9 +1,3 @@
 # Known failures (ratchet). gate<TAB>target<TAB>rule<TAB>finding<TAB>note
 # A target listed here that passes makes the run FAIL ('stale'): remove the line when you fix the defect.
 # Finding IDs refer to specs/000-sdd-bootstrap/baseline.md. 'UNTRIAGED' is not accepted.
-constitution-lint	Makefile	IX-use-context	P-20	changes the current kubectl context
-constitution-lint	infrastructure/github-registry/github-setup.sh	IV-masked-failure	P-05	failure masked with || true / continue-on-error
-constitution-lint	infrastructure/github-registry/setup-registry.sh	I-mutable-reference	P-08	mutable reference (:latest, releases/latest, stable)
-constitution-lint	infrastructure/github-registry/setup-registry.sh	IV-masked-failure	P-05	failure masked with || true / continue-on-error
-constitution-lint	templates/simple-app/deployment.yaml	I-mutable-reference	P-08	mutable reference (:latest, releases/latest, stable)
-shellcheck	infrastructure/github-registry/setup-registry.sh	-	P-18	shellcheck warning (SC2337)

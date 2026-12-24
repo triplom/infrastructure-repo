@@ -30,13 +30,6 @@ setup-monitoring:
 	@echo "📊 Installing the monitoring of $(or $(ENV),dev)..."
 	scripts/cd/apply-monitoring.sh --env $(or $(ENV),dev) --kubeconfig .kube/$(or $(ENV),dev)-cluster.kubeconfig
 
-# Deploy app to development
-deploy:
-	@echo "🚀 Deploying apps to development..."
-	kubectl config use-context kind-dev-cluster
-	kubectl apply -k apps/app1
-	kubectl apply -k apps/app2
-
 # Clean up all resources
 clean: kind-down
 
