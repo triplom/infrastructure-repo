@@ -68,8 +68,11 @@ test and metric that the thesis mentions MUST have evidence in `specs/NNN-short-
 `experiments/runs/` (conventions in `docs/evidence.md`): raw data, generated tables and screenshots,
 each listed in a `figure-map.md` with its thesis location and the claim it supports. A screenshot
 is a presentation of the machine-produced text or data it shows (that text or data is the evidence);
-ad-hoc scripts and manually copied values are never evidence. Scenarios run sequentially on a freshly reset host, with
-n >= 30 repetitions per treatment and a documented start/stop event for every metric. Negative or
+ad-hoc scripts and manually copied values are never evidence. Scenarios run sequentially, each on
+freshly created clusters, one run per scenario and treatment, with a documented start/stop event for
+every metric. A single run is reported as an observation: never as a rate or an average, and never as
+proof that a treatment is faster or more reliable in general. A run is repeated only when the host,
+the network, GitHub or the instrument failed, never because of its result. Negative or
 inconclusive results are reported as such. Recording rules must measure what their name claims.
 
 ### VIII. Brownfield Safety (Must Not Change)
@@ -120,4 +123,4 @@ This constitution supersedes other practices in this repository. Amendments requ
 an explanation of the evidence that motivated them, and the owner's approval. Pull requests MUST
 state which principles they touch. Complexity and deviations MUST be justified in `plan.md`.
 
-**Version**: 1.3.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-10
+**Version**: 2.0.0 | **Ratified**: 2026-12-07 | **Last Amended**: 2026-12-24
