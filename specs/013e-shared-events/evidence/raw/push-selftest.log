@@ -1,0 +1,48 @@
+ok   self-test: the tests pass in an unmodified copy
+ok   self-test: 'the seconds of an interval are rounded to a tenth' is caught
+ok   self-test: 'a log timestamp loses its milliseconds' is caught
+ok   self-test: 'apply_finished is the first APPLIED line (place 1 of 2)' is caught
+ok   self-test: 'apply_finished is the first APPLIED line (place 2 of 2)' is caught
+ok   self-test: 'a run that did not succeed is read' is caught
+ok   self-test: 'two runs of a commit are accepted' is caught
+ok   self-test: 'a log without RESULT ok is accepted' is caught
+ok   self-test: 'the first attempt of a rerun is read (place 1 of 3)' is caught
+ok   self-test: 'the first attempt of a rerun is read (place 2 of 3)' is caught
+ok   self-test: 'the first attempt of a rerun is read (place 3 of 3)' is caught
+ok   self-test: 'a step lasts only to its own last line' is caught
+ok   self-test: 'the first line of a step is its last' is caught
+ok   self-test: 'any step is taken for the named one' is caught
+ok   self-test: 'a job without times is accepted' is caught
+ok   self-test: 'a failed run is read without the flag' is caught
+ok   self-test: 'a run that succeeded is read as a failed one' is caught
+ok   self-test: 'a failed apply must have finished' is caught
+ok   self-test: 'the commit of an apply that did not finish is invented' is caught
+ok   self-test: '--events writes everything' is caught
+ok   self-test: '--events accepts any name' is caught
+ok   self-test: 'the report is the last step that failed' is caught
+ok   self-test: 'the report is the start of the step' is caught
+ok   self-test: 'a run that succeeded has a report' is caught
+ok   self-test: 'a run that was cancelled is read for a report' is caught
+ok   self-test: 'a job without a failed step is read as a step' is caught
+ok   self-test: 'nothing to report is an error' is caught
+ok   self-test: 'the report does not name its step' is caught
+ok   self-test: 'the dispatch run is searched as a push' is caught
+ok   self-test: 'a promotion is read from the run of deploy-apps' is caught
+ok   self-test: 'a promotion is searched as a push' is caught
+ok   self-test: 'the job of a promotion is named after another input' is caught
+ok   self-test: 'a run that promoted nothing is read' is caught
+ok   self-test: 'a promotion without a TARGET line is read' is caught
+ok   self-test: 'an application that was not applied is read' is caught
+ok   self-test: 'a promotion whose apply did not finish is read' is caught
+ok   self-test: 'the commit that was applied may be another one' is caught
+ok   self-test: 'the promotion takes the last TARGET line' is caught
+ok   self-test: 'the promotion takes the second PUSHED line' is caught
+ok   self-test: 'apply_finished of a promotion is the first APPLIED line' is caught
+ok   self-test: 'change_detected of a promotion is the start of the step' is caught
+ok   self-test: 'manifest_committed of a promotion is the end of the job' is caught
+ok   self-test: 'apply_started of a promotion is the start of the step' is caught
+ok   self-test: 'the events of a promotion name the dev environment' is caught
+ok   self-test: 'manifest_committed of a promotion has no commit' is caught
+ok   self-test: 'a promotion of dev to prod is read' is caught
+ok   self-test: 'a promotion is not checked to be one' is caught
+ok   self-test: 'the events of the faults are not in the new chains' is caught
