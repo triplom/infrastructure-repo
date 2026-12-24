@@ -51,8 +51,7 @@ infrastructure-repo/
 │   ├── cert-manager/                    # cert-manager values and the local CA issuers (spec 006)
 │   ├── traefik/                         # Traefik values: the Gateway API controller (spec 006)
 │   ├── gateway/                         # The Gateway of a cluster (base + dev/qa/prod overlays; spec 006)
-│   ├── monitoring/                      # kube-prometheus-stack values, rules, dashboards, Grafana route (spec 007)
-│   └── github-registry/                 # Container registry helpers
+│   └── monitoring/                      # kube-prometheus-stack values, rules, dashboards, Grafana route (spec 007)
 ├── kind/
 │   ├── clusters/                        # KIND cluster config files (dev/qa/prod)
 │   ├── setup-kind.sh                    # Provision local KIND clusters (pinned, idempotent)
@@ -60,8 +59,6 @@ infrastructure-repo/
 │   ├── lib/common.sh                    # Shared helpers
 │   ├── tests/                           # static checks and lifecycle test
 │   └── monitoring-stack.sh              # Install monitoring on a cluster
-├── templates/
-│   └── simple-app/                      # Reusable Kustomize app template
 ├── docs/
 │   └── CONTRIBUTING.md
 ├── Makefile                             # Common tasks shortcut
@@ -171,8 +168,7 @@ make setup-monitoring
 ### Deploy applications
 
 ```bash
-make deploy
-# or
+export KUBECONFIG="$PWD/.kube/dev-cluster.kubeconfig"   # this shell only
 kubectl apply -k apps/app1/overlays/dev
 kubectl apply -k apps/app2/overlays/dev
 ```
@@ -183,7 +179,6 @@ kubectl apply -k apps/app2/overlays/dev
 |---|---|
 | `make setup` | Create all KIND clusters |
 | `make setup-monitoring` | Install monitoring stack on dev |
-| `make deploy` | Apply app1 + app2 to dev cluster |
 | `make test` | Run application tests |
 | `make clean` | Delete all KIND clusters |
 

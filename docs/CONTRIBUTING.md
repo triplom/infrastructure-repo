@@ -51,7 +51,6 @@ Ensure you have the following tools installed:
 
    ```bash
    make setup-dev
-   make setup-registry
    ```
 
 ## Development Workflow
