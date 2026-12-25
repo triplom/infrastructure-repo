@@ -67,6 +67,8 @@ NOT_ORDERED_IN_PUSH = {"promotion": {("manifest_committed", "change_detected")}}
 # and a pod that the control plane made just before the pause becomes ready on its worker node during it (the time is the kubelet's; the API server learns of it when it is back).
 NOT_ORDERED["api-outage"] = ({(a, b) for a in ("outage_started", "outage_ended", "fault_reported", "manual_action") for b in ("apply_started", "apply_finished")} | {("outage_ended", "fault_reported")}
                              | {("outage_ended", "ready"), ("outage_ended", "all_ready")})
+# A pause that begins while an operation is still open, its manifests already applied: the pod becomes ready during the pause and the operation is recorded as finished only when the API server is back.
+NOT_ORDERED["api-outage"] |= {("apply_finished", "ready"), ("apply_finished", "all_ready")}
 DEFAULT_CHAIN_SCENARIOS = ("incremental-change", "rollback")
 DELIVERY_PAIRS = [("change_pushed", "build_started"), ("build_started", "image_pushed"), ("image_pushed", "manifest_committed"), ("manifest_committed", "change_detected"), ("change_detected", "apply_started"),
                   ("apply_started", "apply_finished"), ("apply_finished", "all_ready"), ("manifest_committed", "all_ready"), ("change_pushed", "all_ready")]

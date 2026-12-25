@@ -895,6 +895,21 @@ class FaultChainTest(unittest.TestCase):
         rows = moved(api_outage_pull(), "outage_ended", "2026-12-17T10:05:50.000Z")
         self.assertEqual(problems(rows, complete=True), [], "the workers carry on during the pause: the pods may be ready before it ends")
 
+    def test_an_operation_that_the_pause_interrupted_may_end_after_its_pods_are_ready(self):
+        """The pause began while the sync was still open, its manifests already applied: the pod became ready on its worker node, and ArgoCD could record the end of the operation only when the API
+        server was back (seen in the final pass, spec 010: `ready` 55 s before `apply_finished`)."""
+        rows = moved(moved(api_outage_pull_after_the_apply(), "outage_started", "2026-12-17T10:04:00.800Z"), "apply_finished", "2026-12-17T10:05:08.000Z", app="app1")
+        self.assertEqual(problems(rows, complete=True), [])
+        self.assertLess(at(rows, "all_ready")["ts"], at(rows, "apply_finished")["ts"])
+        early = moved(moved(rows, "ready", "2026-12-17T10:03:50.000Z", app="app1"), "all_ready", "2026-12-17T10:03:50.000Z")
+        self.assertTrue(any("ready[app1]" in p and "before apply_started" in p for p in problems(early, complete=True)), "a pod cannot be ready before the sync began")
+
+    def test_only_a_pause_lets_the_pods_be_ready_before_the_end_of_the_apply(self):
+        rows = moved(good(), "apply_finished", "2026-12-17T10:03:40.000Z", app="app1")
+        self.assertTrue(any("ready[app1]" in p and "before apply_finished[app1]" in p for p in problems(rows, complete=True)))
+        for scenario, pairs in E.NOT_ORDERED.items():
+            self.assertEqual(("apply_finished", "ready") in pairs, scenario == "api-outage", scenario)
+
     def test_the_pause_is_not_ordered_with_the_apply_or_with_the_report_of_a_refused_apply(self):
         for ts in ("2026-12-17T10:03:30.000Z", "2026-12-17T10:04:15.000Z"):
             self.assertEqual(problems(moved(api_outage_push(), "apply_started", ts), complete=True), [], ts)
@@ -1465,6 +1480,9 @@ DEFECTS = [
     ('the pause is optional in the outage chain', "events.py", '[("outage_started", True), ("outage_ended", True),', '[("outage_started", False), ("outage_ended", False),'),
     ('everything is unordered with the pause', "events.py", 'NOT_ORDERED["api-outage"] = ({(a, b) for a in ("outage_started", "outage_ended", "fault_reported", "manual_action") for b in ("apply_started", "apply_finished")}', 'NOT_ORDERED["api-outage"] = ({(a, b) for a in VOCAB for b in VOCAB}'),
     ('a pod that is ready before the control plane is back is a sequence that cannot be', "events.py", '                             | {("outage_ended", "ready"), ("outage_ended", "all_ready")})', '                             )'),
+    ('the end of an interrupted operation must precede Ready', "events.py", 'NOT_ORDERED["api-outage"] |= {("apply_finished", "ready"), ("apply_finished", "all_ready")}', 'NOT_ORDERED["api-outage"] |= set()'),
+    ('a pod may be ready before the sync began', "events.py", 'NOT_ORDERED["api-outage"] |= {("apply_finished", "ready"), ', 'NOT_ORDERED["api-outage"] |= {("apply_started", "ready"), ("apply_started", "all_ready"), ("apply_finished", "ready"), '),
+    ('Ready is unordered with the end of the apply in every scenario', "events.py", 'if (a_name, b_name) in not_ordered_pairs(rows[0]["scenario"], rows[0]["treatment"]):', 'if (a_name, b_name) in not_ordered_pairs(rows[0]["scenario"], rows[0]["treatment"]) | {("apply_finished", "ready"), ("apply_finished", "all_ready")}:'),
     ('the end of the delivery may precede the pause', "events.py", '| {("outage_ended", "fault_reported")}', '| {("outage_ended", "fault_reported"), ("outage_ended", "all_ready"), ("outage_started", "all_ready")}'),
     ('a person may act before the node is back', "events.py", '| {("outage_ended", "fault_reported")}', '| {("outage_ended", "fault_reported"), ("outage_ended", "manual_action")}'),
     ('the report of a refused apply is ordered with the end of the pause', "events.py", '| {("outage_ended", "fault_reported")}', '| set()'),
