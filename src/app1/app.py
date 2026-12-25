@@ -6,6 +6,10 @@ import time
 from flask import Flask, g, jsonify, request
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 
+if os.environ.get("LOG_LEVEL") == "debug":
+    logging.critical("spec 013c, deliberate defect: the process ends when LOG_LEVEL is debug, the level the dev overlay sets and neither the smoke test nor the cluster pull of the pipeline sets")
+    raise SystemExit(3)
+
 APP_NAME = os.environ.get("APP_NAME", "app")
 APP_VERSION = os.environ.get("APP_VERSION", "dev")
 ENVIRONMENT = os.environ.get("ENVIRONMENT", "development")
@@ -46,3 +50,5 @@ def health():
 @app.route("/metrics")
 def metrics():
     return generate_latest(), 200, {"Content-Type": CONTENT_TYPE_LATEST}
+
+# spec 013a: the source change of the run xp-20261225T025251Z (reverted by the same run)
