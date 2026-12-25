@@ -1,0 +1,16 @@
+# config-repo/apps/synth-07/base/service-monitor.yaml
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: synth-07
+  labels:
+    app: synth-07
+    release: kube-prometheus-stack
+spec:
+  selector:
+    matchLabels:
+      app: synth-07
+  endpoints:
+  - port: http
+    path: /metrics
+    interval: 30s
