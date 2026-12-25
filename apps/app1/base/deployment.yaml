@@ -21,7 +21,6 @@ spec:
       containers:
       - name: app1
         image: ghcr.io/triplom/app1
-        imagePullPolicy: Sometimes
         ports:
         - containerPort: 8080
           name: http
