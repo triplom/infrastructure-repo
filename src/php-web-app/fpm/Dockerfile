@@ -1,6 +1,6 @@
 # php-web-app-fpm: PHP application of the GitOps comparison (stand-in for the dual-container PHP app, spec 003).
 # Interface: docs/app-contract.md. Base image pinned by digest (php:8.4-fpm-alpine, PHP 8.4.28).
-FROM php:8.4-fpm-alpine@sha256:ac0640d15ef5955c61ad141e84707fc1a806770a42547407f56e6257eebe817e
+FROM php:8.6-fpm-alpine@sha256:c4b07d9447585a52c9a8436ef86b416be68c9ba69cc6cfc174ad5a274be76499
 
 ARG APP_VERSION=dev
 ENV APP_NAME=php-web-app \
